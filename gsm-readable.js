@@ -1,4 +1,14 @@
 /* Bear Canyon Method v150 - boot: fonts, styles and page, then the workbook. */
+/* v337: whose workbook the page is reading. null = the person's own; "" = a project read together; a name = one
+   person in a project. Lets the story say "This project holds" in a reading copy instead of "Your workbook holds". */
+window.gsmOwner = function () {
+  var R = window.gsmRead;
+  return R ? String((R.meta && R.meta.who) || "") : null;
+};
+window.gsmWhose = function (yours, project, person) {
+  var o = window.gsmOwner();
+  return o == null ? yours : o ? person.replace("{who}", o) : project;
+};
 /* v321: the lead's dashboard reads everyone together in a frame of its own (window.GSM_PEEK, set by the dashboard).
    In that frame every read and write of storage goes to a plain object, so nothing is saved on the device and the
    lead's own workbook is never touched. */
@@ -4167,17 +4177,17 @@
     var box = document.createElement("div");
     box.className = "stories";
     box.innerHTML =
-      '<p class="stsn">Your workbook holds ' +
+      '<p class="stsn">' + gsmWhose("Your workbook holds ", "This project holds ", "{who}’s workbook holds ") +
       ["", "one story", "two stories", "three stories"][ST.length] +
       ". Read together, they show what the system is doing and why." +
       more +
       "</p>" +
-      '<div class="csl" style="margin-top:10px">YOUR STORY, SUMMARIZED</div>' +
+      '<div class="csl" style="margin-top:10px">' + gsmWhose("YOUR STORY", "THE STORY", "THE STORY") + ", SUMMARIZED</div>" +
       '<div class="evo">' +
       EP.map(function (p) {
         return "<p>" + p + "</p>";
       }).join("") +
-      '</div><details class="more evst"><summary>Your story in greater detail</summary>' +
+      '</div><details class="more evst"><summary>' + gsmWhose("Your story", "The story", "The story") + " in greater detail</summary>" +
       out.join("") +
       "</details>";
     var rest = [].slice.call(mt.children).filter(function (c) {
@@ -4185,7 +4195,7 @@
       }),
       fd = document.createElement("details");
     fd.className = "more onel";
-    fd.innerHTML = "<summary>The whole workbook read as one story</summary>";
+    fd.innerHTML = "<summary>" + gsmWhose("The whole workbook", "The whole project", "The whole workbook") + " read as one story</summary>";
     rest.forEach(function (c) {
       fd.appendChild(c);
     });
@@ -4473,13 +4483,13 @@
     var box = document.createElement("div");
     box.className = "stories";
     box.innerHTML =
-      '<p class="stsn">Your workbook holds one story, read from your place map. It shows what the system is doing and why.</p>' +
-      '<div class="csl" style="margin-top:10px">YOUR STORY, SUMMARIZED</div>' +
+      '<p class="stsn">' + gsmWhose("Your workbook holds one story, read from your place map.", "This project holds one story, read from its place map.", "{who}’s workbook holds one story, read from their place map.") + " It shows what the system is doing and why.</p>" +
+      '<div class="csl" style="margin-top:10px">' + gsmWhose("YOUR STORY", "THE STORY", "THE STORY") + ", SUMMARIZED</div>" +
       '<div class="evo">' +
       EP.map(function (p) {
         return "<p>" + Gt(p) + "</p>";
       }).join("") +
-      '</div><details class="more evst"><summary>Your story in greater detail</summary>' +
+      '</div><details class="more evst"><summary>' + gsmWhose("Your story", "The story", "The story") + " in greater detail</summary>" +
       '<div class="story1"><div class="s1h">STORY 1 · ON THE PLACE MAP</div><div class="s1p"><p>' +
       Gt(S.slice(0, 3).join(" ")) +
       "</p><p>" +
@@ -4518,7 +4528,7 @@
       }),
       fd = document.createElement("details");
     fd.className = "more onel";
-    fd.innerHTML = "<summary>The whole workbook read as one story</summary>";
+    fd.innerHTML = "<summary>" + gsmWhose("The whole workbook", "The whole project", "The whole workbook") + " read as one story</summary>";
     rest.forEach(function (c) {
       fd.appendChild(c);
     });
@@ -17685,7 +17695,7 @@
             return (
               '<details class="fold" open><summary>YOUR STORY SO FAR</summary><div class="mtext">' +
               SY() +
-              '<details class="more owm"><summary>Your own words, in the order the method asks for them</summary>' +
+              '<details class="more owm"><summary>' + gsmWhose("Your own words", "Everyone’s own words", "{who}’s own words") + ", in the order the method asks for them</summary>" +
               gsmOwnStrip() +
               "</details></div></details>"
             );
@@ -22854,7 +22864,7 @@
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v336");
+        t && (t.textContent = "v337");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33121,7 +33131,7 @@ var qrcode = function() {
     "#gsm-lead .lf{margin:12px 0}#gsm-lead .lf>label,#gsm-lead .lf>.ll{display:block;font-weight:700;letter-spacing:.12em;font-size:11.5px;margin:0 0 4px}" +
     "#gsm-lead input[type=text],#gsm-lead input[type=date],#gsm-lead textarea{font:inherit;width:100%;box-sizing:border-box;border:1px solid #999;padding:7px 9px;border-radius:2px;background:#fff;color:#222}" +
     "#gsm-lead input[type=date]{width:auto}#gsm-lead .lh{font-size:12.5px;color:#666;margin:3px 0 0}" +
-    "#gsm-lead .lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}" +
+    "#gsm-lead .lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#gsm-lead .lrow .btn{max-width:100%;white-space:normal;text-align:left}@media(max-width:560px){#gsm #gsm-lead .glance .gl{flex-direction:column;gap:3px}#gsm #gsm-lead .glance .gk{flex:none}}" +
     "#gsm-lead .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #222;border-radius:14px;padding:3px 6px 3px 11px;font-size:13px}" +
     "#gsm-lead .chip button{border:0;background:none;font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;min-width:24px;min-height:24px}" +
     "#gsm-lead .pr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border-top:1px solid #ddd;padding:9px 0}" +
@@ -33377,7 +33387,7 @@ var qrcode = function() {
       return (
         '<div class="lh" style="border:1.5px solid #222;padding:10px 12px;margin:0 0 12px;color:#222">A sample project: 20 made-up people and their notes, so you can see a big project at work. Nothing here is saved or sent, and nothing can be changed.</div>' +
         dashHtml() +
-        '<div class="lrow"><button type="button" class="btn alt" data-l="back">Back to your projects</button></div>'
+        (window.gsmLeadNav ? "" : '<div class="lrow"><button type="button" class="btn alt" data-l="back">Back to your projects</button></div>')
       );
     if (!isNew) h += dashHtml() + inviteBox(p);
     h +=
@@ -33600,7 +33610,7 @@ var qrcode = function() {
     else {
       var wr = dash.who ? rowOf(dash.who) : null;
       dash.who && !wr && (dash.who = "");
-      h += wr ? personHtml(wr) : tabsHtml() + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : peopleHtml(rows));
+      h += wr ? personHtml(wr) : (window.gsmLeadNav ? "" : tabsHtml()) + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : peopleHtml(rows));
     }
     h +=
       '<div class="lrow"><button type="button" class="lnk sm" data-l="dtake">' + (dash.taking ? "Stop taking answers" : "Start taking answers again") + "</button>" +
@@ -33712,7 +33722,12 @@ var qrcode = function() {
       var S = shared(all),
         mine = function (x) { return x.r.uid === r.uid; },
         sp = S.split.filter(function (x) { return mine(x.pair[0]) || mine(x.pair[1]); }),
-        ag = S.agree.filter(function (a) { return a.xs.some(mine); });
+        ag = S.agree
+          .filter(function (a) { return a.xs.some(mine); })
+          .map(function (a) {
+            /* v337: this person's own words first */
+            return Object.assign({}, a, { xs: a.xs.filter(mine).concat(a.xs.filter(function (x) { return !mine(x); })) });
+          });
       sp.length && (h += '<div class="rsh">WHERE THEY SPLIT FROM OTHERS</div>' + sp.slice(0, 3).map(splitItem).join("") + (sp.length > 3 ? '<div class="lh">…and ' + (sp.length - 3) + " more.</div>" : ""));
       ag.length && (h += '<div class="rsh">WHERE THEY AGREE WITH OTHERS</div>' + ag.slice(0, 3).map(function (a) { return agreeItem(a); }).join("") + (ag.length > 3 ? '<div class="lh">…and ' + (ag.length - 3) + " more.</div>" : ""));
       sp.length || ag.length || (h += '<div class="lh">Nobody else names the same things in the same way yet.</div>');
@@ -33873,8 +33888,20 @@ var qrcode = function() {
             c !== n && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName) && (c.style.display = "none");
           });
       var gs = d.getElementById("gsm");
-      gs && (gs.style.padding = "0", gs.style.maxWidth = "none");
+      gs && (gs.style.padding = "0 0 0 2px", gs.style.maxWidth = "none");
+      /* v337: the engine can show its own headings again after a late redraw; hide them again on every fit */
+      var hide = function () {
+        [].forEach.call(bare.children, function (c) {
+          c !== relBox && c !== bare.lastElementChild && (c.style.display = "none");
+        });
+        for (var n = box; n && n !== d.body; n = n.parentElement)
+          n.parentElement &&
+            [].forEach.call(n.parentElement.children, function (c) {
+              c !== n && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName) && c.style.display !== "none" && (c.style.display = "none");
+            });
+      };
       var fit = function () {
+        hide();
         fr.style.height = Math.ceil(box.getBoundingClientRect().height) + 4 + "px";
       };
       fit();
@@ -33883,6 +33910,11 @@ var qrcode = function() {
       } catch (e) {
         setTimeout(fit, 1500);
       }
+      try {
+        var mo = new fr.contentWindow.MutationObserver(fit);
+        gs && mo.observe(gs, { childList: true });
+        mo.observe(d.body, { childList: true });
+      } catch (e) {}
       K.querySelector(".pkgh").style.display = "";
     } else fr.style.display = "none";
     /* the story */
@@ -34136,7 +34168,29 @@ var qrcode = function() {
         : a.q >= 0
           ? who + " name “" + a.b.w + "” when they write about " + QWHAT[a.q] + ". It is part of the situation as more than one person sees it."
           : who + " tie “" + a.b.w + "” to " + EMOS[a.e][0].toLowerCase() + ". The same emotion attached to the same thing tends to hold steady.";
-    return '<div class="rit"><div class="rm">' + esc(m) + "</div>" + a.xs.slice(0, 4).map(said).join("") + (a.xs.length > 4 ? '<div class="rq"><i>…and ' + (a.xs.length - 4) + " more</i></div>" : "") + "</div>";
+    /* v337: people who wrote the very same words are shown once, with every name, so the same sentence isn't read
+       four times */
+    var G = [],
+      at = {};
+    a.xs.forEach(function (x) {
+      var k = trim(x.t, 160) + "|" + whereOf(x);
+      at[k] == null ? ((at[k] = G.length), G.push([x])) : G[at[k]].push(x);
+    });
+    var shown = G.slice(0, 4),
+      left = G.slice(4).reduce(function (n, g) { return n + g.length; }, 0);
+    return (
+      '<div class="rit"><div class="rm">' + esc(m) + "</div>" +
+      shown.map(function (g) { return g.length === 1 ? said(g[0]) : saidMany(g); }).join("") +
+      (left ? '<div class="rq"><i>…and ' + left + (left === 1 ? " more person" : " more people") + "</i></div>" : "") +
+      "</div>"
+    );
+  }
+  function saidMany(g) {
+    var v = g[0].r.voice || "",
+      one = g.every(function (x) { return (x.r.voice || "") === v; }),
+      names = g.map(function (x) { return "<b>" + esc(x.r.name) + "</b>" + (!one && x.r.voice ? " (" + esc(x.r.voice) + ")" : ""); });
+    names = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+    return '<div class="rq">' + names + (one && v ? " · " + esc(v) : "") + ", in the same words: “" + esc(trim(g[0].t, 160)) + "” <i>(" + esc(whereOf(g[0])) + ")</i></div>";
   }
   /* v330: WHERE THEY AGREE AND SPLIT as one bar chart (Gregory, 27 Nov: "this should be a graphic"; "a conventional pie
      chart or bar graph is fine"). One bar per thing two or more people name; length = people, colours = the side of the
@@ -34283,7 +34337,7 @@ var qrcode = function() {
     noQ.length && G.push(noQ.length === 7 ? "Nobody has answered any of the seven questions yet." : "Nobody has answered " + noQ.join(", ").replace(/, (Q\.\d)$/, ", or $1") + " yet." + (noQ.some(function (q) { return +q.slice(2) <= 4; }) ? " Until someone does, part of the context goes ungrasped." : " Until someone does, there is less to design from."));
     var have = {};
     dash.rows.forEach(function (r) { r.voice && (have[r.voice.replace(/^Other:\s*/i, "").toLowerCase()] = 1); });
-    var missing = (p.voices || []).filter(function (v) { return !have[String(v).toLowerCase()]; });
+    var missing = (p.voices || []).filter(function (v) { return !have[String(v).replace(/^Other:\s*/i, "").toLowerCase()]; });
     !dash.voice && missing.length && G.push("No one has answered as " + missing.join(", ").replace(/, ([^,]+)$/, ", or $1") + ". The reading below has nothing from " + (missing.length === 1 ? "that voice." : "those voices."));
     var silent = rows.filter(function (r) { return !r.notes; });
     silent.length && silent.length < rows.length && G.push(silent.map(function (r) { return r.name; }).join(", ").replace(/, ([^,]+)$/, ", and $1") + (silent.length === 1 ? " has" : " have") + " not written a note yet.");
@@ -35098,7 +35152,9 @@ var qrcode = function() {
     "#gsm #gsm-lnav .lnr select{-webkit-appearance:none;appearance:none;padding-right:18px;background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/></svg>\") no-repeat right 4px center;max-width:150px;white-space:nowrap;text-overflow:ellipsis;text-align-last:center}" +
     "#gsm #gsm-lnav option{color:#111}" +
     "@media (max-width:760px){#gsm-lnav .lnt{flex-wrap:nowrap;gap:10px}#gsm-lnav .lnk2{display:none}#gsm #gsm-lnav .lnt button{font-size:12px}#gsm-lnav .lnr{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#gsm #gsm-lnav .lnr>*{flex:none;padding:8px 10px 7px;white-space:nowrap}}" +
-    "@media print{#gsm-lnav{display:none}}";
+    "@media print{#gsm-lnav{display:none}}" +
+    "#gsm.lproj #gsm-namebar,#gsm.lproj #gsm-welcome,#gsm.lproj #gsm-ways>.sh,#gsm.lproj #gsm-ways>.wrow,#gsm.lproj #gsm-start>:not(#gsm-ways),#gsm.lproj>.btns,#gsm.lproj>.savehint,#gsm.lproj #gsm-lead>.lt{display:none!important}" +
+    "#gsm.lproj #gsm-lead{margin-top:6px}";
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -35108,6 +35164,21 @@ var qrcode = function() {
   window.gsmLeadNav = function (cfg) {
     var el = document.getElementById("gsm-lnav"),
       jump = document.getElementById("gsm-jump");
+    var root = document.getElementById("gsm");
+    /* v337: while a project's dashboard is open, Start Here shows only the project: the name box, the three ways to
+       work, how to use the method, and the solo save buttons are hidden, and come back when the project closes */
+    var was = !!(root && root.classList.contains("lproj")),
+      now = !!(cfg && cfg.mode === "dash");
+    root && root.classList.toggle("lproj", now);
+    /* the page shrinks when the solo parts go: keep the dashboard in view, and don't let the browser shift the page
+       while the ground's frame grows */
+    document.documentElement.style.overflowAnchor = now ? "none" : "";
+    if (now && !was)
+      setTimeout(function () {
+        var lb = document.getElementById("gsm-lead"),
+          j = document.getElementById("gsm-jump");
+        lb && window.scrollTo({ top: Math.max(0, lb.getBoundingClientRect().top + window.pageYOffset - (j ? j.getBoundingClientRect().height + 8 : 60)) });
+      }, 120);
     if (!cfg) {
       jump && jump.classList.remove("lmode", "ldash");
       return el && el.parentNode && el.parentNode.removeChild(el);
