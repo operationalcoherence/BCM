@@ -23487,6 +23487,47 @@
       ["Indifference", [230, 190, 79]],
       ["Defiance", [27, 42, 143]],
     ];
+
+    /* v335: how strongly a note holds its emotion, read from its own words. 1 = as today. Stronger words, more
+       people, or a dug-in emotion raise it (up to 1.2); softer words, fewer people, or an emotion on the move lower
+       it (down to 0.8). Changes only how high or low that note's own ground goes, never the order of the ground. */
+    var STR_UP = [
+        /\b(deeply|completely|totally|entirely|absolutely|utterly|strongly|fiercely|firmly|fully|wholeheartedly|extremely|incredibly|truly|really|very|so much|by far)\b/g,
+        /\b(furious|outraged|enraged|livid|bitter|hate[sd]?|despise[sd]?|loathe[sd]?|disgusted|appalled|thrilled|delighted|love[sd]?|adamant|determined|insist\w*)\b/g,
+        /\b(refuse[sd]?|refusing|never|always|won'?t ever|will never|no way|not a chance|over my dead body|at all costs|period|end of story|under any circumstances)\b/g,
+        /\b(everyone|everybody|all of us|all of them|the whole (?:town|canyon|community|neighbou?rhood|county|staff|team|board)|nobody|no one|every single)\b/g,
+        /\b(for years|for decades|since \d{4}|every time|again and again|over and over)\b/g,
+      ],
+      STR_DN = [
+        /\b(somewhat|slightly|mildly|a little|a bit|kind of|sort of|fairly|rather|partly|partially|mostly|tentative\w*|cautious\w*|hesitant\w*|unsure|not sure|hardly)\b/g,
+        /\b(maybe|perhaps|i guess|i suppose|i think|it seems|seems like|starting to|beginning to|warming (?:up|to)|coming around)\b/g,
+        /\b(a few|a handful of|a couple of|one or two|some|several) (people|neighbou?rs|residents|families|folks|landowners|parents|staff|members|of us|of them|homeowners|owners|patients|employees)\b/g,
+        /\b(for now|lately|occasionally|sometimes|used to|these days|at the moment)\b/g,
+      ];
+    function noteStrength(t) {
+      var s = String(t || "").replace(/[‘’]/g, "'"),
+        lo = s
+          .replace(/([^.!?\s]\s+)May\b/g, "$1month")
+          .toLowerCase()
+          .replace(/\b(not|never) (very|really|completely|entirely|totally|so)\b/g, " hardly ")
+          .replace(/(\bnot|n't) always\b/g, " at times ")
+          .replace(/\b(this|that|the|what|any|every|a|which|one|some|same) (kind|sort) of\b/g, "$1 type of"),
+        sc = 0;
+      STR_UP.forEach(function (re) {
+        sc += (lo.match(re) || []).length;
+      });
+      STR_DN.forEach(function (re) {
+        sc -= (lo.match(re) || []).length;
+      });
+      sc += Math.min(2, (s.match(/!/g) || []).length * 0.5);
+      sc += Math.min(2, (s.match(/\b[A-Z]{3,}\b/g) || []).filter(function (w) {
+        return !/^(PTA|USFS|BLM|HOA|CDOT|FEMA|NPS|USGS|EMS|CEO|ADA|GPS|ATV)$/.test(w);
+      }).length * 0.5);
+      /* 0.8 to 1.2 keeps every emotion in its own band: distrust's strongest (1 x 1.2) never sinks below aggression's
+         softest (1.5 x 0.8), and aggression's strongest (1.5 x 1.2) never below defiance's softest (3.4 x 0.8) */
+      return Math.max(0.8, Math.min(1.2, 1 + 0.1 * sc));
+    }
+    window.gsmNoteStrength = noteStrength;
     var QT = [
       "Within the community, why has the goal not already taken root?",
       "Is there opposition to the goal?",
@@ -23620,6 +23661,9 @@
         pts.forEach(function (p) {
           p.w = vk.length > 1 && p.v ? Math.max(0.6, Math.min(1.8, Math.sqrt(mean / vc[p.v]))) : 1;
         });
+        pts.forEach(function (p) {
+          p.s = window.GSM_NO_STRENGTH ? 1 : noteStrength(p.t);
+        });
       })();
       var sigma = 22;
       if (pts.length > 1) {
@@ -23657,7 +23701,7 @@
               dy = y - pts[p].y,
               d2 = dx * dx + dy * dy;
             if (d2 > cut * cut) continue;
-            sw[pts[p].e] += (pts[p].w || 1) * Math.exp(-d2 / s2);
+            sw[pts[p].e] += (pts[p].w || 1) * (pts[p].s || 1) * Math.exp(-d2 / s2);
           }
           var bad = 1.5 * sw[0] + sw[2] + 3.4 * sw[4],
             h = ver === "ridge" ? bad - sw[1] : sw[1] - bad,
@@ -23798,7 +23842,7 @@
             cum = [0];
           for (var i = 1; i < pl.length; i++)
             cum.push(cum[i - 1] + Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]));
-          spines.push({ pl: pl, cum: cum, len: cum[cum.length - 1] || 1, hLo: hAtRaw(lo), hHi: hAtRaw(hi) });
+          spines.push({ pl: pl, cum: cum, len: cum[cum.length - 1] || 1, hLo: hAtRaw(lo), hHi: hAtRaw(hi), s: g.reduce(function (a, p) { return a + (p.s || 1); }, 0) / g.length });
         });
         function hAtRaw(pt) {
           var i = Math.max(0, Math.min(VX - 1, Math.round(pt[0] / CX))),
@@ -23837,11 +23881,11 @@
               rise = Math.min(1, tt / 0.35),
               rs = rise * rise * (3 - 2 * rise),
               top = 1 - Math.max(0, (tt - 0.85) / 0.15),
-              crest = sp.hLo + (sp.hHi - sp.hLo) * e + PROM * rs * top,
+              crest = sp.hLo + (sp.hHi - sp.hLo) * e + PROM * (sp.s || 1) * rs * top,
               st = steep * (0.35 + 0.65 * rs),
               hgt = Math.max(
                 crest - st * Math.max(0, dm - flat * rs),
-                hs[qb] + PROM * 0.9 * Math.max(0, 1 - dm / (0.45 * sigma)),
+                hs[qb] + PROM * (sp.s || 1) * 0.9 * Math.max(0, 1 - dm / (0.45 * sigma)),
               );
             if (hgt > best) {
               best = hgt;
