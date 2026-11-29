@@ -1,0 +1,80 @@
+# v338: "ground" -> "landscape" where it means the whole map (Gregory, 29 Nov 2026: "replace ground with landscape",
+# scope chosen: the whole map only). Terrain terms stay: high/low/lowest/deepest/raised/sunk/firm/level/plain/hard ground,
+# "common ground", "the ground drops/falls away", "bare rock" ground, and the place map's real land.
+p='gsm-readable.js'; s=open(p,encoding='utf-8').read()
+R=[
+("NO GROUND YET","NO LANDSCAPE YET"),
+("Pattern Analysis reads the ground your notes make","Pattern Analysis reads the landscape your notes make"),
+("and the ground builds from them","and the landscape builds from them"),
+("and the ground builds from it","and the landscape builds from it"),
+("so nowhere on this ground is change","so nowhere on this landscape is change"),
+("Most of the ground already accepts the goal","Most of the landscape already accepts the goal"),
+("most of this ground could still tip","most of this landscape could still tip"),
+("puts these notes on the ground","puts these notes on the landscape"),
+("The ground itself puts it here","The landscape itself puts it here"),
+("The order of the crossings on the ground","The order of the crossings on the landscape"),
+("ways drawn on the ground","ways drawn on the landscape"),
+("no note places it on the ground yet","no note places it on the landscape yet"),
+("READING THE GROUND","READING THE LANDSCAPE"),
+("How to read this ground","How to read this landscape"),
+("The numbers on this map read this ground in full","The numbers on this map read this landscape in full"),
+("The way the ground points","The way the landscape points"),
+("read the ground again","read the landscape again"),
+("read from the ground on your own map","read from the landscape on your own map"),
+("so the ground cannot show which end","so the landscape cannot show which end"),
+("Same ground, but the whole map","Same landscape, but the whole map"),
+("Emotion ground built note by note","The emotion landscape built note by note"),
+("Emotion ground seen straight down","The emotion landscape seen straight down"),
+("and shape the ground","and shape the landscape"),
+("% of the ground slopes","% of the landscape slopes"),
+("Nothing stands out on this ground yet","Nothing stands out on this landscape yet"),
+("WHAT THE GROUND SAYS ABOUT THIS PROGRAM","WHAT THE LANDSCAPE SAYS ABOUT THIS PROGRAM"),
+("SKETCHED ON THE GROUND","SKETCHED ON THE LANDSCAPE"),
+("HOW THE WAYS READ ON THE GROUND","HOW THE WAYS READ ON THE LANDSCAPE"),
+("ways forward the ground suggests","ways forward the landscape suggests"),
+("to see them all on the ground","to see them all on the landscape"),
+("notes sit somewhere on this ground","notes sit somewhere on this landscape"),
+("no note on the ground yet","no note on the landscape yet"),
+("tap the ground to read what gathers there","tap the landscape to read what gathers there"),
+("what stands out on the ground","what stands out on the landscape"),
+("No numbered place on the ground gathers","No numbered place on the landscape gathers"),
+("Most of the force on this ground is","Most of the force on this landscape is"),
+("the ground already favors the goal","the landscape already favors the goal"),
+("the ground favors the present state","the landscape favors the present state"),
+("A ground that rests on a few notes rests on little","A landscape that rests on a few notes rests on little"),
+("read what the ground is doing","read what the landscape is doing"),
+("WHAT THIS GROUND IS DOING","WHAT THIS LANDSCAPE IS DOING"),
+("Tap the ground or a color","Tap the landscape or a color"),
+("Tap the ground to read what it is doing","Tap the landscape to read what it is doing"),
+("close on the ground, sharing a word","close on the landscape, sharing a word"),
+("that keep the ground as it is until","that keep the landscape as it is until"),
+("Numbered: what the ground says","Numbered: what the landscape says"),
+("See their ground and their story","See their landscape and their story"),
+("THE GROUND THEY MAKE TOGETHER","THE LANDSCAPE THEY MAKE TOGETHER"),
+("The ground they make together, in 3D","The landscape they make together, in 3D"),
+("The ground and the story couldn","The landscape and the story couldn"),
+("The ground in 3D and the story","The landscape in 3D and the story"),
+("shows the ground they make together","shows the landscape they make together"),
+("There is no ground yet:","There is no landscape yet:"),
+("shows the ground their notes make","shows the landscape their notes make"),
+("Much of the ground rests on","Much of the landscape rests on"),
+("to color the ground and show","to color the landscape and show"),
+("perturb the ground your notes make","perturb the landscape your notes make"),
+("something on the ground to check it against","something on the landscape to check it against"),
+("not yet on the ground","not yet on the landscape"),
+("the direction the ground already favors","the direction the landscape already favors"),
+]
+tot=0
+for a,b in R:
+    n=s.count(a)
+    assert n>=1, a
+    s=s.replace(a,b); tot+=n; print(n,a)
+open(p,'w',encoding='utf-8').write(s); print('total',tot)
+# second pass
+s=open(p,encoding='utf-8').read()
+for a,b in [("hold when analyzed together, and the ground they make","hold when analyzed together, and the landscape they make"),
+            ("Part of the ground already helps the goal","Part of the landscape already helps the goal"),
+            (" is where the loop is fed on the ground, and it sits in "," is where the loop is fed on the landscape, and it sits in "),
+            ("Analysis + the ground together","Analysis + the landscape together")]:
+    assert s.count(a)>=1,a; s=s.replace(a,b)
+open(p,'w',encoding='utf-8').write(s); print('pass 2 ok')
