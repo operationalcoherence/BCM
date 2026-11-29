@@ -1101,11 +1101,18 @@ window.gsmWhose = function (yours, project, person) {
         return "\u201c" + Gt(x) + "\u201d";
       },
       TR = [3, 0, 2, 1, 4];
-    if ("TWO PEOPLE, TWO SIDES" === s.lab) return "Two groups read " + q(w[0]) + " two ways.";
+    if ("TWO PEOPLE, TWO SIDES" === s.lab) {
+      var tq = gsmTAQ(w[0]);
+      return !tq.t ? "" : tq.s ? "Two groups read the same thing two ways, as in " + tq.t + "." : "Two groups read " + tq.t + " two ways.";
+    }
     if ("THE HIDDEN CHANNELS" === s.lab && k.emo) {
       if (/^(accept|indiffer|distrust|aggress|defian)/.test(String(w[0]).toLowerCase()))
         return TR[k.emo[1]] < TR[k.emo[0]] ? "Your plans take the " + Gt(w[0]) + " more lightly than your notes do." : "Your plans meet the " + Gt(w[0]) + " with more resistance than your notes show.";
-      return TR[k.emo[1]] < TR[k.emo[0]] ? "Your plans expect " + q(w[0]) + " to go more smoothly than your notes suggest." : "Your plans expect more resistance around " + q(w[0]) + " than your notes show.";
+      var hq = gsmTAQ(w[0]);
+      if (!hq.t) return "";
+      return TR[k.emo[1]] < TR[k.emo[0]]
+        ? hq.s ? "Your plans expect what is said in " + hq.t + " to go more smoothly than your notes suggest." : "Your plans expect " + hq.t + " to go more smoothly than your notes suggest."
+        : hq.s ? "Your plans expect more resistance around what is said in " + hq.t + " than your notes show." : "Your plans expect more resistance around " + hq.t + " than your notes show.";
     }
     if ("ONE IDEA UNDER TWO NAMES" === s.lab) return q(w[0]) + " and " + q(w[1] || "") + " act as one idea.";
     if ("PLACED ONE WAY, TIED THE OTHER" === s.lab) {
@@ -1491,6 +1498,49 @@ window.gsmWhose = function (yours, project, person) {
   function gsmTAFragList(t) {
     return String(t || "").split(/,\s*(?:and\s+|or\s+)?|\s+and\s+/).some(gsmTAFrag);
   }
+  /* v343: words cut out of a sentence: they run on into the next word ("volunteer fire department"), start with a verb
+     ("resists funding", "splits referrals"), or follow "it" or "they" */
+  var GSM_VS = /^(resists|opposes|splits|supports|blocks|says|works|needs|wants|makes|takes|keeps|runs|drives|drive|helps|hinders|refers|holds|fears|trusts|distrusts|rejects|accepts|ignores|slows|stops|pushes|leads|follows|seems|feels|looks|gets|goes|comes|lost|rose|fell|said|told|asked|thinks|knows|believes|expects|depends|relies|lacks)$/i,
+    GSM_RUNON = /^(and|or|but|nor|is|are|was|were|be|been|the|a|an|of|to|in|on|for|with|at|by|from|that|which|who|as|so|than|because|if|when|while)$/i;
+  var GSM_VB = /^(would|could|should|will|can|may|might|must|has|have|had|does|did|do|is|are|was|were|create|creates|make|makes|cause|causes|lead|leads|mean|means|need|needs|want|wants|keep|keeps|help|helps|hinder|hinders|work|works|run|runs|take|takes|give|gives|get|gets|go|goes|come|comes|show|shows|stay|stays|remain|remains|cost|costs|matter|matters|depend|depends|affect|affects|block|blocks|support|supports|oppose|opposes|let|lets|seem|seems|feel|feels|become|becomes|start|starts|stop|stops|rose|fell|lost|grew|left|went|came|said|told|already|still|never|always|also|just|really|only)$/i;
+  /* 0: the words read as a thing; 1: they are cut from a clause, so use the sentence; a word: the name runs on, add it */
+  function gsmTACut(p, s) {
+    var w = String(p || "").replace(/[“”"]/g, "").trim().split(/\s+/);
+    if (w.length && GSM_VS.test(w[0])) return 1;
+    if (w.length > 1 && /^(like|as|than|about|near|before|after|into|onto|over|under|looks|seems|feels|says|said|because|anything|something)$/i.test(w[w.length - 1])) return 1;
+    var S = String(s || ""),
+      i = S.toLowerCase().indexOf(String(p).toLowerCase());
+    if (i < 0) return 0;
+    var nx = (/^\s+([A-Za-z0-9][\w'-]*)/.exec(S.slice(i + p.length)) || [])[1],
+      pv = (/([A-Za-z][\w'-]*)\s+$/.exec(S.slice(0, i)) || [])[1];
+    if (pv && /^(it|they|he|she|we|this|that|these|those)$/i.test(pv)) return 1;
+    if (!nx || GSM_RUNON.test(nx) || GSM_VB.test(nx) || GSM_VS.test(nx) || /ed$/i.test(nx) || /[,.;:!?]/.test(S.charAt(i + p.length))) return 0;
+    return /^\d/.test(nx) ? 1 : nx;
+  }
+  /* a thing in quotes, or, for a cut piece, the person's own sentence; "" for time words ("last year") */
+  var GSM_TIME = /^(last|next|this|every|past|few|each)\s(year|years|month|months|week|weeks|summer|winter|spring|fall|time|times|day|days|night|season)$/i;
+  function gsmTAQ(x) {
+    x = String(x || "").trim();
+    if (!x || GSM_TIME.test(x)) return { t: "" };
+    var f = gsmTAFind(x),
+      c = x.indexOf(" ") > 0 ? (gsmTAFrag(x) ? 1 : gsmTACut(x, f)) : 0;
+    typeof c === "string" && ((x = x + " " + c), (c = gsmTAFrag(x) ? 1 : 0));
+    if (c && f) return { t: "\u201c" + Gt(gsmTASent(f).replace(/^\u201c|\u201d$/g, "")) + "\u201d", s: 1 };
+    return { t: "\u201c" + Gt(x) + "\u201d" };
+  }
+  /* the sentence in the answers or notes that holds the words; a sentence that starts with "They" or "It" brings the
+     one before it, so the title says who */
+  function gsmTAFind(p) {
+    var D = window.gsmData ? window.gsmData() : { a: [], m: [] },
+      T = (D.a || []).concat((D.m || []).map(function (r) { return r && r[3]; })).concat(((D.p && D.p.m) || []).map(function (r) { return r && r[3]; })),
+      re = new RegExp("\\b" + String(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+    for (var k = 0; k < T.length; k++) {
+      var ss = String(T[k] || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+/);
+      for (var j = 0; j < ss.length; j++)
+        if (re.test(ss[j])) return /^(they|it|this|that|these|those|he|she)\b/i.test(ss[j]) && j > 0 ? ss[j - 1] + " " + ss[j] : ss[j];
+    }
+    return "";
+  }
   /* the person's own first sentence, quoted: up to 14 words, cut at a word that can end it */
   function gsmTASent(t) {
     var x = String(t || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s/)[0].replace(/[.!?]+$/, "").replace(/^["\u201c]|["\u201d]$/g, ""),
@@ -1648,6 +1698,8 @@ window.gsmWhose = function (yours, project, person) {
       var gm = /^(\w+) among acceptance/.exec(t),
         ga = (c.getAttribute("data-gall") || "").split("|").filter(Boolean),
         ids = ga.length > 4 ? gsmMeanList(ga.slice(0, 3).concat([ga.length - 3 + " more"])) : ga.length > 1 ? gsmMeanList(ga) : tx(c.querySelector(".hd .gids"));
+      var idl = String(ids || "").match(/\bN\d+\b/g) || [];
+      idl.length > 4 && (ids = gsmMeanList(idl.slice(0, 3).concat([idl.length - 3 + " more notes"])));
       return gm ? "Keep the " + gm[1].toLowerCase() + (ids ? " in " + ids : "") + " from spreading into the acceptance around it" : null;
     }
     if (!t) return null;
@@ -1702,7 +1754,18 @@ window.gsmWhose = function (yours, project, person) {
         }
       }
     })();
-    if (gsmTAFrag(p0) && sent) p0 = gsmTASent(sent).replace(/^\u201c|\u201d$/g, "");
+    var src0 = sent && sent.toLowerCase().indexOf(p0.toLowerCase()) >= 0 ? sent : gsmTAFind(p0) || sent;
+    /* a "They ..." sentence from the card itself brings the sentence before it */
+    if (src0 && /^(they|it|this|that|these|those|he|she)\b/i.test(src0) && src0.split(/(?<=[.!?])\s+/).length === 1) {
+      var f0 = gsmTAFind(p0);
+      f0 && f0.length > src0.length && f0.indexOf(src0.replace(/[.!?]+$/, "")) >= 0 && (src0 = f0);
+    }
+    var cut = gsmTAFrag(p0) ? 1 : gsmTACut(p0, src0);
+    typeof cut === "string" && ((p0 = p0 + " " + cut), (cut = gsmTAFrag(p0) ? 1 : 0));
+    if (cut && src0)
+      p0 = (/^(they|it|this|that|these|those|he|she)\b/i.test(src0.split(/(?<=[.!?])\s+/).pop()) && src0.split(/(?<=[.!?])\s+/).length > 1 && src0.split(/\s+/).length <= 24
+        ? "\u201c" + src0.replace(/[.!?]+$/, "") + "\u201d"
+        : gsmTASent(src0)).replace(/^\u201c|\u201d$/g, "");
     var ph = q(p0) + (nid ? " (" + nid + ")" : ""),
       fm = (function () {
         var x = [].slice.call(c.querySelectorAll(".csec")).filter(function (e) {
@@ -10088,7 +10151,7 @@ window.gsmWhose = function (yours, project, person) {
                 ' says <span class="purq" title="' +
                 phAttr(d.c.sent) +
                 '">“' +
-                Gt(d.c.cl) +
+                Gt(gsmTAFrag(d.c.cl) || gsmTACut(d.c.cl, d.c.sent) ? gsmTASent(d.c.sent).replace(/^\u201c|\u201d$/g, "") : d.c.cl) +
                 "”</span> (" +
                 d.it.src +
                 ")."
@@ -17027,7 +17090,7 @@ window.gsmWhose = function (yours, project, person) {
                   if (!NR) return "";
                   var qs = NR.t
                     .filter(function (t) {
-                      return !t.ak && !t.lk && t.n <= 2;
+                      return !t.ak && !t.lk && t.n <= 2 && !/^(nobody|everyone|everybody|someone|somebody|anyone|anybody|anything|something|everything|nothing|people|person|thing|things|time|times|way|ways|lot)$/i.test(String(t.w));
                     })
                     .sort(function (a, b) {
                       return a.n - b.n;
@@ -17043,10 +17106,11 @@ window.gsmWhose = function (yours, project, person) {
                     '<div class="rule open"><div class="rl">DOES THIS ANSWER THE GOAL?</div>' +
                     qs
                       .map(function (t) {
-                        var fw = (new RegExp(
-                            "\\b" + String(t.w).replace(/[^a-z0-9]/gi, "") + "[a-z]*",
+                        var fw0 = new RegExp(
+                            "\\b" + String(t.w).split("-").map(function (z) { return z.replace(/[^a-z0-9]/gi, ""); }).join("[\\s-]+") + "[a-z]*",
                             "i",
-                          ).exec(t.tx) || [t.w])[0].toLowerCase(),
+                          ).exec(t.tx),
+                          fw = fw0 ? (/\s/.test(fw0[0]) ? fw0[0] : fw0[0].toLowerCase()) : String(t.w).replace(/-/g, " "),
                           qx = t.tx,
                           sn = (
                             String(NR.rs[t.by] || "")
@@ -23485,7 +23549,7 @@ window.gsmWhose = function (yours, project, person) {
   var CSS =
       ".gterr .sub{color:#777;font-size:14px;margin-bottom:12px}.gterr .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0 10px;font-size:13px}.gterr .laybar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.gterr .laybar:empty{display:none}.gterr .laybar .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;margin-right:4px}.gterr .laybar .lchip{font:13px Questrial,Helvetica,Arial,sans-serif;padding:6px 11px;border:1px solid #222;border-radius:16px;background:#fff;color:#222;cursor:pointer}.gterr .laybar .lchip.on{background:#3a1f0c;border-color:#3a1f0c;color:#fff}.gterr .laybar .lhelp{flex:1 1 100%;font-size:12px;color:#666;margin-top:2px}.gterr .phq{margin:6px 0 2px;font-size:13.5px;line-height:1.45}.gterr .phq div{padding-left:9px;border-left:2px solid #ddd;margin:0 0 4px}.gterr .bar label{display:flex;align-items:center;gap:6px}.gterr select,.gterr button,.gterr input[type=range]{font:inherit;font-size:13px}.gterr select,.gterr button{border:1px solid #bbb;background:#fff;color:#222;padding:5px 10px;border-radius:3px;cursor:pointer}.gterr button:hover,.gterr select:hover{border-color:#222}.gterr .stage{position:relative;border:1px solid #ddd;background:linear-gradient(#fff,#f6f4ef)}.gterr canvas{display:block;width:100%;touch-action:none;cursor:grab}.gterr canvas.drag{cursor:grabbing}.gterr .tip{position:absolute;pointer-events:none;max-width:280px;line-height:1.4;max-height:520px;overflow:hidden;background:#fff;border:1px solid #222;padding:6px 8px;font-size:12px;display:none;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.15)}.gterr .tip b{display:block;letter-spacing:.06em;font-size:11px;margin-bottom:2px}.gterr .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:12.5px}.gterr .legend span{display:inline-flex;align-items:center;gap:6px}.gterr .sw{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.2)}.gterr .terr{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:#444;margin:2px 0 10px}.gterr .note{font-size:12.5px;color:#777;margin:6px 0}.gterr .sec{font-size:11px;letter-spacing:.14em;margin:16px 0 6px;font-weight:700}.gterr .row{font-size:13.5px;margin:5px 0}.gterr .row b{letter-spacing:.05em}.gterr .small{font-size:12px;color:#777}.gterr .msg{color:#a33;font-size:13px;margin:6px 0}.gterr .legbtn{position:absolute;top:10px;right:10px;z-index:4;font-size:12px;padding:4px 10px;background:#fff}.gterr .legbox{position:absolute;top:42px;right:10px;z-index:4;width:225px;font-size:11.5px;background:rgba(255,255,255,.96);border:1px solid #222;padding:10px 12px;font-size:12px;line-height:1.35}.gterr .legbox h5{margin:0 0 6px;font-size:11px;letter-spacing:.12em}.gterr .legbox .lr{display:flex;align-items:center;gap:8px;margin:3px 0}.gterr .legbox .lg{flex:0 0 30px;height:14px;display:flex;align-items:center;justify-content:center}.gterr .legbox.hide{display:none}.gterr .cbtn{margin:3px 6px 3px 0;padding:4px 10px;font-size:12.5px}.gterr .cbtn.on{background:#111;color:#fff;border-color:#111}.gterr .gfold{margin:10px 0;border-top:1px solid #ddd;padding-top:6px}.gterr .gfold summary{cursor:pointer;list-style:none}.gterr .gfold summary::-webkit-details-marker{display:none}.gterr .gfold summary::before{content:\"+ \";font-weight:700}.gterr .gfold[open] summary::before{content:\"\u2212 \"}.gterr .gfold .sec{display:inline;margin:0}.gterr .grp{font-size:11px;letter-spacing:.12em;color:#777;margin:10px 0 2px}.gterr .more:not(details){color:#7a1d12;cursor:pointer;font-size:12.5px;margin-left:5px;text-decoration:underline}.gterr .fsx{display:none;position:absolute;top:10px;left:10px;z-index:5;font-size:12px;padding:4px 10px;background:#fff}.gterr .stage.full{position:fixed;inset:0;z-index:99999;border:0;background:linear-gradient(#fff,#f6f4ef)}.gterr .stage.full .fsx{display:block}.gterr .stage:fullscreen .fsx{display:block}.gterr .stage:fullscreen{background:linear-gradient(#fff,#f6f4ef)}.gterr .rd{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;margin:2px 0;border-left:3px solid transparent;cursor:default;font-size:13.5px}.gterr .rd.on{background:#f6efe9;border-left-color:#7a1d12}.gterr .rd b{display:block;margin-bottom:2px}.gterr .rn{flex:0 0 22px;height:22px;border-radius:11px;background:#111;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}.gterr .rd.on .rn{background:#7a1d12}.gterr .mn i{font-style:normal;font-weight:700;color:#7a1d12}.gterr .selbox{border:1px solid #222;padding:8px 10px;margin:8px 0;font-size:13.5px}.gterr .ask{font-size:13px;margin:4px 0 4px 14px;padding:6px 8px;background:#f6f1e6}.gterr .ask button{margin-left:6px;font-size:12px;padding:3px 8px}.gterr{color:#222;line-height:1.45;margin:6px 0 18px}.gterr *{box-sizing:border-box}.gtold{margin:10px 0 18px}#gsm .rd[data-way]{cursor:default;transition:background .15s}#gsm .rd.gtwon{background:#f1f0ea;box-shadow:inset 3px 0 0 #111}#gsm .gtfsb{float:right;background:#fff;color:#222;border:1px solid #222;font:11.5px 'Questrial',sans-serif;padding:3px 9px;cursor:pointer;margin:-3px 0 0 8px;letter-spacing:.03em}#gsm .coa.gtfs-on{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:#fff;overflow:auto;margin:0;border:0;padding:0 2vw 48px;-webkit-overflow-scrolling:touch}#gsm .coa.gtfs-on .selbox,#gsm .coa.gtfs-on .csn,#gsm .coa.gtfs-on .coacall,#gsm .coa.gtfs-on .cq{max-width:960px}.gtrb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;font:12px 'Questrial',sans-serif}.gtrb span{letter-spacing:.1em;color:#555;margin-right:2px}.gtrb button{background:#fff;color:#111;border:2px solid #111;border-radius:14px;padding:4px 11px;font:12.5px 'Questrial',sans-serif;cursor:pointer}.gtrb button.on{background:#111;color:#fff}.gtcl{margin:10px 0 22px;color:#111;font-size:13.5px;line-height:1.45}.gtcl .clh{font-size:11.5px;letter-spacing:.14em;font-weight:700;margin:14px 0 6px}.gtcl .clg{border:1.5px solid #111;padding:12px 14px}.gtcl .clg .gcbig{font-size:16px;font-weight:700;margin:2px 0 6px}.gtcl .cle{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px;margin-top:10px}.gtcl .cle b{display:flex;align-items:center;gap:6px;font-size:13px}.gtcl .gcdot{flex:none;width:11px;height:11px;border-radius:50%;display:inline-block}.gtcl .gcbar{display:block;height:8px;background:#eee;position:relative;margin:4px 0}.gtcl .gcbar i{position:absolute;left:0;top:0;bottom:0}.gtcl .gcsm{font-size:12px;color:#555}.gtcl .cli{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid #ccc;background:#fff;padding:10px 12px;margin:0 0 8px;font:inherit;color:#111;cursor:pointer}.gtcl .cli.on{border:2px solid #111}.gtcl .cli.dim{opacity:.45}.gtcl .clt2{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700}.gtcl .gcchip{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}.gtcl .gcrows{display:none;border-top:1px solid #e3e3e3;padding-top:7px;margin-top:3px}.gtcl .cli.on .gcrows,.gtcl .cli.open .gcrows{display:block}.gtcl .gcrows div{font-size:12.5px;margin:0 0 5px}.gtcl .gcrows span{color:#666}.gtcl details{border:1px solid #ccc;padding:9px 12px;margin:4px 0 8px}.gtcl summary{cursor:pointer;font-weight:700}.gtcl .thr{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin:6px 0}.gtcl .thr .gcdot{margin-top:4px}.gtcl .mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 16px}.gtcl .mt b{display:block;font-size:13px}.gtcl .gcsm{display:block}.gtcl .cle .gcsm,.gtcl .thr .gcsm{display:inline}#gsm .coa.gtfs-on .hd{padding-top:56px}#gsm .coa.gtfs-on .gtfsb{position:fixed;top:10px;right:12px;z-index:2147483001;background:#222;color:#fff;padding:9px 15px;font-size:14px;margin:0}",
     TPL =
-      '<div class="plab">THE LAY OF THE LAND</div><div class="sub">The ground your notes describe, read before Taking Action leads you across it. The numbered readings fold under the story; hover or tap a number on the map to read it there. Drag to turn the map; scroll or pinch to zoom.</div>\n  <div class="sec" data-gt="rdhead" style="margin-top:12px">WHAT THE GROUND SAYS</div>\n  <div data-gt="readings"></div>\n  <div class="bar">\n  </div>\n  <div class="bar">\n    <label>View <select data-gt="ver">\n      <option value="emo">Emotion ground</option>\n      <option value="down">Downhill to the goal</option>\n      <option value="ridge">Walls and channels</option>\n      <option value="grow">As the map was made</option>\n      <option value="above">From above</option>\n    </select></label>\n    <label data-gt="grw" style="display:none">Notes <input data-gt="gr" type="range" min="1" max="1" step="1" value="1"> <span data-gt="grv"></span></label>\n    <label>Ground <select data-gt="gm"><option value="color">Color</option><option value="clay">Clay</option></select></label>\n    <label>Height <input data-gt="exag" type="range" min="0.4" max="3.2" step="0.05" value="1.9"></label>\n    <label><input data-gt="pins" type="checkbox" checked> Notes</label>\n    <label><input data-gt="cz" type="checkbox" checked> Cause and effect</label>\n    <button data-gt="reset" type="button">Reset view</button>\n    <button data-gt="fs" type="button">Full screen</button>\n  </div>\n  <div class="laybar" data-gt="laybar"></div>\n  <div class="msg" data-gt="msg"></div>\n  <div class="stage" data-gt="stage">\n    <canvas data-gt="cv"></canvas>\n    <div class="tip" data-gt="tip"></div>\n    <button type="button" data-gt="legbtn" class="legbtn">Legend</button>\n    <button type="button" data-gt="fsx" class="fsx">Close full screen</button>\n    <div class="legbox" data-gt="legbox"></div>\n  </div>\n  <div data-gt="selnote" class="row"></div>\n  <details class="gfold" open><summary><span class="sec" data-gt="phhead">PATTERNS THAT RUN THROUGH IT</span></summary>\n  <div class="small" style="margin:4px 0">Two words used together in more than one note or answer, with what each means. Tick one here, or tap it in the row above the map, to draw it on the map.</div>\n  <div data-gt="threads"></div></details>\n  <div class="sec" data-gt="crshead" style="margin-top:12px">MODEL A COURSE OF ACTION</div>\n  <div data-gt="courses"></div>\n  <div data-gt="coursebox"></div>\n  <details class="gfold gthow"><summary><span class="sec">HOW THIS MAP IS MADE</span></summary>\n  <div class="note" data-gt="count"></div>\n  <div class="note">Each note with an emotion assigned to it shapes the ground around it. More notes accumulating in one place shape it to a greater extent.</div>\n  <div class="note">Where notes carry voices, each voice counts about evenly: a voice with few notes is weighted up and one with many is weighted down (between 0.6 and 1.8 times), so a small voice is not flattened by a large one.</div>\n  <div class="note">Acceptance is the highest ground. Distrust is low ground, aggression lower, and defiance the lowest: the deepest ground and the longest way back to acceptance. Indifference is a narrow ridge that climbs from the low ground up into acceptance: the way most moves between emotions go, and a place people can stay, precariously, with the ground falling away on both sides.</div>\n  <div class="note">Where high ground meets low ground directly, a big move in either direction takes energy. Colors soften toward each other where emotions meet. Where two distant emotions meet with no ridge of indifference between them, the ground breaks to a bare rock face: getting across is a climb, and most moves go through indifference instead. Plain grass, soil, or rock with no color means no notes nearby, so no information there. Heights are relative to your own map, not a standard measurement, as each map is unique.</div>\n  <div class="note">An emotion is not good or bad in itself. What matters is what it is attached to and the future it produces with the others: accepting the wrong thing, or distrusting someone who has earned your trust, can lead away from the goal.</div>\n  <div class="note">The mapping concept: Juarrero (2023) and Vigneaux (2026). Emotions are not good or bad in themselves: after Maturana and P\u00f6rksen (2011). Where it is easiest to get to: after Thompson (2007).</div>\n  </details>',
+      '<div class="plab">THE LAY OF THE LAND</div><div class="sub">The ground your notes describe, read before Taking Action leads you across it. The numbered readings fold under the story; hover or tap a number on the map to read it there. Drag to turn the map; scroll or pinch to zoom.</div>\n  <div class="sec" data-gt="rdhead" style="margin-top:12px">WHAT THE GROUND SAYS</div>\n  <div data-gt="readings"></div>\n  <div class="bar">\n  </div>\n  <div class="bar">\n    <label>View <select data-gt="ver">\n      <option value="emo">Emotion ground</option>\n      <option value="down">Downhill to the goal</option>\n      <option value="ridge">Walls and channels</option>\n      <option value="grow">As the map was made</option>\n      <option value="above">From above</option>\n    </select></label>\n    <label data-gt="grw" style="display:none">Notes <input data-gt="gr" type="range" min="1" max="1" step="1" value="1"> <span data-gt="grv"></span></label>\n    <label>Ground <select data-gt="gm"><option value="color">Color</option><option value="clay">Clay</option></select></label>\n    <label>Height <input data-gt="exag" type="range" min="0.4" max="3.2" step="0.05" value="1.9"></label>\n    <label><input data-gt="pins" type="checkbox" checked> Notes</label>\n    <label><input data-gt="cz" type="checkbox" checked> Cause and effect</label>\n    <button data-gt="reset" type="button">Reset view</button>\n    <button data-gt="fs" type="button">Full screen</button>\n  </div>\n  <div class="laybar" data-gt="laybar"></div>\n  <div class="msg" data-gt="msg"></div>\n  <div class="stage" data-gt="stage">\n    <canvas data-gt="cv"></canvas>\n    <div class="tip" data-gt="tip"></div>\n    <button type="button" data-gt="legbtn" class="legbtn">Legend</button>\n    <button type="button" data-gt="fsx" class="fsx">Close full screen</button>\n    <div class="legbox" data-gt="legbox"></div>\n  </div>\n  <div data-gt="selnote" class="row"></div>\n  <details class="gfold" open><summary><span class="sec" data-gt="phhead">PATTERNS THAT RUN THROUGH IT</span></summary>\n  <div class="small" style="margin:4px 0">Two words used together in more than one note or answer, with what each means. Tick one here, or tap it in the row above the map, to draw it on the map.</div>\n  <div data-gt="threads"></div></details>\n  <div class="sec" data-gt="crshead" style="margin-top:12px">MODEL A COURSE OF ACTION</div>\n  <div data-gt="courses"></div>\n  <div data-gt="coursebox"></div>\n  <details class="gfold gthow"><summary><span class="sec">HOW THIS MAP IS MADE</span></summary>\n  <div class="note" data-gt="count"></div>\n  <div class="note">Each note with an emotion assigned to it shapes the ground around it. More notes accumulating in one place shape it to a greater extent.</div>\n  <div class="note">Where notes carry voices, each voice counts about evenly: a voice with few notes is weighted up and one with many is weighted down (between 0.6 and 1.8 times), so a small voice is not flattened by a large one.</div>\n  <div class="note">Acceptance is the highest ground. Distrust is low ground, aggression lower, and defiance the lowest: the deepest ground and the longest way back to acceptance. Indifference is a narrow ridge that climbs from the low ground up into acceptance: the way most moves between emotions go, and a place people can stay, precariously, with the ground falling away on both sides.</div>\n  <div class="note">Where high ground meets low ground directly, a big move in either direction takes energy. Colors soften toward each other where emotions meet. Where two distant emotions meet with no ridge of indifference between them, the ground breaks to a bare rock face: getting across is a climb, and most moves go through indifference instead. The hinterlands, where trees and tall grass grow on plain ground with no color, have no notes near, so no information. Heights are relative to your own map, not a standard measurement, as each map is unique.</div>\n  <div class="note">An emotion is not good or bad in itself. What matters is what it is attached to and the future it produces with the others: accepting the wrong thing, or distrusting someone who has earned your trust, can lead away from the goal.</div>\n  <div class="note">The mapping concept: Juarrero (2023) and Vigneaux (2026). Emotions are not good or bad in themselves: after Maturana and P\u00f6rksen (2011). Where it is easiest to get to: after Thompson (2007).</div>\n  </details>',
     TC = {},
     QU = [],
     QB = 0;
@@ -27794,7 +27858,7 @@ window.gsmWhose = function (yours, project, person) {
         var hn = $("count").parentNode.querySelectorAll(".note");
         hn[1] && (hn[1].textContent = "Each note with an emotion colors the map around where you placed it. More notes in one place make the color stronger.");
         hn[3] && (hn[3].textContent = "The land is the real place: its hills, valleys, and rock are the terrain itself and say nothing about your notes. Heights are exaggerated so the slopes show; the legend gives how much.");
-        hn[4] && (hn[4].textContent = "Colors soften toward each other where emotions meet. Plain ground with no color means no notes nearby, so no information there.");
+        hn[4] && (hn[4].textContent = "Colors soften toward each other where emotions meet. The hinterlands, plain ground with no color, have no notes near, so no information.");
       }
     }
     function fillSel() {
@@ -28422,7 +28486,7 @@ window.gsmWhose = function (yours, project, person) {
 
       row(
         '<svg width="30" height="14"><rect x="1" y="2" width="28" height="10" rx="2" fill="rgb(116,122,74)" stroke="#bbb"/></svg>',
-        "Plain grass, soil, or rock, no color: no notes nearby, so no information here",
+        "The hinterlands: plain ground with no color. No notes are near, so there is no information here",
       );
       row(
         '<svg width="30" height="14"><text x="15" y="10" font-size="6.5" text-anchor="middle" font-family="sans-serif">PRESENT</text></svg>',
@@ -29790,8 +29854,8 @@ window.gsmWhose = function (yours, project, person) {
                 return a.d - b.d;
               });
           if (!near.length || near[0].d > 1.2 * sg) {
-            panel("NO NOTES NEARBY", [], ["Plain ground: nothing was written here, so the map has no information about it."]);
-            return { head: "No notes nearby", body: "Nothing was written here, so there is no information." };
+            panel("THE HINTERLANDS", [], ["No notes are near: nothing was written about this part of the landscape, so the map has no information about it."]);
+            return { head: "The hinterlands", body: "No notes are near, so there is no information here." };
           }
           var k = near[0].n.e,
             h = y < 118,
@@ -30935,11 +30999,11 @@ function gsmClusters(notes, goal, links, opt) {
    Delete this project removes the workbooks and invite first and the project record last: the rules check the lead
    by reading the project record, so nothing could be deleted once it was gone. */
 !(function () {
+  /* v343: Lead a project is open to everyone; only the sample project waits on ?f8test=1 */
   var test = false;
   try {
     test = /[?&#]f8test(=1)?\b/.test(location.search + location.hash);
   } catch (e) {}
-  if (!test) return;
   /* qrcode-generator 1.4.4, Copyright (c) 2009 Kazuhiko Arase, MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
 //---------------------------------------------------------------------
 //
@@ -33376,6 +33440,7 @@ var qrcode = function() {
     return window.__gsmSample;
   }
   function addSample() {
+    if (!test) return Promise.resolve();
     return sampleP().then(function (j) {
       if (!j || !j.project) return;
       st.list = st.list.filter(function (x) {
@@ -33473,7 +33538,7 @@ var qrcode = function() {
   }
   function refresh() {
     if (!isLead()) return go("signin");
-    sampleP();
+    test && sampleP();
     st.busy = true;
     draw();
     return window.gsmF8
@@ -34201,7 +34266,7 @@ var qrcode = function() {
     STOPW[w] = 1;
   });
   var QSIDE = { 1: "hinder", 2: "help" },
-    QWHAT = ["why the goal has not taken root", "the opposition", "the support", "Q.4", "Q.5", "Q.6", "Q.7"],
+    QWHAT = ["why the goal has not taken root", "the opposition", "the support", "the conditions to establish (Q.4)", "what needs to be designed (Q.5)", "what needs to be redesigned (Q.6)", "what needs to be reinforced (Q.7)"],
     SRCW = ["seen", "told", "documented", "assumed"];
   function stem(t) {
     var e = t;
@@ -34284,7 +34349,7 @@ var qrcode = function() {
         return b;
       })
       .filter(function (b) {
-        return b.n >= 2;
+        return b.n >= 2 && !TIMEP.test(b.w);
       });
     /* a longer phrase used by the same people stands for its parts */
     L = L.filter(function (b) {
@@ -34352,18 +34417,43 @@ var qrcode = function() {
     var rank = function (a, c) {
       return c.b.n - a.b.n || c.b.k.length - a.b.k.length;
     };
-    return { agree: agree.sort(rank), split: split.sort(rank) };
+    agree.sort(rank);
+    var seenT = {};
+    agree = agree.filter(function (a) {
+      var k = a.xs.map(function (x) { return x.r.uid + ":" + String(x.t).trim(); }).sort().join("|");
+      return !seenT[k] && (seenT[k] = 1);
+    });
+    return { agree: agree, split: split.sort(rank) };
   }
-  function said(x) {
-    return '<div class="rq"><b>' + esc(x.r.name) + "</b>" + (x.r.voice ? " · " + esc(x.r.voice) : "") + ": “" + esc(trim(x.t, 160)) + "” <i>(" + esc(whereOf(x)) + ")</i></div>";
+  /* v343: does a shared phrase read as a thing, or as a cut piece of a sentence? */
+  var FRZ = /^(up|down|here|there|in|out|on|off|of|to|for|with|at|by|from|near|like|before|after|about|into|over|under|than|as|already|too|again|now|anything|something|everything|nothing|is|are|was|were|be|been|has|have|had|does|do|did|gets|goes|runs|run|makes|takes|works|needs|feels|feel|looks|seems|expect|expects|think|thinks|know|knows|want|wants|say|says|said|told|asked|decide|decides|keep|keeps|might|could|would|should|will|can|must|so|that|which|who|where|when)$/i,
+    FRA = /^(already|still|just|also|not|never|always|so|too|even|only|glad|angry|furious|happy|sad|afraid|worried|elsewhere|very|really|nobody|everyone|someone)$/i,
+    FRM = /^(might|could|would|will|can|should|must|is|are|was|were|keeps|has|have|had|does|did|feels|seems|expect|expects|think|thinks)$/i,
+    TIMEP = /^(last|next|this|every|past|few|each|first|second)\s(year|years|month|months|week|weeks|summer|summers|winter|winters|spring|fall|time|times|day|days|night|season|decade)$/i;
+  function thing(p) {
+    var w = String(p || "").trim().split(/\s+/);
+    return w.length >= 2 && !FRA.test(w[0]) && !FRZ.test(w[w.length - 1]) && !w.slice(1, -1).some(function (x) { return FRM.test(x); }) && !TIMEP.test(w.join(" "));
+  }
+  /* the shared words in bold inside a person's own sentence */
+  function hl(t, b) {
+    var h = esc(t);
+    if (!b) return h;
+    String(b.w || "").split(/\s+/).forEach(function (w) {
+      w.length > 2 && (h = h.replace(new RegExp("\\b(" + w.replace(/[^a-z-]/gi, "") + "[a-z]*)\\b", "gi"), "<b>$1</b>"));
+    });
+    return h;
+  }
+  /* a short label for the bar: the thing itself, or the start of the shortest sentence */
+  function label(b, xs) {
+    if (thing(b.w)) return "\u201c" + trim(b.w, 40) + "\u201d";
+    var L = (xs && xs.length ? xs : b.xs).map(function (x) { return String(x.t).replace(/\s+/g, " ").trim(); }).sort(function (p, q) { return p.length - q.length; }),
+      t = L[0] || b.w;
+    return "\u201c" + trim(t, 46) + "\u201d";
+  }
+  function said(x, b) {
+    return '<div class="rq"><b>' + esc(x.r.name) + "</b>" + (x.r.voice ? " · " + esc(x.r.voice) : "") + ": “" + (b ? hl(trim(x.t, 160), b) : esc(trim(x.t, 160))) + "” <i>(" + esc(whereOf(x)) + ")</i></div>";
   }
   function agreeItem(a, both) {
-    var who = typeof both === "string" ? both : a.xs.length + " respondents",
-      m = a.side
-        ? who + " put “" + a.b.w + "” on the " + a.side + " side" + (a.e != null ? ", with " + EMOS[a.e][0].toLowerCase() : "") + ". On this, the project already stands on common ground."
-        : a.q >= 0
-          ? who + " name “" + a.b.w + "” when they write about " + QWHAT[a.q] + ". It is part of the situation as more than one respondent sees it."
-          : who + " tie “" + a.b.w + "” to " + EMOS[a.e][0].toLowerCase() + ". The same emotion attached to the same thing tends to hold steady.";
     /* v337: people who wrote the very same words are shown once, with every name, so the same sentence isn't read
        four times */
     var G = [],
@@ -34372,21 +34462,37 @@ var qrcode = function() {
       var k = trim(x.t, 160) + "|" + whereOf(x);
       at[k] == null ? ((at[k] = G.length), G.push([x])) : G[at[k]].push(x);
     });
+    var who = typeof both === "string" ? both : a.xs.length + " respondents",
+      th = thing(a.b.w),
+      one = G.length === 1,
+      m = a.side
+        ? th
+          ? who + " put “" + a.b.w + "” on the " + a.side + " side" + (a.e != null ? ", with " + EMOS[a.e][0].toLowerCase() : "") + ". On this, the project already stands on common ground."
+          : who + (one ? " wrote the same note, word for word, on the " + a.side + " side" : " put the same thing on the " + a.side + " side, in the same words (in bold below)") + (a.e != null ? ", with " + EMOS[a.e][0].toLowerCase() : "") + ". On this, the project already stands on common ground."
+        : a.q >= 0
+          ? one
+            ? who + " gave the same answer, word for word, about " + QWHAT[a.q] + ". It is part of the situation as more than one respondent sees it."
+            : th
+              ? who + " name “" + a.b.w + "” when they write about " + QWHAT[a.q] + ". It is part of the situation as more than one respondent sees it."
+              : who + " use the same words (in bold below) when they write about " + QWHAT[a.q] + ". It is part of the situation as more than one respondent sees it."
+          : th
+            ? who + " tie “" + a.b.w + "” to " + EMOS[a.e][0].toLowerCase() + ". The same emotion attached to the same thing tends to hold steady."
+            : who + " tie the same thing, in the same words (in bold below), to " + EMOS[a.e][0].toLowerCase() + ". The same emotion attached to the same thing tends to hold steady.";
     var shown = G.slice(0, 4),
       left = G.slice(4).reduce(function (n, g) { return n + g.length; }, 0);
     return (
       '<div class="rit"><div class="rm">' + esc(m) + "</div>" +
-      shown.map(function (g) { return g.length === 1 ? said(g[0]) : saidMany(g); }).join("") +
+      shown.map(function (g) { return g.length === 1 ? said(g[0], th || one ? null : a.b) : saidMany(g, th || one ? null : a.b); }).join("") +
       (left ? '<div class="rq"><i>…and ' + left + (left === 1 ? " more respondent" : " more respondents") + "</i></div>" : "") +
       "</div>"
     );
   }
-  function saidMany(g) {
+  function saidMany(g, b) {
     var v = g[0].r.voice || "",
       one = g.every(function (x) { return (x.r.voice || "") === v; }),
       names = g.map(function (x) { return "<b>" + esc(x.r.name) + "</b>" + (!one && x.r.voice ? " (" + esc(x.r.voice) + ")" : ""); });
     names = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
-    return '<div class="rq">' + names + (one && v ? " · " + esc(v) : "") + ", in the same words: “" + esc(trim(g[0].t, 160)) + "” <i>(" + esc(whereOf(g[0])) + ")</i></div>";
+    return '<div class="rq">' + names + (one && v ? " · " + esc(v) : "") + ", in the same words: “" + (b ? hl(trim(g[0].t, 160), b) : esc(trim(g[0].t, 160))) + "” <i>(" + esc(whereOf(g[0])) + ")</i></div>";
   }
   /* v330: WHERE THEY AGREE AND SPLIT as one bar chart (Gregory, 27 Nov: "this should be a graphic"; "a conventional pie
      chart or bar graph is fine"). One bar per thing two or more people name; length = people, colours = the side of the
@@ -34397,11 +34503,11 @@ var qrcode = function() {
       ag = S.agree.slice(0, 6),
       items = sp
         .map(function (x) {
-          return { b: x.b, k: "split", how: x.how, body: splitItem(x), where: x.how === "emo" ? "two far-apart emotions" : "read as helping and as hindering" };
+          return { b: x.b, k: "split", how: x.how, body: splitItem(x), lab: label(x.b, x.pair), where: x.how === "emo" ? "two far-apart emotions" : "read as helping and as hindering" };
         })
         .concat(
           ag.map(function (a) {
-            return { b: a.b, k: "agree", body: agreeItem(a), where: a.side ? "all on the " + a.side + " side" : a.q >= 0 ? "about Q." + (a.q + 1) : a.e != null ? "with " + EMOS[a.e][0].toLowerCase() : "" };
+            return { b: a.b, k: "agree", body: agreeItem(a), lab: label(a.b, a.xs), where: a.side ? "all on the " + a.side + " side" : a.q >= 0 ? "about Q." + (a.q + 1) : a.e != null ? "with " + EMOS[a.e][0].toLowerCase() : "" };
           }),
         );
     if (!items.length) return '<div class="lh">No two respondents name the same thing in the same way yet.</div>';
@@ -34430,7 +34536,7 @@ var qrcode = function() {
         '</div><div class="rbch">';
     items.forEach(function (it) {
       h +=
-        '<a class="rbr ' + it.k + '" data-l="rbr" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>\u201c' + esc(trim(it.b.w, 40)) + '\u201d</b><small>' + esc(it.where) + '</small></span><span class="rbt" role="img" aria-label="' +
+        '<a class="rbr ' + it.k + '" data-l="rbr" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>' + esc(it.lab) + '</b><small>' + esc(it.where) + '</small></span><span class="rbt" role="img" aria-label="' +
         esc(it.n + " respondents: " + it.c.help + " helps, " + it.c.hinder + " hinders, " + it.c.none + " not placed") + '"><span class="rbf" style="width:' + ((100 * it.n) / max).toFixed(1) + '%">' +
         ["help", "hinder", "none"]
           .map(function (k) {
@@ -34456,11 +34562,16 @@ var qrcode = function() {
   function splitItem(x) {
     var A = x.pair[0],
       B = x.pair[1],
+      th = thing(x.b.w),
       m =
         x.how === "side"
-          ? A.r.name + " reads “" + x.b.w + "” as helping the goal; " + B.r.name + " reads it as hindering it. The same thing read two ways is where the project’s reading splits, and where a conversation would move it most."
-          : A.r.name + " ties “" + x.b.w + "” to " + EMOS[A.e][0].toLowerCase() + "; " + B.r.name + " ties it to " + EMOS[B.e][0].toLowerCase() + ". Between them there is no ridge of indifference, so moving one toward the other takes real effort.";
-    return '<div class="rit rsp"><div class="rm">' + esc(m) + "</div>" + said(A) + said(B) + (x.b.n > 2 ? '<div class="rq"><i>' + (x.b.n - 2) + " more " + (x.b.n === 3 ? "respondent uses" : "respondents use") + " it too.</i></div>" : "") + "</div>";
+          ? th
+            ? A.r.name + " reads “" + x.b.w + "” as helping the goal; " + B.r.name + " reads it as hindering it. The same thing read two ways is where the project’s reading splits, and where a conversation would move it most."
+            : A.r.name + " and " + B.r.name + " write about the same thing in the same words (in bold below) and read it opposite ways: " + A.r.name + " as helping the goal, " + B.r.name + " as hindering it. The same thing read two ways is where the project’s reading splits, and where a conversation would move it most."
+          : th
+            ? A.r.name + " ties “" + x.b.w + "” to " + EMOS[A.e][0].toLowerCase() + "; " + B.r.name + " ties it to " + EMOS[B.e][0].toLowerCase() + ". Between them there is no ridge of indifference, so moving one toward the other takes real effort."
+            : A.r.name + " and " + B.r.name + " write about the same thing in the same words (in bold below), " + A.r.name + " with " + EMOS[A.e][0].toLowerCase() + " and " + B.r.name + " with " + EMOS[B.e][0].toLowerCase() + ". Between them there is no ridge of indifference, so moving one toward the other takes real effort.";
+    return '<div class="rit rsp"><div class="rm">' + esc(m) + "</div>" + said(A, th ? null : x.b) + said(B, th ? null : x.b) + (x.b.n > 2 ? '<div class="rq"><i>' + (x.b.n - 2) + " more " + (x.b.n === 3 ? "respondent uses" : "respondents use") + (th ? " it too." : " the same words too.") + "</i></div>" : "") + "</div>";
   }
   function byVoice(rows) {
     var V = {};
@@ -34646,8 +34757,8 @@ var qrcode = function() {
       B = cmpSide(b),
       S = shared(A.concat(B)),
       both = a.voice && b.voice ? "Both voices" : "Both",
-      oa = only(A, B),
-      ob = only(B, A),
+      oa = only(A, B).filter(function (x) { return thing(x.w); }),
+      ob = only(B, A).filter(function (x) { return thing(x.w); }),
       la = leanOf(a),
       lb = leanOf(b),
       cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); },
@@ -34669,7 +34780,7 @@ var qrcode = function() {
     S.split.length && (h += '<div class="rsh">WHERE THE TWO SPLIT</div>' + S.split.slice(0, 3).map(splitItem).join("") + (S.split.length > 3 ? '<div class="lh">…and ' + (S.split.length - 3) + " more.</div>" : ""));
     S.agree.length && (h += '<div class="rsh">WHERE THE TWO AGREE</div>' + S.agree.slice(0, 3).map(function (x) { return agreeItem(x, both); }).join("") + (S.agree.length > 3 ? '<div class="lh">…and ' + (S.agree.length - 3) + " more.</div>" : ""));
     var onlyItem = function (x, me, other) {
-      return '<div class="rit"><div class="rm">' + esc("Only " + me + " names “" + x.w + "”, in " + x.xs.length + " places. " + cap(other) + " never does.") + "</div>" + x.xs.slice(0, 2).map(said).join("") + "</div>";
+      return '<div class="rit"><div class="rm">' + esc("Only " + me + " names “" + x.w + "”, in " + x.xs.length + " places. " + cap(other) + " never does.") + "</div>" + x.xs.slice(0, 2).map(function (y) { return said(y); }).join("") + "</div>";
     };
     (oa.length || ob.length) &&
       (h += '<div class="rsh">WHAT ONLY ONE OF THEM NAMES</div><div class="lh">Each sees part of the situation the other has not put into words. Here each could fill in the other’s picture.</div>' +
@@ -35449,7 +35560,7 @@ var qrcode = function() {
         tab("people", "Respondents" + (ppl.length ? " (" + ppl.length + ")" : ""));
     ppl.length &&
       (h +=
-        '<select data-n="person" aria-label="One respondent"' + (cur === "person" ? ' class="on"' : "") + '><option value="">One respondent</option>' +
+        '<select data-n="person" aria-label="Select Respondent"' + (cur === "person" ? ' class="on"' : "") + '><option value="">Select Respondent</option>' +
         ppl
           .map(function (x) {
             return '<option value="' + esc(x.u) + '"' + (cfg.who === x.u ? " selected" : "") + ">" + esc(x.name) + (x.voice ? " · " + esc(x.voice) : "") + "</option>";
@@ -35997,8 +36108,8 @@ var qrcode = function() {
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-11-26.2",
-    DATE = "2026-11-26",
+  var V = "2026-11-29.1",
+    DATE = "2026-11-29",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
     gate = null,
@@ -36010,9 +36121,11 @@ var qrcode = function() {
       return {};
     }
   }
+  /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
+  var VK = { solo: "2026-11-26.2" };
   function need(kind) {
     var r = get()[kind];
-    return !(r && String(r.v) >= V);
+    return !(r && String(r.v) >= (VK[kind] || V));
   }
   function rec(kind) {
     var r = get()[kind];
@@ -36030,6 +36143,12 @@ var qrcode = function() {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* v343: the AI disclosure (Gregory, 29 Nov 2026). True of the code as it stands: no AI model, chatbot, or AI service
+     is called anywhere; every reading is made by fixed rules in this script, in the browser. */
+  var AI = [
+    "No AI reads what anyone writes.",
+    "BCM’s readings, stories, landscapes, and suggested courses of action are made by fixed rules written into the workbook, running in your browser. No artificial intelligence (AI) model or chatbot reads the goal, answers, or notes, and nothing written here is sent to an AI service or used to train one. Because rules, not understanding, make the readings, they can miss or misread what was meant: weigh them against what you know. BCM itself was designed and built with the help of an AI assistant (Claude, made by Anthropic)."
+  ];
   var SERVICES =
     "Place search, maps, terrain, fonts, and code come from outside services: Esri, OpenStreetMap, Photon, Amazon Web Services, Google Fonts, cdnjs, and jsDelivr. They see your device’s internet address, as any website does, and a place search sends the words you type. None of them receive your goal, answers, or notes.";
   function solo() {
@@ -36056,7 +36175,8 @@ var qrcode = function() {
         ["It is saved online.", "In Google Firebase, a database service, in the United States. It stays there until " + ld + " deletes " + P + ", or you delete it yourself."],
         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read it to look after the service. The other people invited to " + P + " cannot see your workbook."],
         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Delete my workbook removes it from " + P + " and from this device, for good. A copy " + ld + " has already saved as a file is theirs, and BCM can’t delete it."],
-        ["Your own workbook stays apart.", "If you have a workbook of your own on this device, it is never sent. It comes back when you open the page without the invite link."]
+        ["Your own workbook stays apart.", "If you have a workbook of your own on this device, it is never sent. It comes back when you open the page without the invite link."],
+        AI
       ],
       x: "Don’t write anything you wouldn’t want " + ld + " to read."
     };
@@ -36071,7 +36191,8 @@ var qrcode = function() {
         ["It is saved online until you delete the project.", "In Google Firebase, in the United States. Deleting the project deletes every workbook in it, for good. You can also delete any one workbook."],
         ["Copies you make are yours to look after.", "Save as a file puts a respondent’s workbook on your device. BCM can’t delete those copies; you are responsible for them."],
         ["Your invite link lets respondents in.", "Anyone holding it can answer. Share it only with the respondents you mean to ask. Stop taking answers closes it."],
-        ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read projects and workbooks to look after the service. The respondents you invite can’t see each other’s workbooks, and each of them can pause or delete their own at any time."]
+        ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read projects and workbooks to look after the service. The respondents you invite can’t see each other’s workbooks, and each of them can pause or delete their own at any time."],
+        AI
       ]
     };
   }
@@ -36087,8 +36208,9 @@ var qrcode = function() {
     return (
       '<div class="pvh" id="gsm-privh">THE BEAR CANYON METHOD · PRIVACY</div><div class="pvd">Last changed ' + esc(new Date(DATE + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + ".</div>" +
       '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, 3)) +
-      '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L) + "<p>" + esc(j.x) + "</p>" +
-      '<div class="pvs">LEADING A PROJECT</div>' + list(l.L) +
+      '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -1)) + "<p>" + esc(j.x) + "</p>" +
+      '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
+      '<div class="pvs">AI</div>' + list([AI]) +
       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
       '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM.</p>' +
       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +

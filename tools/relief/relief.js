@@ -302,22 +302,24 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       .replace('uniform sampler2D rockMask;', 'uniform sampler2D rockMask; uniform float hazeN; uniform float hazeF;');
     sh.uniforms.hazeN = HAZE.n; sh.uniforms.hazeF = HAZE.f; }; }
   const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
-  /* v340 (Gregory, 29 Nov 2026: "actual trees, grass, brush, and dirt; trees and brush with vertical dimensions"): on
+  /* v343: the hinterlands (no notes near, so no information) are wooded and grassy, about twice as dense, and growth
+     reaches land with only a faint trace of emotion color, thinning as the color strengthens (Gregory, 29 Nov 2026).
+     v340 (Gregory, 29 Nov 2026: "actual trees, grass, brush, and dirt; trees and brush with vertical dimensions"): on
      plain ground only (no notes near, no rock face, not steep), ponderosa pines in loose groves, young pines, and tall grass, as on the
      slopes below Bear Peak. Nothing grows where the notes give the landscape its color, so no meaning is covered. */
   if (!PL) {
-    const trees = [], grass = [], STEP = 2.6, KEEP = [];
+    const trees = [], grass = [], STEP = 2.0, KEEP = [];
     /* the ways keep a clear line */
     (D.routes || []).forEach(R => R.pts.forEach((p, i) => { if (i % 3 === 0) KEEP.push(p); }));
     for (let y = 3; y < H - 3; y += STEP) for (let x = 3; x < W - 3; x += STEP) {
       const jx = x + (hash(x * 7 | 0, y * 13 | 0) - 0.5) * STEP, jy = y + (hash(y * 11 | 0, x * 5 | 0) - 0.5) * STEP;
-      const [, st, gap, rb] = emoMix(jx, jy); if (st > 0.05 || gap > 0.03 || rb > 0.03) continue;
-      if (Math.hypot(jx - D.GOAL.x, jy - D.GOAL.y) < 30 || Math.hypot(jx - D.START.x, jy - D.START.y) < 16 || KEEP.some(p => Math.hypot(p[0] - jx, p[1] - jy) < 7)) continue;
+      const [, st, gap, rb] = emoMix(jx, jy); if (st > 0.14 || gap > 0.03 || rb > 0.03) continue;
+      if (Math.hypot(jx - D.GOAL.x, jy - D.GOAL.y) < 24 || Math.hypot(jx - D.START.x, jy - D.START.y) < 12 || KEEP.some(p => Math.hypot(p[0] - jx, p[1] - jy) < 7)) continue;
       const e = 0.8, sl = Math.hypot(gH(jx + e, jy) - gH(jx - e, jy), gH(jx, jy + e) - gH(jx, jy - e)) / (2 * e); if (sl > 0.55) continue;
-      const grove = fbm(jx * 0.035 + 21, jy * 0.035 - 4, 3), r = hash(jx * 31 | 0, jy * 17 | 0), clear = 1 - sstep(0.02, 0.05, st);
-      if (r < sstep(0.5, 0.72, grove) * 0.55 * clear) trees.push([jx, jy, 0.75 + 0.5 * hash(jy * 3 | 0, jx * 9 | 0), hash(jx | 0, jy * 29 | 0)]);
-      else if (r > 1 - (0.06 + sstep(0.35, 0.6, grove) * 0.12) * clear) trees.push([jx, jy, 0.4 + 0.25 * hash(jx * 5 | 0, jy * 3 | 0), hash(jy * 7 | 0, jx | 0)]);
-      else if (r > 1 - 0.42 * clear * (1 - sstep(0.55, 0.75, grove))) grass.push([jx, jy, 1.5 + 0.9 * hash(jx * 3 | 0, jy * 19 | 0), hash(jy * 23 | 0, jx * 3 | 0)]); }
+      const grove = fbm(jx * 0.035 + 21, jy * 0.035 - 4, 3), r = hash(jx * 31 | 0, jy * 17 | 0), clear = 1 - sstep(0.03, 0.14, st);
+      if (r < sstep(0.4, 0.65, grove) * 0.8 * clear) trees.push([jx, jy, 0.75 + 0.5 * hash(jy * 3 | 0, jx * 9 | 0), hash(jx | 0, jy * 29 | 0)]);
+      else if (r > 1 - (0.08 + sstep(0.3, 0.6, grove) * 0.16) * clear) trees.push([jx, jy, 0.4 + 0.25 * hash(jx * 5 | 0, jy * 3 | 0), hash(jy * 7 | 0, jx | 0)]);
+      else if (r > 1 - 0.85 * clear * (1 - 0.6 * sstep(0.55, 0.75, grove))) grass.push([jx, jy, 1.5 + 0.9 * hash(jx * 3 | 0, jy * 19 | 0), hash(jy * 23 | 0, jx * 3 | 0)]); }
     const dm = new THREE.Object3D(), put = (mesh, list, f) => { list.forEach((t, i) => { f(t); dm.updateMatrix(); mesh.setMatrixAt(i, dm.matrix); }); mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); };
     if (trees.length) {
       /* a pine: a narrow crown in two tiers on a short trunk; colors vary a little tree to tree */
@@ -536,8 +538,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   /* ---------- legend ---------- */
   const sw = c => `rgb(${c.map(v => v | 0).join(',')})`, order = [[0, 'the highest ground'], [1, 'a ridge'], [2, 'low ground'], [3, 'lower ground'], [4, 'the lowest ground']];
   leg.innerHTML = '<b>LEGEND</b>' + order.map(([rk, t]) => { const k = RANK.indexOf(rk); return k < 0 ? '' : `<div class="r"><i style="background:${sw(EMOC[k])}"></i><span>${D.emo[k][0]}${PL ? '' : ': ' + t}</span></div>`; }).join('') + (PL ? '<div class="r"><i style="background:linear-gradient(#cfc8b8,#7d7566)"></i><span>The ground is the real terrain, ' + VXT + '. Emotion shows only as color.</span></div>' : '') +
-    (PL ? '<div class="r"><i style="background:rgba(120,160,120,.45);border:2px solid #2a9d8f"></i><span>Shaded patches: areas you drew on the place map, in their emotion’s color.</span></div><div class="r"><i style="background:#8a8577"></i><span>Satellite image without color: no notes nearby, so no information here.</span></div>' : '<div class="r"><i style="background:rgb(140,135,127)"></i><span>Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.</span></div><div class="r"><i style="background:linear-gradient(90deg,rgb(42,157,143),rgb(27,42,143))"></i><span>How high or deep a note’s ground goes follows its own words: strong ones (“never”, “furious”, “everyone”) go further, soft ones (“a little”, “some”, “for now”) less. Each emotion keeps its place in the order above.</span></div>' +
-    '<div class="r"><i style="background:rgb(116,122,74)"></i><span>Plain grass, soil or rock, no color: no notes nearby, so no information here.</span></div>') +
+    (PL ? '<div class="r"><i style="background:rgba(120,160,120,.45);border:2px solid #2a9d8f"></i><span>Shaded patches: areas you drew on the place map, in their emotion’s color.</span></div><div class="r"><i style="background:#8a8577"></i><span>The hinterlands: satellite image without color. No notes are near, so there is no information here.</span></div>' : '<div class="r"><i style="background:rgb(140,135,127)"></i><span>Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.</span></div><div class="r"><i style="background:linear-gradient(90deg,rgb(42,157,143),rgb(27,42,143))"></i><span>How high or deep a note’s ground goes follows its own words: strong ones (“never”, “furious”, “everyone”) go further, soft ones (“a little”, “some”, “for now”) less. Each emotion keeps its place in the order above.</span></div>' +
+    '<div class="r"><i style="background:rgb(116,122,74)"></i><span>The hinterlands: trees, tall grass, and plain ground with no color. No notes are near, so there is no information here.</span></div>') +
     (D.routes && D.routes.length ? D.routes.map(R => `<div class="r"><i style="background:${RC[R.key]};border-color:#111;height:6px;margin-top:5px"></i><span><b style="display:inline;letter-spacing:0;font-size:12.5px">${R.key}</b> · ${R.name.replace(/[<>&]/g, '')}</span></div>`).join('') : '') +
     (D.spokes ? '<div class="r"><i style="background:#222;height:2px;margin-top:7px"></i><span>Thin lines: from each question’s flag to its notes.</span></div>' : '') + ((D.read || []).length ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Numbered: what the landscape says' + (D.spokes ? ' (from Pattern Synthesis). Hover or tap a number to read it.' : ', read above the map.') + '</span></div><div class="r"><i style="background:#3a1f0c;height:6px;margin-top:5px;border:1px solid #fff;box-shadow:0 0 0 1px #bbb"></i><span>A brown line: a pattern you ticked under PATTERNS THAT RUN THROUGH IT.</span></div>' : '') +
     (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PL ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a way step by step to read the notes it passes.</span></div>' : PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +

@@ -78,10 +78,10 @@ with sync_playwright() as p:
     pg.fill('#gsm-lpn', 'Privacy test'); pg.fill('#gsm-lpg', 'A goal.')
     pg.click('[data-l=save]'); pg.wait_for_timeout(700)
     db = pg.evaluate('()=>__fsdb'); pk = [k for k in db if k.count('/') == 1][0]; kk = [k for k in db if '/keys/' in k][0]
-    ok('project record carries the acknowledgement', (db[pk].get('privacy') or {}).get('v') == '2026-11-26.2')
+    ok('project record carries the acknowledgement', (db[pk].get('privacy') or {}).get('v') == '2026-11-29.1')
     ok('invite key does not', 'privacy' not in db[kk])
     pg.fill('#gsm-lpg', 'An edited goal.'); pg.click('[data-l=save]'); pg.wait_for_timeout(500)
-    ok('kept after an edit', (pg.evaluate('()=>__fsdb')[pk].get('privacy') or {}).get('v') == '2026-11-26.2')
+    ok('kept after an edit', (pg.evaluate('()=>__fsdb')[pk].get('privacy') or {}).get('v') == '2026-11-29.1')
     pg.click('#gsm-lnav [data-n=close]'); pg.wait_for_timeout(300)  # v337: a project open hides the three ways; close it first
     pg.click('#gsm-wlead'); pg.wait_for_timeout(300)
     ok('not asked again', not pg.is_visible('#gsm-priv'))

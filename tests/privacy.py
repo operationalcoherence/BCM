@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT + '_full.png')
     pg.click('[data-pv=ok]'); pg.wait_for_timeout(200)
     r = json.loads(LS('groundsmith-web-privacy') or '{}')
-    ok('I understand closes it and records solo', not G() and r.get('solo', {}).get('v') == '2026-11-26.2' and 'join' not in r and 'lead' not in r)
+    ok('I understand closes it and records solo', not G() and r.get('solo', {}).get('v') == '2026-11-29.1' and 'join' not in r and 'lead' not in r)
     ok('workbook usable after', pg.evaluate("()=>document.getElementById('gsm').inert===false"))
     pg.fill('#gsm-nb', 'Pat'); ok('can type after', pg.input_value('#gsm-nb') == 'Pat')
     pg.reload(); pg.wait_for_selector('#gsm-ways', state='attached', timeout=25000); pg.wait_for_timeout(1200)
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     ok('no screen after reload', not G())
     rec = DB().get('projects/PID1/workbooks/anon1') or {}
     pv = (rec.get('data') or {}).get('privacy') or {}
-    ok('workbook record carries the acknowledgement', pv.get('v') == '2026-11-26.2' and bool(pv.get('at')))
+    ok('workbook record carries the acknowledgement', pv.get('v') == '2026-11-29.1' and bool(pv.get('at')))
     pg.evaluate("()=>{const r=JSON.parse(localStorage.getItem('groundsmith-web-privacy'));delete r.join;localStorage.setItem('groundsmith-web-privacy',JSON.stringify(r))}")
     pg.goto('http://t.local/#bcmjoin=PID9.' + KEY); pg.wait_for_timeout(3000)
     ok('a bad link leaves no screen', not G() and 'doesn' in pg.inner_text('#gsm-join'))
