@@ -85,7 +85,7 @@ with sync_playwright() as p:
     print('--- reading, Residents\n' + pg.inner_text('#gsm-ldash .rdg2')[:900])
     pg.click('[data-l=rvoice][data-v=""]'); pg.wait_for_timeout(200)
     own = pg.evaluate("localStorage.getItem('groundsmith-web-v1')")
-    pg.click('[data-l=rtog]'); pg.wait_for_selector('#gsm-rbar', timeout=25000); pg.wait_for_timeout(3500)
+    pg.click('#gsm-lnav [data-n=t2]'); pg.wait_for_selector('#gsm-rbar', timeout=25000); pg.wait_for_timeout(3500)
     print('--- read mode url', pg.url)
     print(pg.inner_text('#gsm-rbar'))
     w = json.loads(pg.evaluate("localStorage.getItem('groundsmith-web-v1')"))

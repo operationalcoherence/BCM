@@ -343,7 +343,10 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const CLREF = {}, CLLAB = []; if (CL) (D.read || []).forEach((r, ri) => String((r.text || '') + ' ' + (r.title || '') + ' ' + (r.cap || '')).replace(new RegExp('\\b' + (D.np || 'N') + '(\\d+)\\b', 'g'), (m, k) => { (CLREF[+k] = CLREF[+k] || {})[ri] = 1; return m; }));
   /* shown only while the numbered reading that names them is hovered or tapped */
   function refShow(ri) { CLLAB.forEach(o => { o.hid = !(ri != null && o.rds[ri]); if (o.hid) o.el.style.display = 'none'; }); dirty = true; }
-  D.notes.forEach(n => { const h = gH(n.x, n.y);
+  /* v339: a Taking Action card's map is the bare landscape and the ways (Gregory, 29 Nov 2026: "use a bare map and
+     strategies and programs that follow the contours of the landscape"); the notes stay as data for the walk */
+  const BARE = !!D.card;
+  D.notes.forEach(n => { if (BARE) return; const h = gH(n.x, n.y);
     if (CL) { const ci = CLOF[n.k], inC = ci != null, col = n.e == null ? 0xffffff : new THREE.Color(`rgb(${D.emo[n.e][1].join(',')})`);
       const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5, transparent: true, opacity: inC ? 1 : 0.5 });
       const hd = new THREE.Mesh(new THREE.SphereGeometry(inC ? 2.4 : 1.5, 14, 10), m); hd.position.set(X(n.x), h + (inC ? 7 : 4.5), Z(n.y)); if (inC) hd.castShadow = true; scene.add(hd);
@@ -359,7 +362,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     hd.position.set(X(n.x), h + 11, Z(n.y)); hd.castShadow = true; scene.add(hd);
     const lo = lab((D.np || 'N') + n.k, 'nl', n.x, n.y, 11, 1, 6, -8, { head: (D.np || 'N') + n.k + ' · ' + (n.e == null ? 'no emotion marked' : D.emo[n.e][0].toUpperCase()) + (n.q ? ' · Q.' + n.q : ''), body: n.t || '' }); let sp = null; if (D.spokes && n.q) { const Q = QP.find(z => z && z.q === n.q); if (Q) { const P = []; for (let k = 0; k <= 24; k++) { const t = k / 24, x = Q.x + (n.x - Q.x) * t, y = Q.y + (n.y - Q.y) * t; P.push(new THREE.Vector3(X(x), gH(x, y) + 1.4, Z(y))); } sp = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P), spokeMat); scene.add(sp); } }
     lo.head = hd.position; lo.isN = 1; NOBJ.push({ q: n.q, st, hd, lo, sp }); });
-  QP.forEach(Q => { if (!Q) return; const h = gH(Q.x, Q.y), st = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 18, 6), blk); st.position.set(X(Q.x), h + 9, Z(Q.y)); st.castShadow = true; scene.add(st);
+  QP.forEach(Q => { if (!Q || BARE) return; const h = gH(Q.x, Q.y), st = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 18, 6), blk); st.position.set(X(Q.x), h + 9, Z(Q.y)); st.castShadow = true; scene.add(st);
     const fl = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 0.6), blk); fl.position.set(X(Q.x) + 3.2, h + 16.4, Z(Q.y)); fl.castShadow = true; scene.add(fl); lab('Q.' + Q.q, 'ql', Q.x, Q.y, 16.4, 2, -4, -10, { head: 'Q.' + Q.q + (Q.title ? ' · ' + Q.title : ''), body: Q.ans || 'No answer written yet.', sm: Q.n ? 'Placed at the middle of its ' + Q.n + ' note' + (Q.n > 1 ? 's' : '') + '.' : 'No notes yet; placed on the line between present and goal.' }); });
   { const s = D.START, h = gH(s.x, s.y), p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 22, 6), blk); p.position.set(X(s.x), h + 11, Z(s.y)); p.castShadow = true; scene.add(p);
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 11), new THREE.MeshStandardMaterial({ color: 0x2e9b45, roughness: 0.55 })); f.position.set(X(s.x), h + 18.5, Z(s.y) + 5.5); f.castShadow = true; scene.add(f);
@@ -454,7 +457,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       const ce = new THREE.Mesh(ribbon(c, 12.5, 1.5 + ri * 0.2, 16, Math.max(0, ta - dt * 0.12), Math.min(1, tb + dt * 0.12), true), shell); ce.renderOrder = 3 + ri * 2; scene.add(ce); arrows.push(ce); }
     /* v241: the stops in order, numbered 1, 2, 3 ... (START and GOAL keep their flags); shown on the selected way */
     const nums = []; let prev = null;
-    (R.stops || []).slice(1, -1).forEach(sp => { if (prev && Math.hypot(sp[0] - prev[0], sp[1] - prev[1]) < 3) return; prev = sp;
+    (BARE && (R.stops || []).length > 14 ? [] : (R.stops || []).slice(1, -1)).forEach(sp => { if (prev && Math.hypot(sp[0] - prev[0], sp[1] - prev[1]) < 3) return; prev = sp;
       let bk = 0, bd = 1e9; rp.forEach((p, k) => { const d = Math.hypot(p[0] - sp[0], p[1] - sp[1]); if (d < bd) { bd = d; bk = k; } });
       const o = lab(String(nums.length + 1), 'wn', rp[bk][0], rp[bk][1], 4, 7, -9, -9, null); o.el.style.background = RC[R.key]; o.el.style.color = R.key === 'B' ? '#111' : '#fff'; o.el.style.borderColor = R.key === 'B' ? '#111' : '#fff'; o.hid = R.key !== 'A'; nums.push(o); });
     WAYS[R.key] = { tube, edge, badges, mat, arrows, shell, nums, rp, ri, stops: R.stops || null, name: R.name };
@@ -493,9 +496,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     '<div class="r"><i style="background:rgb(116,122,74)"></i><span>Plain grass, soil or rock, no color: no notes nearby, so no information here.</span></div>') +
     (D.routes && D.routes.length ? D.routes.map(R => `<div class="r"><i style="background:${RC[R.key]};border-color:#111;height:6px;margin-top:5px"></i><span><b style="display:inline;letter-spacing:0;font-size:12.5px">${R.key}</b> · ${R.name.replace(/[<>&]/g, '')}</span></div>`).join('') : '') +
     (D.spokes ? '<div class="r"><i style="background:#222;height:2px;margin-top:7px"></i><span>Thin lines: from each question’s flag to its notes.</span></div>' : '') + ((D.read || []).length ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Numbered: what the landscape says' + (D.spokes ? ' (from Pattern Synthesis). Hover or tap a number to read it.' : ', read above the map.') + '</span></div><div class="r"><i style="background:#3a1f0c;height:6px;margin-top:5px;border:1px solid #fff;box-shadow:0 0 0 1px #bbb"></i><span>A brown line: a pattern you ticked under PATTERNS THAT RUN THROUGH IT.</span></div>' : '') +
-    (PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
+    (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PL ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a way step by step to read the notes it passes.</span></div>' : PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
     (CL ? '<div class="r"><i style="background:#fff;border:2px dashed #111;border-radius:50%"></i><span>A dashed ring: a cluster, notes from three or more people with the same emotion about the same thing. A faint dot: a note in no cluster. Tap a tag to read it; the list is under the map.</span></div>' : '') +
-    '<div class="r"><span style="color:#666">Drag to turn, scroll or pinch to zoom. Hover or tap a note, question, the goal, a number, or a way to read it.</span></div>';
+    '<div class="r"><span style="color:#666">Drag to turn, scroll or pinch to zoom. ' + (BARE ? 'Hover or tap the goal or a way to read it.' : 'Hover or tap a note, question, the goal, a number, or a way to read it.') + '</span></div>';
 
   /* v239: on a Taking Action card the legend is folded (Legend, closed); full screen still shows it open */
   if (D.card) leg.innerHTML = '<details class="grlf"><summary>Legend</summary>' + leg.innerHTML.replace('<b>LEGEND</b>', '') + '</details>';
@@ -663,7 +666,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const hitH = (o, x, y, bw, bh) => { let n = 0; if (!o.isN) return 0; for (const q of heads) { if (q.o === o) continue; const cx = Math.max(x, Math.min(q.x, x + bw)), cy = Math.max(y, Math.min(q.y, y + bh)); if ((cx - q.x) ** 2 + (cy - q.y) ** 2 < (q.r + 1) ** 2) n += 40 + q.r; } return n; };
     L.map(o => { v.copy(o.v).project(camera); o.sx = (v.x * 0.5 + 0.5) * w; o.sy = (-v.y * 0.5 + 0.5) * h; return { o, x: o.sx + o.ax - (o.cen ? (o.el.offsetWidth || 0) / 2 : 0), y: o.sy + o.ay, off: v.z > 1 }; })
      .sort((a, b) => b.o.pri - a.o.pri || a.o.sy - b.o.sy)
-     .forEach(p => { const o = p.o; if (o.hid || p.off || p.x < -24 || p.x > w + 24 || p.y < -24 || p.y > h + 24) { o.el.style.display = 'none'; if (o.ld) o.ld.style.display = 'none'; return; } o.el.style.display = '';
+     .forEach(p => { const o = p.o, sd = /\bside\b/.test(o.el.className); if (o.hid || p.off || (!sd && (p.x < -24 || p.x > w + 24 || p.y < -24 || p.y > h + 24))) { o.el.style.display = 'none'; if (o.ld) o.ld.style.display = 'none'; return; } o.el.style.display = '';
        const bw = o.el.offsetWidth || 30, bh = o.el.offsetHeight || 16; let x = p.x, y = p.y;
        /* the side and axis words keep their places; everything else may move off a crowded spot */
        if (!/\bside\b/.test(o.el.className) && (hitB(x, y, bw, bh) || hitH(o, x, y, bw, bh) || hitR(o, x, y, bw, bh))) {
@@ -674,10 +677,10 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
          for (let i = 0; i < C.length; i++) { const [cx, cy] = C[i]; if (cx < 2 || cx + bw > w - 2 || cy < 2 || cy + bh > h - 2) continue; const sc = hitB(cx, cy, bw, bh) * 20 + hitH(o, cx, cy, bw, bh) * 20 + hitR(o, cx, cy, bw, bh) * 20 + i; if (sc < bs) { bs = sc; best = C[i]; } if (sc === i) break; }
          if (best) { x = best[0]; y = best[1]; } }
        if (o.isN) { const dd = camera.position.distanceTo(o.v), d0 = camera.position.distanceTo(controls.target), fz = Math.max(0, Math.min(1, (dd - d0 * 0.95) / (d0 * 0.4))), fo = (1 - 0.35 * fz).toFixed(2); o.el.style.filter = fo === '1.00' ? '' : 'opacity(' + fo + ')'; }
-       x = Math.max(2, Math.min(w - bw - 2, x)); boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) y = Math.max(2, Math.min(h - bh - 2, y)); boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
        /* a leader line when the label has left its pin */
        const ex = Math.max(x, Math.min(o.sx, x + bw)), ey = Math.max(y, Math.min(o.sy, y + bh)), dl = Math.hypot(ex - o.sx, ey - o.sy), far = Math.hypot(x - p.x, y - p.y) > 3;
-       if (far && dl > 7) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }
+       if (far && dl > 7 && !sd) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }
          const r0 = 3.5, L0 = dl - r0; o.ld.style.display = 'block'; o.ld.style.width = L0.toFixed(1) + 'px'; const an = Math.atan2(ey - o.sy, ex - o.sx); o.ld.style.transform = `translate(${(o.sx + Math.cos(an) * r0).toFixed(1)}px,${(o.sy + Math.sin(an) * r0).toFixed(1)}px) rotate(${an.toFixed(3)}rad)`; o.ld.style.opacity = o.el.style.opacity || ''; }
        else if (o.ld) o.ld.style.display = 'none'; }); }
   function loop() { if (!alive) return; if (!host.isConnected) { dispose(); return; } if (TOUR) stepTour(performance.now()); else controls.update();

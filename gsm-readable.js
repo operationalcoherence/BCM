@@ -1031,7 +1031,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{cursor:pointer;font-size:12.5px;letter-spacing:.1em;text-decoration:underline;margin:6px 0}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#666}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{cursor:pointer;font-size:12.5px;letter-spacing:.1em;text-decoration:underline;margin:6px 0}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#666}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
     document.head.appendChild(st);
   }
   function gsmTASay(s) {
@@ -1928,12 +1928,12 @@ window.gsmWhose = function (yours, project, person) {
     sr &&
       SP.length &&
       (sr.outerHTML =
-        "<div>" +
+        '<div class="tskl">' +
         kinds
           .map(function (x) {
-            return '<span class="tsk">' + x + "</span>";
+            return '<div><span class="tsk">' + x + "</span>" + (GSMSPLIT[x] ? ' <span class="tskd">' + GSMSPLIT[x] + "</span>" : "") + "</div>";
           })
-          .join(" \u00b7 ") +
+          .join("") +
         '</div><details class="more"><summary>Each split, and the cards it lands on</summary>' +
         SP.slice(0, 6)
         .map(function (sp, si) {
@@ -2746,6 +2746,13 @@ window.gsmWhose = function (yours, project, person) {
     });
     return t;
   }
+  /* v339: what each kind of split means, in plain words */
+  var GSMSPLIT = {
+    "TWO PEOPLE, TWO SIDES": "The same thing is read as helping the goal by some people and as hindering it by others.",
+    "THE HIDDEN CHANNELS": "The same thing carries one emotion where the situation is described (Q.1 to Q.4) and another in the plans (Q.5 to Q.7), so the plans may meet more, or less, resistance than they expect.",
+    "PLACED ONE WAY, TIED THE OTHER": "A note placed on one side of the help and hinder line is tied, by its words or its links, to notes on the other side. Check which is right before acting on it.",
+    "ONE IDEA UNDER TWO NAMES": "Two words that always turn up together, so they work as one idea: a move on one moves the other.",
+  };
   var GSMMEAN = {"OPPOSITION NOT YET ENGAGED": "Opposition nothing answers keeps working against the goal while you plan around it.", "FOR AND AGAINST ON THE MAP": "The same thing is a reason for and a reason against. Whoever settles what it means will tip the work, so settle it with the people involved, not for them.", "FOR AND AGAINST": "The same thing is a reason for and a reason against. Whoever settles what it means will tip the work.", "CONDITION NOT IN Q.5–Q.7": "A condition that nothing is designed to meet is a test the plan fails by default.", "RUNS TOGETHER": "These words travel together as one idea. Treat them as one, or say how they differ.", "SUPPORT NOT YET REINFORCED": "Support left alone fades. It is the cheapest thing to keep and the costliest to rebuild.", "REDESIGN THE RESISTANCE": "You already plan to redesign what resists you, which turns opposition into material to work with rather than a wall.", "CROSSES THE GROUND LINE": "It helps in one place and hinders in another, so where you act on it decides which.", "ROOTED IN OPPOSITION": "What you would do grows out of the opposition itself, so it will be judged first by the people who resist.", "BUILD ON WHAT IS HAPPENING": "Something is already moving; joining it costs less than starting anew."};
   function gsmPD(sec) {
     if (!sec || sec.getAttribute("data-pd")) return;
@@ -2793,7 +2800,7 @@ window.gsmWhose = function (yours, project, person) {
   function gsmStoryLead(root, tries) {
     if (!root || root.querySelector(".storylead")) return;
     var sm = [].slice.call(root.querySelectorAll("details.fold > summary")).filter(function (x) {
-      return "YOUR STORY SO FAR" === x.textContent.trim();
+      return /^(YOUR|THE) STORY SO FAR$/.test(x.textContent.trim());
     })[0];
     if (!sm) {
       (tries || 0) < 12 &&
@@ -2804,8 +2811,10 @@ window.gsmWhose = function (yours, project, person) {
         }, 250);
       return;
     }
-    var fd = sm.parentNode,
-      anchor =
+    var fd = sm.parentNode;
+    /* v339: one person's copy, opened from the lead's dashboard, leaves the story out */
+    if (window.gsmOwner && window.gsmOwner()) return void fd.parentNode.removeChild(fd);
+    var anchor =
         [].slice.call(root.querySelectorAll(".plab")).filter(function (p) {
           return /^(WHY IT BEHAVES THIS WAY|WHAT YOUR USE OF THE BEAR CANYON METHOD PRODUCED)/.test(p.textContent.trim());
         })[0] || root.querySelector(".plab");
@@ -2815,7 +2824,7 @@ window.gsmWhose = function (yours, project, person) {
     anchor.parentNode.insertBefore(box, anchor);
     box.appendChild(fd);
     fd.open = !0;
-    sm.innerHTML = 'YOUR STORY SO FAR<span class="stsub">What Pattern Analysis makes of your workbook: the story first, the evidence after.</span>';
+    sm.innerHTML = gsmWhose("YOUR", "THE", "THE") + ' STORY SO FAR<span class="stsub">What Pattern Analysis makes of ' + gsmWhose("your workbook", "the project", "{who}’s workbook") + ': the story first, the evidence after.</span>';
     var SS = window.gsmStructSum || {},
       P = [];
     SS.sysOn &&
@@ -4111,8 +4120,8 @@ window.gsmWhose = function (yours, project, person) {
           fear: "a way to take the risk that does not leave people to carry the blame alone.",
           expect: "results people can see and come to expect instead.",
         }[K] || "a new order as predictable as the old one.") +
-        (LV.length ? " Your own answers already reach part of this: " + gsmMeanList(LV) + "." : "") +
-        (NO.length ? " Nothing you would design yet answers " + gsmMeanList(NO) + "." : "") +
+        (LV.length ? gsmWhose(" Your", " Their", " Their") + " own answers already reach part of this: " + gsmMeanList(LV) + "." : "") +
+        (NO.length ? " Nothing " + gsmWhose("you", "they", "they") + " would design yet answers " + gsmMeanList(NO) + "." : "") +
         " Pressing or outlasting the resistance only teaches it new forms.",
     );
     /* v251: AT A GLANCE opens with what the system is doing; the gap count is on Taking Action */
@@ -4428,8 +4437,8 @@ window.gsmWhose = function (yours, project, person) {
       "Change succeeds here not when people are argued out of their reasons but when the work stops costing them what they protect: " +
         gsmMeanList(KEYS.slice(0, 3).map(function (k) { return GIVE[k]; })) +
         "." +
-        (LV.length ? " Your own answers already reach part of this: " + gsmMeanList(LV) + "." : "") +
-        (NO.length ? " Nothing you would design yet answers " + gsmMeanList(NO) + "." : "") +
+        (LV.length ? gsmWhose(" Your", " Their", " Their") + " own answers already reach part of this: " + gsmMeanList(LV) + "." : "") +
+        (NO.length ? " Nothing " + gsmWhose("you", "they", "they") + " would design yet answers " + gsmMeanList(NO) + "." : "") +
         (saidInfo ? " Information on its own will not do it, because each of these reasons answers a real cost, not a gap in what people know." : ""),
     );
     /* the story in greater detail: the seven moves */
@@ -17248,7 +17257,7 @@ window.gsmWhose = function (yours, project, person) {
           (window.gsmData().m.some(function (t) {
             return (t[3] || "").trim();
           })
-            ? '<div class="plab">YOUR LANDSCAPE, ONE QUESTION AT A TIME</div><div class="gterr-host" data-an="1"></div>' +
+            ? '<div class="plab">' + gsmWhose("YOUR", "THE", "THE") + ' LANDSCAPE, ONE QUESTION AT A TIME</div><div class="gterr-host" data-an="1"></div>' +
               (window.gsmPlaceFold ? window.gsmPlaceFold() : "")
             : "") +
           (function () {
@@ -17710,7 +17719,7 @@ window.gsmWhose = function (yours, project, person) {
             }
 
             return (
-              '<details class="fold" open><summary>YOUR STORY SO FAR</summary><div class="mtext">' +
+              '<details class="fold" open><summary>' + gsmWhose("YOUR", "THE", "THE") + ' STORY SO FAR</summary><div class="mtext">' +
               SY() +
               '<details class="more owm"><summary>' + gsmWhose("Your own words", "Everyone’s own words", "{who}’s own words") + ", in the order the method asks for them</summary>" +
               gsmOwnStrip() +
@@ -26188,7 +26197,7 @@ window.gsmWhose = function (yours, project, person) {
       nt.className = "small";
       nt.style.marginTop = "6px";
       nt.textContent =
-        "Each bar is relative to the largest of the ways on this card, read from the landscape on your own map, not a standard measure. Patterns suggests; you decide.";
+        "Each bar is relative to the largest of the ways on this card, read from the landscape on " + gsmWhose("your own map", "this map", "this map") + ", not a standard measure.";
       d.appendChild(nt);
       box.appendChild(d);
     }
@@ -29107,7 +29116,7 @@ window.gsmWhose = function (yours, project, person) {
           ind = rows.filter(function (o) {
             return 3 === o.r[5];
           }),
-          t = "Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels.";
+          t = "Each question's notes sit somewhere on this landscape, and where they sit says how that part of " + gsmWhose("your", "their", "their") + " thinking feels.";
         hi.p.c[1] &&
           (t += (gsmPlaceOnly() ? " Acceptance belongs mostly to <b>Q." : " The high ground belongs mostly to <b>Q.") + hi.q + " (" + RL[hi.q - 1] + ")</b>: " + hi.p.c[1] + " of its " + hi.p.n + " notes carry acceptance.");
         lo !== hi &&
@@ -29561,13 +29570,13 @@ window.gsmWhose = function (yours, project, person) {
           var lc = lowOf(cT),
             la = lowOf(aT);
           R.push(
-            "<p><b>Where understanding turns into doing.</b> In what you have grasped (Q.1–Q.4), " +
+            "<p><b>Where understanding turns into doing.</b> In what " + gsmWhose("you have", "they have", "they have") + " grasped (Q.1–Q.4), " +
               pc(cT.filter(up).length, cT.length) +
-              "% of the force leans toward the goal; in what you would design (Q.5–Q.7), " +
+              "% of the force leans toward the goal; in what " + gsmWhose("you", "they", "they") + " would design (Q.5–Q.7), " +
               pc(aT.filter(up).length, aT.length) +
               "%. " +
               (Math.abs(lc - la) >= 8
-                ? (gsmPlaceOnly() ? "Your plans carry " + (la > lc ? "more" : "less") + " resistance than the situation does (" : "Your plans sit on " + (la > lc ? "lower" : "higher") + " ground than the situation does (") +
+                ? (gsmPlaceOnly() ? gsmWhose("Your", "Their", "Their") + " plans carry " + (la > lc ? "more" : "less") + " resistance than the situation does (" : gsmWhose("Your", "Their", "Their") + " plans sit on " + (la > lc ? "lower" : "higher") + " ground than the situation does (") +
                   la +
                   "% against " +
                   lc +
@@ -29607,7 +29616,7 @@ window.gsmWhose = function (yours, project, person) {
         var intro = document.createElement("div");
         intro.className = "bri";
         intro.textContent =
-          "Your landscape with the notes and questions removed: only the emotions from the notes you provided earlier. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.";
+          gsmWhose("Your landscape", "The landscape", "{who}’s landscape") + " with the notes and questions removed: only the emotions from the notes " + gsmWhose("you", "everyone", "they") + " provided earlier. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.";
         host.insertBefore(intro, host.firstChild);
         var out = document.createElement("div");
         out.innerHTML =
@@ -33200,6 +33209,18 @@ var qrcode = function() {
     "#gsm-lead #gsm-lpeek{margin:8px 0 4px}#gsm-lead #gsm-lpeek .pkst{margin:0 0 6px}#gsm-lead #gsm-lpeek .glance{margin:6px 0 10px}" +
     "#gsm-lead #gsm-lpeek .rh{font-weight:700;letter-spacing:.12em;font-size:11.5px;margin:14px 0 6px}#gsm-lead #gsm-lpeek .pkfr{border:1px solid #ddd!important}" +
     "#gsm-lead #gsm-lpeek .pkstory{margin:14px 0 0}#gsm-lead #gsm-lpeek .pkstory details{margin-bottom:8px}" +
+    "#gsm-lead #gsm-lpeek .pkstory>details>.stories>.stsn{margin-top:0}#gsm-lead #gsm-lpeek .pkstory>details{border:0;padding:0}" +
+    "#gsm-lead .gtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}" +
+    "#gsm-lead .gti{border:1.5px solid #222;padding:10px 12px 9px;background:#fff;min-width:0}#gsm-lead .gti .lh{margin:3px 0 0;font-size:12.5px}" +
+    "#gsm-lead .gtl{font-weight:700;letter-spacing:.14em;font-size:10.5px;color:#444;margin:0 0 6px}#gsm-lead .gtn{font-size:34px;line-height:1;font-weight:700}" +
+    "#gsm-lead .gtq{display:flex;gap:3px;height:44px;align-items:flex-end}#gsm-lead .gtq span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;background:#f1efe9;padding-bottom:13px}" +
+    "#gsm-lead .gtq b{display:block;background:#222}#gsm-lead .gtq b.s2{background:#7a7a7a}#gsm-lead .gtq i{position:absolute;bottom:0;left:0;right:0;text-align:center;font:10px Helvetica,Arial,sans-serif;font-style:normal;color:#666;background:#fff}" +
+    "#gsm-lead .gte{display:inline-block;white-space:nowrap;margin-right:8px}#gsm-lead .ebar.gtb{height:20px;max-width:none;margin:2px 0 4px}#gsm-lead .gti .esw{margin-left:0}" +
+    "#gsm-lead .evg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}#gsm-lead .evg .evr{margin:4px 0}#gsm-lead .evg .ebar{max-width:none}" +
+    "#gsm-lead details.rfold{margin:10px 0 0}#gsm-lead details.rfold>summary{cursor:pointer;font-size:13.5px;text-decoration:underline;margin:4px 0}" +
+    "#gsm-lead details.rfold[data-k=cmp]>summary{text-decoration:none;font-weight:700;letter-spacing:.12em;font-size:11.5px;margin-top:14px}#gsm-lead details.rfold[data-k=cmp]>summary::after{content:' +';font-weight:400}#gsm-lead details.rfold[data-k=cmp][open]>summary::after{content:' \\2212'}" +
+    "#gsm-lead .etake{margin:8px 0 12px;align-items:center}" +
+    "@media (max-width:600px){#gsm-lead .gtiles{grid-template-columns:1fr 1fr}#gsm-lead .gti:last-child{grid-column:1 / -1}#gsm-lead .evg{grid-template-columns:1fr}}" +
     "#gsm-lead .rdg2{border-top:0;margin-top:6px;padding-top:0}" +
     "#gsm-lead .evr{margin:8px 0}#gsm-lead .rgap li{margin:3px 0}#gsm-lead .rgap{margin:4px 0;padding-left:20px}" +
     "@media(max-width:620px){#gsm-lead .ewb thead{display:none}#gsm-lead .ewb,#gsm-lead .ewb tbody,#gsm-lead .ewb tr,#gsm-lead .ewb td{display:block;width:100%}" +
@@ -33623,16 +33644,20 @@ var qrcode = function() {
     h += '<div class="lh">' + (dash.taking ? "Taking answers. Each person’s workbook is sent to you as they work. “Working now” means saved in the last 5 minutes." : "<b>Not taking answers.</b> People can still open their workbooks, but nothing new is sent to you.") + "</div>";
     if (dash.err) h += '<div class="lmsg" role="status">' + esc(dash.err) + "</div>";
     if (dash.msg) h += '<div class="lmsg lok" role="status">' + esc(dash.msg) + "</div>";
-    if (!rows.length) h += '<div class="lh" style="margin-top:6px">Send the invite link below. Each person who opens it and chooses Begin shows up here.</div>';
+    if (!rows.length) h += '<div class="lh" style="margin-top:6px">Send the invite link below. Each person who opens it and chooses Begin shows up here.</div>' + takeHtml();
     else {
       var wr = dash.who ? rowOf(dash.who) : null;
       dash.who && !wr && (dash.who = "");
-      h += wr ? personHtml(wr) : (window.gsmLeadNav ? "" : tabsHtml()) + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : peopleHtml(rows));
+      h += wr ? personHtml(wr) : (window.gsmLeadNav ? "" : tabsHtml()) + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : takeHtml() + peopleHtml(rows));
     }
-    h +=
-      '<div class="lrow"><button type="button" class="lnk sm" data-l="dtake">' + (dash.taking ? "Stop taking answers" : "Start taking answers again") + "</button>" +
-      '<span class="lh">' + (dash.taking ? "Stops new saves from everyone. You can start again at any time." : "People’s work is sent again on their next save.") + "</span></div>";
     return h + "</div>";
+  }
+  /* v339: at the top of People */
+  function takeHtml() {
+    return (
+      '<div class="lrow etake"><button type="button" class="btn alt" style="width:auto;flex:none" data-l="dtake">' + (dash.taking ? "Stop taking answers" : "Start taking answers again") + "</button>" +
+      '<span class="lh">' + (dash.taking ? "Stops new saves from everyone. You can start again at any time." : "People’s work is sent again on their next save.") + "</span></div>"
+    );
   }
   /* v320: the three levels. People (cards), one person, and Project at a glance (readHtml). */
   var GRPS = [["WORKING NOW", "saved in the last 5 minutes"], ["STILL GOING", "started, not finished"], ["FINISHED", "all 7 questions answered"]],
@@ -33723,7 +33748,7 @@ var qrcode = function() {
       '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + " · last change " + esc(agoT(r.at)) + (r.ok ? " · " + r.notes + (r.notes === 1 ? " note" : " notes") : "") + "</div>";
     h +=
       '<div class="lrow">' +
-      (r.ok ? '<button type="button" class="btn" style="width:auto;flex:none" data-l="rme" data-u="' + u + '">See their landscape and their story →</button><button type="button" class="btn alt" style="width:auto;flex:none" data-l="dfile" data-u="' + u + '">Save as a file</button>' : "") +
+      (r.ok ? '<button type="button" class="btn" style="width:auto;flex:none" data-l="rme" data-u="' + u + '">See their landscape →</button><button type="button" class="btn alt" style="width:auto;flex:none" data-l="dfile" data-u="' + u + '">Save as a file</button>' : "") +
       '<a class="lnk" href="' + esc(remindHref(r)) + '">Remind</a><button type="button" class="lnk" data-l="ddel" data-u="' + u + '">Delete</button></div>';
     dash.ask === r.uid && (h += delAsk(r));
     if (!r.ok) return h + '<div class="lh">This workbook couldn’t be read. It may have been saved by a newer or older version of the workbook.</div></div>';
@@ -33779,8 +33804,11 @@ var qrcode = function() {
   function drawDash0() {
     var el = box && document.getElementById("gsm-ldash");
     if (!el) return;
+    var keep = {};
+    [].forEach.call(el.querySelectorAll("details[data-k]"), function (d) { keep[d.getAttribute("data-k")] = d.open; });
     var t = document.createElement("div");
     t.innerHTML = dashHtml();
+    [].forEach.call(t.querySelectorAll("details[data-k]"), function (d) { var k = d.getAttribute("data-k"); k in keep && (d.open = keep[k]); });
     var N = t.firstElementChild,
       K = peek.el && peek.pid === dash.pid ? peek.el : null,
       slot = N.querySelector("#gsm-lpeek-slot");
@@ -33851,9 +33879,8 @@ var qrcode = function() {
     };
     K.innerHTML =
       '<div class="pkst lh" role="status">Reading ' + (dash.voice ? esc(dash.voice) : "everyone") + "’s workbooks together…</div>" +
-      '<div class="pkgl"></div><div class="rh pkgh" style="display:none">THE LANDSCAPE THEY MAKE TOGETHER</div>' +
-      '<iframe class="pkfr" title="The landscape they make together, in 3D" style="display:block;width:100%;height:0;border:0" tabindex="0"></iframe>' +
-      '<div class="pkstory"></div>';
+      '<div class="pkstory"></div><div class="rh pkgh" style="display:none">THE LANDSCAPE THEY MAKE TOGETHER</div>' +
+      '<iframe class="pkfr" title="The landscape they make together, in 3D" style="display:block;width:100%;height:0;border:0" tabindex="0"></iframe>';
     var fr = K.querySelector("iframe");
     fr.srcdoc =
       '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff}</style></head><body><div id="gsm-mount"></div>' +
@@ -33887,10 +33914,7 @@ var qrcode = function() {
       return;
     }
     st0.innerHTML = "Read from " + peek.n + (peek.n === 1 ? " workbook" : " workbooks") + (peek.voice ? " (" + esc(peek.voice) + ")" : "") + " at " + esc(when) + '. <button type="button" class="lnk sm" data-l="pkre">Read again</button>';
-    /* AT A GLANCE, as Pattern Analysis has it */
-    var g = gl.cloneNode(true);
-    g.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
-    K.querySelector(".pkgl").appendChild(g);
+    /* v339: AT A GLANCE is not copied: it is the story's own sentence, and the story shows below */
     /* the 3D ground and its own reading (WHAT THIS LANDSCAPE IS DOING, which answers taps on the ground): only they show
        in the frame */
     var relBox = rel && rel.parentNode,
@@ -33917,9 +33941,27 @@ var qrcode = function() {
               c !== n && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName) && c.style.display !== "none" && (c.style.display = "none");
             });
       };
+      /* v339: the legend and the landscape's full reading fold (closed); the tap reading above them stays */
+      var fold = function () {
+        var lg = box.querySelector(".grleg");
+        if (lg && !lg.querySelector("details")) {
+          var b0 = lg.querySelector(":scope > b");
+          b0 && lg.removeChild(b0);
+          lg.innerHTML = '<details class="grlf"><summary>Legend</summary>' + lg.innerHTML + "</details>";
+        }
+        var rr = box.querySelector(".brr");
+        if (rr && !(rr.parentNode && rr.parentNode.classList && rr.parentNode.classList.contains("pkrr"))) {
+          var dd = d.createElement("details");
+          dd.className = "pkrr";
+          dd.innerHTML = '<summary style="cursor:pointer;font:13px Questrial,Helvetica,Arial,sans-serif;color:#111;text-decoration:underline;margin:8px 0 2px">Read the landscape in full</summary>';
+          rr.parentNode.insertBefore(dd, rr);
+          dd.appendChild(rr);
+        }
+      };
       var fit = function () {
         hide();
-        fr.style.height = Math.ceil(box.getBoundingClientRect().height) + 4 + "px";
+        fold();
+        fr.style.height = Math.ceil(box.getBoundingClientRect().height) + 14 + "px";
       };
       fit();
       try {
@@ -33940,7 +33982,17 @@ var qrcode = function() {
       sc.setAttribute("open", "");
       var sm = sc.querySelector("summary");
       sm && (sm.textContent = "THE STORY SO FAR");
+      /* v339: the story leads the page: its own heading, not a fold */
+      sm && sm.parentNode.removeChild(sm);
+      var dv = document.createElement("div");
+      dv.className = "pkbody";
+      while (sc.firstChild) dv.appendChild(sc.firstChild);
+      sc = dv;
       sc.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
+      var sh = document.createElement("div");
+      sh.className = "rh";
+      sh.textContent = "THE STORY SO FAR";
+      K.querySelector(".pkstory").appendChild(sh);
       K.querySelector(".pkstory").appendChild(sc);
     }
   }
@@ -34212,7 +34264,7 @@ var qrcode = function() {
   /* v330: WHERE THEY AGREE AND SPLIT as one bar chart (Gregory, 27 Nov: "this should be a graphic"; "a conventional pie
      chart or bar graph is fine"). One bar per thing two or more people name; length = people, colours = the side of the
      line they put it on. Splits first. Tap a bar for the words (the old text, folded under it). */
-  var SIDEC = { help: ["#2f6f9f", "helps the goal"], hinder: ["#e0892c", "hinders the goal"], none: ["#c9c9c9", "not placed on either side"] };
+  var SIDEC = { help: ["#1f6f66", "helps the goal"], hinder: ["#8a2a22", "hinders the goal"], none: ["#c9c9c9", "not placed on either side"] };
   function splitChart(S) {
     var sp = S.split.slice(0, 6),
       ag = S.agree.slice(0, 6),
@@ -34241,7 +34293,7 @@ var qrcode = function() {
     });
     var max = Math.max.apply(null, items.map(function (it) { return it.n; })),
       h =
-        '<div class="lh" style="margin:2px 0 6px">Each bar is something two or more people name in their own words. Its length is how many people; its colours, which side of the line they put it on. The numbered readings under the chart say what each one means, with everyone\u2019s words.</div>' +
+        '<div class="lh" style="margin:2px 0 6px">Each bar is something two or more people name in their own words: its length is how many people, its colours which side of the line they put it on. Tap one to read it.</div>' +
         '<div class="rbleg">' +
         ["help", "hinder", "none"]
           .map(function (k) {
@@ -34251,7 +34303,7 @@ var qrcode = function() {
         '</div><div class="rbch">';
     items.forEach(function (it) {
       h +=
-        '<a class="rbr ' + it.k + '" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>\u201c' + esc(trim(it.b.w, 40)) + '\u201d</b><small>' + esc(it.where) + '</small></span><span class="rbt" role="img" aria-label="' +
+        '<a class="rbr ' + it.k + '" data-l="rbr" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>\u201c' + esc(trim(it.b.w, 40)) + '\u201d</b><small>' + esc(it.where) + '</small></span><span class="rbt" role="img" aria-label="' +
         esc(it.n + " people: " + it.c.help + " helps, " + it.c.hinder + " hinders, " + it.c.none + " not placed") + '"><span class="rbf" style="width:' + ((100 * it.n) / max).toFixed(1) + '%">' +
         ["help", "hinder", "none"]
           .map(function (k) {
@@ -34272,7 +34324,7 @@ var qrcode = function() {
             }).join("")
         : "";
     };
-    return h + list("split", "WHERE THEY SPLIT") + list("agree", "WHERE THEY AGREE");
+    return h + '<details class="rfold" data-k="rbx"><summary>What each one means, in everyone\u2019s words</summary>' + list("split", "WHERE THEY SPLIT") + list("agree", "WHERE THEY AGREE") + "</details>";
   }
   function splitItem(x) {
     var A = x.pair[0],
@@ -34310,14 +34362,14 @@ var qrcode = function() {
       W.n += v.n;
       v.c.forEach(function (x, i) { W.c[i] += x; });
     });
-    var h = (V.length >= 2 ? [W] : []).concat(V).map(function (v) {
+    var h = '<div class="evg">' + V.map(function (v) {
       var order = [1, 3, 2, 0, 4];
       return (
-        '<div class="evr"><b>' + esc(v.k) + '</b> <span class="lh">' + v.ppl + (v.ppl === 1 ? " person" : " people") + ", " + v.n + (v.n === 1 ? " note" : " notes") + " with an emotion</span>" +
+        '<div class="evr"><b>' + esc(v.k) + '</b> <span class="lh">' + v.ppl + (v.ppl === 1 ? " person" : " people") + "</span>" +
         '<div class="ebar" aria-hidden="true">' + order.map(function (i) { return v.c[i] ? '<span style="width:' + (100 * v.c[i]) / v.n + "%;background:" + EMOS[i][1] + '"></span>' : ""; }).join("") + "</div>" +
         '<div class="lh">' + order.filter(function (i) { return v.c[i]; }).map(function (i) { return EMOS[i][0] + " " + Math.round((100 * v.c[i]) / v.n) + "%"; }).join(", ") + "</div></div>"
       );
-    }).join("");
+    }).join("") + "</div>";
     if (V.length >= 2) {
       var l = V.map(lean),
         diff = l.some(function (x) { return x !== l[0]; });
@@ -34588,34 +34640,59 @@ var qrcode = function() {
       for (var i = 0; i < 7; i++) String((r.w.a || [])[i] || "").trim() && (ans[i] = 1);
     });
     var nq = ans.reduce(function (a, b) { return a + b; }, 0),
-      h = '<div class="rdg"><div class="rpsd">Patterns suggests; you decide.</div>';
+      h = '<div class="rdg">';
     vs.length > 1 &&
       (h += '<div class="vfl" role="group" aria-label="Voice"><button type="button" data-l="rvoice" data-v=""' + (dash.voice ? "" : ' class="on" aria-pressed="true"') + ">Every voice</button>" +
         vs.map(function (v) { return '<button type="button" data-l="rvoice" data-v="' + esc(v) + '"' + (dash.voice === v ? ' class="on" aria-pressed="true"' : "") + ">" + esc(v) + "</button>"; }).join("") + "</div>");
+    h += tilesHtml(rows) + "</div>";
     h +=
-      "</div>" +
-      (nq === 7
+      nq === 7
         ? '<div id="gsm-lpeek-slot"></div>'
-        : '<div class="lh" style="margin:8px 0 0">The landscape in 3D and the story show here once each of the seven questions has an answer from someone; so far ' + nq + " of 7 do.</div>") +
-      '<div class="rdg rdg2">' +
-      '<div class="lrow"><button type="button" class="btn alt" style="width:auto;flex:none" data-l="rtog">Open ' + (dash.voice ? esc(dash.voice) + " together" : "everyone’s workbooks together") + " in full →</button></div>" +
-      '<div class="lh">Opens one workbook that holds the answers and notes of ' + rows.length + (rows.length === 1 ? " person" : " people") +
-      ", so Pattern Analysis shows the landscape they make together, in 3D, and Taking Action reads all of it. It is a copy for reading: nothing there is sent or kept. Your own workbook comes back with Back to my own workbook." +
-      (nq < 7 ? " Pattern Analysis opens once each of the seven questions has an answer from someone; so far " + nq + " of 7 do." : "") +
-      (rows.some(function (r) { return r.notes; })
-        ? ""
-        : " <b>There is no landscape yet:</b> nobody has written a note. Symbols placed without words don’t count. Until someone writes one, Pattern Analysis shows the answers only.") +
-      "</div>";
-    h += '<div class="rh">HOW FAR THE PROJECT HAS GOT</div>' + farHtml(rows);
-    h += '<div class="rh">EMOTION ACROSS THE PROJECT</div>' + voiceHtml(rows);
+        : '<div class="lh" style="margin:8px 0 0">The story and the landscape in 3D show here once each of the seven questions has an answer from someone; so far ' + nq + " of 7 do." +
+          (rows.some(function (r) { return r.notes; }) ? "" : " Nobody has written a note yet, so there is no landscape.") + "</div>";
+    h += '<div class="rdg rdg2">';
+    var V = byVoice(rows).filter(function (v) { return v.n; });
+    V.length >= 2 && (h += '<div class="rh">EMOTION BY VOICE</div>' + voiceHtml(rows));
     if (rows.length < 2) h += '<div class="lh" style="margin-top:8px">WHERE THEY AGREE and WHERE THEY SPLIT need at least two people' + (dash.voice ? " in this voice" : "") + ".</div>";
-    else {
-      var S = shared(rows);
-      h += '<div class="rh">WHERE THEY AGREE AND SPLIT</div>' + splitChart(S);
-    }
-    h += '<div class="rh">WHAT NOBODY HAS SAID YET</div>' + gapsHtml(rows);
-    h += cmpHtml(rows);
+    else h += '<div class="rh">WHERE THEY AGREE AND SPLIT</div>' + splitChart(shared(rows));
+    var gp = gapsHtml(rows);
+    h += /Nothing stands out as missing/.test(gp) ? '<div class="lh" style="margin-top:12px"><b>What nobody has said yet:</b> nothing stands out as missing.</div>' : '<div class="rh">WHAT NOBODY HAS SAID YET</div>' + gp;
+    var cm = cmpHtml(rows);
+    cm && (h += '<details class="rfold" data-k="cmp"><summary>COMPARE TWO PEOPLE OR VOICES</summary>' + cm.replace('<div class="rh">COMPARE TWO</div>', "") + "</details>");
     return h + "</div>";
+  }
+  /* v339: three tiles at the top of At a glance: who, how far, and the emotion across them */
+  function tilesHtml(rows) {
+    var n = rows.length,
+      now = rows.filter(isNow).length,
+      fin = rows.filter(function (r) { return r.ok && r.answered === 7; }).length,
+      c = [0, 0, 0, 0, 0, 0, 0],
+      g = 0,
+      m = mixOf(rows),
+      order = [1, 3, 2, 0, 4];
+    rows.forEach(function (r) {
+      for (var i = 0; i < 7; i++) r.qa[i] && c[i]++;
+      r.qa.slice(0, 4).every(Boolean) && g++;
+    });
+    var top = order.filter(function (i) { return m.c[i]; }).sort(function (a, b) { return m.c[b] - m.c[a]; });
+    return (
+      '<div class="gtiles">' +
+      '<div class="gti"><div class="gtl">PEOPLE</div><div class="gtn">' + n + "</div>" +
+      '<div class="lh">' + now + " working now · " + fin + " finished</div></div>" +
+      '<div class="gti"><div class="gtl">HOW FAR</div><div class="gtq" role="img" aria-label="' +
+      esc("How many have answered each question: " + c.map(function (v, i) { return "Q." + (i + 1) + " " + v; }).join(", ")) + '">' +
+      c.map(function (v, i) {
+        return '<span title="Q.' + (i + 1) + ": " + v + '"><b class="' + (i < 4 ? "s1" : "s2") + '" style="height:' + (n ? Math.max(4, Math.round((100 * v) / n)) : 0) + '%"></b><i>' + (i + 1) + "</i></span>";
+      }).join("") +
+      '</div><div class="lh">' + g + " of " + n + " have grasped the context (Q.1 to Q.4)</div></div>" +
+      '<div class="gti"><div class="gtl">EMOTION</div>' +
+      (m.n
+        ? '<div class="ebar gtb" aria-hidden="true">' + order.map(function (i) { return m.c[i] ? '<span style="width:' + (100 * m.c[i]) / m.n + "%;background:" + EMOS[i][1] + '"></span>' : ""; }).join("") + "</div>" +
+          '<div class="lh">' + top.slice(0, 3).map(function (i) { return '<span class="gte"><span class="esw" style="background:' + EMOS[i][1] + '"></span>' + EMOS[i][0] + " " + Math.round((100 * m.c[i]) / m.n) + "%</span>"; }).join(" ") + "</div>" +
+          '<div class="lh">' + m.n + " notes with an emotion</div>"
+        : '<div class="lh">No emotion marked yet.</div>') +
+      "</div></div>"
+    );
   }
   function draw() {
     draw0();
@@ -34796,6 +34873,10 @@ var qrcode = function() {
     else if (k === "dtake") setTaking(!dash.taking);
     else if (k === "rvoice") ((dash.voice = b.getAttribute("data-v") || ""), drawDash());
     else if (k === "rtog") openTogether();
+    else if (k === "rbr") {
+      var rf = document.querySelector('#gsm-ldash details.rfold[data-k="rbx"]');
+      rf && (rf.open = true);
+    }
     else if (k === "back") refresh();
     else if (k === "vadd") {
       var inp = document.getElementById("gsm-lpv"),

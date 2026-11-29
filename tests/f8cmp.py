@@ -80,6 +80,7 @@ with sync_playwright() as p:
     pg.evaluate("""(seed)=>{const k=Object.keys(__fsdb).find(k=>k.includes('/keys/'));const pid=k.split('/')[1];
       for(const u in seed){const [n,v,j,t]=seed[u];__fsdb['projects/'+pid+'/workbooks/'+u]={uid:u,key:'x',name:n,voice:v,data:{fmt:'bcm-workbook',sv:2,json:j},saved:{seconds:t}}}}""", seed)
     pg.click('[data-l=dref]'); pg.wait_for_timeout(500); pg.click('#gsm-lnav [data-n=glance]'); pg.wait_for_timeout(300)  # v320: the reading is on Project at a glance
+    pg.click('#gsm-ldash details.rfold[data-k=cmp] > summary'); pg.wait_for_timeout(200)  # v339: COMPARE TWO is folded
     R = lambda: pg.inner_text('#gsm-ldash .rdg2')
     t = R(); i = t.find('COMPARE TWO')
     print('--- compare, default\n' + (t[i:] if i >= 0 else 'MISSING'))
