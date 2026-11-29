@@ -25542,6 +25542,53 @@ window.gsmWhose = function (yours, project, person) {
       }
       return sm;
     }
+    /* v341: the shortest order through a set of notes, starting from fr ([x, y]) and, if to is given, ending
+       next to it: nearest note first, then 2-opt (reverse any stretch that makes the line shorter). Keeps every
+       note; only the order inside the set changes, so a long way no longer zig-zags across the map. */
+    function shortOrder(nsIn, fr, to) {
+      var o = nsIn.slice(),
+        q = [],
+        at = fr;
+      while (o.length) {
+        var bi = 0,
+          bd = 1e18;
+        for (var i = 0; i < o.length; i++) {
+          var d = Math.hypot(o[i].x - at[0], o[i].y - at[1]);
+          if (d < bd) {
+            bd = d;
+            bi = i;
+          }
+        }
+        at = [o[bi].x, o[bi].y];
+        q.push(o.splice(bi, 1)[0]);
+      }
+      var P = function (k) {
+          return k < 0 ? fr : k >= q.length ? to : [q[k].x, q[k].y];
+        },
+        D = function (a, b) {
+          return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0;
+        },
+        better = true,
+        guard = 0;
+      while (better && guard++ < 60) {
+        better = false;
+        for (var i = 0; i < q.length - 1; i++)
+          for (var j = i + 1; j < q.length; j++) {
+            var a = P(i - 1),
+              b = P(i),
+              c = P(j),
+              e = P(j + 1),
+              was = D(a, b) + D(c, e),
+              now = D(a, c) + D(b, e);
+            if (now < was - 1e-6) {
+              var mid = q.slice(i, j + 1).reverse();
+              for (var k = 0; k < mid.length; k++) q[i + k] = mid[k];
+              better = true;
+            }
+          }
+      }
+      return q;
+    }
     function viaPts(pts) {
       var out = [];
       for (var i = 0; i + 1 < pts.length; i++) {
@@ -25745,7 +25792,7 @@ window.gsmWhose = function (yours, project, person) {
       var own = viaPts(
         [[START.x, START.y]]
           .concat(
-            ns.map(function (n) {
+            shortOrder(ns, [START.x, START.y], [GOAL.x, GOAL.y]).map(function (n) {
               return [n.x, n.y];
             }),
           )
@@ -25783,7 +25830,31 @@ window.gsmWhose = function (yours, project, person) {
               }),
               rgN || lowNs[0],
             ),
-            seq = lowNs.concat(rgN ? [rgN] : []).concat(tgN ? [tgN] : []);
+            seq = [];
+          /* v341: band by band (distrust, aggression, defiance), each in its shortest order from where the last ended */
+          var bAt = [START.x, START.y];
+          [1, 2, 3].forEach(function (sv, bi, arr) {
+            var band = lowNs.filter(function (n) {
+              return STEP[n.e] === sv;
+            });
+            if (!band.length) return;
+            var nxt = arr.slice(bi + 1).some(function (sw) {
+              return lowNs.some(function (n) {
+                return STEP[n.e] === sw;
+              });
+            })
+              ? null
+              : rgN
+                ? [rgN.x, rgN.y]
+                : tgN
+                  ? [tgN.x, tgN.y]
+                  : [GOAL.x, GOAL.y];
+            band = shortOrder(band, bAt, nxt);
+            seq = seq.concat(band);
+            bAt = [band[band.length - 1].x, band[band.length - 1].y];
+          });
+          lowNs = seq.slice();
+          seq = seq.concat(rgN ? [rgN] : []).concat(tgN ? [tgN] : []);
           own = viaPts(
             [[START.x, START.y]]
               .concat(
@@ -25822,7 +25893,7 @@ window.gsmWhose = function (yours, project, person) {
           var fb = legs(
             [[START.x, START.y]]
               .concat(
-                firmNs.map(function (n) {
+                shortOrder(firmNs, [START.x, START.y], [GOAL.x, GOAL.y]).map(function (n) {
                   return [n.x, n.y];
                 }),
               )
