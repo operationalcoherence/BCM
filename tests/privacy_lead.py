@@ -68,7 +68,7 @@ with sync_playwright() as p:
     def ok(n, c): print(('PASS ' if c else 'FAIL ') + n)
     ok('no screen for solo (already acknowledged)', not pg.is_visible('#gsm-priv'))
     pg.click('#gsm-wlead'); pg.wait_for_timeout(300)
-    ok('Lead a project asks first', pg.is_visible('#gsm-priv') and 'BEFORE YOU LEAD A PROJECT' in pg.inner_text('#gsm-priv') and 'holding other people' in pg.inner_text('#gsm-priv'))
+    ok('Lead a project asks first', pg.is_visible('#gsm-priv') and 'BEFORE YOU LEAD A PROJECT' in pg.inner_text('#gsm-priv') and 'holding respondents' in pg.inner_text('#gsm-priv'))
     ok('sign-in not opened yet', not pg.is_visible('[data-l=signin]'))
     print('--- lead screen\n' + pg.inner_text('#gsm-priv')); pg.screenshot(path=OUT + '_lead.png')
     pg.click('[data-pv=ok]'); pg.wait_for_timeout(600)

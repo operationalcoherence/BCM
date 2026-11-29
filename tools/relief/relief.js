@@ -545,7 +545,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     '<div class="r"><span style="color:#666">Drag to turn, scroll or pinch to zoom. ' + (BARE ? 'Hover or tap the goal or a way to read it.' : 'Hover or tap a note, question, the goal, a number, or a way to read it.') + '</span></div>';
 
   /* v239: on a Taking Action card the legend is folded (Legend, closed); full screen still shows it open */
-  if (D.card) leg.innerHTML = '<details class="grlf"><summary>Legend</summary>' + leg.innerHTML.replace('<b>LEGEND</b>', '') + '</details>';
+  /* v342: THE BARE LANDSCAPE folds it too, so the emotion bar sits right under the map (Gregory, 29 Nov 2026) */
+  if (D.card || D.bare) leg.innerHTML = '<details class="grlf"><summary>Legend</summary>' + leg.innerHTML.replace('<b>LEGEND</b>', '') + '</details>';
   /* ---------- full screen: legend drawer and the method's name ---------- */
   const fsl = document.createElement('div'); fsl.className = 'grfs fsleg'; const fsb = document.createElement('button'); fsb.type = 'button'; fsb.className = 'grfs fslb'; fsb.textContent = 'Hide legend';
   const brand = document.createElement('div'); brand.className = 'grfs brand'; brand.innerHTML = '<b>THE BEAR CANYON METHOD</b> · BY OPERATIONAL COHERENCE';
