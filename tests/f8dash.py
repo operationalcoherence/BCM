@@ -106,6 +106,7 @@ with sync_playwright() as p:
     pg.locator('#gsm-ldash').screenshot(path=OUT + '_glance.png')
     pg.click('#gsm-lnav [data-n=people]'); pg.wait_for_timeout(200)
     # delete Cy
+    pg.click('[data-l=dopen][data-u=p3]'); pg.wait_for_timeout(200)  # v340: Delete is on the person's own page
     pg.click('[data-l=ddel][data-u=p3]'); pg.wait_for_timeout(200); print('delete ask:', pg.inner_text('#gsm-ldash .warn'))
     pg.click('[data-l=ddelyes]'); pg.wait_for_timeout(400); print('--- after delete\n' + D()[:300])
     # stop / start taking answers

@@ -1,4 +1,4 @@
-"""v210: the short tour on Pattern Analysis (how to read this map). With the 3D loaded, presses Play the tour on
+"""v210: the short tour on Landscape Analysis (how to read this map). With the 3D loaded, presses Play the tour on
 the Analysis map, prints each caption, screenshots one stop, and checks that End tour closes full screen.
 Usage: python3 -I tour_an.py WORKBOOK.json [OUTPREFIX]"""
 import json, sys, time

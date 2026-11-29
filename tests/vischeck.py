@@ -1,4 +1,4 @@
-"""Pattern Analysis (2) and Taking Action (4), every fold open, 3D loaded.
+"""Landscape Analysis (2) and Taking Action (4), every fold open, 3D loaded.
 python3 -I vischeck.py JS RELIEF WORKBOOK.json WIDTH OUTPREFIX
 Writes OUTPREFIX_tabN.txt and OUTPREFIX_tabN.png; prints errors and overflow."""
 import json, sys

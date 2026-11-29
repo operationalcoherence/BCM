@@ -1,4 +1,4 @@
-"""v233 (plan 3c): with All notes shown on YOUR LANDSCAPE (Pattern Analysis), a tap on the ground says what
+"""v233 (plan 3c): with All notes shown on YOUR LANDSCAPE (Landscape Analysis), a tap on the ground says what
 gathers there. With the 3D loaded, taps a grid of spots on the relief and prints each reading; checks that a
 question selected turns it off and that All notes turns it back on. Then runs the flat fallback (no WebGL).
 Usage: python3 -I groundtap.py WORKBOOK.json [OUTPREFIX]"""

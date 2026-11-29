@@ -1,4 +1,4 @@
-"""v248: prints what gsmSystems finds and the stories block on Pattern Analysis."""
+"""v248: prints what gsmSystems finds and the stories block on Landscape Analysis."""
 import json, sys
 from playwright.sync_api import sync_playwright
 SRC=open(__import__('os').environ.get('GSMJS','../gsm-preview.js'),'rb').read()

@@ -1,4 +1,4 @@
-"""v235: YOUR OWN WORDS strip on Pattern Analysis. Prints the strip and screenshots it.
+"""v235: YOUR OWN WORDS strip on Landscape Analysis. Prints the strip and screenshots it.
 Usage: python3 -I ownwords.py WORKBOOK.json [OUT.png] [WIDTH]"""
 import json, sys
 from playwright.sync_api import sync_playwright

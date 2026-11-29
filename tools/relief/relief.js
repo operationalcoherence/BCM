@@ -34,7 +34,7 @@ const CSS = `
 .grel .tourcap .wk span.dn{color:#111;border-color:#111}
 .grel .tourcap .wk span.at{color:#111;background:#f2b400;border-color:#111;font-weight:700}
 .grel .tourcap .wk span.fr{color:#fff;background:#111;border-color:#111;font-weight:700}
-.grel .tourcap .wk i{color:#999;font-style:normal;padding:2px 0}
+.grel .tourcap .wk i{color:#999;font-style:normal;padding:2px 0}\n.grel.capdock:not(.fs):not(.cfs){height:auto!important}.grel.capdock:not(.fs):not(.cfs) .tourcap{position:relative!important;left:0!important;right:auto!important;top:auto!important;max-width:none!important;margin:0;box-shadow:none;border-width:1px 0 0;background:#fff}\n.grel.capdock.fs .tourcap,.grel.capdock.cfs .tourcap{top:auto!important;bottom:10px;right:12px;max-width:none!important;max-height:34%;overflow:auto;padding:8px 12px;font-size:14px}\n.grel.capdock .tourcap .wk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.grel.capdock .tourcap .tx{max-height:2.9em}.grel.capdock .tourcap .tt{font-size:16px}
 .grbrand{text-align:right;margin:5px 2px 0;font:12px Questrial,Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#333}.grbrand b{font-weight:700}
 .grel .attr{position:absolute;left:6px;bottom:4px;z-index:3;font:10px Helvetica,Arial,sans-serif;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;pointer-events:none}.grel .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font:13px Questrial,Helvetica,Arial,sans-serif}
 .grleg{margin:8px 0 2px;font-size:12.5px;line-height:1.45;color:#333}
@@ -65,7 +65,7 @@ function mount(host, D) {
   const wrap = document.createElement('div'); wrap.className = 'grel pnet'; host.appendChild(wrap);
   const lbs = document.createElement('div'); lbs.className = 'lbs'; wrap.appendChild(lbs);
   const attr = document.createElement('div'); attr.className = 'attr'; attr.style.display = 'none'; attr.textContent = 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Powered by Esri'; wrap.appendChild(attr);
-  const busy = document.createElement('div'); busy.className = 'busy'; busy.textContent = 'Building the land…'; wrap.appendChild(busy);
+  const busy = document.createElement('div'); busy.className = 'busy'; busy.textContent = 'Building the landscape…'; wrap.appendChild(busy);
   const foot = document.createElement('div'); foot.className = 'grbrand'; foot.innerHTML = '<b>THE BEAR CANYON METHOD</b> · BY OPERATIONAL COHERENCE'; host.appendChild(foot);
   const leg = document.createElement('div'); leg.className = 'grleg'; host.appendChild(leg);
 
@@ -189,7 +189,14 @@ function mount(host, D) {
         if (sw > 0.003 && tR < 0.997) { const [p1, , pid] = cell(x * 1.6, y * 1.6), stone = sstep(0.3, 0.16, p1) * sstep(0.62, 0.75, pid);
           soil = mix(mix(RED, RED2, sstep(-0.2, -0.9, h / HS) * 0.8 + (vn(x * 0.3, y * 0.3) - 0.5) * 0.5), STN.map(v => v * (0.8 + 0.25 * pid)), stone * 0.55); dG += 0.1 * stone * sw; }
         if (sw < 0.997 && tR < 0.997) { const tuft = vn(x * 6.5, y * 6.5) * 0.65 + vn(x * 13.1, y * 13.1) * 0.35, patch = fbm(x * 0.6 + 7, y * 0.6 - 3, 2);
-          grass = mix(mix(GRN, DRY, sstep(0.3, 0.7, fg)), SHRB, sstep(0.55, 0.85, patch) * 0.3).map(v => v * (0.94 + 0.12 * tuft)); dG += (0.06 * (tuft - 0.5) + 0.08 * (patch - 0.5)) * (1 - sw); }
+          grass = mix(mix(GRN, DRY, sstep(0.3, 0.7, fg)), SHRB, sstep(0.55, 0.85, patch) * 0.3).map(v => v * (0.94 + 0.12 * tuft)); dG += (0.06 * (tuft - 0.5) + 0.08 * (patch - 0.5)) * (1 - sw);
+          /* v340: meadow detail. Blades as fine streaks, worn bare patches of decomposed granite with gravel, and needle
+             litter under the groves (same groves the trees stand in) */
+          const blade = vn(x * 22 + vn(x * 3, y * 3) * 2, y * 5.5) - 0.5, bare = sstep(0.62, 0.74, fbm(x * 0.18 - 13, y * 0.18 + 5, 3)) * (1 - sstep(0.4, 0.75, fg)),
+            grove = sstep(0.5, 0.72, fbm(x * 0.035 + 21, y * 0.035 - 4, 3)), grav = sstep(0.55, 0.8, hash(pxx * 3 + 1, py * 7 + 2));
+          grass = mix(grass.map(v => v * (1 + blade * 0.14)), mix(RED, STN, 0.35 + grav * 0.35), bare * 0.7);
+          grass = mix(grass, [92, 78, 58], grove * 0.35 * (0.6 + 0.4 * vn(x * 2.5, y * 2.5)));
+          dG += (blade * 0.05 + grav * bare * 0.08) * (1 - sw); }
       }
       const o0 = (py * TW + pxx) * 4;
       let c = bp ? [bp[o0], bp[o0 + 1], bp[o0 + 2]] : mix(mix(grass, soil, tS + sstep(-0.4, -1.0, h / HS) * 0.5 * (1 - tR)), rock, tR); const kk = bp ? 1 : PL ? 0.93 + 0.14 * sp : 0.96 + 0.08 * sp; c = c.map(v => v * kk);
@@ -295,6 +302,43 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       .replace('uniform sampler2D rockMask;', 'uniform sampler2D rockMask; uniform float hazeN; uniform float hazeF;');
     sh.uniforms.hazeN = HAZE.n; sh.uniforms.hazeF = HAZE.f; }; }
   const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
+  /* v340 (Gregory, 29 Nov 2026: "actual trees, grass, brush, and dirt; trees and brush with vertical dimensions"): on
+     plain ground only (no notes near, no rock face, not steep), ponderosa pines in loose groves, young pines, and tall grass, as on the
+     slopes below Bear Peak. Nothing grows where the notes give the landscape its color, so no meaning is covered. */
+  if (!PL) {
+    const trees = [], grass = [], STEP = 2.6, KEEP = [];
+    /* the ways keep a clear line */
+    (D.routes || []).forEach(R => R.pts.forEach((p, i) => { if (i % 3 === 0) KEEP.push(p); }));
+    for (let y = 3; y < H - 3; y += STEP) for (let x = 3; x < W - 3; x += STEP) {
+      const jx = x + (hash(x * 7 | 0, y * 13 | 0) - 0.5) * STEP, jy = y + (hash(y * 11 | 0, x * 5 | 0) - 0.5) * STEP;
+      const [, st, gap, rb] = emoMix(jx, jy); if (st > 0.05 || gap > 0.03 || rb > 0.03) continue;
+      if (Math.hypot(jx - D.GOAL.x, jy - D.GOAL.y) < 30 || Math.hypot(jx - D.START.x, jy - D.START.y) < 16 || KEEP.some(p => Math.hypot(p[0] - jx, p[1] - jy) < 7)) continue;
+      const e = 0.8, sl = Math.hypot(gH(jx + e, jy) - gH(jx - e, jy), gH(jx, jy + e) - gH(jx, jy - e)) / (2 * e); if (sl > 0.55) continue;
+      const grove = fbm(jx * 0.035 + 21, jy * 0.035 - 4, 3), r = hash(jx * 31 | 0, jy * 17 | 0), clear = 1 - sstep(0.02, 0.05, st);
+      if (r < sstep(0.5, 0.72, grove) * 0.55 * clear) trees.push([jx, jy, 0.75 + 0.5 * hash(jy * 3 | 0, jx * 9 | 0), hash(jx | 0, jy * 29 | 0)]);
+      else if (r > 1 - (0.06 + sstep(0.35, 0.6, grove) * 0.12) * clear) trees.push([jx, jy, 0.4 + 0.25 * hash(jx * 5 | 0, jy * 3 | 0), hash(jy * 7 | 0, jx | 0)]);
+      else if (r > 1 - 0.42 * clear * (1 - sstep(0.55, 0.75, grove))) grass.push([jx, jy, 1.5 + 0.9 * hash(jx * 3 | 0, jy * 19 | 0), hash(jy * 23 | 0, jx * 3 | 0)]); }
+    const dm = new THREE.Object3D(), put = (mesh, list, f) => { list.forEach((t, i) => { f(t); dm.updateMatrix(); mesh.setMatrixAt(i, dm.matrix); }); mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); };
+    if (trees.length) {
+      /* a pine: a narrow crown in two tiers on a short trunk; colors vary a little tree to tree */
+      const crownG = new THREE.ConeGeometry(1.35, 4.6, 7); crownG.translate(0, 3.9, 0);
+      const crown2 = new THREE.ConeGeometry(1.05, 3.2, 6); crown2.rotateY(0.5); crown2.translate(0.12, 5.8, -0.08);
+      const trunkG = new THREE.CylinderGeometry(0.16, 0.24, 2.2, 5); trunkG.translate(0, 1.1, 0);
+      const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true, emissive: 0x10170b, emissiveIntensity: 0.35 }), tm = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.95 });
+      const C1 = new THREE.InstancedMesh(crownG, cm, trees.length), C2 = new THREE.InstancedMesh(crown2, cm, trees.length), T = new THREE.InstancedMesh(trunkG, tm, trees.length), col = new THREE.Color();
+      const f = t => { dm.position.set(X(t[0]), gH(t[0], t[1]) - 0.2, Z(t[1])); dm.rotation.set((t[3] - 0.5) * 0.08, t[3] * 6.28, (t[2] - 1) * 0.1); dm.scale.set(t[2] * (0.9 + 0.2 * t[3]), t[2], t[2] * (0.9 + 0.2 * t[3])); };
+      put(C1, trees, f); put(C2, trees, f); put(T, trees, f);
+      trees.forEach((t, i) => { col.setRGB(0.2 + 0.05 * t[3], 0.28 + 0.06 * t[3], 0.17 + 0.04 * t[3], THREE.SRGBColorSpace); C1.setColorAt(i, col); col.setRGB(0.24 + 0.05 * t[3], 0.33 + 0.06 * t[3], 0.2 + 0.04 * t[3], THREE.SRGBColorSpace); C2.setColorAt(i, col); }); }
+    if (grass.length) {
+      /* tall grass: a clump of thin blades, leaning out and swaying a little, dry gold to green (no lumps) */
+      const pos = [], NB = 14;
+      for (let b = 0; b < NB; b++) { const a = b / NB * 6.28 + hash(b, 3) * 0.6, lean = 0.25 + 0.35 * hash(b, 7), hh = 1.1 + 0.9 * hash(b, 11), w = 0.09, ox = Math.cos(a) * 0.18, oz = Math.sin(a) * 0.18, tx = ox + Math.cos(a) * lean, tz = oz + Math.sin(a) * lean, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+        pos.push(ox - px, 0, oz - pz, ox + px, 0, oz + pz, tx, hh, tz); }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.computeVertexNormals();
+      const G = new THREE.InstancedMesh(gg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide }), grass.length), col = new THREE.Color();
+      put(G, grass, t => { dm.position.set(X(t[0]), gH(t[0], t[1]) - 0.05, Z(t[1])); dm.rotation.set(0, t[3] * 6.28, 0); dm.scale.set(t[2], t[2] * (0.9 + 0.4 * t[3]), t[2]); });
+      grass.forEach((t, i) => { const k = t[3]; col.setRGB(0.6 - 0.2 * k, 0.55 - 0.08 * k, 0.3 - 0.06 * k, THREE.SRGBColorSpace); G.setColorAt(i, col); }); G.castShadow = false; }
+  }
   // block sides
   function wallStrip(pts) { const g = new THREE.BufferGeometry(), v = [], idx = [];
     pts.forEach(p => { v.push(X(p[0]), gH(p[0], p[1]), Z(p[1]), X(p[0]), BASE, Z(p[1])); });
@@ -612,7 +656,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? 'Done' : 'Next ›'; walkCap(); dirty = true; }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
   const wv = new THREE.Vector3();
-  function walkCap() { const Wk = WALK; if (!Wk) return; const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
+  function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = cap.style.right = ''; return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
     for (let q = a; q <= b; q += Math.max(1, Math.floor((b - a) / 12))) P.push(Wk.w.rp[q]); P.push(Wk.w.rp[b]);
     const S = P.map(p => { wv.set(X(p[0]), gH(p[0], p[1]) + 2, Z(p[1])).project(camera); return [pad + (wv.x * 0.5 + 0.5) * cw, (-wv.y * 0.5 + 0.5) * ch]; });
     const w = cap.offsetWidth, h = cap.offsetHeight, W2 = wrap.clientWidth, H2 = wrap.clientHeight, m = 18;
@@ -677,7 +721,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
          for (let i = 0; i < C.length; i++) { const [cx, cy] = C[i]; if (cx < 2 || cx + bw > w - 2 || cy < 2 || cy + bh > h - 2) continue; const sc = hitB(cx, cy, bw, bh) * 20 + hitH(o, cx, cy, bw, bh) * 20 + hitR(o, cx, cy, bw, bh) * 20 + i; if (sc < bs) { bs = sc; best = C[i]; } if (sc === i) break; }
          if (best) { x = best[0]; y = best[1]; } }
        if (o.isN) { const dd = camera.position.distanceTo(o.v), d0 = camera.position.distanceTo(controls.target), fz = Math.max(0, Math.min(1, (dd - d0 * 0.95) / (d0 * 0.4))), fo = (1 - 0.35 * fz).toFixed(2); o.el.style.filter = fo === '1.00' ? '' : 'opacity(' + fo + ')'; }
-       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) y = Math.max(2, Math.min(h - bh - 2, y)); boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = wrap.classList.contains('capdock') && (wrap.classList.contains('fs') || wrap.classList.contains('cfs')) ? cap.offsetHeight + 14 : 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
        /* a leader line when the label has left its pin */
        const ex = Math.max(x, Math.min(o.sx, x + bw)), ey = Math.max(y, Math.min(o.sy, y + bh)), dl = Math.hypot(ex - o.sx, ey - o.sy), far = Math.hypot(x - p.x, y - p.y) > 3;
        if (far && dl > 7 && !sd) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }
@@ -685,11 +729,22 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
        else if (o.ld) o.ld.style.display = 'none'; }); }
   function loop() { if (!alive) return; if (!host.isConnected) { dispose(); return; } if (TOUR) stepTour(performance.now()); else controls.update();
     if (!!(D.card && host.closest('.gtfs-on')) !== lastCfs) dirty = true;
+    { const sh = cap.style.display === 'block' || wrap.classList.contains('walking'); if (sh !== wrap.classList.contains('capdock')) { wrap.classList.toggle('capdock', sh); cap.style.top = cap.style.right = ''; size(); dirty = true; }
+      if (sh) { const at = cap.querySelector('.wk .at'), wk = cap.querySelector('.wk'); if (at && wk && wk._at !== at) { wk._at = at; wk.scrollLeft = Math.max(0, at.offsetLeft - wk.clientWidth / 2); } } }
     if (dirty && wrap.clientWidth) { RD.forEach(o => o.rim && o.rim.quaternion.copy(camera.quaternion)); if ((wrap.clientWidth !== lastW || !!(D.card && host.closest('.gtfs-on')) !== lastCfs) && !wrap.classList.contains('fs')) { lastCfs = !!(D.card && host.closest('.gtfs-on')); size(); } draw(); place(); dirty = false; } requestAnimationFrame(loop); }
   function dispose() { if (!alive) return; alive = false; if (ro) ro.disconnect(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); document.removeEventListener('click', offClick, true); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} }
   size(); home(); loop(); placeGround();
+  /* v340: tap a color in WHAT THIS LANDSCAPE IS DOING: its ground stays lit, the rest dims */
+  let HLM = null;
+  function emo(k) { if (HLM) { scene.remove(HLM); HLM.material.alphaMap.dispose(); HLM.material.dispose(); HLM = null; } dirty = true; if (k == null || k < 0 || k >= K) return;
+    const cv = document.createElement('canvas'); cv.width = EF.w; cv.height = EF.h; const c2 = cv.getContext('2d'), im = c2.createImageData(EF.w, EF.h);
+    for (let j = 0; j < EF.h; j++) for (let i = 0; i < EF.w; i++) { const o = (j * EF.w + i) * (K + 3), w = sstep(0.2, 0.5, EF.a[o + k]) * sstep(0.1, 0.4, EF.a[o + K]) + (k === IND ? EF.a[o + K + 2] : 0), q = (j * EF.w + i) * 4;
+      im.data[q] = im.data[q + 1] = im.data[q + 2] = Math.round(255 * (1 - Math.min(1, w))); im.data[q + 3] = 255; }
+    c2.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(cv);
+    const m = new THREE.MeshBasicMaterial({ color: 0x0d0d0d, transparent: true, opacity: 0.62, alphaMap: tx, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    HLM = new THREE.Mesh(geo, m); HLM.renderOrder = 1; scene.add(HLM); }
   function focusQ(q) { NOBJ.forEach(o => { const on = !q || o.q === q; o.st.visible = o.hd.visible = on; if (o.sp) o.sp.visible = on; o.lo.off = !on; o.lo.el.style.opacity = on ? '' : '0'; o.lo.el.style.pointerEvents = on ? '' : 'none'; }); dirty = true; }
-  return { cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
+  return { emo, cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
     snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
 }
 

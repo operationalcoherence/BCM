@@ -1,4 +1,4 @@
-"""Load workbooks with the 3D relief served, visit Pattern Analysis and Taking Action, scroll every card into view,
+"""Load workbooks with the 3D relief served, visit Landscape Analysis and Taking Action, scroll every card into view,
 and report page errors plus whether given strings appear anywhere in the page (open or folded).
 Usage: python3 -I relief_text.py "string1|string2" wb1.json wb2.json"""
 import json, sys

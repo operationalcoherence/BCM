@@ -1,5 +1,5 @@
 """v339 walk of the project leader screens on the sample project: At a glance, People, and the project's
-Pattern Analysis and Taking Action, each a screenshot plus text.  python3 -I leadwalk.py JS WIDTH OUTPREFIX [gpat]"""
+Landscape Analysis and Taking Action, each a screenshot plus text.  python3 -I leadwalk.py JS WIDTH OUTPREFIX [gpat]"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from leadlib import boot

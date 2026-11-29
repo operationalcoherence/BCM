@@ -1,4 +1,4 @@
-"""F8 project clusters (v323): the lead's combined copy, Pattern Analysis, the note map in clusters.
+"""F8 project clusters (v323): the lead's combined copy, Landscape Analysis, the note map in clusters.
 python3 -I clustershot.py PREVIEW.js RELIEF.js COMBINED.json OUTPREFIX [width] [solo]
 Opens the combined copy the way the dashboard does (#bcmread=), or with 'solo' as a plain workbook (no clusters)."""
 import json, sys, os

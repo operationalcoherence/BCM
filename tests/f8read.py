@@ -93,7 +93,7 @@ with sync_playwright() as p:
     print('solo parked equal own:', pg.evaluate("localStorage.getItem('groundsmith-web-v1-solo')") == own)
     txt = pg.inner_text('#gsm')
     print('analysis has 3D canvas:', pg.evaluate("document.querySelectorAll('#gsm canvas').length"), '| words', len(txt.split()))
-    i = txt.find('Pattern Analysis'); print(txt[:0])
+    i = txt.find('Landscape Analysis'); print(txt[:0])
     pg.screenshot(path=OUT + '_together.png')
     pg.click('#gsm-rbar a.lnk'); pg.wait_for_selector('#gsm', timeout=25000); pg.wait_for_timeout(800)
     print('--- back: own restored:', json.loads(pg.evaluate("localStorage.getItem('groundsmith-web-v1')")).get('goal') == json.loads(own).get('goal') and len(json.loads(pg.evaluate("localStorage.getItem('groundsmith-web-v1')"))['m']) == len(json.loads(own)['m']),

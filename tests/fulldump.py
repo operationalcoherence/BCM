@@ -1,4 +1,4 @@
-"""Pattern Analysis (tab 2) as plain text with every fold and <details> open and the 3D loaded (v275).
+"""Landscape Analysis (tab 2) as plain text with every fold and <details> open and the 3D loaded (v275).
 Usage: python3 -I fulldump.py WORKBOOK.json [JS expression to print instead of the page text]"""
 import json, sys
 from playwright.sync_api import sync_playwright

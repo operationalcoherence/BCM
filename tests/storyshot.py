@@ -1,4 +1,4 @@
-"""v248: screenshot of YOUR STORY SO FAR on Pattern Analysis."""
+"""v248: screenshot of YOUR STORY SO FAR on Landscape Analysis."""
 import json, sys
 from playwright.sync_api import sync_playwright
 SRC=open('../gsm-preview.js','rb').read()
