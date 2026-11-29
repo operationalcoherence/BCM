@@ -1031,7 +1031,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{cursor:pointer;font-size:12.5px;letter-spacing:.1em;text-decoration:underline;margin:6px 0}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#666}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{cursor:pointer;font-size:12.5px;letter-spacing:.1em;text-decoration:underline;margin:6px 0}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#666}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
     document.head.appendChild(st);
   }
   function gsmTASay(s) {
@@ -1143,6 +1143,67 @@ window.gsmWhose = function (yours, project, person) {
     c && c.classList.remove("cempty");
     var t = c && c.querySelector("textarea");
     t && t.focus();
+  });
+  /* v344: the goal can be rewritten here only where it is the person's own (not a respondent's, not a reading copy) */
+  function gsmGoalEditable() {
+    var g = document.querySelector("#gsm textarea.goal");
+    return !!g && !g.readOnly && !window.GSM_PEEK && !/[#&]bcmread=/.test(location.hash || "");
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#gsm .tagoal, #gsm .tagsave, #gsm .tagcancel") : null;
+    if (!b) return;
+    ev.preventDefault();
+    var row = b.closest(".tagoalr"),
+      g = document.querySelector("#gsm textarea.goal");
+    if (!row || !g) return;
+    if (b.classList.contains("tagoal")) {
+      var ed = row.querySelector(".tagoaled");
+      if (ed) return void ed.parentNode.removeChild(ed);
+      ed = document.createElement("div");
+      ed.className = "tagoaled";
+      ed.innerHTML = '<label class="tsl">THE GOAL</label><textarea rows="3"></textarea><div class="tagbtns"><button type="button" class="tagsave">Save the goal and read again</button><button type="button" class="tagcancel">Cancel</button></div>';
+      ed.querySelector("textarea").value = g.value;
+      row.appendChild(ed);
+      ed.querySelector("textarea").focus();
+      return;
+    }
+    if (b.classList.contains("tagcancel")) {
+      var e0 = row.querySelector(".tagoaled");
+      return void (e0 && e0.parentNode.removeChild(e0));
+    }
+    var nv = String((row.querySelector(".tagoaled textarea") || {}).value || "").trim();
+    if (!nv || nv === g.value.trim()) {
+      var e1 = row.querySelector(".tagoaled");
+      return void (e1 && e1.parentNode.removeChild(e1));
+    }
+    g.value = nv;
+    g.dispatchEvent(new Event("input", { bubbles: true }));
+    g.dispatchEvent(new Event("change", { bubbles: true }));
+    /* read Taking Action again from the new goal; the other pages read it when they open */
+    /* the note is placed again after Taking Action redraws itself, and stays 9 seconds */
+    var until = Date.now() + 9000,
+      first = true;
+    window.gsmTab && setTimeout(function () { window.gsmTab(4); }, 60);
+    var put = function () {
+      var old = document.querySelector("#gsm .tagdone");
+      if (Date.now() > until) return void (old && old.parentNode.removeChild(old));
+      if (!old) {
+        var m = document.createElement("div");
+        m.className = "tagdone";
+        m.setAttribute("role", "status");
+        m.textContent = "Goal revised. The courses of action and every map are read again from it.";
+        var fc = document.querySelector("#gsm .coa");
+        if (fc && fc.parentNode) {
+          fc.parentNode.insertBefore(m, fc);
+          if (first) {
+            first = false;
+            try { m.scrollIntoView({ block: "center" }); } catch (e) {}
+          }
+        }
+      }
+      setTimeout(put, 400);
+    };
+    setTimeout(put, 300);
   });
   function gsmTALayer(c, open) {
     var bd = c.querySelector(".bd");
@@ -1260,6 +1321,7 @@ window.gsmWhose = function (yours, project, person) {
           return !t || cnt(root) <= cnt(c);
         })() &&
         (h += '<div><span class="tsl">WHAT STILL STANDS IN THE WAY</span> ' + gsmStnLabels(ts) + "</div>");
+    gsmGoalEditable() && (h += '<div class="tagoalr"><button type="button" class="tagoal">Revise goal</button><span class="tagoalh">The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.</span></div>');
     var sp = document.createElement("div");
     sp.className = "tastrip";
     sp.innerHTML = h;
@@ -29542,7 +29604,7 @@ window.gsmWhose = function (yours, project, person) {
         bcss.textContent =
           ".gtbare .bri{font-size:15px;line-height:1.55;margin:0 0 10px}.gtbare .brh{border:1px solid #222;padding:12px 14px;margin:12px 0 0;min-height:70px;font-size:15px;line-height:1.5}" +
           ".gtbare .brh .hd{font-size:12.5px;letter-spacing:.12em;font-weight:bold;margin-bottom:4px}.gtbare .brh .k{display:inline-block;font-size:11.5px;letter-spacing:.08em;padding:1px 7px;margin:0 6px 6px 0;border:1px solid #222}" +
-          ".gtbare .brh p{margin:4px 0}.gtbare .brh .em{color:#888}.gtbare .brb{display:flex;height:22px;margin:12px 0 4px;border:1px solid #222}.gtbare .brb i{display:block;height:100%;cursor:pointer}" +
+          ".gtbare .brh p{margin:4px 0}.gtbare .brh .em{color:#888}.gtbare .brb{display:flex;height:22px;margin:12px 0 4px;border:1px solid #222}.gtbare .brfr{font-size:13px;line-height:1.4;color:#222;margin:4px 0 0}.gtbare .brfr:empty{display:none}.gtbare .brfs{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(760px,calc(100% - 32px));box-sizing:border-box;background:rgba(255,255,255,.92);border:1px solid #222;padding:8px 12px 6px;z-index:6;font-family:Questrial,Helvetica,Arial,sans-serif}.gtbare .brfs .brb{margin:4px 0}.gtbare .brfh{font-size:11.5px;letter-spacing:.12em;font-weight:700;color:#111}.gtbare .brfh span{letter-spacing:0;font-weight:400;color:#666;margin-left:6px}.gtbare .brb i{display:block;height:100%;cursor:pointer}" +
           ".gtbare .brb i:hover,.gtbare .brb i.on{outline:3px solid #111;outline-offset:-3px}.gtbare .brl .on{font-weight:700;color:#111}.gtbare .brl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:#555}.gtbare .brl em{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}" +
           ".gtbare .brr p{margin:10px 0;font-size:15px;line-height:1.55}.gtbare .brr .ld{font-size:16.5px}.gtbare .brr .nt{color:#777;font-size:13.5px}" +
           ".gtbare table.brt{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 6px}.gtbare table.brt th{text-align:left;font-size:11.5px;letter-spacing:.1em;color:#555;border-bottom:1px solid #222;padding:6px 8px 4px 0}" +
@@ -29832,13 +29894,22 @@ window.gsmWhose = function (yours, project, person) {
             host._rel && host._rel.emo && host._rel.emo(k);
           } catch (e) {}
         }
-        out.addEventListener("click", function (ev) {
+        var onBar = function (ev) {
           var t = ev.target.closest && ev.target.closest("[data-k]");
           if (!t) return;
-          var k = +t.getAttribute("data-k");
-          if (k === lit) return void light(-1);
+          ev.stopPropagation();
+          var k = +t.getAttribute("data-k"),
+            fr = t.closest && t.closest(".brfs"),
+            line = fr && fr.querySelector(".brfr");
+          if (k === lit) return void (light(-1), line && (line.textContent = ""));
           whole(k);
           light(k);
+          line && (line.textContent = NM[k] + ": " + [].map.call(here.querySelectorAll(".k"), function (x) { return x.textContent; }).join(" · ") + ". " + ((here.querySelector("p") || {}).textContent || ""));
+        };
+        out.addEventListener("click", onBar);
+        [".brb", ".brl"].forEach(function (q) {
+          var e = out.querySelector(q);
+          e && e.addEventListener("click", onBar);
         });
         BAREGROUND = function (x, y) {
           lit >= 0 && light(-1);
@@ -30385,6 +30456,29 @@ window.gsmWhose = function (yours, project, person) {
         BAREH && ((D.bare = 1), (D.qpos = []), (D.read = []), (D.intro = []), (D.onGround = function (x, y) {
           return BAREGROUND ? BAREGROUND(x, y) : null;
         }));
+        /* v344: in full screen the emotion bar comes onto the map (tap a color to light its ground), and goes back after */
+        BAREH &&
+          (D.onFs = function (on, w) {
+            var root = (host.closest && host.closest(".gtbare")) || host.parentNode || host,
+              bb = root.querySelector(".brb"),
+              bl = root.querySelector(".brl");
+            if (!bb) return;
+            if (on) {
+              var ov = host._fsbar || (host._fsbar = document.createElement("div"));
+              ov.className = "brfs";
+              ov.innerHTML = '<div class="brfh">THE FORCE ON THIS LANDSCAPE, BY EMOTION <span>Tap a color to light its ground.</span></div><div class="brfr"></div>';
+              bb._home || (bb._home = document.createComment("bar"));
+              bb.parentNode.insertBefore(bb._home, bb);
+              ov.appendChild(bb);
+              bl && ov.appendChild(bl);
+              w.appendChild(ov);
+            } else if (bb._home && bb._home.parentNode) {
+              bb._home.parentNode.insertBefore(bb, bb._home);
+              bl && bb._home.parentNode.insertBefore(bl, bb._home);
+              bb._home.parentNode.removeChild(bb._home);
+              host._fsbar && host._fsbar.parentNode && host._fsbar.parentNode.removeChild(host._fsbar);
+            }
+          });
         return D;
       }
       function go() {
@@ -33364,7 +33458,7 @@ var qrcode = function() {
     "#gsm-lead .rdg .rh:first-child{margin-top:0}#gsm-lead .rdg .rpsd{font-style:italic;color:#444;margin:2px 0 8px}" +
     "#gsm-lead .vfl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#gsm-lead .vfl button{border:1px solid #222;border-radius:14px;padding:4px 11px;font:13px 'Questrial',sans-serif;background:#fff;color:#222;cursor:pointer;min-height:32px}" +
     "#gsm-lead .vfl button.on{background:#222;color:#fff}" +
-    "#gsm-lead .rit{border-left:3px solid #222;padding:4px 0 4px 10px;margin:8px 0}#gsm-lead .rit.rsp{border-left-color:#c8352e}#gsm-lead .rbleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#444;margin:0 0 8px}#gsm-lead .rbleg i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}#gsm-lead .rbch{border-bottom:1px solid #eee}#gsm-lead a.rbr{display:grid;grid-template-columns:22px minmax(120px,34%) 1fr 26px 52px;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #eee;color:#111;text-decoration:none}#gsm-lead a.rbr:hover{background:#f7f7f5}#gsm-lead .rbi{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:700;flex:none}#gsm-lead .rbr.split .rbi,#gsm-lead .rbx .rbi.s{background:#b3261e}#gsm-lead .rbl{min-width:0}#gsm-lead .rbl b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gsm-lead .rbl small{display:block;font-size:11.5px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gsm-lead .rbt{display:block;height:16px}#gsm-lead .rbf{display:flex;height:100%}#gsm-lead .rbf span{display:block;height:100%}#gsm-lead .rbn{font-size:13px;font-weight:700;text-align:right}#gsm-lead .rbk{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:#555}#gsm-lead .rbr.split .rbk{color:#b3261e}#gsm-lead .rbx{display:flex;gap:10px;align-items:flex-start;scroll-margin-top:150px}#gsm-lead .rbx .rbi{margin-top:12px}#gsm-lead .rbx .rit{flex:1 1 auto;min-width:0}#gsm-lead .rbx:target .rit{background:#f7f5ef}@media (max-width:560px){#gsm-lead a.rbr{grid-template-columns:22px 1fr 46px;grid-template-areas:'i l k' '. t n';gap:3px 8px}#gsm-lead .rbi{grid-area:i}#gsm-lead .rbl{grid-area:l}#gsm-lead .rbk{grid-area:k;text-align:right}#gsm-lead .rbt{grid-area:t}#gsm-lead .rbn{grid-area:n;text-align:left}}" +
+    "#gsm-lead .rit{border-left:3px solid #222;padding:4px 0 4px 10px;margin:8px 0}#gsm-lead .rit.rsp{border-left-color:#c8352e}#gsm-lead .rbleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:#444;margin:0 0 8px}#gsm-lead .rbleg i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}#gsm-lead .rbch{border-bottom:1px solid #eee}#gsm-lead a.rbr{display:grid;grid-template-columns:22px minmax(120px,34%) 1fr 26px 52px;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #eee;color:#111;text-decoration:none}#gsm-lead a.rbr:hover{background:#f7f7f5}#gsm-lead .rbi{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:700;flex:none}#gsm-lead .rbr.split .rbi,#gsm-lead .rbx .rbi.s{background:#b3261e}#gsm-lead .rbl{min-width:0;position:relative}#gsm-lead .rbtip{display:none;position:absolute;left:0;top:100%;z-index:30;width:min(460px,80vw);background:#fff;border:1px solid #222;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:8px 10px;font-size:13px;line-height:1.45;color:#222;white-space:normal}#gsm-lead .rbl .rbtip b,#gsm-lead .rbtip b{display:inline;max-width:none;text-overflow:clip;font-size:inherit;font-weight:700;white-space:normal;overflow:visible}#gsm-lead .rbtip p{margin:0 0 6px;white-space:normal}#gsm-lead .rbtip p:last-child{margin:0}#gsm-lead a.rbr:hover .rbtip,#gsm-lead a.rbr:focus .rbtip{display:block}@media (hover:none){#gsm-lead a.rbr:hover .rbtip{display:none}}#gsm-lead .rbl b{display:block;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gsm-lead .rbl small{display:block;font-size:11.5px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gsm-lead .rbt{display:block;height:16px}#gsm-lead .rbf{display:flex;height:100%}#gsm-lead .rbf span{display:block;height:100%}#gsm-lead .rbn{font-size:13px;font-weight:700;text-align:right}#gsm-lead .rbk{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:#555}#gsm-lead .rbr.split .rbk{color:#b3261e}#gsm-lead .rbx{display:flex;gap:10px;align-items:flex-start;scroll-margin-top:150px}#gsm-lead .rbx .rbi{margin-top:12px}#gsm-lead .rbx .rit{flex:1 1 auto;min-width:0}#gsm-lead .rbx:target .rit{background:#f7f5ef}@media (max-width:560px){#gsm-lead a.rbr{grid-template-columns:22px 1fr 46px;grid-template-areas:'i l k' '. t n';gap:3px 8px}#gsm-lead .rbi{grid-area:i}#gsm-lead .rbl{grid-area:l}#gsm-lead .rbk{grid-area:k;text-align:right}#gsm-lead .rbt{grid-area:t}#gsm-lead .rbn{grid-area:n;text-align:left}}" +
     "#gsm-lead .rit .rm{margin:0 0 4px}#gsm-lead .rit .rq{font-size:13px;color:#333;margin:3px 0;overflow-wrap:anywhere}#gsm-lead .rit .rq i{color:#777;font-style:normal}" +
     "#gsm-lead .ebar{display:flex;height:12px;border:1px solid #bbb;margin:3px 0 2px;max-width:420px}#gsm-lead .ebar span{display:block;height:100%}" +
     "#gsm-lead .crow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 8px}#gsm-lead .crow select{font:inherit;font-size:13.5px;border:1px solid #999;border-radius:2px;padding:5px 7px;background:#fff;color:#222;max-width:100%;min-height:34px}" +
@@ -34151,10 +34245,29 @@ var qrcode = function() {
         }
       };
       var fit = function () {
+        if (peek.fs) return;
         hide();
         fold();
         fr.style.height = Math.ceil(box.getBoundingClientRect().height) + 14 + "px";
       };
+      /* v344: the map's full screen happens inside the frame; the frame follows it to the whole window */
+      try {
+        var keep = "";
+        new fr.contentWindow.MutationObserver(function () {
+          var on = rel.classList.contains("fs");
+          if (on === !!peek.fs) return;
+          peek.fs = on;
+          if (on) {
+            keep = fr.style.cssText;
+            fr.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;border:0;display:block;background:#fff";
+            document.documentElement.style.overflow = "hidden";
+          } else {
+            fr.style.cssText = keep;
+            document.documentElement.style.overflow = "";
+            fit();
+          }
+        }).observe(rel, { attributes: true, attributeFilter: ["class"] });
+      } catch (e) {}
       fit();
       try {
         new fr.contentWindow.ResizeObserver(fit).observe(box);
@@ -34503,17 +34616,28 @@ var qrcode = function() {
       ag = S.agree.slice(0, 6),
       items = sp
         .map(function (x) {
-          return { b: x.b, k: "split", how: x.how, body: splitItem(x), lab: label(x.b, x.pair), where: x.how === "emo" ? "two far-apart emotions" : "read as helping and as hindering" };
+          return { b: x.b, k: "split", how: x.how, pair: x.pair, body: splitItem(x), lab: label(x.b, x.pair), where: x.how === "emo" ? "two far-apart emotions" : "read as helping and as hindering" };
         })
         .concat(
           ag.map(function (a) {
-            return { b: a.b, k: "agree", body: agreeItem(a), lab: label(a.b, a.xs), where: a.side ? "all on the " + a.side + " side" : a.q >= 0 ? "about Q." + (a.q + 1) : a.e != null ? "with " + EMOS[a.e][0].toLowerCase() : "" };
+            return { b: a.b, k: "agree", xs: a.xs, body: agreeItem(a), lab: label(a.b, a.xs), where: a.side ? "all on the " + a.side + " side" : a.q >= 0 ? "about Q." + (a.q + 1) : a.e != null ? "with " + EMOS[a.e][0].toLowerCase() : "" };
           }),
         );
     if (!items.length) return '<div class="lh">No two respondents name the same thing in the same way yet.</div>';
     items.forEach(function (it, i) {
       var p = {};
       it.i = i + 1;
+      /* the full sentences behind the bar, one per person (the same words once), for the hover */
+      var seenS = {},
+        L = (it.pair || it.xs || it.b.xs).filter(function (x) {
+          var k = String(x.t).trim();
+          return !seenS[k] && (seenS[k] = 1);
+        });
+      it.tip =
+        '<span class="rbtip">' +
+        L.slice(0, 3).map(function (x) { return "<p><b>" + esc(x.r.name) + "</b>" + (x.r.voice ? " · " + esc(x.r.voice) : "") + ": “" + hl(trim(x.t, 220), thing(it.b.w) ? null : it.b) + "”</p>"; }).join("") +
+        (L.length > 3 ? "<p><i>…and " + (L.length - 3) + " more.</i></p>" : "") +
+        "</span>";
       it.b.xs.forEach(function (x) {
         var u = x.r.uid;
         (!p[u] || (p[u] === "none" && x.side)) && (p[u] = x.side || "none");
@@ -34536,7 +34660,7 @@ var qrcode = function() {
         '</div><div class="rbch">';
     items.forEach(function (it) {
       h +=
-        '<a class="rbr ' + it.k + '" data-l="rbr" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>' + esc(it.lab) + '</b><small>' + esc(it.where) + '</small></span><span class="rbt" role="img" aria-label="' +
+        '<a class="rbr ' + it.k + '" data-l="rbr" href="#gsm-rb' + it.i + '"><span class="rbi">' + it.i + '</span><span class="rbl"><b>' + esc(it.lab) + '</b><small>' + esc(it.where) + '</small>' + it.tip + '</span><span class="rbt" role="img" aria-label="' +
         esc(it.n + " respondents: " + it.c.help + " helps, " + it.c.hinder + " hinders, " + it.c.none + " not placed") + '"><span class="rbf" style="width:' + ((100 * it.n) / max).toFixed(1) + '%">' +
         ["help", "hinder", "none"]
           .map(function (k) {

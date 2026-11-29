@@ -302,7 +302,10 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       .replace('uniform sampler2D rockMask;', 'uniform sampler2D rockMask; uniform float hazeN; uniform float hazeF;');
     sh.uniforms.hazeN = HAZE.n; sh.uniforms.hazeF = HAZE.f; }; }
   const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
-  /* v343: the hinterlands (no notes near, so no information) are wooded and grassy, about twice as dense, and growth
+  /* v344: the forest encroaches (Gregory, 29 Nov 2026: "more tree encroachment"): on lightly colored land, thinning as
+     the color strengthens, and on land far from every note (20 to 40 units out), where the color has only spread; rock
+     faces, steep ground and the ways stay clear.
+     v343: the hinterlands (no notes near, so no information) are wooded and grassy, about twice as dense, and growth
      reaches land with only a faint trace of emotion color, thinning as the color strengthens (Gregory, 29 Nov 2026).
      v340 (Gregory, 29 Nov 2026: "actual trees, grass, brush, and dirt; trees and brush with vertical dimensions"): on
      plain ground only (no notes near, no rock face, not steep), ponderosa pines in loose groves, young pines, and tall grass, as on the
@@ -313,10 +316,12 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     (D.routes || []).forEach(R => R.pts.forEach((p, i) => { if (i % 3 === 0) KEEP.push(p); }));
     for (let y = 3; y < H - 3; y += STEP) for (let x = 3; x < W - 3; x += STEP) {
       const jx = x + (hash(x * 7 | 0, y * 13 | 0) - 0.5) * STEP, jy = y + (hash(y * 11 | 0, x * 5 | 0) - 0.5) * STEP;
-      const [, st, gap, rb] = emoMix(jx, jy); if (st > 0.14 || gap > 0.03 || rb > 0.03) continue;
+      const [, st, gap, rb] = emoMix(jx, jy); if (gap > 0.03 || rb > 0.03) continue;
+      let nd = 1e9; for (const n of D.notes || []) { const d = Math.hypot(n.x - jx, n.y - jy); if (d < nd) nd = d; }
+      const far = sstep(20, 40, nd); if (st > 0.34 && far <= 0) continue;
       if (Math.hypot(jx - D.GOAL.x, jy - D.GOAL.y) < 24 || Math.hypot(jx - D.START.x, jy - D.START.y) < 12 || KEEP.some(p => Math.hypot(p[0] - jx, p[1] - jy) < 7)) continue;
       const e = 0.8, sl = Math.hypot(gH(jx + e, jy) - gH(jx - e, jy), gH(jx, jy + e) - gH(jx, jy - e)) / (2 * e); if (sl > 0.55) continue;
-      const grove = fbm(jx * 0.035 + 21, jy * 0.035 - 4, 3), r = hash(jx * 31 | 0, jy * 17 | 0), clear = 1 - sstep(0.03, 0.14, st);
+      const grove = fbm(jx * 0.035 + 21, jy * 0.035 - 4, 3), r = hash(jx * 31 | 0, jy * 17 | 0), clear = Math.max(1 - sstep(0.04, 0.34, st), far);
       if (r < sstep(0.4, 0.65, grove) * 0.8 * clear) trees.push([jx, jy, 0.75 + 0.5 * hash(jy * 3 | 0, jx * 9 | 0), hash(jx | 0, jy * 29 | 0)]);
       else if (r > 1 - (0.08 + sstep(0.3, 0.6, grove) * 0.16) * clear) trees.push([jx, jy, 0.4 + 0.25 * hash(jx * 5 | 0, jy * 3 | 0), hash(jy * 7 | 0, jx | 0)]);
       else if (r > 1 - 0.85 * clear * (1 - 0.6 * sstep(0.55, 0.75, grove))) grass.push([jx, jy, 1.5 + 0.9 * hash(jx * 3 | 0, jy * 19 | 0), hash(jy * 23 | 0, jx * 3 | 0)]); }
@@ -636,7 +641,34 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       for (let q = from; q < rp.length; q++) { const d = Math.hypot(rp[q][0] - sp[0], rp[q][1] - sp[1]); if (d < 4.5) { bk = q; break; } if (d < bd) { bd = d; bk = q; } }
       if (i === w.stops.length - 1) bk = rp.length - 1; if (i === 0) bk = 0; from = bk; st.push(sp); idx.push(bk); });
     const names = st.map((sp, i) => { const a = stopName(sp, i, st.length); if (typeof a === 'string' || !extra[i]) return a; const ks = [a.k]; extra[i].forEach(e => { const z = stopName(e, 1, 3); if (typeof z !== 'string' && z.n && ks.indexOf(z.k) < 0) ks.push(z.k); }); return { k: ks.join(' + '), n: a.n, all: ks }; });
+    /* v344 (Gregory, 29 Nov 2026: 48 steps is "far too labor intensive"): a long way is walked cluster by cluster. Its
+       stops, in the way's own order, are cut where the way jumps furthest or the emotion changes, into at most 7
+       clusters; each is one step, ringed on the map. A short way (9 stops or fewer) is walked stop by stop as before. */
+    const inner = st.length - 2;
+    if (inner > 9) {
+      const K = Math.min(7, Math.max(3, Math.round(inner / 7))), em = i => (typeof names[i] === 'string' || !names[i].n) ? null : names[i].n.e;
+      const gaps = []; for (let i = 1; i < inner; i++) gaps.push({ at: i, s: Math.hypot(st[i + 1][0] - st[i][0], st[i + 1][1] - st[i][1]) + (em(i) !== em(i + 1) ? 14 : 0) });
+      const cuts = gaps.sort((p, q) => q.s - p.s).slice(0, K - 1).map(g => g.at).sort((p, q) => p - q), G = []; let s0 = 1;
+      cuts.concat([inner]).forEach(c => { const g = []; for (let i = s0; i <= c; i++) g.push(i); g.length && G.push(g); s0 = c + 1; });
+      const st2 = [st[0]], idx2 = [0], nm2 = [names[0]];
+      G.forEach((g, gi) => { const cx = g.reduce((a, i) => a + st[i][0], 0) / g.length, cy = g.reduce((a, i) => a + st[i][1], 0) / g.length;
+        const ids = [], E = {}; let rep = null, rd = 1e9;
+        g.forEach(i => { const z = names[i]; if (typeof z === 'string' || !z.n) return; (z.all || [z.k]).forEach(x => { ids.indexOf(x) < 0 && ids.push(x); }); if (z.n.e != null) E[z.n.e] = (E[z.n.e] || 0) + (z.all ? z.all.length : 1); const d = Math.hypot(z.n.x - cx, z.n.y - cy); if (d < rd) { rd = d; rep = z.n; } });
+        st2.push([cx, cy]); idx2.push(idx[g[g.length - 1]]); nm2.push({ k: 'Cluster ' + (gi + 1), n: rep, cl: { i: gi + 1, ids, E, pts: g.map(i => st[i]), cx, cy } }); });
+      st2.push(st[st.length - 1]); idx2.push(idx[idx.length - 1]); nm2.push(names[names.length - 1]);
+      return { k, w, st: st2, idx: idx2, names: nm2, ncl: G.length, nstops: inner };
+    }
     return { k, w, st, idx, names }; }
+  /* the clusters' rings on the ground while a long way is walked: the one being walked to in full, the others faint */
+  const WCL = new THREE.Group(); scene.add(WCL); let WCLL = [];
+  function clRings(Wk) { while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = [];
+    Wk.names.forEach(z => { if (typeof z === 'string' || !z.cl) return; const c = z.cl, top = Object.keys(c.E).sort((p, q) => c.E[q] - c.E[p])[0], col = top != null ? `rgb(${D.emo[top][1].join(',')})` : '#555';
+      const rx = Math.max(7, Math.min(60, Math.max(...c.pts.map(p => Math.abs(p[0] - c.cx))) + 6)), ry = Math.max(7, Math.min(45, Math.max(...c.pts.map(p => Math.abs(p[1] - c.cy))) + 6)), P = [];
+      for (let q = 0; q < 72; q++) { const a = q / 72 * Math.PI * 2, x = Math.max(1, Math.min(W - 1, c.cx + Math.cos(a) * rx)), y = Math.max(1, Math.min(H - 1, c.cy + Math.sin(a) * ry)); P.push(new THREE.Vector3(X(x), gH(x, y), Z(y))); }
+      const cur = new THREE.CatmullRomCurve3(P, true), mat = onGround(new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.8, opacity: 1 }), 10), wm = onGround(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, opacity: 0.9 }), 9), ND = Math.max(14, Math.round(cur.getLength() / 7));
+      for (let d = 0; d < ND; d++) { const t0 = d / ND, t1 = (d + 0.55) / ND; const e = new THREE.Mesh(ribbon(cur, 3.6, 3.4, 12, t0, t1), wm); e.renderOrder = 23; e.userData.cl = c.i; WCL.add(e); const r = new THREE.Mesh(ribbon(cur, 2.2, 3.6, 12, t0, t1), mat); r.renderOrder = 24; r.userData.cl = c.i; WCL.add(r); }
+      const o = lab(String(c.i), 'wl', c.cx, Math.max(2, c.cy - ry), 4, 7, -13, -13); o.el.style.background = col; o.el.style.color = '#fff'; o.el.style.borderColor = '#fff'; o.cl = c.i; WCLL.push(o); }); }
+  function clFocus(i) { WCL.children.forEach(m => { const on = m.userData.cl === i; m.material = m.material; m.visible = true; m.material.opacity = on ? 1 : 0.35; }); WCLL.forEach(o => { o.el.style.opacity = o.cl === i ? '1' : '0.45'; }); }
   const tube3 = (pts2, ri, r) => { const P = pts2.filter((p, q) => q % 2 === 0 || q === pts2.length - 1).map(p => new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + 2 + ri * 0.4, Z(p[1]))); if (P.length < 2) return null; if (P.length === 2) P.splice(1, 0, P[0].clone().lerp(P[1], 0.5)); const c = new THREE.CatmullRomCurve3(P); return { c, g: ribbon(c, r * 2.4, r > 2.5 ? 1.6 : r > 1.5 ? 1.8 : 1.6) }; };
   function walkClear() { while (WG.children.length) { const m = WG.children.pop(); m.geometry.dispose(); if (m.material !== legMat && m.material !== legEdge && m.material !== legGhost) m.material.dispose(); } }
   function walkShow(i) { const Wk = WALK; if (!Wk) return; const n = Wk.st.length; i = Math.max(1, Math.min(n - 1, i)); Wk.i = i; walkClear();
@@ -651,10 +683,11 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const nm = Wk.names, to = nm[i], fr = nm[i - 1], lbl = z => typeof z === 'string' ? z : z.k;
     setSpot({ at: Wk.st[i], title: [fr, to].map(z => typeof z === 'string' ? '' : z.k).join(' ') });
     cap.innerHTML = '<div class="ta"></div><div class="tt"></div><div class="tx"></div><div class="wk"></div>'; cap.appendChild(wbar);
-    cap.querySelector('.ta').textContent = 'WAY ' + Wk.k + ' · STEP ' + i + ' OF ' + (n - 1);
+    cap.querySelector('.ta').textContent = 'WAY ' + Wk.k + ' · STEP ' + i + ' OF ' + (n - 1) + (Wk.ncl ? ' · ' + Wk.nstops + ' NOTES IN ' + Wk.ncl + ' CLUSTERS' : '');
+    if (Wk.ncl) clFocus(to && to.cl ? to.cl.i : -1);
     cap.querySelector('.tt').textContent = 'From ' + lbl(fr) + ' to ' + lbl(to);
-    const tn = typeof to === 'string' ? null : to.n, tx = to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? (tn.e == null ? '' : D.emo[tn.e][0][0].toUpperCase() + D.emo[tn.e][0].slice(1) + '. ') + String(tn.t || '') : (typeof to === 'string' ? '' : 'The way turns here, between notes.');
-    cap.querySelector('.tx').textContent = tx.length > 220 ? tx.slice(0, 217).replace(/\s+\S*$/, '') + '…' : tx;
+    const tc = typeof to === 'string' ? null : to.cl, tn = typeof to === 'string' ? null : to.n, tx = tc ? (() => { const E = Object.keys(tc.E).sort((p, q) => tc.E[q] - tc.E[p]), nn = tc.ids.length, idl = nn > 6 ? tc.ids.slice(0, 5).join(', ') + ', and ' + (nn - 5) + ' more' : nn > 1 ? tc.ids.slice(0, -1).join(', ') + ', and ' + tc.ids[nn - 1] : tc.ids.join(''); return nn + (nn === 1 ? ' note' : ' notes') + (E.length ? ', ' + E.map(e => D.emo[e][0] + ' (' + tc.E[e] + ')').join(', ') : '') + ': ' + idl + '. Near its middle, ' + (tn ? (D.np || 'N') + tn.k + ': “' + String(tn.t || '').replace(/\s+/g, ' ').slice(0, 150) + (String(tn.t || '').length > 150 ? '…' : '') + '”' : 'the way turns') + '.'; })() : to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? (tn.e == null ? '' : D.emo[tn.e][0][0].toUpperCase() + D.emo[tn.e][0].slice(1) + '. ') + String(tn.t || '') : (typeof to === 'string' ? '' : 'The way turns here, between notes.');
+    cap.querySelector('.tx').textContent = !tc && tx.length > 220 ? tx.slice(0, 217).replace(/\s+\S*$/, '') + '…' : tx;
     const wk = cap.querySelector('.wk'); nm.forEach((z, q) => { if (q) { const s2 = document.createElement('i'); s2.textContent = '›'; wk.appendChild(s2); } const sp = document.createElement('span'); sp.textContent = lbl(z); sp.className = q === i ? 'at' : q === i - 1 ? 'fr' : q < i ? 'dn' : ''; sp.title = q ? 'Go to step ' + q : 'The start'; sp.onclick = ev => { ev.stopPropagation(); walkShow(Math.max(1, q)); }; wk.appendChild(sp); });
     wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? 'Done' : 'Next ›'; walkCap(); dirty = true; }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
@@ -671,15 +704,15 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   function walkStart(k) { if (TOUR) stopTour(); const Wk = walkData(k || selWay || 'A'); if (!Wk) return; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip();
     const fb = cardFs(); if (D.card && fb && !host.closest('.gtfs-on')) { walkFs = true; fb.click(); setTimeout(() => { try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60); }
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
-    walkShow(1); }
+    if (Wk.ncl) clRings(Wk); walkShow(1); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
-  function walkEnd() { if (!WALK) return; WALK = null; walkClear(); setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn();
+  function walkEnd() { if (!WALK) return; WALK = null; walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn();
     if (walkFs) { walkFs = false; const fb = cardFs(); if (fb && host.closest('.gtfs-on')) fb.click(); } dirty = true; }
   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button');
   wPrev.className = wEnd.className = 'bt'; wNext.className = 'bt wnx'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = 'Stop walking'; [wPrev, wNext, wEnd].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
   wPrev.onclick = ev => { ev.stopPropagation(); if (WALK) walkShow(WALK.i - 1); }; wNext.onclick = ev => { ev.stopPropagation(); if (!WALK) return; if (WALK.i >= WALK.st.length - 1) walkEnd(); else walkShow(WALK.i + 1); }; wEnd.onclick = ev => { ev.stopPropagation(); walkEnd(); };
   const bWalk = document.createElement('button'); bWalk.type = 'button'; bWalk.className = 'bt wgo'; bWalk.style.position = 'static';
-  function walkBtn() { const k = selWay || 'A', d = WAYS[k] && WAYS[k].stops && WAYS[k].stops.length >= 3; bWalk.style.display = D.card && d ? '' : 'none'; bWalk.textContent = 'Walk way ' + k + ', step by step'; bWalk.title = 'Follow way ' + k + ' one leg at a time, in order'; }
+  function walkBtn() { const k = selWay || 'A', d = WAYS[k] && WAYS[k].stops && WAYS[k].stops.length >= 3; bWalk.style.display = D.card && d ? '' : 'none'; const big = d && WAYS[k].stops.length - 2 > 9; bWalk.textContent = big ? 'Walk way ' + k + ', cluster by cluster' : 'Walk way ' + k + ', step by step'; bWalk.title = big ? 'Follow way ' + k + ' through its notes in a few clusters, in order' : 'Follow way ' + k + ' one leg at a time, in order'; }
   bWalk.onclick = ev => { ev.stopPropagation(); WALK ? walkEnd() : walkStart(); };
   document.addEventListener('keydown', e => { if (!WALK || !host.isConnected) return; if (e.key === 'ArrowRight') { e.preventDefault(); wNext.onclick(e); } else if (e.key === 'ArrowLeft') { e.preventDefault(); wPrev.onclick(e); } else if (e.key === 'Escape') walkEnd(); });
   barW.insertBefore(bWalk, barW.firstChild); walkBtn();
