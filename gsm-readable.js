@@ -16264,81 +16264,127 @@ window.gsmWhose = function (yours, project, person) {
               loop: "What you would design breaks into the cycle that keeps the situation going.",
               help: "The proposed actions use all of it.",
             };
-            /* v350: what a set of notes is about, not a list of their numbers. The notes are grouped by the emotion they
-               carry, largest first (three groups at most), and each group says what its notes aim that emotion at, in
-               their own words ("distrust of leadership and the organization"). Numbers sit beside each group, small,
-               for checking. Four notes or fewer with nothing aimed at are named in their own words instead. */
-            function GIST(xs) {
-              var EW = ["aggression", "acceptance", "distrust", "indifference", "defiance"],
-                PR = [" toward ", " of ", " of ", " toward ", " toward "],
-                B = {},
-                none = [];
+            /* v351: the TEST rows are told as a short story, the way Landscape Analysis tells its stories (his call,
+               1 Dec: "just write it as a story"). What the notes hold, read by emotion and by what each emotion is
+               aimed at in the user's own words; what that does to the situation; where it could give. No note
+               numbers and no quotes in the prose; the numbers sit in a closed "Which notes" fold for checking. */
+            function GRP(xs) {
+              var B = {};
               xs.forEach(function (x) {
                 var e = EO(x);
-                if (null == e) return void none.push(x);
-                var g = (B[e] = B[e] || { e: e, xs: [], t: [], k: {}, n: 0 }),
+                if (null == e) return;
+                var g = (B[e] = B[e] || { e: e, xs: [], t: [], k: {} }),
                   tg = gsmTarget({ em: e, txt: x.txt });
                 g.xs.push(x);
-                tg && tg.key[0] && g.n++;
                 if (tg && tg.key[0] && !g.k[tg.key.join(" ")]) {
                   g.k[tg.key.join(" ")] = 1;
-                  g.t.push(Gt(gsmStLow(tg.show.replace(/^a\s+/i, "the "))));
+                  g.t.push(gsmStLow(tg.show.replace(/^a\s+/i, "the ")));
                 }
               });
-              var gs = Object.keys(B)
+              return Object.keys(B)
                 .map(function (k) {
                   return B[k];
                 })
                 .sort(function (a, b) {
                   return b.xs.length - a.xs.length || b.t.length - a.t.length;
                 });
-              if (
-                xs.length <= 4 &&
-                !gs.some(function (g) {
-                  return g.t.length;
-                })
-              )
-                return phList(
-                  xs.map(function (x) {
-                    return NLQ(x, 1);
-                  }),
-                );
-              var top = gs.slice(0, 3),
-                shown = 0,
-                parts = top.map(function (g) {
-                  shown += g.xs.length;
-                  return (
-                    EW[g.e] +
-                    (g.t.length
-                      ? (g.n < g.xs.length ? ", including" : "") + PR[g.e] + phList(g.t.slice(0, 3)) + (g.t.length > 3 ? ", among others" : "")
-                      : (function () {
-                          /* nothing aimed at: what two or more of them say in common, if anything */
-                          var th = g.xs.length >= 2 ? gsmStThemes(g.xs, 2) : [];
-                          return th.length ? ", around " + gsmStQL(th) : "";
-                        })()) +
-                    (g.xs.length > 5
-                      ? ' <span class="stn">(' + g.xs.slice(0, 4).map(function (x) {
-                          return (/^P/.test(x.id) ? "P" : "N") + String(x.id).replace(/\D/g, "");
-                        }).join(", ") + ", and " + (g.xs.length - 4) + " more)</span>"
-                      : IDS(g.xs))
-                  );
-                }),
-                left = xs.length - shown;
-              left > 0 && parts.push(gsmStCount(left, "other"));
-              /* groups hold their own commas, so they are set apart with semicolons */
-              return parts.length > 2 ? parts.slice(0, -1).join("; ") + "; and " + parts[parts.length - 1] : parts.join(" and ");
+            }
+            function AIM(g, pre) {
+              return g.t.length ? pre + phList(g.t.slice(0, 3)) : "";
+            }
+            function HSTORY(xs, kind) {
+              var gs = GRP(xs),
+                n = xs.length,
+                S = [];
+              if (!gs.length) return "Nothing proposed yet reaches what holds the situation in place, so it stays where it is.";
+              var g0 = gs[0],
+                most = g0.xs.length * 2 > n,
+                SIDE = ["Beside it is ", "Underneath runs "];
+              function said(g, first, j) {
+                var e = g.e,
+                  pre = first ? "" : 4 === e ? "Beneath it all is " : SIDE[j] || "There is also ";
+                return 0 === e
+                  ? pre + "aggression" + AIM(g, " toward ") + (first ? ": the change is pushed back against as a threat rather than weighed as a proposal" : ", which treats the change as something to push back against")
+                  : 2 === e
+                    ? pre + "distrust" + AIM(g, " of ") + (first ? ": people are not yet sure the change, or those carrying it, can be trusted" : ", so whatever is proposed is first weighed for who is behind it")
+                    : 3 === e
+                      ? pre + "indifference" + AIM(g, ", including toward ") + (first ? ": many are not engaged with the change either way" : ", among people not engaged with the change either way")
+                      : 4 === e
+                        ? pre + "defiance" + AIM(g, " toward ") + (first ? ": some refuse the change outright" : ", where some refuse the change outright")
+                        : pre + "acceptance" + AIM(g, " of ") + (first ? ": the present way is still taken as the right one" : ", the present way still taken as the right one");
+              }
+              S.push("It is " + (most ? "mostly " : "largely ") + said(g0, 1) + ".");
+              gs.slice(1, 3).forEach(function (g, j) {
+                S.push(said(g, 0, j) + ".");
+              });
+              S.push("Nothing proposed yet reaches " + (n > 2 ? "most of this" : "it") + ", so it keeps holding the situation where it is.");
+              var has = function (e) {
+                return gs.some(function (g) {
+                  return g.e === e;
+                });
+              };
+              has(3) && (has(0) || has(2) || has(4))
+                ? S.push("The opening is the indifference: it sits between the resistance and acceptance, and most moves toward the goal pass through it, so it is the cheapest place to start.")
+                : has(2)
+                  ? S.push("Because distrust reads every new proposal through who is behind it, who leads the next step will matter as much as what it is.")
+                  : has(0) || has(4)
+                    ? S.push("Pushing harder against this resistance tends to confirm it; changing the conditions it answers is more likely to loosen it.")
+                    : 0;
+              return S.join(" ");
+            }
+            function PSTORY(xs, kind) {
+              var gs = GRP(xs),
+                th = xs.length >= 2 ? gsmStThemes(xs, 2) : [],
+                acc = gs.filter(function (g) {
+                  return 1 === g.e;
+                })[0],
+                ind = gs.filter(function (g) {
+                  return 3 === g.e;
+                })[0],
+                S = [];
+              S.push(
+                ("alt" === kind
+                  ? "An alternative to the present way already exists"
+                  : 1 === xs.length
+                    ? "Part of the ground already helps the goal"
+                    : "Some of the ground already helps the goal") +
+                  (th.length ? ", around " + phList(th) : "") +
+                  ".",
+              );
+              acc && ind
+                ? S.push("Some people already accept the change" + AIM(acc, ", including ") + ", and others are not against it and could still be won" + AIM(ind, ", including on ") + ".")
+                : acc
+                  ? S.push("People already accept the change here" + AIM(acc, ", including ") + ".")
+                  : ind
+                    ? S.push("People here are not against the change" + AIM(ind, ", including on ") + ", and could still be won.")
+                    : 0;
+              S.push(
+                "Nothing proposed builds on it yet. " +
+                  (acc
+                    ? "Left unused, acceptance can slip back toward indifference, and the work would have to win it again."
+                    : "Left alone, indifference can settle into a resting place, or drift the other way."),
+              );
+              return S.join(" ");
+            }
+            function WHICH(xs) {
+              return (
+                '<details class="more"><summary>Which notes</summary><span class="stn">' +
+                xs
+                  .map(function (x) {
+                    return (/^P/.test(x.id) ? "P" : "N") + String(x.id).replace(/\D/g, "");
+                  })
+                  .join(", ") +
+                "</span></details>"
+              );
             }
             function SAYK(t, kind) {
               if (!t || t.said) return t;
               var one = 1 === t.not.length,
-                g0 = t.not.length ? GIST(t.not) : "",
                 gap = function () {
-                  return t.help
-                    ? NAMES(t.not) + (one ? " already helps" : " already help") + " the goal" + (g0 ? ": " + g0 : "") + ". The proposed actions don\u2019t use " + (one ? "it" : "them") + " yet."
-                    : NAMES(t.not) + (one ? " remains" : " remain") + " unresolved" + (g0 ? ": " + g0 : "") + ".";
+                  return Gt(t.help ? PSTORY(t.not, kind) : HSTORY(t.not, kind));
                 };
               t.s = t.not.length ? gap() : YES[kind] || YES.help;
-              t.r = t.s;
+              t.r = t.not.length ? t.s + WHICH(t.not) : t.s;
               t.h =
                 (t.met.length
                   ? "The proposed actions reach " +
@@ -16763,7 +16809,7 @@ window.gsmWhose = function (yours, project, person) {
                 from: "THE OPPORTUNITY (Landscape Analysis)",
                 isS: sO,
                 purp: "Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.",
-                test: SAYK(tO, "help"),
+                test: SAYK(tO, "alt"),
                 why: gsmPlaceOnly()
                   ? sO
                     ? "its notes reach from acceptance into distrust, aggression, or defiance, a high-risk move a program cannot plan for."
@@ -16777,7 +16823,7 @@ window.gsmWhose = function (yours, project, person) {
                 items: opp,
               });
               PCARDS.push(opp);
-              ROWS.move.push({ lab: "The alternative that already exists", t: SAYK(tO, "help") });
+              ROWS.move.push({ lab: "The alternative that already exists", t: SAYK(tO, "alt") });
             }
             if (
               help.length >= 2 &&
@@ -23272,7 +23318,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v350");
+        t && (t.textContent = "v351");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
