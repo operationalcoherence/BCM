@@ -5003,7 +5003,7 @@ window.gsmWhose = function (yours, project, person) {
     return { ns: ns, say: say, wk: wk };
   }
   window.gsmAfterGoal = gsmAfterGoal;
-  /* v277: what reaches a note at the goal: a design answer or note (Q.5-Q.7) sharing one of its words (the
+  /* v277: what reaches a note at the goal: a design answer or note (Q.5-Q.7) sharing two or more of its words (v349; the
      same words NOTHING YOU WOULD DO ANSWERS THESE YET reads), or a link you drew; your "No" to DOES THIS
      ANSWER IT? overrides. A note that itself hinders on distrust, aggression, or defiance never counts as
      reaching it, though it sits in Q.5-Q.7. Landscape Analysis and Taking Action both read this. */
@@ -5019,11 +5019,8 @@ window.gsmWhose = function (yours, project, person) {
     });
     var me = "N" + (i + 1),
       out = [];
-    Object.keys(Ht(r[3] || "").k).forEach(function (k) {
-      !(NR.cm || {})[k] &&
-        (NR.rw[k] || []).forEach(function (l) {
-          l !== me && !bad[l] && out.indexOf(l) < 0 && out.push(l);
-        });
+    (NR.by ? NR.by(r[3] || "", me) : []).forEach(function (b) {
+      !bad[b.l] && out.indexOf(b.l) < 0 && out.push(b.l);
     });
     (C.links || []).some(function (l) {
       return (l.f === r[8] && (NR.ri || {})[l.t]) || (l.t === r[8] && (NR.ri || {})[l.f]);
@@ -11611,12 +11608,42 @@ window.gsmWhose = function (yours, project, person) {
           });
           for (var k in CN) CN[k] >= 4 && (CM[k] = 1);
           var RS = {};
+          var RK = {};
           function rw(txt, lab, id) {
             RS[lab] = txt;
+            RK[lab] = {};
             Object.keys(Ht(txt || "").k).forEach(function (k) {
               (RW[k] = RW[k] || []).push(lab);
+              RK[lab][k] = 1;
             });
             RI[id] = 1;
+          }
+          /* v349: a word counts toward a response only if it is not in the goal, not used across Q.1-Q.7, not an
+             emotion name, and not a filler verb or preposition. */
+          function okw(k) {
+            return (
+              !CM[k] &&
+              !/^(aggres|hostil|anger|angry|accept|distru|mistru|suspic|indiff|apath|defian|defiant|rebel)/.test(k) &&
+              !/^(among|amongst|within|without|toward|towards|across|between|upon|via|per|despite|beyond|throughout|onto|into|unto)$/.test(k) &&
+              !/^(contin\w*|begin\w*|began|start\w*|becom\w*|make|made|take|took|get|got|go|went|come|came|use|used|need\w*|want\w*|seem\w*|keep|kept|give|gave)$/.test(k)
+            );
+          }
+          /* v349: who responds to a note. One shared word is not enough ("change" alone matched almost anything):
+             an answer or design note responds only when it shares two or more of the note's own words. Returns
+             [{l: label, k: [shared words]}], most shared first. Replaces the DOES THIS ANSWER THE GOAL? yes/no. */
+          function byN(txt, me) {
+            var own = Object.keys(txt && "object" == typeof txt ? txt : Ht(txt || "").k).filter(okw),
+              out = [];
+            Object.keys(RK).forEach(function (l) {
+              if (l === me) return;
+              var k = own.filter(function (w) {
+                return RK[l][w];
+              });
+              k.length >= 2 && out.push({ l: l, k: k });
+            });
+            return out.sort(function (a, b) {
+              return b.k.length - a.k.length;
+            });
           }
           [4, 5, 6].forEach(function (i) {
             (Q()[i] || "").trim() && rw(Q()[i], "Q." + (i + 1), "Q." + (i + 1));
@@ -11632,30 +11659,19 @@ window.gsmWhose = function (yours, project, person) {
             if (!hd || !tx) return;
             var AK = C.asks || {},
               ak = AK["resp|" + r[8]];
-            var own = Object.keys(Ht(tx).k).filter(function (k) {
-                return (
-                  !CM[k] &&
-                  !/^(aggres|hostil|anger|angry|accept|distru|mistru|suspic|indiff|apath|defian|defiant|rebel)/.test(k) &&
-                  !/^(among|amongst|within|without|toward|towards|across|between|upon|via|per|despite|beyond|throughout|onto|into|unto)$/.test(k) &&
-                  !/^(contin\w*|begin\w*|began|start\w*|becom\w*|make|made|take|took|get|got|go|went|come|came|use|used|need\w*|want\w*|seem\w*|keep|kept|give|gave)$/.test(k) &&
-                  RW[k] &&
-                  RW[k].some(function (l) {
-                    return l !== lab;
-                  })
-                );
-              }),
+            var bn = byN(tx, lab),
+              own = bn.length ? bn[0].k : [],
               lk = (C.links || []).some(function (l) {
                 return (l.f === r[8] && RI[l.t]) || (l.t === r[8] && RI[l.f]);
               });
-            "n" !== ak && (own.length || lk)
+            "n" !== ak && (bn.length || lk || "y" === ak)
               ? T.push({
                   lab: lab,
                   w: own[0],
-                  by: own.length
-                    ? RW[own[0]].filter(function (l) {
-                        return l !== lab;
-                      })[0]
-                    : "a link you drew",
+                  by: bn.length ? bn[0].l : lk ? "a link you drew" : "your yes",
+                  bys: bn.map(function (b) {
+                    return b.l;
+                  }),
                   tx: tx,
                   id: r[8],
                   n: own.length,
@@ -11686,7 +11702,7 @@ window.gsmWhose = function (yours, project, person) {
             var v = JSON.parse(SV[i]);
             for (k in v) o[k] = v[k];
           });
-          window.gsmNR = { u: U, t: T, rs: RS, rw: RW, cm: CM, ri: RI };
+          window.gsmNR = { u: U, t: T, rs: RS, rw: RW, cm: CM, ri: RI, by: byN };
           if (!U.length) return;
           function qt(t) {
             return "“" + Gt(t.length > 70 ? t.slice(0, 70).replace(/\s+\S*$/, "") + "…" : t) + "”";
@@ -16284,12 +16300,8 @@ window.gsmWhose = function (yours, project, person) {
               var r = x.line || x.place,
                 me = ME(x),
                 by = [];
-              Object.keys(x.t.k).forEach(function (k) {
-                !CM[k] &&
-                  RW[k] &&
-                  RW[k].forEach(function (l) {
-                    l !== me && by.indexOf(l) < 0 && by.push(l);
-                  });
+              (NR.by ? NR.by(x.t.k, me) : []).forEach(function (b) {
+                by.indexOf(b.l) < 0 && by.push(b.l);
               });
               r &&
                 (C.links || []).some(function (l) {
@@ -17372,82 +17384,7 @@ window.gsmWhose = function (yours, project, person) {
                     window.gsmNR.h +
                     "</div></div>"
                   : "") +
-                (function () {
-                  var NR = window.gsmNR;
-                  if (!NR) return "";
-                  var qs = NR.t
-                    .filter(function (t) {
-                      return !t.ak && !t.lk && t.n <= 2 && !/^(nobody|everyone|everybody|someone|somebody|anyone|anybody|anything|something|everything|nothing|people|person|thing|things|time|times|way|ways|lot)$/i.test(String(t.w));
-                    })
-                    .sort(function (a, b) {
-                      return a.n - b.n;
-                    })
-                    .slice(0, 3);
-                  if (!qs.length) return "";
-                  window.gsmAsk = function (k, v) {
-                    (C.asks && "object" == typeof C.asks) || (C.asks = {});
-                    C.asks["resp|" + k] = v;
-                    P();
-                  };
-                  return (
-                    '<div class="rule open"><div class="rl">DOES THIS ANSWER THE GOAL?</div>' +
-                    qs
-                      .map(function (t) {
-                        var fw0 = new RegExp(
-                            "\\b" + String(t.w).split("-").map(function (z) { return z.replace(/[^a-z0-9]/gi, ""); }).join("[\\s-]+") + "[a-z]*",
-                            "i",
-                          ).exec(t.tx),
-                          fw = fw0 ? (/\s/.test(fw0[0]) ? fw0[0] : fw0[0].toLowerCase()) : String(t.w).replace(/-/g, " "),
-                          qx = t.tx,
-                          sn = (
-                            String(NR.rs[t.by] || "")
-                              .split(/(?<=[.!?])\s+|\n+/)
-                              .filter(function (x) {
-                                return new RegExp("\\b" + String(t.w).replace(/[^a-z0-9]/gi, ""), "i").test(
-                                  x,
-                                );
-                              })[0] || ""
-                          ).trim(),
-                          id = String(t.id).replace(/[^A-Za-z0-9_-]/g, "");
-                        return (
-                          '<div style="margin:6px 0 10px">' +
-                          t.lab +
-                          " “" +
-                          Gt(qx) +
-                          "” shares the word “" +
-                          Gt(fw) +
-                          "” with " +
-                          t.by +
-                          (sn
-                            ? ": “" +
-                              Gt(
-                                (function (x) {
-                                  var i = x.search(
-                                      new RegExp("\\b" + String(t.w).replace(/[^a-z0-9]/gi, ""), "i"),
-                                    ),
-                                    a0 = Math.max(0, i - 60),
-                                    b0 = Math.min(x.length, i + 90);
-                                  a0 > 0 && (a0 = x.indexOf(" ", a0) + 1);
-                                  b0 < x.length && (b0 = x.lastIndexOf(" ", b0));
-                                  return (a0 > 0 ? "…" : "") + (b0 < x.length ? x.slice(a0, b0) + "…" : x.slice(a0, b0).replace(/\.\s*$/, ""));
-                                })(sn),
-                              ) +
-                              "”"
-                            : "") +
-                          ". Does " +
-                          t.by +
-                          " respond to it?" +
-                          '<div class="emo"><button type="button" class="ech" onclick="gsmAsk(\'' +
-                          id +
-                          '\',\'y\')">Yes</button><button type="button" class="ech" onclick="gsmAsk(\'' +
-                          id +
-                          "','n')\">No</button></div></div>"
-                        );
-                      })
-                      .join("") +
-                    "</div>"
-                  );
-                })() +
+                /* v349: DOES THIS ANSWER THE GOAL? removed; the engine decides from two or more shared words. */
                 (function () {
                   var g = String(C.goal || ""),
                     NR = new RegExp(
@@ -23270,7 +23207,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v348");
+        t && (t.textContent = "v349");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
