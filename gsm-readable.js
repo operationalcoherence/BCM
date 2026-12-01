@@ -16264,16 +16264,81 @@ window.gsmWhose = function (yours, project, person) {
               loop: "What you would design breaks into the cycle that keeps the situation going.",
               help: "The proposed actions use all of it.",
             };
+            /* v350: what a set of notes is about, not a list of their numbers. The notes are grouped by the emotion they
+               carry, largest first (three groups at most), and each group says what its notes aim that emotion at, in
+               their own words ("distrust of leadership and the organization"). Numbers sit beside each group, small,
+               for checking. Four notes or fewer with nothing aimed at are named in their own words instead. */
+            function GIST(xs) {
+              var EW = ["aggression", "acceptance", "distrust", "indifference", "defiance"],
+                PR = [" toward ", " of ", " of ", " toward ", " toward "],
+                B = {},
+                none = [];
+              xs.forEach(function (x) {
+                var e = EO(x);
+                if (null == e) return void none.push(x);
+                var g = (B[e] = B[e] || { e: e, xs: [], t: [], k: {}, n: 0 }),
+                  tg = gsmTarget({ em: e, txt: x.txt });
+                g.xs.push(x);
+                tg && tg.key[0] && g.n++;
+                if (tg && tg.key[0] && !g.k[tg.key.join(" ")]) {
+                  g.k[tg.key.join(" ")] = 1;
+                  g.t.push(Gt(gsmStLow(tg.show.replace(/^a\s+/i, "the "))));
+                }
+              });
+              var gs = Object.keys(B)
+                .map(function (k) {
+                  return B[k];
+                })
+                .sort(function (a, b) {
+                  return b.xs.length - a.xs.length || b.t.length - a.t.length;
+                });
+              if (
+                xs.length <= 4 &&
+                !gs.some(function (g) {
+                  return g.t.length;
+                })
+              )
+                return phList(
+                  xs.map(function (x) {
+                    return NLQ(x, 1);
+                  }),
+                );
+              var top = gs.slice(0, 3),
+                shown = 0,
+                parts = top.map(function (g) {
+                  shown += g.xs.length;
+                  return (
+                    EW[g.e] +
+                    (g.t.length
+                      ? (g.n < g.xs.length ? ", including" : "") + PR[g.e] + phList(g.t.slice(0, 3)) + (g.t.length > 3 ? ", among others" : "")
+                      : (function () {
+                          /* nothing aimed at: what two or more of them say in common, if anything */
+                          var th = g.xs.length >= 2 ? gsmStThemes(g.xs, 2) : [];
+                          return th.length ? ", around " + gsmStQL(th) : "";
+                        })()) +
+                    (g.xs.length > 5
+                      ? ' <span class="stn">(' + g.xs.slice(0, 4).map(function (x) {
+                          return (/^P/.test(x.id) ? "P" : "N") + String(x.id).replace(/\D/g, "");
+                        }).join(", ") + ", and " + (g.xs.length - 4) + " more)</span>"
+                      : IDS(g.xs))
+                  );
+                }),
+                left = xs.length - shown;
+              left > 0 && parts.push(gsmStCount(left, "other"));
+              /* groups hold their own commas, so they are set apart with semicolons */
+              return parts.length > 2 ? parts.slice(0, -1).join("; ") + "; and " + parts[parts.length - 1] : parts.join(" and ");
+            }
             function SAYK(t, kind) {
               if (!t || t.said) return t;
               var one = 1 === t.not.length,
-                gap = function (link) {
+                g0 = t.not.length ? GIST(t.not) : "",
+                gap = function () {
                   return t.help
-                    ? NAMES(t.not) + (one ? " already helps" : " already help") + " the goal, but the proposed actions don\u2019t use " + (one ? "it" : "them") + " yet." + IDS(t.not, link)
-                    : NAMES(t.not) + (one ? " remains" : " remain") + " unresolved." + IDS(t.not, link);
+                    ? NAMES(t.not) + (one ? " already helps" : " already help") + " the goal" + (g0 ? ": " + g0 : "") + ". The proposed actions don\u2019t use " + (one ? "it" : "them") + " yet."
+                    : NAMES(t.not) + (one ? " remains" : " remain") + " unresolved" + (g0 ? ": " + g0 : "") + ".";
                 };
-              t.s = t.not.length ? gap(0) : YES[kind] || YES.help;
-              t.r = t.not.length ? gap(1) : YES[kind] || YES.help;
+              t.s = t.not.length ? gap() : YES[kind] || YES.help;
+              t.r = t.s;
               t.h =
                 (t.met.length
                   ? "The proposed actions reach " +
@@ -23207,7 +23272,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v349");
+        t && (t.textContent = "v350");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
