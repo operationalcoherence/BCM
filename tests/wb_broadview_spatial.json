@@ -1,0 +1,4950 @@
+{
+ "app": "groundsmith",
+ "v": 1,
+ "saved": "2026-11-30T18:37:06.897Z",
+ "notice": "This document was generated using The Bear Canyon Method, a method developed by Operational Coherence. The Bear Canyon Method is provided free of charge; however, attribution to Operational Coherence is required. The Bear Canyon Method, including its architecture, framework design, and implementation, remains the intellectual property of Operational Coherence.",
+ "data": {
+  "goal": "To have 10 homeowners of the  Lower Broadview, Middle Broadview, and Upper Broadview areas in Estes Park perform 5 zone zero home hardening mitigations each over the course of 6 months. ",
+  "a": [
+   "There could be several possible reasons for this. There is plenty of wildfire history in the area, but it may not have been paired with the right education at the right time. There could be economic constraints; there could be perceptions of risk that do not match the reality of the situation; wildfire risk management may be seen as a \"one-and-done\" set of treatments; classically, people may find change to their home landscape undesirable; there may not be enough market opportunities for services to exist to provide mitigation work.",
+   "Yes, there is opposition to the goal, especially broadly throughout the Broadview Communities, which have many seasonal residents who may miss fire season and therefore not directly experience wildfire risk. The areas are secluded as well, which may be part of the reason to conserve home landscapes, as they are. The idea of cutting or changing roofing or siding is repulsive to the residents who have been contacted. ",
+   "Yes, but in other areas of town, pine needle removal and chipping days have been successful. ",
+   "Broadly speaking, existing services would need to be would need to be educated and trained to perform the mitigation work required to meet the goal. Education would also have to take place in the right form and at the right time and be delivered in the right place to effectively convey the urgency of the message. It could be a lack of information; it could also have more to do with the emotional disposition toward wildfire and the concept of mitigation period. Transitioning emotions is possible (Vigneaux, 2026), but time-consuming.  First, objects and aesthetics that transition emotions would have to be found and then presented.",
+   "Training and education programs for service providers. \n\nTraining and education for homeowners. \n\nInformal devices to transition emotion towards place, wildfire, and the change produced by mitigation. ",
+   "Perceptions of wildfire risk.\n\nChanges in wildfire framing.\n\nChanges in how place is understood aesthetically.\n\nEgress routes. ",
+   "Wildfire mitigation work which is already taking place throughout the broader community. "
+  ],
+  "m": [],
+  "p": {
+   "m": [
+    [
+     2,
+     40.35863,
+     -105.54682,
+     "Plainly uninterested,  believes wildfire risk is low and limited to areas not concerning their property. ",
+     null,
+     4,
+     0,
+     "Mine",
+     "nrcbyvg"
+    ],
+    [
+     2,
+     40.359111,
+     -105.547317,
+     "Disagrees with modifying the \"natural\" environment. ",
+     null,
+     0,
+     3,
+     null,
+     "n8ucdan"
+    ],
+    [
+     2,
+     40.358494,
+     -105.545917,
+     "Has heard many stories of homes that mitigated risk that were lost anyways. Cited having insurance as a mechanism of reducing risk to livelihood. ",
+     null,
+     0,
+     3,
+     null,
+     "nr45ycm"
+    ],
+    [
+     2,
+     40.360157,
+     -105.544174,
+     "Cited financial reasons. ",
+     null,
+     0,
+     3,
+     "Mine",
+     "n6618p1"
+    ],
+    [
+     1,
+     40.35814,
+     -105.540717,
+     "Property owner removed beetle-killed trees by themselves.  ",
+     null,
+     1,
+     0,
+     "Mine",
+     "nltwk16"
+    ],
+    [
+     6,
+     40.35777,
+     -105.542028,
+     "Change perception of where wildfire risk exists in town. ",
+     null,
+     1,
+     3,
+     "Mine",
+     "n4ub5rb"
+    ],
+    [
+     6,
+     40.358399,
+     -105.555062,
+     "Redesign the road linking all of the Broadview roads  together for safer evacuation and fire apparatus access. ",
+     null,
+     1,
+     0,
+     "Mine",
+     "nsnx0h0"
+    ],
+    [
+     4,
+     40.358252,
+     -105.541674,
+     "Incentivize building a marketplace for mitigation work locally or regionally. ",
+     null,
+     1,
+     0,
+     "Mine",
+     "n8ndjmt"
+    ],
+    [
+     7,
+     40.357876,
+     -105.54074,
+     "Reinforce work already taking place by inquiring what their needs are to continue it, and ask if they know of more people interested in home mitigation who may just need support throughout the process. ",
+     null,
+     1,
+     null,
+     null,
+     "n0s1rft"
+    ],
+    [
+     5,
+     40.360574,
+     -105.548574,
+     "Design educational and emotional transformation program.",
+     null,
+     null,
+     3,
+     "Mine",
+     "ncgu0fz"
+    ],
+    [
+     5,
+     40.360813,
+     -105.54594,
+     "Design educational and emotional transformation program.",
+     null,
+     1,
+     3,
+     "Mine",
+     "nk9xkyb"
+    ],
+    [
+     2,
+     40.354801,
+     -105.5454,
+     "Hold anti-government beliefs and therefore do not perceive the practitioners as a trustworthy source, and instead see their intervention as an attempt at government control. ",
+     null,
+     2,
+     3,
+     "Mine",
+     "nd1o9am",
+     "Greg"
+    ],
+    [
+     3,
+     40.360134,
+     -105.546184,
+     "Waiting to see what neighbors do. ",
+     null,
+     3,
+     3,
+     "Mine",
+     "nngrske",
+     "Greg"
+    ],
+    [
+     3,
+     40.358781,
+     -105.544579,
+     "Vacation home - a retreat to undisturbed wilderness. ",
+     null,
+     0,
+     3,
+     "Mine",
+     "njmpd3l",
+     "Greg"
+    ],
+    [
+     3,
+     40.360041,
+     -105.546794,
+     "Had a house in another location burn down from wildfire, but is unsure that mitigation work would have made a difference. ",
+     null,
+     3,
+     3,
+     "Mine",
+     "nni5omj",
+     "Greg"
+    ],
+    [
+     3,
+     40.357382,
+     -105.544013,
+     "Ready to begin mitigation work, but unaware of where and how to start. ",
+     null,
+     1,
+     null,
+     null,
+     "nnsceib",
+     "Greg"
+    ],
+    [
+     3,
+     40.355797,
+     -105.545759,
+     "Do not feel their property is at risk, but are open to inexpensive measures if they do not change the appearance of the house. ",
+     null,
+     3,
+     3,
+     "Mine",
+     "n4j1tpf",
+     "Greg"
+    ],
+    [
+     2,
+     40.357337,
+     -105.546842,
+     "Commented that they will continue to let the trees grow, and nature takes its course without intervening, which is \"unnatural.\" ",
+     null,
+     4,
+     3,
+     "Mine",
+     "np685sa",
+     "Greg"
+    ],
+    [
+     2,
+     40.358514,
+     -105.552435,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nim3sk1",
+     "Greg"
+    ],
+    [
+     2,
+     40.358601,
+     -105.550021,
+     "",
+     null,
+     0,
+     null,
+     null,
+     "niyjykc",
+     "Greg"
+    ],
+    [
+     1,
+     40.35405,
+     -105.546776,
+     "",
+     null,
+     1,
+     null,
+     null,
+     "nnh9755",
+     "Greg"
+    ],
+    [
+     1,
+     40.353403,
+     -105.546215,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n833l8a",
+     "Greg"
+    ],
+    [
+     2,
+     40.356313,
+     -105.546842,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "ngk0eqe",
+     "Greg"
+    ],
+    [
+     2,
+     40.356262,
+     -105.546222,
+     "",
+     null,
+     2,
+     3,
+     "Mine",
+     "nxekxgz",
+     "Greg"
+    ],
+    [
+     2,
+     40.356276,
+     -105.545597,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nsjldm7",
+     "Greg"
+    ],
+    [
+     2,
+     40.354232,
+     -105.54265,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n12gvtr",
+     "Greg"
+    ],
+    [
+     2,
+     40.355802,
+     -105.543165,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nr6iypw",
+     "Greg"
+    ],
+    [
+     2,
+     40.355317,
+     -105.54266,
+     "",
+     null,
+     3,
+     3,
+     "Mine",
+     "ngyx1l4",
+     "Greg"
+    ],
+    [
+     2,
+     40.352915,
+     -105.54738,
+     "",
+     null,
+     2,
+     3,
+     "Mine",
+     "ny173io",
+     "Greg"
+    ],
+    [
+     2,
+     40.352424,
+     -105.546643,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "ngk2i05",
+     "Greg"
+    ],
+    [
+     2,
+     40.353994,
+     -105.543059,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n52nzg9",
+     "Greg"
+    ],
+    [
+     2,
+     40.354169,
+     -105.543088,
+     "",
+     null,
+     1,
+     3,
+     "Mine",
+     "nhr0oi7",
+     "Greg"
+    ],
+    [
+     2,
+     40.35242,
+     -105.545772,
+     "",
+     null,
+     3,
+     3,
+     "Mine",
+     "n88w0dc",
+     "Greg"
+    ],
+    [
+     2,
+     40.351839,
+     -105.545983,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "ni9gbgz",
+     "Greg"
+    ],
+    [
+     2,
+     40.353012,
+     -105.546731,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n01kths",
+     "Greg"
+    ],
+    [
+     2,
+     40.353094,
+     -105.545894,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "noznbr4",
+     "Greg"
+    ],
+    [
+     2,
+     40.35311,
+     -105.545329,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nzmf653",
+     "Greg"
+    ],
+    [
+     2,
+     40.35399,
+     -105.544939,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nqd6wet",
+     "Greg"
+    ],
+    [
+     2,
+     40.35474,
+     -105.544424,
+     "",
+     null,
+     4,
+     3,
+     "Mine",
+     "n133nnm",
+     "Greg"
+    ],
+    [
+     2,
+     40.35236,
+     -105.544351,
+     "",
+     null,
+     4,
+     null,
+     null,
+     "n2zrg08",
+     "Greg"
+    ],
+    [
+     2,
+     40.353139,
+     -105.543972,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nbiwgcr",
+     "Greg"
+    ],
+    [
+     2,
+     40.356148,
+     -105.547457,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n095n0x",
+     "Greg"
+    ],
+    [
+     2,
+     40.356924,
+     -105.551688,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n3ryxck",
+     "Greg"
+    ],
+    [
+     2,
+     40.356057,
+     -105.550061,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n1est7o",
+     "Greg"
+    ],
+    [
+     2,
+     40.357198,
+     -105.549468,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "ne0v9ey",
+     "Greg"
+    ],
+    [
+     2,
+     40.357853,
+     -105.552475,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nmp3vv0",
+     "Greg"
+    ],
+    [
+     2,
+     40.357,
+     -105.554838,
+     "",
+     null,
+     3,
+     3,
+     "Mine",
+     "nnys1q8",
+     "Greg"
+    ],
+    [
+     2,
+     40.357387,
+     -105.554688,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "neg50hp",
+     "Greg"
+    ],
+    [
+     2,
+     40.357725,
+     -105.554652,
+     "",
+     null,
+     2,
+     3,
+     "Mine",
+     "ntmhf9d",
+     "Greg"
+    ],
+    [
+     2,
+     40.357998,
+     -105.553658,
+     "",
+     null,
+     4,
+     3,
+     "Mine",
+     "nint22n",
+     "Greg"
+    ],
+    [
+     2,
+     40.35919,
+     -105.553036,
+     "",
+     null,
+     1,
+     null,
+     null,
+     "n3y9azc",
+     "Greg"
+    ],
+    [
+     2,
+     40.358654,
+     -105.554476,
+     "",
+     null,
+     2,
+     3,
+     "Mine",
+     "ngbaqd5",
+     "Greg"
+    ],
+    [
+     2,
+     40.356296,
+     -105.543273,
+     "",
+     null,
+     0,
+     0,
+     "Mine",
+     "n5raagb",
+     "Greg"
+    ],
+    [
+     2,
+     40.35631,
+     -105.542617,
+     "",
+     null,
+     0,
+     null,
+     null,
+     "nv19ews",
+     "Greg"
+    ],
+    [
+     2,
+     40.35629,
+     -105.542187,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nj5uhz2",
+     "Greg"
+    ],
+    [
+     2,
+     40.354078,
+     -105.543565,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nkb1xd4",
+     "Greg"
+    ],
+    [
+     2,
+     40.35573,
+     -105.542216,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "njnjkuv",
+     "Greg"
+    ],
+    [
+     2,
+     40.355687,
+     -105.542614,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nc6cvt2",
+     "Greg"
+    ],
+    [
+     2,
+     40.355037,
+     -105.542698,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "newnguv",
+     "Greg"
+    ],
+    [
+     2,
+     40.358048,
+     -105.548845,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nswgr56",
+     "Greg"
+    ],
+    [
+     2,
+     40.358357,
+     -105.551297,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nmoam3y",
+     "Greg"
+    ],
+    [
+     2,
+     40.359191,
+     -105.552077,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nsm68c3",
+     "Greg"
+    ],
+    [
+     2,
+     40.3594,
+     -105.550588,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nepv0hx",
+     "Greg"
+    ],
+    [
+     2,
+     40.359758,
+     -105.55077,
+     "",
+     null,
+     2,
+     3,
+     "Mine",
+     "n83o5xh",
+     "Greg"
+    ],
+    [
+     2,
+     40.359673,
+     -105.549864,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nkd8qg0",
+     "Greg"
+    ],
+    [
+     2,
+     40.356945,
+     -105.550032,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n4c9k7x",
+     "Greg"
+    ],
+    [
+     3,
+     40.359139,
+     -105.551208,
+     "",
+     null,
+     1,
+     3,
+     "Mine",
+     "ngmgvkj",
+     "Greg"
+    ],
+    [
+     2,
+     40.355755,
+     -105.549311,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n9cweix",
+     "Greg"
+    ],
+    [
+     2,
+     40.357267,
+     -105.546253,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nlp4ts1",
+     "Greg"
+    ],
+    [
+     2,
+     40.356755,
+     -105.547448,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n1f3pd8",
+     "Greg"
+    ],
+    [
+     2,
+     40.356832,
+     -105.546512,
+     "",
+     [
+      [
+       40.356985,
+       -105.546024
+      ],
+      [
+       40.356985,
+       -105.546109
+      ],
+      [
+       40.356985,
+       -105.546233
+      ],
+      [
+       40.356997,
+       -105.546378
+      ],
+      [
+       40.357,
+       -105.546471
+      ],
+      [
+       40.357003,
+       -105.546527
+      ],
+      [
+       40.357009,
+       -105.546595
+      ],
+      [
+       40.357018,
+       -105.546652
+      ],
+      [
+       40.357027,
+       -105.546724
+      ],
+      [
+       40.357034,
+       -105.546821
+      ],
+      [
+       40.357037,
+       -105.546893
+      ],
+      [
+       40.35704,
+       -105.54697
+      ],
+      [
+       40.357024,
+       -105.547014
+      ],
+      [
+       40.357015,
+       -105.547066
+      ],
+      [
+       40.356981,
+       -105.547094
+      ],
+      [
+       40.356917,
+       -105.547098
+      ],
+      [
+       40.356883,
+       -105.547074
+      ],
+      [
+       40.356834,
+       -105.547054
+      ],
+      [
+       40.356776,
+       -105.547042
+      ],
+      [
+       40.356755,
+       -105.547022
+      ],
+      [
+       40.356718,
+       -105.546998
+      ],
+      [
+       40.356687,
+       -105.546933
+      ],
+      [
+       40.356675,
+       -105.546885
+      ],
+      [
+       40.356647,
+       -105.546817
+      ],
+      [
+       40.356629,
+       -105.54676
+      ],
+      [
+       40.35661,
+       -105.546664
+      ],
+      [
+       40.356607,
+       -105.546612
+      ],
+      [
+       40.356601,
+       -105.546479
+      ],
+      [
+       40.356601,
+       -105.546386
+      ],
+      [
+       40.356601,
+       -105.546298
+      ],
+      [
+       40.356614,
+       -105.546249
+      ],
+      [
+       40.356614,
+       -105.546149
+      ],
+      [
+       40.35662,
+       -105.546088
+      ],
+      [
+       40.356629,
+       -105.54604
+      ],
+      [
+       40.356687,
+       -105.54602
+      ],
+      [
+       40.35673,
+       -105.546004
+      ],
+      [
+       40.356761,
+       -105.545992
+      ],
+      [
+       40.356794,
+       -105.54598
+      ],
+      [
+       40.356837,
+       -105.54596
+      ],
+      [
+       40.356893,
+       -105.545944
+      ],
+      [
+       40.356942,
+       -105.545944
+      ],
+      [
+       40.356972,
+       -105.545964
+      ],
+      [
+       40.356991,
+       -105.546008
+      ]
+     ],
+     0,
+     3,
+     "Mine",
+     "nbwkpwa",
+     "Greg"
+    ],
+    [
+     2,
+     40.356368,
+     -105.536545,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nczfpfp",
+     "Greg"
+    ],
+    [
+     2,
+     40.355697,
+     -105.536525,
+     "",
+     null,
+     0,
+     null,
+     null,
+     "nymbmn5",
+     "Greg"
+    ],
+    [
+     2,
+     40.355636,
+     -105.537052,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n4yd4od",
+     "Greg"
+    ],
+    [
+     2,
+     40.355605,
+     -105.537628,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nm34rrm",
+     "Greg"
+    ],
+    [
+     2,
+     40.356366,
+     -105.541362,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nw1yxrw",
+     "Greg"
+    ],
+    [
+     2,
+     40.356724,
+     -105.541261,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n76me5q",
+     "Greg"
+    ],
+    [
+     2,
+     40.35631,
+     -105.540078,
+     "",
+     null,
+     4,
+     3,
+     "Mine",
+     "nn9ntc2",
+     "Greg"
+    ],
+    [
+     2,
+     40.356721,
+     -105.540239,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "n1ehh5h",
+     "Greg"
+    ],
+    [
+     2,
+     40.355614,
+     -105.539917,
+     "",
+     null,
+     1,
+     3,
+     "Mine",
+     "n6c8n29",
+     "Greg"
+    ],
+    [
+     2,
+     40.356424,
+     -105.538944,
+     "",
+     null,
+     0,
+     3,
+     "Mine",
+     "nf3dahs",
+     "Greg"
+    ],
+    [
+     2,
+     40.356366,
+     -105.53859,
+     "",
+     null,
+     3,
+     3,
+     "Mine",
+     "n7ovvc9",
+     "Greg"
+    ],
+    [
+     3,
+     40.358822,
+     -105.549997,
+     "",
+     null,
+     1,
+     null,
+     null,
+     "nens0w2",
+     "Greg"
+    ],
+    [
+     2,
+     40.358176,
+     -105.546503,
+     "",
+     [
+      [
+       40.358408,
+       -105.547543
+      ],
+      [
+       40.358377,
+       -105.547579
+      ],
+      [
+       40.358319,
+       -105.547604
+      ],
+      [
+       40.358245,
+       -105.54764
+      ],
+      [
+       40.358175,
+       -105.54766
+      ],
+      [
+       40.358113,
+       -105.547664
+      ],
+      [
+       40.358015,
+       -105.54766
+      ],
+      [
+       40.35796,
+       -105.547596
+      ],
+      [
+       40.357926,
+       -105.547523
+      ],
+      [
+       40.357893,
+       -105.547459
+      ],
+      [
+       40.357877,
+       -105.547382
+      ],
+      [
+       40.357871,
+       -105.547266
+      ],
+      [
+       40.357862,
+       -105.547161
+      ],
+      [
+       40.357862,
+       -105.547048
+      ],
+      [
+       40.357856,
+       -105.546956
+      ],
+      [
+       40.35785,
+       -105.546859
+      ],
+      [
+       40.357853,
+       -105.546763
+      ],
+      [
+       40.357856,
+       -105.546682
+      ],
+      [
+       40.357868,
+       -105.546578
+      ],
+      [
+       40.35788,
+       -105.546501
+      ],
+      [
+       40.35789,
+       -105.546421
+      ],
+      [
+       40.357917,
+       -105.546332
+      ],
+      [
+       40.357929,
+       -105.546236
+      ],
+      [
+       40.357942,
+       -105.546107
+      ],
+      [
+       40.357954,
+       -105.546039
+      ],
+      [
+       40.357969,
+       -105.545958
+      ],
+      [
+       40.357982,
+       -105.545833
+      ],
+      [
+       40.357997,
+       -105.545769
+      ],
+      [
+       40.358024,
+       -105.545668
+      ],
+      [
+       40.358043,
+       -105.54556
+      ],
+      [
+       40.358064,
+       -105.545499
+      ],
+      [
+       40.358092,
+       -105.545443
+      ],
+      [
+       40.358141,
+       -105.545371
+      ],
+      [
+       40.358178,
+       -105.545318
+      ],
+      [
+       40.358218,
+       -105.545286
+      ],
+      [
+       40.358267,
+       -105.54527
+      ],
+      [
+       40.358349,
+       -105.545262
+      ],
+      [
+       40.358414,
+       -105.545266
+      ],
+      [
+       40.358466,
+       -105.545298
+      ],
+      [
+       40.358509,
+       -105.545355
+      ],
+      [
+       40.358515,
+       -105.545435
+      ],
+      [
+       40.358491,
+       -105.545507
+      ],
+      [
+       40.358463,
+       -105.545608
+      ],
+      [
+       40.35842,
+       -105.545689
+      ],
+      [
+       40.358386,
+       -105.545745
+      ],
+      [
+       40.358346,
+       -105.545817
+      ],
+      [
+       40.358316,
+       -105.545882
+      ],
+      [
+       40.358294,
+       -105.54593
+      ],
+      [
+       40.358282,
+       -105.54599
+      ],
+      [
+       40.358273,
+       -105.546087
+      ],
+      [
+       40.358258,
+       -105.546171
+      ],
+      [
+       40.358248,
+       -105.54624
+      ],
+      [
+       40.358242,
+       -105.546348
+      ],
+      [
+       40.358239,
+       -105.546457
+      ],
+      [
+       40.358239,
+       -105.54657
+      ],
+      [
+       40.358242,
+       -105.54667
+      ],
+      [
+       40.358251,
+       -105.546767
+      ],
+      [
+       40.358288,
+       -105.546823
+      ],
+      [
+       40.358313,
+       -105.546924
+      ],
+      [
+       40.358325,
+       -105.547004
+      ],
+      [
+       40.35834,
+       -105.547073
+      ],
+      [
+       40.358362,
+       -105.547205
+      ],
+      [
+       40.358371,
+       -105.547294
+      ],
+      [
+       40.35838,
+       -105.547354
+      ],
+      [
+       40.358392,
+       -105.547419
+      ],
+      [
+       40.358408,
+       -105.547491
+      ],
+      [
+       40.35842,
+       -105.547583
+      ],
+      [
+       40.358353,
+       -105.547604
+      ],
+      [
+       40.358279,
+       -105.547579
+      ]
+     ],
+     0,
+     3,
+     "Mine",
+     "nqakp9a",
+     "Greg"
+    ]
+   ],
+   "loc": {
+    "name": "1352 Marys Lake Rd, Estes Park, Colorado, 80517",
+    "lat": 40.358104305509,
+    "lng": -105.54086484273,
+    "bb": null
+   },
+   "name": "1352 Marys Lake Rd, Estes Park, Colorado, 80517",
+   "c": [
+    40.36116,
+    -105.57235,
+    16
+   ],
+   "reach": 15
+  },
+  "view": "place",
+  "voices": [
+   "Mine"
+  ],
+  "links": [
+   {
+    "f": "nrcbyvg",
+    "t": "GOAL",
+    "r": 0,
+    "w": ""
+   },
+   {
+    "f": "nk9xkyb",
+    "t": "Q.6",
+    "r": 0,
+    "w": "",
+    "src": "patterns",
+    "by": "",
+    "at": "2026-11-05"
+   }
+  ],
+  "decisions": {},
+  "others": [],
+  "who": "Greg",
+  "fig": {
+   "goal": {
+    "pos": {
+     "Q.6": [
+      257.8,
+      295.1
+     ]
+    },
+    "hide": {},
+    "add": [],
+    "off": {}
+   },
+   "hang": {
+    "pos": {
+     "nve5zye": [
+      159.8,
+      97.8
+     ],
+     "n11jm00": [
+      86,
+      108.8
+     ]
+    },
+    "hide": {},
+    "off": {
+     "w|wildfire": [
+      -0.7,
+      -24.3
+     ],
+     "w|home": [
+      -6.8,
+      -6.1
+     ],
+     "u|x|1": [
+      0.8,
+      1.6
+     ],
+     "u|x|2": [
+      -0.4,
+      0.8
+     ]
+    },
+    "add": []
+   },
+   "by": "",
+   "at": "2026-11-05"
+  },
+  "log": [
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:40:37.989Z",
+    "k": "note-",
+    "i": "n11jm00",
+    "d": "place note 14"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:40:44.619Z",
+    "k": "note-",
+    "i": "nve5zye",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:40:46.751Z",
+    "k": "link-",
+    "i": "nrcbyvg|nve5zye|0",
+    "d": "place note 1 supports a removed note"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:41:32.103Z",
+    "k": "noteemo",
+    "i": "nr45ycm",
+    "d": "place note 3"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:42:36.837Z",
+    "k": "notetype",
+    "i": "nltwk16",
+    "d": "place note 5: Q3 to Q1"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:43:10.735Z",
+    "k": "notetype",
+    "i": "n8ndjmt",
+    "d": "place note 8: Q2 to Q4"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:43:12.206Z",
+    "k": "noteemo",
+    "i": "n8ndjmt",
+    "d": "place note 8"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:43:19.936Z",
+    "k": "notevoice",
+    "i": "n8ndjmt",
+    "d": "place note 8"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:43:23.648Z",
+    "k": "notesrc",
+    "i": "n8ndjmt",
+    "d": "place note 8"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:45:23.620Z",
+    "k": "noteemo",
+    "i": "nk9xkyb",
+    "d": "place note 11"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:45:41.280Z",
+    "k": "note-",
+    "i": "nd7ohm0",
+    "d": "place note 12"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:20.913Z",
+    "k": "link-",
+    "i": "nd7ohm0|GOAL|0",
+    "d": "a removed note supports the goal"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:20.914Z",
+    "k": "link-",
+    "i": "nk9xkyb|nd7ohm0|2",
+    "d": "place note 11 reinforces a removed note"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:20.914Z",
+    "k": "link-",
+    "i": "nd7ohm0|Q.6|0",
+    "d": "a removed note supports Q.6"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:34.471Z",
+    "k": "notemove",
+    "i": "nsnx0h0",
+    "d": "place note 7"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:37.436Z",
+    "k": "noteemo",
+    "i": "nsnx0h0",
+    "d": "place note 7"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:48:40.014Z",
+    "k": "notetext",
+    "i": "nsnx0h0",
+    "d": "place note 7"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:49:06.043Z",
+    "k": "notemove",
+    "i": "n0s1rft",
+    "d": "place note 9"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:49:19.197Z",
+    "k": "notemove",
+    "i": "n4ub5rb",
+    "d": "place note 6"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:49:23.331Z",
+    "k": "noteemo",
+    "i": "n4ub5rb",
+    "d": "place note 6"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:50:01.930Z",
+    "k": "notemove",
+    "i": "nr45ycm",
+    "d": "place note 3"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:50:10.097Z",
+    "k": "notemove",
+    "i": "n8ucdan",
+    "d": "place note 2"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:50:14.136Z",
+    "k": "notemove",
+    "i": "n6618p1",
+    "d": "place note 4"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:50:42.472Z",
+    "k": "note+",
+    "i": "nd1o9am",
+    "d": "place note 12 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:50:44.694Z",
+    "k": "noteemo",
+    "i": "nd1o9am",
+    "d": "place note 12"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:04.074Z",
+    "k": "notetext",
+    "i": "nd1o9am",
+    "d": "place note 12"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:08.414Z",
+    "k": "notesrc",
+    "i": "nd1o9am",
+    "d": "place note 12"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:09.842Z",
+    "k": "notevoice",
+    "i": "nd1o9am",
+    "d": "place note 12"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:17.878Z",
+    "k": "note+",
+    "i": "nm40d8r",
+    "d": "place note 13 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:23.700Z",
+    "k": "note-",
+    "i": "nm40d8r",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:39.277Z",
+    "k": "note+",
+    "i": "naiswm6",
+    "d": "place note 13 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:52:40.676Z",
+    "k": "note-",
+    "i": "naiswm6",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:53:40.170Z",
+    "k": "note+",
+    "i": "nngrske",
+    "d": "place note 13 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:53:42.001Z",
+    "k": "noteemo",
+    "i": "nngrske",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:53:57.886Z",
+    "k": "notetext",
+    "i": "nngrske",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:01.552Z",
+    "k": "notesrc",
+    "i": "nngrske",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:02.789Z",
+    "k": "notevoice",
+    "i": "nngrske",
+    "d": "place note 13"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:20.542Z",
+    "k": "note+",
+    "i": "njmpd3l",
+    "d": "place note 14 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:23.328Z",
+    "k": "noteemo",
+    "i": "njmpd3l",
+    "d": "place note 14"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:30.413Z",
+    "k": "notesrc",
+    "i": "njmpd3l",
+    "d": "place note 14"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:54:31.553Z",
+    "k": "notevoice",
+    "i": "njmpd3l",
+    "d": "place note 14"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:55:13.366Z",
+    "k": "notetext",
+    "i": "njmpd3l",
+    "d": "place note 14"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:55:20.189Z",
+    "k": "note+",
+    "i": "n0j2syh",
+    "d": "place note 15 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:55:29.159Z",
+    "k": "note+",
+    "i": "nspuefb",
+    "d": "place note 16 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:55:31.115Z",
+    "k": "note-",
+    "i": "nspuefb",
+    "d": "place note 16"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:55:35.713Z",
+    "k": "note-",
+    "i": "n0j2syh",
+    "d": "place note 15"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:56:04.012Z",
+    "k": "note+",
+    "i": "nni5omj",
+    "d": "place note 15 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:56:05.550Z",
+    "k": "noteemo",
+    "i": "nni5omj",
+    "d": "place note 15"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:56:45.789Z",
+    "k": "notetext",
+    "i": "nni5omj",
+    "d": "place note 15"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:56:50.851Z",
+    "k": "notesrc",
+    "i": "nni5omj",
+    "d": "place note 15"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:56:51.788Z",
+    "k": "notevoice",
+    "i": "nni5omj",
+    "d": "place note 15"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:57:03.894Z",
+    "k": "note+",
+    "i": "na4ur2n",
+    "d": "place note 16 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T14:57:40.909Z",
+    "k": "note+",
+    "i": "n9fne09",
+    "d": "place note 17 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:04:02.070Z",
+    "k": "note-",
+    "i": "n9fne09",
+    "d": "place note 17"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:04:31.101Z",
+    "k": "note+",
+    "i": "nnsceib",
+    "d": "place note 17 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:05:00.791Z",
+    "k": "notetext",
+    "i": "nnsceib",
+    "d": "place note 17"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:05:02.908Z",
+    "k": "noteemo",
+    "i": "nnsceib",
+    "d": "place note 17"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:07:07.268Z",
+    "k": "note+",
+    "i": "n4j1tpf",
+    "d": "place note 18 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:07:09.160Z",
+    "k": "noteemo",
+    "i": "n4j1tpf",
+    "d": "place note 18"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:07:49.206Z",
+    "k": "notetext",
+    "i": "n4j1tpf",
+    "d": "place note 18"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:07:57.181Z",
+    "k": "notesrc",
+    "i": "n4j1tpf",
+    "d": "place note 18"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:07:59.251Z",
+    "k": "notevoice",
+    "i": "n4j1tpf",
+    "d": "place note 18"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:09:19.171Z",
+    "k": "note+",
+    "i": "np685sa",
+    "d": "place note 19 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:09:21.372Z",
+    "k": "noteemo",
+    "i": "np685sa",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:09:22.705Z",
+    "k": "notesrc",
+    "i": "np685sa",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:09:24.117Z",
+    "k": "notevoice",
+    "i": "np685sa",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:12:08.540Z",
+    "k": "notetext",
+    "i": "np685sa",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:39:16.690Z",
+    "k": "note-",
+    "i": "na4ur2n",
+    "d": "place note 16"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:39:30.112Z",
+    "k": "notemove",
+    "i": "nsnx0h0",
+    "d": "place note 7"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:40:06.831Z",
+    "k": "note+",
+    "i": "nim3sk1",
+    "d": "place note 19 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:40:08.341Z",
+    "k": "noteemo",
+    "i": "nim3sk1",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:40:12.582Z",
+    "k": "notesrc",
+    "i": "nim3sk1",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:40:13.724Z",
+    "k": "notevoice",
+    "i": "nim3sk1",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:40:28.543Z",
+    "k": "notemove",
+    "i": "nim3sk1",
+    "d": "place note 19"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:44:05.485Z",
+    "k": "note+",
+    "i": "niyjykc",
+    "d": "place note 20 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:44:07.252Z",
+    "k": "noteemo",
+    "i": "niyjykc",
+    "d": "place note 20"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:44:55.094Z",
+    "k": "note+",
+    "i": "nnh9755",
+    "d": "place note 21 (Q1)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:44:57.462Z",
+    "k": "noteemo",
+    "i": "nnh9755",
+    "d": "place note 21"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:45:11.744Z",
+    "k": "note+",
+    "i": "n833l8a",
+    "d": "place note 22 (Q1)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:45:13.417Z",
+    "k": "noteemo",
+    "i": "n833l8a",
+    "d": "place note 22"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:45:15.750Z",
+    "k": "notesrc",
+    "i": "n833l8a",
+    "d": "place note 22"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:45:17.437Z",
+    "k": "notevoice",
+    "i": "n833l8a",
+    "d": "place note 22"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:35.515Z",
+    "k": "note+",
+    "i": "ngk0eqe",
+    "d": "place note 23 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:37.413Z",
+    "k": "noteemo",
+    "i": "ngk0eqe",
+    "d": "place note 23"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:38.451Z",
+    "k": "notesrc",
+    "i": "ngk0eqe",
+    "d": "place note 23"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:40.097Z",
+    "k": "notevoice",
+    "i": "ngk0eqe",
+    "d": "place note 23"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:43.880Z",
+    "k": "note+",
+    "i": "nxekxgz",
+    "d": "place note 24 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:47.016Z",
+    "k": "noteemo",
+    "i": "nxekxgz",
+    "d": "place note 24"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:51.805Z",
+    "k": "notevoice",
+    "i": "nxekxgz",
+    "d": "place note 24"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:52.592Z",
+    "k": "notesrc",
+    "i": "nxekxgz",
+    "d": "place note 24"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:54.109Z",
+    "k": "notesrc",
+    "i": "nxekxgz",
+    "d": "place note 24"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:47:58.998Z",
+    "k": "note+",
+    "i": "nsjldm7",
+    "d": "place note 25 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:00.832Z",
+    "k": "noteemo",
+    "i": "nsjldm7",
+    "d": "place note 25"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:03.316Z",
+    "k": "notesrc",
+    "i": "nsjldm7",
+    "d": "place note 25"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:04.675Z",
+    "k": "notesrc",
+    "i": "nsjldm7",
+    "d": "place note 25"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:05.700Z",
+    "k": "notevoice",
+    "i": "nsjldm7",
+    "d": "place note 25"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:51.201Z",
+    "k": "note+",
+    "i": "n12gvtr",
+    "d": "place note 26 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:53.068Z",
+    "k": "noteemo",
+    "i": "n12gvtr",
+    "d": "place note 26"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:48:55.997Z",
+    "k": "notesrc",
+    "i": "n12gvtr",
+    "d": "place note 26"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:06.513Z",
+    "k": "notesrc",
+    "i": "n12gvtr",
+    "d": "place note 26"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:07.619Z",
+    "k": "notevoice",
+    "i": "n12gvtr",
+    "d": "place note 26"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:13.554Z",
+    "k": "note+",
+    "i": "nr6iypw",
+    "d": "place note 27 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:15.271Z",
+    "k": "noteemo",
+    "i": "nr6iypw",
+    "d": "place note 27"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:17.238Z",
+    "k": "notesrc",
+    "i": "nr6iypw",
+    "d": "place note 27"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:18.081Z",
+    "k": "notevoice",
+    "i": "nr6iypw",
+    "d": "place note 27"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:32.075Z",
+    "k": "note+",
+    "i": "ngyx1l4",
+    "d": "place note 28 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:33.695Z",
+    "k": "noteemo",
+    "i": "ngyx1l4",
+    "d": "place note 28"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:35.727Z",
+    "k": "notevoice",
+    "i": "ngyx1l4",
+    "d": "place note 28"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:49:37.745Z",
+    "k": "notesrc",
+    "i": "ngyx1l4",
+    "d": "place note 28"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:57:45.779Z",
+    "k": "note+",
+    "i": "ny173io",
+    "d": "place note 29 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:57:52.326Z",
+    "k": "noteemo",
+    "i": "ny173io",
+    "d": "place note 29"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:57:54.720Z",
+    "k": "notesrc",
+    "i": "ny173io",
+    "d": "place note 29"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:05.692Z",
+    "k": "notevoice",
+    "i": "ny173io",
+    "d": "place note 29"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:19.695Z",
+    "k": "note+",
+    "i": "ngk2i05",
+    "d": "place note 30 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:22.320Z",
+    "k": "noteemo",
+    "i": "ngk2i05",
+    "d": "place note 30"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:24.023Z",
+    "k": "notesrc",
+    "i": "ngk2i05",
+    "d": "place note 30"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:24.910Z",
+    "k": "notevoice",
+    "i": "ngk2i05",
+    "d": "place note 30"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:39.376Z",
+    "k": "note+",
+    "i": "n52nzg9",
+    "d": "place note 31 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:46.629Z",
+    "k": "noteemo",
+    "i": "n52nzg9",
+    "d": "place note 31"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:48.327Z",
+    "k": "notesrc",
+    "i": "n52nzg9",
+    "d": "place note 31"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:49.562Z",
+    "k": "notevoice",
+    "i": "n52nzg9",
+    "d": "place note 31"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:54.198Z",
+    "k": "note+",
+    "i": "nhr0oi7",
+    "d": "place note 32 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:55.992Z",
+    "k": "noteemo",
+    "i": "nhr0oi7",
+    "d": "place note 32"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:58.794Z",
+    "k": "notesrc",
+    "i": "nhr0oi7",
+    "d": "place note 32"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T15:58:59.815Z",
+    "k": "notevoice",
+    "i": "nhr0oi7",
+    "d": "place note 32"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:12:44.777Z",
+    "k": "note+",
+    "i": "n88w0dc",
+    "d": "place note 33 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:12:50.139Z",
+    "k": "noteemo",
+    "i": "n88w0dc",
+    "d": "place note 33"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:12:51.714Z",
+    "k": "notesrc",
+    "i": "n88w0dc",
+    "d": "place note 33"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:12:57.107Z",
+    "k": "notevoice",
+    "i": "n88w0dc",
+    "d": "place note 33"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:01.781Z",
+    "k": "note+",
+    "i": "ni9gbgz",
+    "d": "place note 34 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:03.881Z",
+    "k": "noteemo",
+    "i": "ni9gbgz",
+    "d": "place note 34"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:07.991Z",
+    "k": "notevoice",
+    "i": "ni9gbgz",
+    "d": "place note 34"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:09.153Z",
+    "k": "notesrc",
+    "i": "ni9gbgz",
+    "d": "place note 34"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:18.184Z",
+    "k": "note+",
+    "i": "n01kths",
+    "d": "place note 35 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:19.450Z",
+    "k": "noteemo",
+    "i": "n01kths",
+    "d": "place note 35"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:22.257Z",
+    "k": "notesrc",
+    "i": "n01kths",
+    "d": "place note 35"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:23.074Z",
+    "k": "notevoice",
+    "i": "n01kths",
+    "d": "place note 35"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:27.157Z",
+    "k": "note+",
+    "i": "noznbr4",
+    "d": "place note 36 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:29.231Z",
+    "k": "noteemo",
+    "i": "noznbr4",
+    "d": "place note 36"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:30.364Z",
+    "k": "notesrc",
+    "i": "noznbr4",
+    "d": "place note 36"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:13:32.096Z",
+    "k": "notevoice",
+    "i": "noznbr4",
+    "d": "place note 36"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:14.073Z",
+    "k": "note+",
+    "i": "nzmf653",
+    "d": "place note 37 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:17.078Z",
+    "k": "noteemo",
+    "i": "nzmf653",
+    "d": "place note 37"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:18.736Z",
+    "k": "notesrc",
+    "i": "nzmf653",
+    "d": "place note 37"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:19.484Z",
+    "k": "notevoice",
+    "i": "nzmf653",
+    "d": "place note 37"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:29.739Z",
+    "k": "note+",
+    "i": "nqd6wet",
+    "d": "place note 38 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:31.461Z",
+    "k": "noteemo",
+    "i": "nqd6wet",
+    "d": "place note 38"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:32.393Z",
+    "k": "notesrc",
+    "i": "nqd6wet",
+    "d": "place note 38"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:33.271Z",
+    "k": "notevoice",
+    "i": "nqd6wet",
+    "d": "place note 38"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:39.603Z",
+    "k": "note+",
+    "i": "n133nnm",
+    "d": "place note 39 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:44.313Z",
+    "k": "noteemo",
+    "i": "n133nnm",
+    "d": "place note 39"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:49.569Z",
+    "k": "notesrc",
+    "i": "n133nnm",
+    "d": "place note 39"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:14:50.791Z",
+    "k": "notevoice",
+    "i": "n133nnm",
+    "d": "place note 39"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:15:43.898Z",
+    "k": "note+",
+    "i": "n2zrg08",
+    "d": "place note 40 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:15:48.651Z",
+    "k": "noteemo",
+    "i": "n2zrg08",
+    "d": "place note 40"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:16:30.100Z",
+    "k": "note+",
+    "i": "nbiwgcr",
+    "d": "place note 41 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:16:31.762Z",
+    "k": "noteemo",
+    "i": "nbiwgcr",
+    "d": "place note 41"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:16:33.051Z",
+    "k": "notesrc",
+    "i": "nbiwgcr",
+    "d": "place note 41"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:16:33.786Z",
+    "k": "notevoice",
+    "i": "nbiwgcr",
+    "d": "place note 41"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:18:50.050Z",
+    "k": "note+",
+    "i": "n095n0x",
+    "d": "place note 42 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:18:51.893Z",
+    "k": "noteemo",
+    "i": "n095n0x",
+    "d": "place note 42"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:18:53.401Z",
+    "k": "notesrc",
+    "i": "n095n0x",
+    "d": "place note 42"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:18:54.651Z",
+    "k": "notevoice",
+    "i": "n095n0x",
+    "d": "place note 42"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:19.744Z",
+    "k": "note+",
+    "i": "n3ryxck",
+    "d": "place note 43 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:21.254Z",
+    "k": "noteemo",
+    "i": "n3ryxck",
+    "d": "place note 43"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:23.843Z",
+    "k": "notesrc",
+    "i": "n3ryxck",
+    "d": "place note 43"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:24.765Z",
+    "k": "notevoice",
+    "i": "n3ryxck",
+    "d": "place note 43"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:28.188Z",
+    "k": "note+",
+    "i": "n1est7o",
+    "d": "place note 44 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:29.844Z",
+    "k": "noteemo",
+    "i": "n1est7o",
+    "d": "place note 44"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:30.960Z",
+    "k": "notesrc",
+    "i": "n1est7o",
+    "d": "place note 44"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:32.055Z",
+    "k": "notevoice",
+    "i": "n1est7o",
+    "d": "place note 44"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:37.714Z",
+    "k": "note+",
+    "i": "ne0v9ey",
+    "d": "place note 45 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:40.067Z",
+    "k": "noteemo",
+    "i": "ne0v9ey",
+    "d": "place note 45"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:42.354Z",
+    "k": "notesrc",
+    "i": "ne0v9ey",
+    "d": "place note 45"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:43.321Z",
+    "k": "notevoice",
+    "i": "ne0v9ey",
+    "d": "place note 45"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:49.895Z",
+    "k": "note+",
+    "i": "nmp3vv0",
+    "d": "place note 46 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:35:51.519Z",
+    "k": "noteemo",
+    "i": "nmp3vv0",
+    "d": "place note 46"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:02.022Z",
+    "k": "notesrc",
+    "i": "nmp3vv0",
+    "d": "place note 46"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:02.751Z",
+    "k": "notevoice",
+    "i": "nmp3vv0",
+    "d": "place note 46"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:17.078Z",
+    "k": "note+",
+    "i": "nnys1q8",
+    "d": "place note 47 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:20.389Z",
+    "k": "noteemo",
+    "i": "nnys1q8",
+    "d": "place note 47"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:22.504Z",
+    "k": "notesrc",
+    "i": "nnys1q8",
+    "d": "place note 47"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:23.712Z",
+    "k": "notevoice",
+    "i": "nnys1q8",
+    "d": "place note 47"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:43.940Z",
+    "k": "note+",
+    "i": "neg50hp",
+    "d": "place note 48 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:45.588Z",
+    "k": "noteemo",
+    "i": "neg50hp",
+    "d": "place note 48"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:47.016Z",
+    "k": "notesrc",
+    "i": "neg50hp",
+    "d": "place note 48"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:48.028Z",
+    "k": "notevoice",
+    "i": "neg50hp",
+    "d": "place note 48"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:52.030Z",
+    "k": "note+",
+    "i": "ntmhf9d",
+    "d": "place note 49 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:54.976Z",
+    "k": "noteemo",
+    "i": "ntmhf9d",
+    "d": "place note 49"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:56.827Z",
+    "k": "notesrc",
+    "i": "ntmhf9d",
+    "d": "place note 49"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:36:57.652Z",
+    "k": "notevoice",
+    "i": "ntmhf9d",
+    "d": "place note 49"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:37:35.821Z",
+    "k": "note+",
+    "i": "nint22n",
+    "d": "place note 50 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:37:37.690Z",
+    "k": "noteemo",
+    "i": "nint22n",
+    "d": "place note 50"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:37:45.378Z",
+    "k": "notesrc",
+    "i": "nint22n",
+    "d": "place note 50"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:37:50.695Z",
+    "k": "notevoice",
+    "i": "nint22n",
+    "d": "place note 50"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:38:15.435Z",
+    "k": "note+",
+    "i": "n3y9azc",
+    "d": "place note 51 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:38:20.037Z",
+    "k": "noteemo",
+    "i": "n3y9azc",
+    "d": "place note 51"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:39:34.185Z",
+    "k": "noteemo",
+    "i": "nnys1q8",
+    "d": "place note 47"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:39:52.777Z",
+    "k": "note+",
+    "i": "ngbaqd5",
+    "d": "place note 52 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:39:55.006Z",
+    "k": "noteemo",
+    "i": "ngbaqd5",
+    "d": "place note 52"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:39:57.603Z",
+    "k": "notesrc",
+    "i": "ngbaqd5",
+    "d": "place note 52"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:39:58.698Z",
+    "k": "notevoice",
+    "i": "ngbaqd5",
+    "d": "place note 52"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:40:01.563Z",
+    "k": "noteemo",
+    "i": "ngbaqd5",
+    "d": "place note 52"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:12.555Z",
+    "k": "note+",
+    "i": "n5raagb",
+    "d": "place note 53 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:18.219Z",
+    "k": "noteemo",
+    "i": "n5raagb",
+    "d": "place note 53"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:24.917Z",
+    "k": "notesrc",
+    "i": "n5raagb",
+    "d": "place note 53"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:25.966Z",
+    "k": "notevoice",
+    "i": "n5raagb",
+    "d": "place note 53"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:46.051Z",
+    "k": "note+",
+    "i": "nv19ews",
+    "d": "place note 54 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:44:48.432Z",
+    "k": "noteemo",
+    "i": "nv19ews",
+    "d": "place note 54"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:45:44.283Z",
+    "k": "note+",
+    "i": "nj5uhz2",
+    "d": "place note 55 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:46:01.469Z",
+    "k": "noteemo",
+    "i": "nj5uhz2",
+    "d": "place note 55"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:46:09.029Z",
+    "k": "notesrc",
+    "i": "nj5uhz2",
+    "d": "place note 55"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:46:10.604Z",
+    "k": "notesrc",
+    "i": "nj5uhz2",
+    "d": "place note 55"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:46:12.031Z",
+    "k": "notevoice",
+    "i": "nj5uhz2",
+    "d": "place note 55"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:47:54.027Z",
+    "k": "note+",
+    "i": "nkb1xd4",
+    "d": "place note 56 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:47:56.540Z",
+    "k": "noteemo",
+    "i": "nkb1xd4",
+    "d": "place note 56"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:03.050Z",
+    "k": "notevoice",
+    "i": "nkb1xd4",
+    "d": "place note 56"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:05.023Z",
+    "k": "notesrc",
+    "i": "nkb1xd4",
+    "d": "place note 56"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:13.564Z",
+    "k": "note+",
+    "i": "nbgnnbg",
+    "d": "place note 57 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:15.592Z",
+    "k": "note-",
+    "i": "nbgnnbg",
+    "d": "place note 57"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:49.484Z",
+    "k": "note+",
+    "i": "njnjkuv",
+    "d": "place note 57 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:51.038Z",
+    "k": "noteemo",
+    "i": "njnjkuv",
+    "d": "place note 57"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:52.485Z",
+    "k": "notesrc",
+    "i": "njnjkuv",
+    "d": "place note 57"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:48:53.348Z",
+    "k": "notevoice",
+    "i": "njnjkuv",
+    "d": "place note 57"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:49:03.509Z",
+    "k": "note+",
+    "i": "nc6cvt2",
+    "d": "place note 58 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:49:10.328Z",
+    "k": "noteemo",
+    "i": "nc6cvt2",
+    "d": "place note 58"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:49:19.840Z",
+    "k": "notesrc",
+    "i": "nc6cvt2",
+    "d": "place note 58"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:49:21.481Z",
+    "k": "notevoice",
+    "i": "nc6cvt2",
+    "d": "place note 58"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:50:07.611Z",
+    "k": "note+",
+    "i": "newnguv",
+    "d": "place note 59 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:50:11.073Z",
+    "k": "noteemo",
+    "i": "newnguv",
+    "d": "place note 59"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:50:14.861Z",
+    "k": "notesrc",
+    "i": "newnguv",
+    "d": "place note 59"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:50:16.191Z",
+    "k": "notesrc",
+    "i": "newnguv",
+    "d": "place note 59"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:50:17.141Z",
+    "k": "notevoice",
+    "i": "newnguv",
+    "d": "place note 59"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:51:48.474Z",
+    "k": "note+",
+    "i": "nswgr56",
+    "d": "place note 60 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:51:50.417Z",
+    "k": "noteemo",
+    "i": "nswgr56",
+    "d": "place note 60"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:51:55.779Z",
+    "k": "notesrc",
+    "i": "nswgr56",
+    "d": "place note 60"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:51:56.627Z",
+    "k": "notevoice",
+    "i": "nswgr56",
+    "d": "place note 60"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:36.701Z",
+    "k": "note+",
+    "i": "nmoam3y",
+    "d": "place note 61 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:37.977Z",
+    "k": "noteemo",
+    "i": "nmoam3y",
+    "d": "place note 61"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:42.739Z",
+    "k": "notesrc",
+    "i": "nmoam3y",
+    "d": "place note 61"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:43.760Z",
+    "k": "notevoice",
+    "i": "nmoam3y",
+    "d": "place note 61"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:47.772Z",
+    "k": "note+",
+    "i": "nsm68c3",
+    "d": "place note 62 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:49.311Z",
+    "k": "noteemo",
+    "i": "nsm68c3",
+    "d": "place note 62"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:52.445Z",
+    "k": "notesrc",
+    "i": "nsm68c3",
+    "d": "place note 62"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:53.563Z",
+    "k": "notevoice",
+    "i": "nsm68c3",
+    "d": "place note 62"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:52:59.497Z",
+    "k": "note+",
+    "i": "nwhmxzp",
+    "d": "place note 63 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:01.639Z",
+    "k": "note-",
+    "i": "nwhmxzp",
+    "d": "place note 63"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:07.981Z",
+    "k": "note+",
+    "i": "nepv0hx",
+    "d": "place note 63 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:09.531Z",
+    "k": "noteemo",
+    "i": "nepv0hx",
+    "d": "place note 63"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:11.121Z",
+    "k": "notesrc",
+    "i": "nepv0hx",
+    "d": "place note 63"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:11.835Z",
+    "k": "notevoice",
+    "i": "nepv0hx",
+    "d": "place note 63"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:17.369Z",
+    "k": "note+",
+    "i": "n83o5xh",
+    "d": "place note 64 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:19.748Z",
+    "k": "noteemo",
+    "i": "n83o5xh",
+    "d": "place note 64"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:21.314Z",
+    "k": "notesrc",
+    "i": "n83o5xh",
+    "d": "place note 64"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:22.080Z",
+    "k": "notevoice",
+    "i": "n83o5xh",
+    "d": "place note 64"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:29.505Z",
+    "k": "note+",
+    "i": "nkd8qg0",
+    "d": "place note 65 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:30.915Z",
+    "k": "noteemo",
+    "i": "nkd8qg0",
+    "d": "place note 65"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:31.822Z",
+    "k": "notesrc",
+    "i": "nkd8qg0",
+    "d": "place note 65"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T16:53:32.971Z",
+    "k": "notevoice",
+    "i": "nkd8qg0",
+    "d": "place note 65"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:00:11.677Z",
+    "k": "note+",
+    "i": "n4c9k7x",
+    "d": "place note 66 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:00:13.431Z",
+    "k": "noteemo",
+    "i": "n4c9k7x",
+    "d": "place note 66"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:00:15.112Z",
+    "k": "notesrc",
+    "i": "n4c9k7x",
+    "d": "place note 66"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:00:16.866Z",
+    "k": "notevoice",
+    "i": "n4c9k7x",
+    "d": "place note 66"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:31.913Z",
+    "k": "note+",
+    "i": "ngmgvkj",
+    "d": "place note 67 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:34.638Z",
+    "k": "noteemo",
+    "i": "ngmgvkj",
+    "d": "place note 67"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:37.174Z",
+    "k": "notesrc",
+    "i": "ngmgvkj",
+    "d": "place note 67"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:38.224Z",
+    "k": "notevoice",
+    "i": "ngmgvkj",
+    "d": "place note 67"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:56.948Z",
+    "k": "note+",
+    "i": "n9cweix",
+    "d": "place note 68 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:43:58.827Z",
+    "k": "noteemo",
+    "i": "n9cweix",
+    "d": "place note 68"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:00.125Z",
+    "k": "notesrc",
+    "i": "n9cweix",
+    "d": "place note 68"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:00.989Z",
+    "k": "notevoice",
+    "i": "n9cweix",
+    "d": "place note 68"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:34.613Z",
+    "k": "note+",
+    "i": "nlp4ts1",
+    "d": "place note 69 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:36.451Z",
+    "k": "noteemo",
+    "i": "nlp4ts1",
+    "d": "place note 69"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:43.523Z",
+    "k": "notesrc",
+    "i": "nlp4ts1",
+    "d": "place note 69"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:44.640Z",
+    "k": "notevoice",
+    "i": "nlp4ts1",
+    "d": "place note 69"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:49.893Z",
+    "k": "note+",
+    "i": "n1f3pd8",
+    "d": "place note 70 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:51.534Z",
+    "k": "noteemo",
+    "i": "n1f3pd8",
+    "d": "place note 70"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:53.469Z",
+    "k": "notesrc",
+    "i": "n1f3pd8",
+    "d": "place note 70"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:54.743Z",
+    "k": "notesrc",
+    "i": "n1f3pd8",
+    "d": "place note 70"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:55.546Z",
+    "k": "notevoice",
+    "i": "n1f3pd8",
+    "d": "place note 70"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:44:59.157Z",
+    "k": "note+",
+    "i": "n9r33yw",
+    "d": "place note 71 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:45:03.661Z",
+    "k": "note-",
+    "i": "n9r33yw",
+    "d": "place note 71"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:47:38.045Z",
+    "k": "note+",
+    "i": "nbwkpwa",
+    "d": "place note 71 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:47:40.404Z",
+    "k": "noteemo",
+    "i": "nbwkpwa",
+    "d": "place note 71"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:47:42.633Z",
+    "k": "notesrc",
+    "i": "nbwkpwa",
+    "d": "place note 71"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:47:43.442Z",
+    "k": "notevoice",
+    "i": "nbwkpwa",
+    "d": "place note 71"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:41.756Z",
+    "k": "note+",
+    "i": "nczfpfp",
+    "d": "place note 72 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:43.362Z",
+    "k": "noteemo",
+    "i": "nczfpfp",
+    "d": "place note 72"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:53.059Z",
+    "k": "noteemo",
+    "i": "nczfpfp",
+    "d": "place note 72"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:54.432Z",
+    "k": "noteemo",
+    "i": "nczfpfp",
+    "d": "place note 72"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:57.395Z",
+    "k": "notesrc",
+    "i": "nczfpfp",
+    "d": "place note 72"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:52:58.814Z",
+    "k": "notevoice",
+    "i": "nczfpfp",
+    "d": "place note 72"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:03.338Z",
+    "k": "note+",
+    "i": "nymbmn5",
+    "d": "place note 73 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:04.722Z",
+    "k": "noteemo",
+    "i": "nymbmn5",
+    "d": "place note 73"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:15.959Z",
+    "k": "note+",
+    "i": "n4yd4od",
+    "d": "place note 74 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:17.519Z",
+    "k": "noteemo",
+    "i": "n4yd4od",
+    "d": "place note 74"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:20.084Z",
+    "k": "notesrc",
+    "i": "n4yd4od",
+    "d": "place note 74"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:20.953Z",
+    "k": "notevoice",
+    "i": "n4yd4od",
+    "d": "place note 74"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:25.606Z",
+    "k": "note+",
+    "i": "nm34rrm",
+    "d": "place note 75 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:27.344Z",
+    "k": "noteemo",
+    "i": "nm34rrm",
+    "d": "place note 75"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:39.278Z",
+    "k": "notesrc",
+    "i": "nm34rrm",
+    "d": "place note 75"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:53:40.265Z",
+    "k": "notevoice",
+    "i": "nm34rrm",
+    "d": "place note 75"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:05.417Z",
+    "k": "note+",
+    "i": "nw1yxrw",
+    "d": "place note 76 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:06.953Z",
+    "k": "noteemo",
+    "i": "nw1yxrw",
+    "d": "place note 76"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:11.243Z",
+    "k": "notesrc",
+    "i": "nw1yxrw",
+    "d": "place note 76"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:13.238Z",
+    "k": "notevoice",
+    "i": "nw1yxrw",
+    "d": "place note 76"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:17.224Z",
+    "k": "note+",
+    "i": "n76me5q",
+    "d": "place note 77 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:19.508Z",
+    "k": "noteemo",
+    "i": "n76me5q",
+    "d": "place note 77"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:21.640Z",
+    "k": "notesrc",
+    "i": "n76me5q",
+    "d": "place note 77"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:22.568Z",
+    "k": "notevoice",
+    "i": "n76me5q",
+    "d": "place note 77"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:36.190Z",
+    "k": "note+",
+    "i": "nn9ntc2",
+    "d": "place note 78 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:38.650Z",
+    "k": "noteemo",
+    "i": "nn9ntc2",
+    "d": "place note 78"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:40.285Z",
+    "k": "noteemo",
+    "i": "nn9ntc2",
+    "d": "place note 78"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:41.657Z",
+    "k": "noteemo",
+    "i": "nn9ntc2",
+    "d": "place note 78"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:42.708Z",
+    "k": "notesrc",
+    "i": "nn9ntc2",
+    "d": "place note 78"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:43.488Z",
+    "k": "notevoice",
+    "i": "nn9ntc2",
+    "d": "place note 78"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:48.167Z",
+    "k": "note+",
+    "i": "n1ehh5h",
+    "d": "place note 79 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:51.146Z",
+    "k": "noteemo",
+    "i": "n1ehh5h",
+    "d": "place note 79"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:53.133Z",
+    "k": "notesrc",
+    "i": "n1ehh5h",
+    "d": "place note 79"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:54.228Z",
+    "k": "notevoice",
+    "i": "n1ehh5h",
+    "d": "place note 79"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:54:59.044Z",
+    "k": "note+",
+    "i": "n6c8n29",
+    "d": "place note 80 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:01.743Z",
+    "k": "noteemo",
+    "i": "n6c8n29",
+    "d": "place note 80"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:04.535Z",
+    "k": "notesrc",
+    "i": "n6c8n29",
+    "d": "place note 80"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:05.269Z",
+    "k": "notevoice",
+    "i": "n6c8n29",
+    "d": "place note 80"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:14.914Z",
+    "k": "note+",
+    "i": "nf3dahs",
+    "d": "place note 81 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:16.400Z",
+    "k": "noteemo",
+    "i": "nf3dahs",
+    "d": "place note 81"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:19.512Z",
+    "k": "notesrc",
+    "i": "nf3dahs",
+    "d": "place note 81"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:20.451Z",
+    "k": "notevoice",
+    "i": "nf3dahs",
+    "d": "place note 81"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:46.389Z",
+    "k": "note+",
+    "i": "n7ovvc9",
+    "d": "place note 82 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:55:59.916Z",
+    "k": "noteemo",
+    "i": "n7ovvc9",
+    "d": "place note 82"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:56:23.334Z",
+    "k": "noteemo",
+    "i": "n7ovvc9",
+    "d": "place note 82"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:56:26.693Z",
+    "k": "notesrc",
+    "i": "n7ovvc9",
+    "d": "place note 82"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:56:27.773Z",
+    "k": "notevoice",
+    "i": "n7ovvc9",
+    "d": "place note 82"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:58:44.144Z",
+    "k": "note+",
+    "i": "nens0w2",
+    "d": "place note 83 (Q3)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T17:58:48.601Z",
+    "k": "noteemo",
+    "i": "nens0w2",
+    "d": "place note 83"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T18:21:44.447Z",
+    "k": "note+",
+    "i": "nqakp9a",
+    "d": "place note 84 (Q2)"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T18:21:48.569Z",
+    "k": "noteemo",
+    "i": "nqakp9a",
+    "d": "place note 84"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T18:21:57.804Z",
+    "k": "notesrc",
+    "i": "nqakp9a",
+    "d": "place note 84"
+   },
+   {
+    "w": "Greg",
+    "t": "2026-11-30T18:21:58.621Z",
+    "k": "notevoice",
+    "i": "nqakp9a",
+    "d": "place note 84"
+   }
+  ],
+  "wid": "wmx3d8ejeru6u6s",
+  "mt": {
+   "nr45ycm": "2026-11-30T14:50:01.930Z",
+   "nltwk16": "2026-11-30T14:42:36.837Z",
+   "n8ndjmt": "2026-11-30T14:43:23.648Z",
+   "nk9xkyb": "2026-11-30T14:45:23.620Z",
+   "nsnx0h0": "2026-11-30T15:39:30.112Z",
+   "n0s1rft": "2026-11-30T14:49:06.043Z",
+   "n4ub5rb": "2026-11-30T14:49:23.331Z",
+   "n8ucdan": "2026-11-30T14:50:10.097Z",
+   "n6618p1": "2026-11-30T14:50:14.136Z",
+   "nd1o9am": "2026-11-30T14:52:09.842Z",
+   "nngrske": "2026-11-30T14:54:02.789Z",
+   "njmpd3l": "2026-11-30T14:55:13.366Z",
+   "nni5omj": "2026-11-30T14:56:51.788Z",
+   "nnsceib": "2026-11-30T15:05:02.908Z",
+   "n4j1tpf": "2026-11-30T15:07:59.251Z",
+   "np685sa": "2026-11-30T15:12:08.540Z",
+   "nim3sk1": "2026-11-30T15:40:28.543Z",
+   "niyjykc": "2026-11-30T15:44:07.252Z",
+   "nnh9755": "2026-11-30T15:44:57.462Z",
+   "n833l8a": "2026-11-30T15:45:17.437Z",
+   "ngk0eqe": "2026-11-30T15:47:40.097Z",
+   "nxekxgz": "2026-11-30T15:47:54.109Z",
+   "nsjldm7": "2026-11-30T15:48:05.700Z",
+   "n12gvtr": "2026-11-30T15:49:07.619Z",
+   "nr6iypw": "2026-11-30T15:49:18.081Z",
+   "ngyx1l4": "2026-11-30T15:49:37.745Z",
+   "ny173io": "2026-11-30T15:58:05.692Z",
+   "ngk2i05": "2026-11-30T15:58:24.910Z",
+   "n52nzg9": "2026-11-30T15:58:49.562Z",
+   "nhr0oi7": "2026-11-30T15:58:59.815Z",
+   "n88w0dc": "2026-11-30T16:12:57.107Z",
+   "ni9gbgz": "2026-11-30T16:13:09.153Z",
+   "n01kths": "2026-11-30T16:13:23.074Z",
+   "noznbr4": "2026-11-30T16:13:32.096Z",
+   "nzmf653": "2026-11-30T16:14:19.484Z",
+   "nqd6wet": "2026-11-30T16:14:33.271Z",
+   "n133nnm": "2026-11-30T16:14:50.791Z",
+   "n2zrg08": "2026-11-30T16:15:48.651Z",
+   "nbiwgcr": "2026-11-30T16:16:33.786Z",
+   "n095n0x": "2026-11-30T16:18:54.651Z",
+   "n3ryxck": "2026-11-30T16:35:24.765Z",
+   "n1est7o": "2026-11-30T16:35:32.055Z",
+   "ne0v9ey": "2026-11-30T16:35:43.321Z",
+   "nmp3vv0": "2026-11-30T16:36:02.751Z",
+   "nnys1q8": "2026-11-30T16:39:34.185Z",
+   "neg50hp": "2026-11-30T16:36:48.028Z",
+   "ntmhf9d": "2026-11-30T16:36:57.652Z",
+   "nint22n": "2026-11-30T16:37:50.695Z",
+   "n3y9azc": "2026-11-30T16:38:20.037Z",
+   "ngbaqd5": "2026-11-30T16:40:01.563Z",
+   "n5raagb": "2026-11-30T16:44:25.966Z",
+   "nv19ews": "2026-11-30T16:44:48.432Z",
+   "nj5uhz2": "2026-11-30T16:46:12.031Z",
+   "nkb1xd4": "2026-11-30T16:48:05.023Z",
+   "njnjkuv": "2026-11-30T16:48:53.348Z",
+   "nc6cvt2": "2026-11-30T16:49:21.481Z",
+   "newnguv": "2026-11-30T16:50:17.141Z",
+   "nswgr56": "2026-11-30T16:51:56.627Z",
+   "nmoam3y": "2026-11-30T16:52:43.760Z",
+   "nsm68c3": "2026-11-30T16:52:53.563Z",
+   "nepv0hx": "2026-11-30T16:53:11.835Z",
+   "n83o5xh": "2026-11-30T16:53:22.080Z",
+   "nkd8qg0": "2026-11-30T16:53:32.971Z",
+   "n4c9k7x": "2026-11-30T17:00:16.866Z",
+   "ngmgvkj": "2026-11-30T17:43:38.224Z",
+   "n9cweix": "2026-11-30T17:44:00.989Z",
+   "nlp4ts1": "2026-11-30T17:44:44.640Z",
+   "n1f3pd8": "2026-11-30T17:44:55.546Z",
+   "nbwkpwa": "2026-11-30T17:47:43.442Z",
+   "nczfpfp": "2026-11-30T17:52:58.814Z",
+   "nymbmn5": "2026-11-30T17:53:04.722Z",
+   "n4yd4od": "2026-11-30T17:53:20.953Z",
+   "nm34rrm": "2026-11-30T17:53:40.265Z",
+   "nw1yxrw": "2026-11-30T17:54:13.238Z",
+   "n76me5q": "2026-11-30T17:54:22.568Z",
+   "nn9ntc2": "2026-11-30T17:54:43.488Z",
+   "n1ehh5h": "2026-11-30T17:54:54.228Z",
+   "n6c8n29": "2026-11-30T17:55:05.269Z",
+   "nf3dahs": "2026-11-30T17:55:20.451Z",
+   "n7ovvc9": "2026-11-30T17:56:27.773Z",
+   "nens0w2": "2026-11-30T17:58:48.601Z",
+   "nqakp9a": "2026-11-30T18:21:58.621Z"
+  },
+  "gone": {
+   "n11jm00": "2026-11-30T14:40:37.989Z",
+   "nve5zye": "2026-11-30T14:40:44.619Z",
+   "nd7ohm0": "2026-11-30T14:45:41.280Z",
+   "nm40d8r": "2026-11-30T14:52:23.700Z",
+   "naiswm6": "2026-11-30T14:52:40.676Z",
+   "nspuefb": "2026-11-30T14:55:31.115Z",
+   "n0j2syh": "2026-11-30T14:55:35.713Z",
+   "n9fne09": "2026-11-30T15:04:02.070Z",
+   "na4ur2n": "2026-11-30T15:39:16.690Z",
+   "nbgnnbg": "2026-11-30T16:48:15.592Z",
+   "nwhmxzp": "2026-11-30T16:53:01.639Z",
+   "n9r33yw": "2026-11-30T17:45:03.661Z"
+  },
+  "sv": 2,
+  "eh": {
+   "nrcbyvg": [
+    [
+     null,
+     4
+    ]
+   ],
+   "n8ucdan": [
+    [
+     null,
+     0
+    ]
+   ],
+   "nr45ycm": [
+    [
+     null,
+     3
+    ],
+    [
+     "2026-11-30T14:41:32.103Z",
+     0
+    ]
+   ],
+   "n6618p1": [
+    [
+     null,
+     0
+    ]
+   ],
+   "nltwk16": [
+    [
+     null,
+     1
+    ]
+   ],
+   "n4ub5rb": [
+    [
+     null,
+     null
+    ],
+    [
+     "2026-11-30T14:49:23.331Z",
+     1
+    ]
+   ],
+   "nsnx0h0": [
+    [
+     null,
+     null
+    ],
+    [
+     "2026-11-30T14:48:37.436Z",
+     1
+    ]
+   ],
+   "n8ndjmt": [
+    [
+     null,
+     null
+    ],
+    [
+     "2026-11-30T14:43:12.206Z",
+     1
+    ]
+   ],
+   "n0s1rft": [
+    [
+     null,
+     1
+    ]
+   ],
+   "ncgu0fz": [
+    [
+     null,
+     null
+    ]
+   ],
+   "nk9xkyb": [
+    [
+     null,
+     null
+    ],
+    [
+     "2026-11-30T14:45:23.620Z",
+     1
+    ]
+   ],
+   "nd7ohm0": [
+    [
+     null,
+     null
+    ]
+   ],
+   "nve5zye": [
+    [
+     null,
+     1
+    ]
+   ],
+   "n11jm00": [
+    [
+     null,
+     1
+    ]
+   ],
+   "nd1o9am": [
+    [
+     "2026-11-30T14:50:42.472Z",
+     null
+    ],
+    [
+     "2026-11-30T14:50:44.694Z",
+     2
+    ]
+   ],
+   "nm40d8r": [
+    [
+     "2026-11-30T14:52:17.878Z",
+     null
+    ]
+   ],
+   "naiswm6": [
+    [
+     "2026-11-30T14:52:39.277Z",
+     null
+    ]
+   ],
+   "nngrske": [
+    [
+     "2026-11-30T14:53:40.170Z",
+     null
+    ],
+    [
+     "2026-11-30T14:53:42.001Z",
+     3
+    ]
+   ],
+   "njmpd3l": [
+    [
+     "2026-11-30T14:54:20.542Z",
+     null
+    ],
+    [
+     "2026-11-30T14:54:23.328Z",
+     0
+    ]
+   ],
+   "n0j2syh": [
+    [
+     "2026-11-30T14:55:20.189Z",
+     null
+    ]
+   ],
+   "nspuefb": [
+    [
+     "2026-11-30T14:55:29.159Z",
+     null
+    ]
+   ],
+   "nni5omj": [
+    [
+     "2026-11-30T14:56:04.012Z",
+     null
+    ],
+    [
+     "2026-11-30T14:56:05.550Z",
+     3
+    ]
+   ],
+   "na4ur2n": [
+    [
+     "2026-11-30T14:57:03.894Z",
+     null
+    ]
+   ],
+   "n9fne09": [
+    [
+     "2026-11-30T14:57:40.909Z",
+     null
+    ]
+   ],
+   "nnsceib": [
+    [
+     "2026-11-30T15:04:31.101Z",
+     null
+    ],
+    [
+     "2026-11-30T15:05:02.908Z",
+     1
+    ]
+   ],
+   "n4j1tpf": [
+    [
+     "2026-11-30T15:07:07.268Z",
+     null
+    ],
+    [
+     "2026-11-30T15:07:09.160Z",
+     3
+    ]
+   ],
+   "np685sa": [
+    [
+     "2026-11-30T15:09:19.171Z",
+     null
+    ],
+    [
+     "2026-11-30T15:09:21.372Z",
+     4
+    ]
+   ],
+   "nim3sk1": [
+    [
+     "2026-11-30T15:40:06.831Z",
+     null
+    ],
+    [
+     "2026-11-30T15:40:08.341Z",
+     0
+    ]
+   ],
+   "niyjykc": [
+    [
+     "2026-11-30T15:44:05.485Z",
+     null
+    ],
+    [
+     "2026-11-30T15:44:07.252Z",
+     0
+    ]
+   ],
+   "nnh9755": [
+    [
+     "2026-11-30T15:44:55.094Z",
+     null
+    ],
+    [
+     "2026-11-30T15:44:57.462Z",
+     1
+    ]
+   ],
+   "n833l8a": [
+    [
+     "2026-11-30T15:45:11.744Z",
+     null
+    ],
+    [
+     "2026-11-30T15:45:13.417Z",
+     0
+    ]
+   ],
+   "ngk0eqe": [
+    [
+     "2026-11-30T15:47:35.515Z",
+     null
+    ],
+    [
+     "2026-11-30T15:47:37.413Z",
+     0
+    ]
+   ],
+   "nxekxgz": [
+    [
+     "2026-11-30T15:47:43.880Z",
+     null
+    ],
+    [
+     "2026-11-30T15:47:47.016Z",
+     2
+    ]
+   ],
+   "nsjldm7": [
+    [
+     "2026-11-30T15:47:58.998Z",
+     null
+    ],
+    [
+     "2026-11-30T15:48:00.832Z",
+     0
+    ]
+   ],
+   "n12gvtr": [
+    [
+     "2026-11-30T15:48:51.201Z",
+     null
+    ],
+    [
+     "2026-11-30T15:48:53.068Z",
+     0
+    ]
+   ],
+   "nr6iypw": [
+    [
+     "2026-11-30T15:49:13.554Z",
+     null
+    ],
+    [
+     "2026-11-30T15:49:15.271Z",
+     0
+    ]
+   ],
+   "ngyx1l4": [
+    [
+     "2026-11-30T15:49:32.075Z",
+     null
+    ],
+    [
+     "2026-11-30T15:49:33.695Z",
+     3
+    ]
+   ],
+   "ny173io": [
+    [
+     "2026-11-30T15:57:45.779Z",
+     null
+    ],
+    [
+     "2026-11-30T15:57:52.326Z",
+     2
+    ]
+   ],
+   "ngk2i05": [
+    [
+     "2026-11-30T15:58:19.695Z",
+     null
+    ],
+    [
+     "2026-11-30T15:58:22.320Z",
+     0
+    ]
+   ],
+   "n52nzg9": [
+    [
+     "2026-11-30T15:58:39.376Z",
+     null
+    ],
+    [
+     "2026-11-30T15:58:46.629Z",
+     0
+    ]
+   ],
+   "nhr0oi7": [
+    [
+     "2026-11-30T15:58:54.198Z",
+     null
+    ],
+    [
+     "2026-11-30T15:58:55.992Z",
+     1
+    ]
+   ],
+   "n88w0dc": [
+    [
+     "2026-11-30T16:12:44.777Z",
+     null
+    ],
+    [
+     "2026-11-30T16:12:50.139Z",
+     3
+    ]
+   ],
+   "ni9gbgz": [
+    [
+     "2026-11-30T16:13:01.781Z",
+     null
+    ],
+    [
+     "2026-11-30T16:13:03.881Z",
+     0
+    ]
+   ],
+   "n01kths": [
+    [
+     "2026-11-30T16:13:18.184Z",
+     null
+    ],
+    [
+     "2026-11-30T16:13:19.450Z",
+     0
+    ]
+   ],
+   "noznbr4": [
+    [
+     "2026-11-30T16:13:27.157Z",
+     null
+    ],
+    [
+     "2026-11-30T16:13:29.231Z",
+     0
+    ]
+   ],
+   "nzmf653": [
+    [
+     "2026-11-30T16:14:14.073Z",
+     null
+    ],
+    [
+     "2026-11-30T16:14:17.078Z",
+     0
+    ]
+   ],
+   "nqd6wet": [
+    [
+     "2026-11-30T16:14:29.739Z",
+     null
+    ],
+    [
+     "2026-11-30T16:14:31.462Z",
+     0
+    ]
+   ],
+   "n133nnm": [
+    [
+     "2026-11-30T16:14:39.603Z",
+     null
+    ],
+    [
+     "2026-11-30T16:14:44.313Z",
+     4
+    ]
+   ],
+   "n2zrg08": [
+    [
+     "2026-11-30T16:15:43.898Z",
+     null
+    ],
+    [
+     "2026-11-30T16:15:48.651Z",
+     4
+    ]
+   ],
+   "nbiwgcr": [
+    [
+     "2026-11-30T16:16:30.100Z",
+     null
+    ],
+    [
+     "2026-11-30T16:16:31.762Z",
+     0
+    ]
+   ],
+   "n095n0x": [
+    [
+     "2026-11-30T16:18:50.050Z",
+     null
+    ],
+    [
+     "2026-11-30T16:18:51.893Z",
+     0
+    ]
+   ],
+   "n3ryxck": [
+    [
+     "2026-11-30T16:35:19.744Z",
+     null
+    ],
+    [
+     "2026-11-30T16:35:21.254Z",
+     0
+    ]
+   ],
+   "n1est7o": [
+    [
+     "2026-11-30T16:35:28.188Z",
+     null
+    ],
+    [
+     "2026-11-30T16:35:29.844Z",
+     0
+    ]
+   ],
+   "ne0v9ey": [
+    [
+     "2026-11-30T16:35:37.714Z",
+     null
+    ],
+    [
+     "2026-11-30T16:35:40.067Z",
+     0
+    ]
+   ],
+   "nmp3vv0": [
+    [
+     "2026-11-30T16:35:49.895Z",
+     null
+    ],
+    [
+     "2026-11-30T16:35:51.519Z",
+     0
+    ]
+   ],
+   "nnys1q8": [
+    [
+     "2026-11-30T16:36:17.078Z",
+     null
+    ],
+    [
+     "2026-11-30T16:36:20.389Z",
+     1
+    ],
+    [
+     "2026-11-30T16:39:34.185Z",
+     3
+    ]
+   ],
+   "neg50hp": [
+    [
+     "2026-11-30T16:36:43.940Z",
+     null
+    ],
+    [
+     "2026-11-30T16:36:45.588Z",
+     0
+    ]
+   ],
+   "ntmhf9d": [
+    [
+     "2026-11-30T16:36:52.030Z",
+     null
+    ],
+    [
+     "2026-11-30T16:36:54.976Z",
+     2
+    ]
+   ],
+   "nint22n": [
+    [
+     "2026-11-30T16:37:35.821Z",
+     null
+    ],
+    [
+     "2026-11-30T16:37:37.690Z",
+     4
+    ]
+   ],
+   "n3y9azc": [
+    [
+     "2026-11-30T16:38:15.435Z",
+     null
+    ],
+    [
+     "2026-11-30T16:38:20.037Z",
+     1
+    ]
+   ],
+   "ngbaqd5": [
+    [
+     "2026-11-30T16:39:52.777Z",
+     null
+    ],
+    [
+     "2026-11-30T16:39:55.006Z",
+     1
+    ],
+    [
+     "2026-11-30T16:40:01.563Z",
+     2
+    ]
+   ],
+   "n5raagb": [
+    [
+     "2026-11-30T16:44:12.555Z",
+     null
+    ],
+    [
+     "2026-11-30T16:44:18.219Z",
+     0
+    ]
+   ],
+   "nv19ews": [
+    [
+     "2026-11-30T16:44:46.051Z",
+     null
+    ],
+    [
+     "2026-11-30T16:44:48.432Z",
+     0
+    ]
+   ],
+   "nj5uhz2": [
+    [
+     "2026-11-30T16:45:44.283Z",
+     null
+    ],
+    [
+     "2026-11-30T16:46:01.469Z",
+     0
+    ]
+   ],
+   "nkb1xd4": [
+    [
+     "2026-11-30T16:47:54.027Z",
+     null
+    ],
+    [
+     "2026-11-30T16:47:56.540Z",
+     0
+    ]
+   ],
+   "nbgnnbg": [
+    [
+     "2026-11-30T16:48:13.564Z",
+     null
+    ]
+   ],
+   "njnjkuv": [
+    [
+     "2026-11-30T16:48:49.484Z",
+     null
+    ],
+    [
+     "2026-11-30T16:48:51.038Z",
+     0
+    ]
+   ],
+   "nc6cvt2": [
+    [
+     "2026-11-30T16:49:03.509Z",
+     null
+    ],
+    [
+     "2026-11-30T16:49:10.328Z",
+     0
+    ]
+   ],
+   "newnguv": [
+    [
+     "2026-11-30T16:50:07.611Z",
+     null
+    ],
+    [
+     "2026-11-30T16:50:11.073Z",
+     0
+    ]
+   ],
+   "nswgr56": [
+    [
+     "2026-11-30T16:51:48.474Z",
+     null
+    ],
+    [
+     "2026-11-30T16:51:50.417Z",
+     0
+    ]
+   ],
+   "nmoam3y": [
+    [
+     "2026-11-30T16:52:36.701Z",
+     null
+    ],
+    [
+     "2026-11-30T16:52:37.977Z",
+     0
+    ]
+   ],
+   "nsm68c3": [
+    [
+     "2026-11-30T16:52:47.772Z",
+     null
+    ],
+    [
+     "2026-11-30T16:52:49.311Z",
+     0
+    ]
+   ],
+   "nwhmxzp": [
+    [
+     "2026-11-30T16:52:59.497Z",
+     null
+    ]
+   ],
+   "nepv0hx": [
+    [
+     "2026-11-30T16:53:07.981Z",
+     null
+    ],
+    [
+     "2026-11-30T16:53:09.531Z",
+     0
+    ]
+   ],
+   "n83o5xh": [
+    [
+     "2026-11-30T16:53:17.369Z",
+     null
+    ],
+    [
+     "2026-11-30T16:53:19.748Z",
+     2
+    ]
+   ],
+   "nkd8qg0": [
+    [
+     "2026-11-30T16:53:29.505Z",
+     null
+    ],
+    [
+     "2026-11-30T16:53:30.915Z",
+     0
+    ]
+   ],
+   "n4c9k7x": [
+    [
+     "2026-11-30T17:00:11.677Z",
+     null
+    ],
+    [
+     "2026-11-30T17:00:13.431Z",
+     0
+    ]
+   ],
+   "ngmgvkj": [
+    [
+     "2026-11-30T17:43:31.913Z",
+     null
+    ],
+    [
+     "2026-11-30T17:43:34.638Z",
+     1
+    ]
+   ],
+   "n9cweix": [
+    [
+     "2026-11-30T17:43:56.948Z",
+     null
+    ],
+    [
+     "2026-11-30T17:43:58.827Z",
+     0
+    ]
+   ],
+   "nlp4ts1": [
+    [
+     "2026-11-30T17:44:34.613Z",
+     null
+    ],
+    [
+     "2026-11-30T17:44:36.451Z",
+     0
+    ]
+   ],
+   "n1f3pd8": [
+    [
+     "2026-11-30T17:44:49.893Z",
+     null
+    ],
+    [
+     "2026-11-30T17:44:51.534Z",
+     0
+    ]
+   ],
+   "n9r33yw": [
+    [
+     "2026-11-30T17:44:59.157Z",
+     null
+    ]
+   ],
+   "nbwkpwa": [
+    [
+     "2026-11-30T17:47:38.045Z",
+     null
+    ],
+    [
+     "2026-11-30T17:47:40.404Z",
+     0
+    ]
+   ],
+   "nczfpfp": [
+    [
+     "2026-11-30T17:52:41.756Z",
+     null
+    ],
+    [
+     "2026-11-30T17:52:43.362Z",
+     0
+    ],
+    [
+     "2026-11-30T17:52:53.059Z",
+     1
+    ],
+    [
+     "2026-11-30T17:52:54.432Z",
+     0
+    ]
+   ],
+   "nymbmn5": [
+    [
+     "2026-11-30T17:53:03.338Z",
+     null
+    ],
+    [
+     "2026-11-30T17:53:04.722Z",
+     0
+    ]
+   ],
+   "n4yd4od": [
+    [
+     "2026-11-30T17:53:15.959Z",
+     null
+    ],
+    [
+     "2026-11-30T17:53:17.519Z",
+     0
+    ]
+   ],
+   "nm34rrm": [
+    [
+     "2026-11-30T17:53:25.606Z",
+     null
+    ],
+    [
+     "2026-11-30T17:53:27.344Z",
+     0
+    ]
+   ],
+   "nw1yxrw": [
+    [
+     "2026-11-30T17:54:05.417Z",
+     null
+    ],
+    [
+     "2026-11-30T17:54:06.953Z",
+     0
+    ]
+   ],
+   "n76me5q": [
+    [
+     "2026-11-30T17:54:17.224Z",
+     null
+    ],
+    [
+     "2026-11-30T17:54:19.508Z",
+     0
+    ]
+   ],
+   "nn9ntc2": [
+    [
+     "2026-11-30T17:54:36.190Z",
+     null
+    ],
+    [
+     "2026-11-30T17:54:38.650Z",
+     4
+    ],
+    [
+     "2026-11-30T17:54:40.285Z",
+     0
+    ],
+    [
+     "2026-11-30T17:54:41.657Z",
+     4
+    ]
+   ],
+   "n1ehh5h": [
+    [
+     "2026-11-30T17:54:48.167Z",
+     null
+    ],
+    [
+     "2026-11-30T17:54:51.146Z",
+     0
+    ]
+   ],
+   "n6c8n29": [
+    [
+     "2026-11-30T17:54:59.044Z",
+     null
+    ],
+    [
+     "2026-11-30T17:55:01.743Z",
+     1
+    ]
+   ],
+   "nf3dahs": [
+    [
+     "2026-11-30T17:55:14.914Z",
+     null
+    ],
+    [
+     "2026-11-30T17:55:16.400Z",
+     0
+    ]
+   ],
+   "n7ovvc9": [
+    [
+     "2026-11-30T17:55:46.389Z",
+     null
+    ],
+    [
+     "2026-11-30T17:55:59.916Z",
+     0
+    ],
+    [
+     "2026-11-30T17:56:23.334Z",
+     3
+    ]
+   ],
+   "nens0w2": [
+    [
+     "2026-11-30T17:58:44.144Z",
+     null
+    ],
+    [
+     "2026-11-30T17:58:48.601Z",
+     1
+    ]
+   ],
+   "nqakp9a": [
+    [
+     "2026-11-30T18:21:44.447Z",
+     null
+    ],
+    [
+     "2026-11-30T18:21:48.569Z",
+     0
+    ]
+   ]
+  },
+  "acts": [],
+  "remap": {},
+  "asks": {}
+ }
+}
