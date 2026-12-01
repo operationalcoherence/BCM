@@ -1,0 +1,603 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 44c44c2..1c1c861 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -1294,17 +1294,156 @@ window.gsmWhose = function (yours, project, person) {
+       "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+     document.head.appendChild(st);
+   }
++  /* v357 (Gregory, 1 Dec 2026: "instead of fixing the fragments, have it write a story"): WHERE THE READING SPLITS,
++     told as one short story: what splits, what that does to acting on it, and what to do. No note numbers, no quotes,
++     no card titles (those were fragments); the numbers sit in the Which notes fold. */
++  function gsmSplitCap(t) {
++    t = String(t || "");
++    return t.charAt(0).toUpperCase() + t.slice(1);
++  }
++  function gsmSplitStory(SP, perS) {
++    var E = GSMEMO,
++      TR = [3, 0, 2, 1, 4],
++      thing = function (w) {
++        w = String(w || "").trim();
++        return w && !StEmo.test(w) && !/^(the|a|an)\s/i.test(w) ? "the " + w : w && !StEmo.test(w) ? w : "";
++      },
++      uniq = function (a) {
++        return a.filter(function (x, i) {
++          return x && a.indexOf(x) === i;
++        });
++      },
++      by = function (lab) {
++        return SP.filter(function (sp) {
++          return sp.lab === lab;
++        });
++      },
++      S = [];
++    /* the hidden channels: the plans and the situation feel differently about the same things */
++    var hc = by("THE HIDDEN CHANNELS"),
++      lt = hc.filter(function (sp) {
++        var e = (sp.k || {}).emo;
++        return e && TR[e[1]] < TR[e[0]];
++      }),
++      hv = hc.filter(function (sp) {
++        var e = (sp.k || {}).emo;
++        return e && TR[e[1]] > TR[e[0]];
++      }),
++      nm = function (a) {
++        return uniq(
++          a.map(function (sp) {
++            return thing((sp.names || [])[0]);
++          }),
++        ).slice(0, 3);
++      },
++      em = function (a, j) {
++        return uniq(
++          a.map(function (sp) {
++            return E[sp.k.emo[j]];
++          }),
++        );
++      };
++    if (lt.length) {
++      var n1 = nm(lt);
++      S.push(
++        "Your plans and the situation do not feel the same way about everything. " +
++          (n1.length ? "The situation meets " + gsmMeanList(n1) : "The situation meets some of what you plan") +
++          " with " +
++          gsmMeanList(em(lt, 0)) +
++          ", while your plans carry " +
++          (n1.length > 1 ? "them" : "it") +
++          " as " +
++          gsmMeanList(em(lt, 1)) +
++          ". The plans expect an easier road than the ground they will land on, so try them small there before you scale them.",
++      );
++    }
++    if (hv.length) {
++      var n2 = nm(hv);
++      S.push(
++        (lt.length ? "The other way round, your" : "Your") +
++          " plans carry more resistance toward " +
++          (n2.length ? gsmMeanList(n2) : "some of what you plan") +
++          " than the situation does. Reword what they ask of people, so the work does not stir a resistance that is not there yet.",
++      );
++    }
++    /* two people, two sides */
++    by("TWO PEOPLE, TWO SIDES").slice(0, 2).forEach(function (sp) {
++      var k = sp.k || {},
++        t = thing((sp.names || [])[0]);
++      t &&
++        S.push(
++          gsmSplitCap(t) +
++            " is read two ways: " +
++            (k.vi && k.vi.length ? "in the notes from " + gsmMeanList(k.vi) + " it helps the goal" : "some read it as helping the goal") +
++            ", " +
++            (k.va && k.va.length ? "in the notes from " + gsmMeanList(k.va) + " it holds it back" : "others as holding it back") +
++            ". Each group will need its own way in, and the wording should be tried with both before it is used at scale.",
++        );
++    });
++    /* one idea under two names */
++    by("ONE IDEA UNDER TWO NAMES").slice(0, 2).forEach(function (sp) {
++      var a = thing((sp.names || [])[0]),
++        b = thing((sp.names || [])[1]);
++      a && b && S.push(gsmSplitCap(a) + " and " + b + " never part in your workbook, so they work as one idea: a move on one moves the other.");
++    });
++    /* placed one way, tied the other */
++    var pl = by("PLACED ONE WAY, TIED THE OTHER"),
++      foot = 0,
++      lean = {},
++      other = 0;
++    pl.forEach(function (sp) {
++      var k = sp.k || {},
++        pe = null != k.pe ? k.pe : -1,
++        pt = null != k.pt ? k.pt : -1;
++      !k.up && [0, 2, 4].indexOf(pe) >= 0 && (1 === pt || 3 === pt) ? foot++ : k.up && [0, 2, 4].indexOf(pt) >= 0 ? (lean[E[pt]] = (lean[E[pt]] || 0) + 1) : other++;
++    });
++    var NW = ["no", "One", "Two", "Three", "Four", "Five", "Six"],
++      nw = function (n) {
++        return NW[n] || String(n);
++      };
++    foot &&
++      S.push(
++        nw(foot) +
++          (1 === foot ? " note placed in the low ground speaks" : " notes placed in the low ground speak") +
++          " the language of the high ground: " +
++          (1 === foot ? "it may be a foothold for the crossing" : "they may be footholds for the crossing") +
++          " rather than part of what holds the situation back.",
++      );
++    var lk = Object.keys(lean),
++      ln = lk.reduce(function (t, x) {
++        return t + lean[x];
++      }, 0);
++    ln &&
++      S.push(
++        nw(ln) +
++          (1 === ln ? " note placed where things help is" : " notes placed where things help are") +
++          " tied to " +
++          gsmMeanList(lk) +
++          ", so " +
++          (1 === ln ? "it" : "they") +
++          " may give way under pressure: check before a course of action leans on " +
++          (1 === ln ? "it" : "them") +
++          ".",
++      );
++    other && S.push(nw(other) + (1 === other ? " other note sits" : " other notes sit") + " on one side of the line while " + (1 === other ? "its" : "their") + " ties say the other; settle which is right before acting on " + (1 === other ? "it" : "them") + ".");
++    S.length &&
++      Object.keys(perS || {}).length &&
++      S.push("Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.");
++    return Gt(S.join(" "));
++  }
+   function gsmTASay(s) {
+     var E = GSMEMO,
+       k = s.k || {},
+       w = s.names || [],
++      /* v357: things named in plain words, not quoted fragments */
+       q = function (x) {
+-        return "\u201c" + Gt(x) + "\u201d";
++        x = String(x || "").trim();
++        return Gt(!x || StEmo.test(x) || /^(the|a|an)\s/i.test(x) ? x : "the " + x);
+       },
+       TR = [3, 0, 2, 1, 4];
+     if ("TWO PEOPLE, TWO SIDES" === s.lab)
+       return (
+-        q(w[0]) +
++        gsmSplitCap(q(w[0])) +
+         " is read two ways: in the notes from " +
+         Gt(gsmMeanList(k.vi || [])) +
+         " it sits where things help, in the notes from " +
+@@ -1322,12 +1461,12 @@ window.gsmWhose = function (yours, project, person) {
+       var i = k.emo[0],
+         a = k.emo[1];
+       return TR[a] < TR[i]
+-        ? q(w[0]) + ": your plans carry " + E[a] + " where the situation still carries " + E[i] + ". Try the plan on the ground it will land on, small, before you scale it."
+-        : q(w[0]) + ": your plans carry " + E[a] + " where the situation carries " + E[i] + ". Reword what the actions ask of people, so the work doesn\u2019t stir resistance the situation doesn\u2019t hold.";
++        ? "Your plans meet " + q(w[0]) + " with " + E[a] + " where the situation still meets it with " + E[i] + ". Try the plan on the ground it will land on, small, before you scale it."
++        : "Your plans meet " + q(w[0]) + " with " + E[a] + " where the situation meets it with " + E[i] + ". Reword what the actions ask of people, so the work doesn\u2019t stir resistance the situation doesn\u2019t hold.";
+     }
+     if ("ONE IDEA UNDER TWO NAMES" === s.lab)
+       return (
+-        q(w[0]) +
++        gsmSplitCap(q(w[0])) +
+         " and " +
+         q(w[1] || "") +
+         " never part in your workbook: act on them as one, since a move on one moves the other." +
+@@ -1340,17 +1479,18 @@ window.gsmWhose = function (yours, project, person) {
+               : "")
+       );
+     if ("PLACED ONE WAY, TIED THE OTHER" === s.lab) {
+-      var n = String((k.notes || [])[0] || "").replace(/^(?:place )?note (\d+)/, "N$1"),
+-        pe = null != k.pe ? k.pe : -1,
++      /* v357: no note number in the sentence; the card's Evidence names it */
++      var pe = null != k.pe ? k.pe : -1,
+         pt = null != k.pt ? k.pt : -1,
+-        low = [0, 2, 4].indexOf(pe) >= 0;
++        low = [0, 2, 4].indexOf(pe) >= 0,
++        one = pe >= 0 ? "A note here that carries " + E[pe] : "A note here";
+       return !k.up && low && (1 === pt || 3 === pt)
+-        ? Gt(n) + " sits in the low ground but speaks the language of the high ground: use it as a foothold for the crossing."
++        ? one + " sits in the low ground but speaks the language of the high ground: use it as a foothold for the crossing."
+         : pe >= 0 && pe === pt
+-          ? Gt(n) + " carries the same " + E[pe] + " as what it is tied to, pointed the other way: redirect it toward the goal rather than overcome it."
++          ? one + " is tied to the same emotion pointed the other way: redirect it toward the goal rather than overcome it."
+           : k.up && [0, 2, 4].indexOf(pt) >= 0
+-            ? Gt(n) + " looks like help but is tied to " + E[pt] + ": check it before this card leans on it."
+-            : Gt(n) + "\u2019s place and ties disagree: check which is right before this card relies on it.";
++            ? one + " looks like help but is tied to " + E[pt] + ": check it before this course of action leans on it."
++            : one + " sits on one side of the line while its ties say the other: check which is right before this course of action relies on it.";
+     }
+     return "";
+   }
+@@ -1381,7 +1521,7 @@ window.gsmWhose = function (yours, project, person) {
+         row = mm ? (mm[1] ? (C.p && C.p.m) || [] : C.m)[+mm[2] - 1] : null,
+         nm = row ? gsmStName({ txt: String(row[3] || "") }) : "",
+         lb = mm ? "N" + mm[2] : nid,
+-        who = (nm ? "\u201c" + Gt(nm) + "\u201d" : Gt(lb)),
++        who = "A note here" + (null != k.pe && k.pe >= 0 ? " that carries " + GSMEMO[k.pe] : ""), /* v357: no quoted piece of the note */
+         pe = null != k.pe ? k.pe : -1,
+         pt = null != k.pt ? k.pt : -1,
+         tail = nm ? ' <span class="stn">(' + Gt(lb) + ")</span>" : "";
+@@ -1465,6 +1605,68 @@ window.gsmWhose = function (yours, project, person) {
+     };
+     setTimeout(put, 300);
+   });
++  /* v357 (Gregory, 1 Dec 2026: "I don't want any of these fragmented things in my app. I want stories ... transform
++     fragmented use of quotes and notes into stories"; Evidence stays). Applied to what a card shows outside its
++     Evidence: note numbers and question numbers in brackets go, lists of quoted pieces go, short quoted phrases are
++     said in plain words, and a bare list of note numbers is said as a count. */
++  var GSM_NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
++  function gsmStoryText(h) {
++    var ID = "(?:N\\d+(?: \\((?:line|place)\\))?|P\\d+|Q\\.\\d(?:\\s*(?:\\u2013|-|to)\\s*Q\\.\\d)?|the goal)",
++      LIST = ID + "(?:(?:,\\s*|,?\\s+and\\s+|,?\\s+or\\s+)(?:" + ID + "|\\d+ more(?: notes?)?))*";
++    h = String(h || "")
++      /* note labels as markup */
++      .replace(/\s*<span class="stn">[^<]*<\/span>/g, "")
++      .replace(/\s*<span class="srnb">(?:\s|,|and|\d+ more|<a [^>]*>[^<]*<\/a>)*<\/span>/g, "")
++      .replace(/<a class="ref"[^>]*>\s*((?:N|P)\d+|Q\.\d)\s*<\/a>/g, "$1")
++      /* lists of quoted pieces */
++      .replace(/\s*Also already in place:[^.]*?(?:”|\))(?:;[^.]*?(?:”|\)))*\.\s*/g, " ")
++      .replace(/\s*Also here:[^.]*\.\s*/g, " ")
++      /* bracketed references */
++      .replace(new RegExp("\\s*\\((?:" + LIST + ")\\)", "g"), "")
++      .replace(new RegExp("\\s*\\((?:in |from |see |through |via )?" + LIST + "\\)", "g"), "")
++      /* a reference right after a quoted phrase */
++      .replace(new RegExp("(\\u201d)\\s+" + LIST, "g"), "$1");
++    /* short quoted phrases in plain words; long or cut quotes stay only as whole sentences */
++    h = h.replace(/“([^“”]{1,80})”/g, function (m, q) {
++      return /…/.test(q) || q.split(/\s+/).length > 7 ? m : q.replace(/[.,;:]+$/, "");
++    });
++    /* bare lists of notes, said as a count */
++    h = h.replace(new RegExp("\\b(?:in |from |at |of )?" + "(?:N\\d+|P\\d+)(?:(?:,\\s*|,?\\s+and\\s+)(?:N\\d+|P\\d+|\\d+ more(?: notes?)?))*", "g"), function (m) {
++      var pre = (/^(in |from |at |of )/.exec(m) || [""])[0],
++        n = (m.match(/\b(?:N|P)\d+/g) || []).length + ((/(\d+) more/.exec(m) || [0, 0])[1] | 0);
++      return ("at " === pre ? "in " : pre) + (1 === n ? "one note" : (GSM_NUMW[n] || n) + " notes");
++    });
++    return h
++      .replace(/\(\s*\)/g, "")
++      .replace(/\bbut not,/g, "but not all of them,")
++      .replace(/\s+([,.;:])/g, "$1")
++      .replace(/([,;:])\1+/g, "$1")
++      .replace(/\s{2,}/g, " ")
++      .replace(/:\s*\./g, ".")
++      .replace(/\s+((?:<[^>]+>)*)([.,;:])/g, "$1$2")
++      .replace(/(^|[.!?]\s+|class="tsl">[^<]*<\/span>\s*)([a-z])/g, function (m, a, b) {
++        return a + b.toUpperCase();
++      });
++  }
++  window.gsmStoryText = gsmStoryText;
++  function gsmStoryCard(c) {
++    if (!c || c._story) return;
++    c._story = 1;
++    var skip = function (el) {
++      return el.closest(".taev, .tswn, svg, canvas, .grel, .gterr-card .glab, .gids, textarea, input, button, .dec, .acted, .tagoalr");
++    };
++    c.querySelectorAll(".bd .tastrip > div, .bd .tawhy .csec .csn, .bd .tawhy .csec li, .bd .tawhy .purp, .bd .tawhy .why, .bd .tawhy .coacall, .bd .tawhy .tspl, .bd .tawhy .tatr, .bd .tawhy p, .bd > .purp, .bd > .why, .bd > .coacall, .bd .csec .csn, .bd .csec li, .hd .taact").forEach(function (el) {
++      if (skip(el) || el.querySelector(".tastrip > div")) return;
++      var o = el.innerHTML,
++        n = gsmStoryText(o);
++      n !== o && (el.innerHTML = n);
++    });
++    /* the small grey line under the title keeps its own sentence but loses the note numbers */
++    c.querySelectorAll(".hd .tactx").forEach(function (el) {
++      el.innerHTML = el.innerHTML.replace(/\s*\((?:N|P)\d+[^)]*\)/g, "").replace(/(?:\s*·)?\s*\b(?:N|P)\d+(?:,\s*(?:N|P)\d+)*\s*$/g, "");
++      el.classList.contains("gids") && (el.style.display = "none");
++    });
++  }
+   function gsmTALayer(c, open) {
+     var bd = c.querySelector(".bd");
+     if (!bd || bd.querySelector(":scope > .tastrip")) return;
+@@ -1526,7 +1728,7 @@ window.gsmWhose = function (yours, project, person) {
+           }) +
+         ".");
+     also && (why += " " + also);
+-    (c._tagist || []).length &&
++    0 && (c._tagist || []).length &&
+       (why +=
+         " Also already in place: " +
+         c._tagist
+@@ -1852,7 +2054,7 @@ window.gsmWhose = function (yours, project, person) {
+       c = x.indexOf(" ") > 0 ? (gsmTAFrag(x) ? 1 : gsmTACut(x, f)) : 0;
+     typeof c === "string" && ((x = x + " " + c), (c = gsmTAFrag(x) ? 1 : 0));
+     if (c && f) return { t: "\u201c" + Gt(gsmTASent(f).replace(/^\u201c|\u201d$/g, "")) + "\u201d", s: 1 };
+-    return { t: "\u201c" + Gt(x) + "\u201d" };
++    return { t: Gt(gsmPlainQ(x)) }; /* v357: a short phrase in plain words */
+   }
+   /* the sentence in the answers or notes that holds the words; a sentence that starts with "They" or "It" brings the
+      one before it, so the title says who */
+@@ -1879,6 +2081,39 @@ window.gsmWhose = function (yours, project, person) {
+     }
+     return "\u201c" + x.charAt(0).toUpperCase() + x.slice(1) + "\u201d";
+   }
++  /* v357: a phrase in a title is said plainly; only a long one keeps its quotation marks */
++  function gsmPlainQ(t) {
++    t = String(t || "").replace(/^[“"]|[”"]$/g, "").trim();
++    if (t.split(/\s+/).length > 7 || /…/.test(t)) return "“" + t + "”";
++    return /^(the|a|an|this|that|these|those|their|your|our|his|her|its|my)\s/i.test(t) || /^[A-Z][a-z]+\s[A-Z]/.test(t) || /^[a-z]+ing\b/i.test(t) || GSM_EMO_RE.test(t.toLowerCase()) ? t : "the " + t;
++  }
++  /* v357: what a seed card's notes are about, in their own shared words */
++  function gsmSeedAbout(sids) {
++    var d = window.gsmData ? window.gsmData() : { m: [] },
++      PM = (C.p && C.p.m) || [],
++      rows = (sids || [])
++        .map(function (id) {
++          var s = String(id).trim(),
++            m = /^note (\d+)$/.exec(s),
++            pm = /^(?:P|place note\s*)(\d+)$/i.exec(s),
++            r = m ? (d.m || [])[+m[1] - 1] : pm ? PM[+pm[1] - 1] : null;
++          return r ? { txt: r[3], q: r[0] } : null;
++        })
++        .filter(Boolean),
++      th = rows.length > 1 ? gsmStThemes(rows, 2) : [];
++    if (th.length) return ", around " + gsmMeanList(th);
++    var g = rows.length ? gsmTAClause(rows[0].txt) : "";
++    if (g && g.split(/\s+/).length <= 7 && !gsmTAFrag(g)) return ", starting with " + g;
++    var QW = ["", "inside what keeps the goal from taking root", "among the opposition", "among the supporters", "in the conditions the goal needs", "in what you would design", "in what you would redesign", "in what you would reinforce"],
++      cq = {};
++    rows.forEach(function (r) {
++      r.q >= 1 && r.q <= 7 && (cq[r.q] = (cq[r.q] || 0) + 1);
++    });
++    var ks = Object.keys(cq).sort(function (a, b) {
++      return cq[b] - cq[a];
++    });
++    return ks.length ? ", " + QW[ks[0]] : "";
++  }
+   function gsmTAGists(ids, n) {
+     var d = window.gsmData ? window.gsmData() : { m: [] },
+       out = [];
+@@ -1998,17 +2233,17 @@ window.gsmWhose = function (yours, project, person) {
+           return /^(FIRST MOVES|THE SEQUENCE)$/.test(tx(z.querySelector(":scope > .csl")));
+         })[0],
+         st = /Start with (.+?) \((N\d+[^)]*)\), the part most tied/.exec(tx(fm0 && fm0.querySelector("li")));
+-      if (st && st[1].split(" ").length >= 2 && !gsmTAFrag(st[1])) return "Change what keeps " + q(st[1]) + " (" + st[2] + ") in place";
+-      if (gl.length) return "Change what keeps " + gl[0].g + " (" + gl[0].id + ") in place";
++      if (st && st[1].split(" ").length >= 2 && !gsmTAFrag(st[1])) return "Change what keeps " + gsmPlainQ(st[1]) + " in place";
++      if (gl.length) return "Change what keeps " + gsmPlainQ(gl[0].g) + " in place";
+     }
+     if (gl.length) {
+       c._tagist = gl.slice(1);
+-      var g0 = gl[0].g + " (" + gl[0].id + ")",
+-        more = gl.length > 1 ? ", and " + (gl.length - 1) + " more" : "";
++      /* v357: named by what the notes are about, not by a quoted piece of one note and a count */
++      var about = gsmSeedAbout(sids);
+       return {
+-        opp: "Scale what already works, starting with " + g0 + more,
+-        help: "Build on what already helps, starting with " + g0 + more,
+-        snr: "Back the support no one has reinforced yet, starting with " + g0 + more,
++        opp: "Scale the support that already exists" + about,
++        help: "Build on what already helps" + about,
++        snr: "Back the support no one has reinforced yet" + about,
+       }[seed];
+     }
+     if (seed)
+@@ -2026,7 +2261,7 @@ window.gsmWhose = function (yours, project, person) {
+         ids = ga.length > 4 ? gsmMeanList(ga.slice(0, 3).concat([ga.length - 3 + " more"])) : ga.length > 1 ? gsmMeanList(ga) : tx(c.querySelector(".hd .gids"));
+       var idl = String(ids || "").match(/\bN\d+\b/g) || [];
+       idl.length > 4 && (ids = gsmMeanList(idl.slice(0, 3).concat([idl.length - 3 + " more notes"])));
+-      return gm ? "Keep the " + gm[1].toLowerCase() + (ids ? " in " + ids : "") + " from spreading into the acceptance around it" : null;
++      return gm ? "Keep the " + gm[1].toLowerCase() + " on the helping side from spreading into the acceptance around it" : null;
+     }
+     if (!t) return null;
+     var sent = (/^:\s*\u201C(.*)\u201D/.exec(tx(c.querySelector(".hd .phctx"))) || [])[1] || "",
+@@ -2092,7 +2327,7 @@ window.gsmWhose = function (yours, project, person) {
+       p0 = (/^(they|it|this|that|these|those|he|she)\b/i.test(src0.split(/(?<=[.!?])\s+/).pop()) && src0.split(/(?<=[.!?])\s+/).length > 1 && src0.split(/\s+/).length <= 24
+         ? "\u201c" + src0.replace(/[.!?]+$/, "") + "\u201d"
+         : gsmTASent(src0)).replace(/^\u201c|\u201d$/g, "");
+-    var ph = q(p0) + (nid ? " (" + nid + ")" : ""),
++    var ph = gsmPlainQ(p0),
+       fm = (function () {
+         var x = [].slice.call(c.querySelectorAll(".csec")).filter(function (e) {
+           return /^(FIRST MOVES|THE SEQUENCE)$/.test(tx(e.querySelector(":scope > .csl")));
+@@ -2352,22 +2587,15 @@ window.gsmWhose = function (yours, project, person) {
+             return '<div><span class="tsk">' + x + "</span>" + (GSMSPLIT[x] ? ' <span class="tskd">' + GSMSPLIT[x] + "</span>" : "") + "</div>";
+           })
+           .join("") +
+-        '</div><details class="more"><summary>Each split, and the cards it lands on</summary>' +
++        '</div><div class="tsstory">' + gsmSplitStory(SP, perS) + '</div>' +
++        /* v357 (Gregory, 1 Dec 2026: "I want stories"): the split-by-split list of fragments and card titles is gone;
++           the note numbers stay in a closed fold for checking, as on THE TEST rows */
++        '<details class="more tswn"><summary>Which notes</summary>' +
+         SP.slice(0, 6)
+-        .map(function (sp, si) {
+-          var on = (perS[si] || []).map(function (ci) {
+-            return "\u201c" + Gt(tl(cards[ci]).replace(/:.*$/, "")) + "\u201d";
+-          });
+-          return (
+-            '<div><span class="tsk">' +
+-            sp.lab +
+-            "</span> " +
+-            (sp.names[0] ? "\u201c" + Gt(sp.names.slice(0, 2).join("\u201d and \u201c")) + "\u201d" : Gt(String((sp.k.notes || [])[0] || "").replace(/^(?:place )?note (\d+)/, "N$1"))) +
+-            (on.length ? ": carried onto " + gsmMeanList(on) + "." : ": no card takes it up yet. " + gsmTASay(sp)) +
+-            "</div>"
+-          );
+-        })
+-        .join("") +
++          .map(function (sp) {
++            return '<div><span class="tsk">' + sp.lab + "</span> " + Gt((sp.ids || []).slice(0, 8).join(", ")) + "</div>";
++          })
++          .join("") +
+         "</details>");
+     // group strategies and programs
+     var isS = function (c) {
+@@ -2465,6 +2693,7 @@ window.gsmWhose = function (yours, project, person) {
+       var o = !!ft && ft === tl(c);
+       o && opened++;
+       gsmTALayer(c, o);
++      gsmStoryCard(c);
+     });
+     if (fe) {
+       var fm = fe.querySelector(".tafm");
+@@ -5422,7 +5651,7 @@ window.gsmWhose = function (yours, project, person) {
+       var e = E[em],
+         list = gsmStList(
+           G.map(function (g) {
+-            return "“<b>" + Gt(g.full || g.show) + "</b>”" + (g.by ? " (" + Gt(g.by) + ")" : "") + gsmStNB(g.notes);
++            return Gt(gsmPlainQ(g.show)) + (g.by ? " (" + Gt(g.by) + ")" : ""); /* v357: what it is aimed at, said plainly */
+           }),
+           6,
+         ),
+@@ -5439,7 +5668,7 @@ window.gsmWhose = function (yours, project, person) {
+           return g.side < 0;
+         }),
+         most = G[0].notes.length >= 2 && G[0].notes.length > G[1].notes.length,
+-        say = gsmCap(e) + " here is not one thing. It is aimed at " + list + (most ? ", and “" + Gt(G[0].full || G[0].show) + "” draws the most of it." : ".");
++        say = gsmCap(e) + " here is not one thing. It is aimed at " + list + (most ? ", and " + Gt(gsmPlainQ(G[0].show)) + " draws the most of it." : ".");
+       say +=
+         P.length && O.length
+           ? " " + gsmCap(e) + " aimed at people moves with what those people are seen to do; aimed at an idea or a thing, it moves with what people see of it at work."
+@@ -5907,7 +6136,7 @@ window.gsmWhose = function (yours, project, person) {
+           "</div>" +
+           (SDEF[lab] ? '<div class="srdef">' + SDEF[lab] + "</div>" : "") +
+           '<div class="srm">' +
+-          html +
++          gsmStoryText(html) /* v357: told as a story; the note numbers and quotes stay in The notes behind it */ +
+           "</div>" +
+           (ev ? '<details class="more"><summary>The notes behind it</summary><div class="srev">' + ev + "</div></details>" : "") +
+           "</div>",
+@@ -6813,15 +7042,16 @@ window.gsmWhose = function (yours, project, person) {
+                 var c = document.createElement("div");
+                 ((c.className = "csn qrow"),
+                   (c.style.cssText = "font-size:12px;color:#777;margin:2px 0 4px"),
+-                  c.appendChild(document.createTextNode(tamap ? "Named on this card, not on the map: " : "Named above, not on the map: ")),
+-                  a.forEach(function (t, e) {
+-                    e && c.appendChild(document.createTextNode(", "));
+-                    var n = document.createElement("a");
+-                    ((n.className = "ref"),
+-                      (n.textContent = "Q." + t),
+-                      n.setAttribute("data-ref", "Q." + t),
+-                      c.appendChild(n));
+-                  }),
++                  /* v357: said in a sentence, not as a list of question numbers */
++                  c.appendChild(
++                    document.createTextNode(
++                      "This card also draws on " +
++                        (1 === a.length ? "one of your answers" : "your answers to " + (GSM_NUMW[a.length] || a.length) + " of the seven questions") +
++                        ", which " +
++                        (1 === a.length ? "does" : "do") +
++                        " not appear on the map.",
++                    ),
++                  ),
+                   t.parentNode.insertBefore(c, t.nextSibling));
+               }
+             }
+@@ -10765,7 +10995,7 @@ window.gsmWhose = function (yours, project, person) {
+         me = all.filter(function (x) {
+           return x.src === own;
+         })[0];
+-      g && out.push("The goal names “" + Gt(g.ph) + ".”");
++      g && out.push("The goal names " + Gt(g.ph) + ".");
+       if (me && me.q >= 5 && me.q <= 7) out.push("It is what you would " + ["design", "redesign", "reinforce"][me.q - 5] + " (" + own + ").");
+       else if (me && (3 === me.q || 7 === me.q || 1 === me.q)) out.push("It is already working (" + own + ").");
+       else {
+@@ -10777,15 +11007,7 @@ window.gsmWhose = function (yours, project, person) {
+         });
+         out.push(
+           d
+-            ? "What you would " +
+-                ["design", "redesign", "reinforce"][d.it.q - 5] +
+-                ' says <span class="purq" title="' +
+-                phAttr(d.c.sent) +
+-                '">“' +
+-                Gt(gsmTAFrag(d.c.cl) || gsmTACut(d.c.cl, d.c.sent) ? gsmTASent(d.c.sent).replace(/^\u201c|\u201d$/g, "") : d.c.cl) +
+-                "”</span> (" +
+-                d.it.src +
+-                ")."
++            ? /* v357: said, not quoted in pieces */ "What you would " + ["design", "redesign", "reinforce"][d.it.q - 5] + " already speaks to it."
+             : "Nothing you would design, redesign, or reinforce names it yet.",
+         );
+       }
+@@ -16257,11 +16479,9 @@ window.gsmWhose = function (yours, project, person) {
+                     if (
+                       ((r.indexOf(2) >= 0 || h.length) &&
+                         d.push(
+-                          "Start from the support" +
+-                            (r.indexOf(2) >= 0 ? " in Q.3" : "") +
+-                            (h.length
+-                              ? (r.indexOf(2) >= 0 ? " and " : " in ") + h.slice(0, 3).join(", ")
+-                              : "") +
++                          /* v357: no list of notes in the first move; Evidence names them */
++                          "Start from the support already there" +
++                            (r.indexOf(2) >= 0 ? ", in what the supporters want" + (h.length ? " and in your notes" : "") : h.length ? ", in your notes" : "") +
+                             ".",
+                         ),
+                       r.indexOf(5) >= 0)
+@@ -16442,7 +16662,7 @@ window.gsmWhose = function (yours, project, person) {
+                       OV = gsmModeOv(key),
+                       S = null == OV ? 1 : OV,
+                       mv = [
+-                        "Start from the acceptance around it (" + phList(nbi) + "): ask the people there what they see in " + phList(ids) + ".",
++                        "Start from the acceptance around it: ask the people there what they see in the " + em + " beside them.",
+                         "Find out what the " + em + " in " + phList(ids) + " is aimed at, and whom it reaches, before you act on it.",
+                         "Bring something to do that fits what people there already value, not an argument, and keep it small.",
+                         "Watch whether the acceptance around it holds.",
+@@ -17059,9 +17279,9 @@ window.gsmWhose = function (yours, project, person) {
+               tg && ids.push(tg);
+               var st0 = Math.abs(RK[ems[0]] - 2),
+                 sh = rg
+-                  ? E[ems[0]] + " (" + NLQ(s0) + ") \u2192 the ridge at " + NLQ(rg, 1) + " \u2192 acceptance" + (tg ? " at " + NLQ(tg, 1) : "") + " \u00b7 " + COST(st0 + 1) + " cost"
+-                  : E[ems[0]] + " \u2192 acceptance: a climb over bare rock \u00b7 high cost";
+-              ems.length > 1 && 4 === ems[ems.length - 1] && 4 !== ems[0] && (sh += "; defiance last");
++                  ? /* v357: told as a sentence, not an arrow chain of quoted notes */
++                    "Start in the " + E[ems[0]] + ", cross the ridge of indifference, and climb from there to acceptance" + (ems.length > 1 && 4 === ems[ems.length - 1] && 4 !== ems[0] ? "; leave the defiance for last" : "") + " \u00b7 " + COST(st0 + 1) + " cost"
++                  : "There is no ridge of indifference between the " + E[ems[0]] + " and acceptance, so the crossing is a climb over bare rock" + (ems.length > 1 && 4 === ems[ems.length - 1] && 4 !== ems[0] ? "; leave the defiance for last" : "") + " \u00b7 high cost";
+               var hh = out.join(" ");
+               if (PLW) {
+                 var pw = function (z) {
+@@ -17101,7 +17321,7 @@ window.gsmWhose = function (yours, project, person) {
+               ie.length && (h += " " + LS(ie, 2) + (PLP ? ", close by in indifference," : ", at its edge on the ridge,") + " could tip either way: bring " + (1 === ie.length ? "it" : "them") + " in early.");
+               le.length && (h += " " + LS(le, 2) + ", close by in " + E[EO(le[0])] + ", could pull it down.");
+               h += " Emotions first, and keep it up: acceptance doesn’t hold on its own (Vigneaux, 2026).";
+-              return { h: h, ids: xs.slice(0, 6).concat(ie.slice(0, 1)), s: (PLP ? "already in acceptance \u00b7 low cost" : "already on the high ground \u00b7 low cost") + (ie.length ? "; bring in " + NLQ(ie[0], 1) + " before it tips" : "") };
++              return { h: h, ids: xs.slice(0, 6).concat(ie.slice(0, 1)), s: (PLP ? "already in acceptance \u00b7 low cost" : "already on the high ground \u00b7 low cost") + (ie.length ? "; win over the indifference at its edge before it tips" : "") };
+             }
+             function MIX(xs) {
+               return (
+@@ -23847,7 +24067,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v356");
++        t && (t.textContent = "v357");
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -28153,7 +28373,7 @@ window.gsmWhose = function (yours, project, person) {
+         add = function (cls, lab, html, before) {
+           var d = document.createElement("div");
+           d.className = "taw" + (cls ? " " + cls : "");
+-          d.innerHTML = (lab ? '<span class="tsl">' + lab + "</span> " : "") + html;
++          d.innerHTML = (window.gsmStoryText || String)((lab ? '<span class="tsl">' + lab + "</span> " : "") + html); /* v357: the way's story, without note lists */
+           sp.insertBefore(d, void 0 === before ? gr || null : before);
+           return d;
+         },
+@@ -28380,6 +28600,18 @@ window.gsmWhose = function (yours, project, person) {
+       if (CARDH)
+         try {
+           wayStrip(ROUTESEL);
++          /* v357: every line of the way's strip read as a story (lines are filled in more than one step) */
++          try {
++            var cd0 = host.closest && host.closest(".coa");
++            cd0 &&
++              window.gsmStoryText &&
++              cd0.querySelectorAll(".tastrip > div:not(.tawh)").forEach(function (el) {
++                if (el.querySelector("button, .tawk")) return;
++                var o = el.innerHTML,
++                  n = window.gsmStoryText(o);
++                n !== o && (el.innerHTML = n);
++              });
++          } catch (e) {}
+         } catch (e) {}
+       if (host._rel) {
+         if (ANH) {
+@@ -30448,14 +30680,13 @@ window.gsmWhose = function (yours, project, person) {
+         act.length &&
+           (t +=
+             " " +
+-            ids(act) +
+-            (act.length > 1 ? " are" : " is") +
++            /* v357: a count, not a list of note numbers */
++            (act.length > 1 ? (["", "", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][act.length] || act.length) + " of your notes are" : "One of your notes is") +
+             (gsmPlaceOnly() ? " something you would do, placed among resistance. Those actions will meet the emotion there before they reach the goal." : " something you would do, placed in hard ground. Those actions will meet the emotion there before they reach the goal."));
+         ind.length &&
+           (t +=
+             " " +
+-            ids(ind) +
+-            (ind.length > 1 ? " carry" : " carries") +
++            (ind.length > 1 ? (["", "", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][ind.length] || ind.length) + " of them carry" : "One carries") +
+             (gsmPlaceOnly() ? " indifference, the step most moves between emotions pass through." : " indifference: the ridge, where most moves between emotions cross."));
+         0 &&
+           miss.length &&
