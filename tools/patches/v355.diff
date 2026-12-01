@@ -1,0 +1,124 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index b8e65b4..80b3388 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -5547,11 +5547,16 @@ window.gsmWhose = function (yours, project, person) {
+       ED = [],
+       UN = [],
+       NO = [];
++    var HOLD = []; /* v355: every named holder of an emotion, whatever it is aimed at */
+     src.forEach(function (n) {
+       if (!n.note || null == n.em) return;
+       var tg = gsmTarget(n),
+         t = gsmLoopTarget(n, tg);
+-      if (!t) return;
++      if (!t) {
++        var h0 = gsmLoopHolder(n, tg);
++        h0 && HOLD.push({ n: n, h: h0 });
++        return;
++      }
+       var h = gsmLoopHolder(n, tg);
+       h ? h.id !== t.id && !gsmLoopSame(h, t) && ED.push({ n: n, h: h, t: t }) : UN.push({ n: n, t: t });
+     });
+@@ -5565,7 +5570,7 @@ window.gsmWhose = function (yours, project, person) {
+       },
+       out = [],
+       seen = {};
+-    function say(a, b, x, y, ask, yes) {
++    function say(a, b, x, y, ask, yes, inf) {
+       var ex = E[x.em],
+         ey = E[y.em],
+         sx = gsmStNB([x]),
+@@ -5582,6 +5587,7 @@ window.gsmWhose = function (yours, project, person) {
+           ? nm(a, 1) + " and " + nm(b) + " hold " + ex + " toward each other" + gsmStNB([x, y])
+           : nm(a, 1) + " " + hv(a) + " " + ex + " toward " + nm(b) + sx + ", and " + nm(b) + " " + hv(b) + " " + ey + " toward " + nm(a) + sy) +
+         (yes ? ' <span class="srnb">(you said the ' + ey + " in " + gsmStRef(y) + " comes from them)</span>" : "") +
++        (inf ? ' <span class="srnb">(' + gsmStRef(y) + " doesn't say whose " + ey + " it is; " + nm(b) + (b.pl ? " are the only ones" : " is the only one") + " here who carry " + ey + ")</span>" : "") +
+         ".";
+       if (LOW(x.em) && LOW(y.em))
+         h += " Each side's " + (ex === ey ? ex : "emotion") + " is the other side's evidence, so each turn of it makes the next more likely, and the two harden together. It weakens only when one side stops answering in kind, or when something the two share comes to matter more than what divides them.";
+@@ -5589,11 +5595,11 @@ window.gsmWhose = function (yours, project, person) {
+       else h += " The tie runs differently in each direction, so what one side means as an opening, the other may not take as one.";
+       return h;
+     }
+-    function add(a, b, x, y, ask, yes) {
++    function add(a, b, x, y, ask, yes, inf) {
+       var k = [a.id, b.id].sort().join("~");
+       if (seen[k]) return;
+       seen[k] = 1;
+-      out.push({ a: a, b: b, x: x, y: y, firm: !ask, ask: !!ask, say: say(a, b, x, y, ask, yes), rank: ask ? 1 : 2 });
++      out.push({ a: a, b: b, x: x, y: y, firm: !ask, ask: !!ask, say: say(a, b, x, y, ask, yes, inf), rank: ask ? 1 : 2, inf: !!inf });
+     }
+     /* both holders named */
+     ED.forEach(function (X) {
+@@ -5601,13 +5607,38 @@ window.gsmWhose = function (yours, project, person) {
+         X !== Y && X.n !== Y.n && gsmLoopSame(X.h, Y.t) && gsmLoopSame(X.t, Y.h) && add(X.h, X.t, X.n, Y.n);
+       });
+     });
+-    /* the note aimed back names no holder: ask */
++    /* the note aimed back names no holder. v355 (Gregory, 1 Dec 2026: "keep or toss and build an alternative means in
++       the engine?" -> toss the question): the engine settles it from the workbook instead of asking. The loop is stated
++       only when the group it would close on is the one group here that carries that emotion; with no such group, or
++       more than one, there is nothing to state and the card stays silent. An answer saved before v355 still stands. */
++    function carriers(e, not) {
++      var c = [];
++      function put(g) {
++        g && !gsmLoopSame(g, not) && !c.some(function (k) { return gsmLoopSame(k, g); }) && c.push(g);
++      }
++      HOLD.forEach(function (Z) {
++        Z.n.em === e && put(Z.h);
++        Z.h.set && Z.h.set.indexOf(e) >= 0 && put(Z.h);
++      });
++      ED.forEach(function (Z) {
++        Z.n.em === e && put(Z.h);
++        Z.h.set && Z.h.set.indexOf(e) >= 0 && put(Z.h);
++        Z.t.set && Z.t.set.indexOf(e) >= 0 && put(Z.t);
++      });
++      UN.forEach(function (Z) {
++        Z.t.set && Z.t.set.indexOf(e) >= 0 && put(Z.t);
++      });
++      return c;
++    }
+     ED.forEach(function (X) {
+       UN.forEach(function (Y) {
+         if (X.n === Y.n || !gsmLoopSame(Y.t, X.h) || (X.t.set && X.t.set.indexOf(Y.n.em) < 0)) return;
+         var key = gsmLoopNid(Y.n) + "|" + X.t.id,
+           v = AK["loop|" + key];
+-        "n" === v ? NO.push(X.h, X.t) : add(X.h, X.t, X.n, Y.n, "y" === v ? null : key, "y" === v);
++        if ("n" === v) return NO.push(X.h, X.t);
++        if ("y" === v) return add(X.h, X.t, X.n, Y.n, null, 1);
++        var cr = carriers(Y.n.em, X.h);
++        1 === cr.length && gsmLoopSame(cr[0], X.t) && add(X.h, X.t, X.n, Y.n, null, 0, 1);
+       });
+     });
+     out = out
+@@ -5813,6 +5844,20 @@ window.gsmWhose = function (yours, project, person) {
+       : reach.length
+         ? "<p>What you would design reaches part of this" + gsmStNB(reach) + ", but nothing yet says who decides when to switch, or how.</p>"
+         : "<p>Nothing you would design yet says who decides when to switch, or how.</p>";
++    /* v355 (Gregory, 1 Dec 2026: keep the question, and let a Yes reach the goal): when the goal itself names only one
++       of the two conditions, or neither, the card says so and offers Revise goal, so the courses of action and every
++       map are read again for both ways. Silent where the goal already names both, or can't be rewritten here. */
++    var gl = src.filter(function (n) {
++        return "GOAL" === n.ref;
++      })[0],
++      gIn = function (c) {
++        return !!gl && (c.w.length ? c.w : c.kw).some(function (w) {
++          return has(gl, w);
++        });
++      };
++    gl && !(gIn(c1) && gIn(c2)) && gsmGoalEditable() &&
++      (say +=
++        '<div class="tagoalr"><button type="button" class="tagoal">Revise goal</button><span class="tagoalh">Your goal doesn\u2019t say this yet. Rewrite it to name both ways, and every course of action and map is read again for them.</span></div>');
+     addEv(c1.sup.concat(c1.opp, c2.sup, c2.opp), c2);
+     addEv(unev, { rx: GSMUNEVEN });
+     sw.length ? addEv(sw, { rx: GSMSWITCH }) : addEv(reach, c2);
+@@ -23764,7 +23809,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v354");
++        t && (t.textContent = "v355");
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
