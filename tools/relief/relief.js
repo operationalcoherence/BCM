@@ -34,7 +34,7 @@ const CSS = `
 .grel .tourcap .wk span.dn{color:#111;border-color:#111}
 .grel .tourcap .wk span.at{color:#111;background:#f2b400;border-color:#111;font-weight:700}
 .grel .tourcap .wk span.fr{color:#fff;background:#111;border-color:#111;font-weight:700}
-.grel .tourcap .wk i{color:#999;font-style:normal;padding:2px 0}\n.grel.capdock:not(.fs):not(.cfs){height:auto!important}.grel.capdock:not(.fs):not(.cfs) .tourcap{position:relative!important;left:0!important;right:auto!important;top:auto!important;max-width:none!important;margin:0;box-shadow:none;border-width:1px 0 0;background:#fff}\n.grel.capdock.fs .tourcap,.grel.capdock.cfs .tourcap{top:auto!important;bottom:10px;right:12px;max-width:none!important;max-height:34%;overflow:auto;padding:8px 12px;font-size:14px}\n.grel.capdock .tourcap .wk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.grel.capdock .tourcap .tx{max-height:2.9em}.grel.capdock .tourcap .tt{font-size:16px}
+.grel .tourcap .wk i{color:#999;font-style:normal;padding:2px 0}\n.grel.capdock:not(.fs):not(.cfs){height:auto!important}.grel.capdock:not(.fs):not(.cfs) .tourcap{position:relative!important;left:0!important;right:auto!important;top:auto!important;max-width:none!important;margin:0;box-shadow:none;border-width:1px 0 0;background:#fff}\n.grel.capdock.fs{align-items:flex-start!important}.grel.capdock.fs .tourcap,.grel.capdock.cfs .tourcap{top:auto!important;bottom:8px;right:12px;max-width:none!important;max-height:40vh;overflow:auto;box-shadow:none;padding:8px 12px;font-size:14px}\n.grel.capdock .tourcap .wk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.grel.capdock .tourcap .tx{max-height:2.9em}.grel.capdock .tourcap .tt{font-size:16px}
 .grel .dlm{position:absolute;top:44px;right:8px;z-index:7;background:#fff;border:1px solid #222;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;min-width:220px}.grel .dlm button{border:0;border-top:1px solid #e4e4e4;background:#fff;color:#111;text-align:left;padding:10px 14px;font:14px Questrial,Helvetica,Arial,sans-serif;cursor:pointer}.grel .dlm button:first-child{border-top:0}.grel .dlm button:hover{background:#f1efe9}.grel .dlm .dlh{padding:8px 14px 2px;font:11px Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#666}
 .grel .recb{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;background:#b3261e;color:#fff;font:bold 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;padding:5px 12px;border-radius:14px;display:none}.grel.recording .recb{display:block}
 .grbrand{text-align:right;margin:5px 2px 0;font:12px Questrial,Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#333}.grbrand b{font-weight:700}
@@ -775,7 +775,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? 'Done' : 'Next ›'; walkCap(); dirty = true; }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
   const wv = new THREE.Vector3();
-  function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = cap.style.right = ''; return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
+  function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = ''; if ((wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) size(); return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
     for (let q = a; q <= b; q += Math.max(1, Math.floor((b - a) / 12))) P.push(Wk.w.rp[q]); P.push(Wk.w.rp[b]);
     const S = P.map(p => { wv.set(X(p[0]), gH(p[0], p[1]) + 2, Z(p[1])).project(camera); return [pad + (wv.x * 0.5 + 0.5) * cw, (-wv.y * 0.5 + 0.5) * ch]; });
     const w = cap.offsetWidth, h = cap.offsetHeight, W2 = wrap.clientWidth, H2 = wrap.clientHeight, m = 18;
@@ -785,7 +785,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   /* on a card shown in the page, the walk opens the card's full screen (as the tour does), and closes it again after */
   let walkFs = false; const cardFs = () => { const c = host.closest('.coa'); return c ? c.querySelector('.gtfsb') : null; };
   function walkStart(k) { if (TOUR) stopTour(); const Wk = walkData(k || selWay || 'A'); if (!Wk) return; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip();
-    const fb = cardFs(); if (D.card && fb && !host.closest('.gtfs-on')) { walkFs = true; fb.click(); setTimeout(() => { try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60); }
+    const fb = cardFs(); if (D.card && fb && !host.closest('.gtfs-on')) { walkFs = true; fb.click(); }
+    /* v353: once the caption has docked under the map, bring the whole map and caption into view, below the Close full screen bar */
+    if (D.card) [80, 450].forEach(t => setTimeout(() => { try { if (WALK && host.closest('.gtfs-on')) wrap.scrollIntoView({ block: 'start' }); } catch (e) {} }, t));
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
     if (Wk.ncl) clRings(Wk); walkShow(1); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
@@ -807,11 +809,13 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
 
   /* ---------- sizing, labels, loop ---------- */
   let dirty = true, alive = true, lastW = 0, lastCfs = false;
-  function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(420, window.innerHeight * 0.78)) : Math.round(Math.max(300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
+  function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), cdk = (fs || cfs) && wrap.classList.contains('capdock'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(cdk ? 520 : 420, window.innerHeight * (cdk ? 1 : 0.78) - (cdk ? 72 : 0))) : Math.round(Math.max(300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
     /* a strategy card in full screen gets the same legend drawer and name as the full-screen Pattern Synthesis map */
     wrap.classList.toggle('cfs', !!cfs); if (cfs) fillFsl(); leg.style.display = foot.style.display = cfs ? 'none' : '';
     const pad = (fs || cfs) && !fsl.classList.contains('shut') ? Math.min(340, Math.round(w * 0.86)) : 0, vw = Math.max(200, w - pad);
-    wrap.style.height = fs ? '' : h + 'px'; renderer.setSize(vw, h); renderer.domElement.style.marginLeft = pad + 'px'; lbs.style.left = pad + 'px'; attr.style.left = pad + 6 + 'px'; if (typeof cap !== 'undefined') cap.style.left = pad + 12 + 'px'; if (typeof tbar !== 'undefined') tbar.style.left = pad + vw / 2 + 'px'; const fl = wrap.querySelector('.fslay'); if (fl) { fl.style.left = pad + 12 + 'px'; fl.style.maxWidth = Math.max(220, vw * 0.62) + 'px'; } camera.aspect = vw / h;
+    /* v353 (Gregory, 1 Dec 2026: "overlapping walk through text"): in full screen the walk or tour caption is docked under the map, not laid over it */
+    if (typeof cap !== 'undefined') cap.style.right = cdk ? '12px' : cap.style.right; const capH = cdk && typeof cap !== 'undefined' ? cap.offsetHeight + 16 : 0, hc = Math.max(240, h - capH - (capH ? renderer.domElement.offsetTop || 0 : 0)); wrap._capH = capH;
+    wrap.style.height = fs ? '' : h + 'px'; renderer.setSize(vw, hc); renderer.domElement.style.marginLeft = pad + 'px'; lbs.style.left = pad + 'px'; attr.style.left = pad + 6 + 'px'; if (typeof cap !== 'undefined') cap.style.left = pad + 12 + 'px'; if (typeof tbar !== 'undefined') { tbar.style.left = pad + vw / 2 + 'px'; tbar.style.bottom = capH ? capH + 14 + 'px' : ''; } const fl = wrap.querySelector('.fslay'); if (fl) { fl.style.left = pad + 12 + 'px'; fl.style.maxWidth = Math.max(220, vw * 0.62) + 'px'; } camera.aspect = vw / hc;
     // keep the whole block in frame
     camera.fov = 30; camera.updateProjectionMatrix(); lastW = w; if (typeof home === 'function' && !moved) home(); dirty = true; }
   const ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(wrap); window.addEventListener('resize', size);
@@ -840,7 +844,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
          for (let i = 0; i < C.length; i++) { const [cx, cy] = C[i]; if (cx < 2 || cx + bw > w - 2 || cy < 2 || cy + bh > h - 2) continue; const sc = hitB(cx, cy, bw, bh) * 20 + hitH(o, cx, cy, bw, bh) * 20 + hitR(o, cx, cy, bw, bh) * 20 + i; if (sc < bs) { bs = sc; best = C[i]; } if (sc === i) break; }
          if (best) { x = best[0]; y = best[1]; } }
        if (o.isN) { const dd = camera.position.distanceTo(o.v), d0 = camera.position.distanceTo(controls.target), fz = Math.max(0, Math.min(1, (dd - d0 * 0.95) / (d0 * 0.4))), fo = (1 - 0.35 * fz).toFixed(2); o.el.style.filter = fo === '1.00' ? '' : 'opacity(' + fo + ')'; }
-       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = wrap.classList.contains('capdock') && (wrap.classList.contains('fs') || wrap.classList.contains('cfs')) ? cap.offsetHeight + 14 : 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
        /* a leader line when the label has left its pin */
        const ex = Math.max(x, Math.min(o.sx, x + bw)), ey = Math.max(y, Math.min(o.sy, y + bh)), dl = Math.hypot(ex - o.sx, ey - o.sy), far = Math.hypot(x - p.x, y - p.y) > 3;
        if (far && dl > 7 && !sd) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }
@@ -848,7 +852,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
        else if (o.ld) o.ld.style.display = 'none'; }); }
   function loop() { if (!alive) return; if (!host.isConnected) { dispose(); return; } if (TOUR) stepTour(performance.now()); else controls.update();
     if (!!(D.card && host.closest('.gtfs-on')) !== lastCfs) dirty = true;
-    { const sh = cap.style.display === 'block' || wrap.classList.contains('walking'); if (sh !== wrap.classList.contains('capdock')) { wrap.classList.toggle('capdock', sh); cap.style.top = cap.style.right = ''; size(); dirty = true; }
+    { const sh = cap.style.display === 'block' || wrap.classList.contains('walking'); if (sh !== wrap.classList.contains('capdock')) { wrap.classList.toggle('capdock', sh); cap.style.top = cap.style.right = ''; size(); if (sh) size(); dirty = true; }
+      if (sh && (wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) { size(); dirty = true; }
       if (sh) { const at = cap.querySelector('.wk .at'), wk = cap.querySelector('.wk'); if (at && wk && wk._at !== at) { wk._at = at; wk.scrollLeft = Math.max(0, at.offsetLeft - wk.clientWidth / 2); } } }
     if (dirty && wrap.clientWidth) { RD.forEach(o => o.rim && o.rim.quaternion.copy(camera.quaternion)); if ((wrap.clientWidth !== lastW || !!(D.card && host.closest('.gtfs-on')) !== lastCfs) && !wrap.classList.contains('fs')) { lastCfs = !!(D.card && host.closest('.gtfs-on')); size(); } draw(); place(); dirty = false; } if (REC) recFrame(); requestAnimationFrame(loop); }
   function dispose() { if (!alive) return; alive = false; if (ro) ro.disconnect(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); document.removeEventListener('click', offClick, true); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} }
