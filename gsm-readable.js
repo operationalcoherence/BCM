@@ -143,8 +143,268 @@ window.gsmWhose = function (yours, project, person) {
       has = /[#&]bcmjoin=/.test(location.hash || ""),
       rhad = !!window.gsmRead,
       rhas = /[#&]bcmread=/.test(location.hash || "");
+    /* v354: Back out of a project's reading copy returns to the leader's view that entry was on */
+    if (rhad && !rhas && !has)
+      try {
+        var hs = history.state;
+        hs && hs.bcm && /^(glance|people|person)$/.test(hs.ld) && window.gsmRead.pid &&
+          localStorage.setItem("groundsmith-web-leadgo", JSON.stringify("glance" === hs.ld ? { pid: window.gsmRead.pid, tab: "glance" } : "person" === hs.ld && hs.lp ? { pid: window.gsmRead.pid, tab: "people", who: hs.lp } : { pid: window.gsmRead.pid, tab: "people" }));
+      } catch (e) {}
     if (had !== has || (has && location.hash.indexOf(window.gsmJoin.pid + "." + window.gsmJoin.key) < 0) || (!has && rhad !== rhas)) location.reload();
   });
+})();
+/* v354 (Gregory, 1 Dec 2026: "have the web browser back button move back a page in BCM"; "Both"): Back and Forward
+   move through the tabs, the Mapping Context questions, the Mapping Landscape steps and the project leader's views;
+   Back also closes a full screen and steps back through a walk. Every entry keeps the page's own address. */
+!(function () {
+  var H = window.history;
+  if (!H || !H.pushState || window.gsmNav) return;
+  var S = [],
+    PQ = [],
+    skip = 0,
+    busy = 0,
+    tmr = 0,
+    live = 0,
+    stmr = 0;
+  var DV = { glance: 1, people: 1, person: 1 };
+  function g(f) {
+    try {
+      return f ? f() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function snap() {
+    var ln = document.getElementById("gsm-lnav"),
+      ps = ln && ln.querySelector('select[data-n="person"]'),
+      cu = ln && ln.isConnected && ln._cur;
+    return {
+      tab: g(window.gsmTabGet),
+      c: g(window.gsmCStepGet),
+      m: g(window.gsmMStepGet),
+      /* the leader's dashboard views by name; the project's own tabs ("read") go by the tab */
+      ld: cu ? (DV[cu] ? cu : "read") : null,
+      lp: "person" === cu && ps ? ps.value : "",
+    };
+  }
+  function same(a, b) {
+    return !!a && !!b && a.tab === b.tab && a.c === b.c && a.m === b.m && a.ld === b.ld && a.lp === b.lp;
+  }
+  function mk(d) {
+    var s = {},
+      o = H.state;
+    if (o && "object" === typeof o && !o.bcm) for (var k in o) s[k] = o[k];
+    var n = snap();
+    for (var k2 in n) s[k2] = n[k2];
+    s.bcm = 1;
+    s.d = d;
+    s.y = window.pageYOffset;
+    return s;
+  }
+  function put(st, rep) {
+    try {
+      rep ? H.replaceState(st, "") : H.pushState(st, "");
+      return 1;
+    } catch (e) {
+      return 0;
+    }
+  }
+  function first() {
+    live || (H.state && H.state.bcm) || put(mk(0), 1);
+    live = 1;
+  }
+  function add(en) {
+    first();
+    S.push(en);
+    put(mk(S.length)) || S.pop();
+  }
+  function flush() {
+    var q = PQ;
+    PQ = [];
+    q.forEach(add);
+  }
+  /* entries closed by hand leave history together, in one step, however many closed at once */
+  var pend = 0,
+    goT = 0;
+  function cut(i) {
+    var n = S.length - i;
+    if (n <= 0) return;
+    S.length = i;
+    if (busy) return;
+    pend += n;
+    goT ||
+      (goT = setTimeout(function () {
+        var k = pend;
+        pend = goT = 0;
+        skip++;
+        try {
+          H.go(-k);
+        } catch (e) {
+          skip--;
+        }
+        setTimeout(function () {
+          skip && ((skip = 0), flush());
+        }, 1500);
+      }, 0));
+  }
+  function push(k, u, x) {
+    if (busy) return null;
+    var en = { k: k, u: u, x: x };
+    skip || pend ? PQ.push(en) : add(en);
+    return en;
+  }
+  function drop(en) {
+    var q = PQ.indexOf(en);
+    if (q >= 0) return void PQ.splice(q);
+    var i = S.indexOf(en);
+    i >= 0 && cut(i);
+  }
+  function dropLast(f) {
+    for (var i = S.length - 1; i >= 0; i--) if (f(S[i])) return cut(i);
+  }
+  function dropWhile(f) {
+    var i = S.length;
+    while (i > 0 && f(S[i - 1])) i--;
+    cut(i);
+  }
+  /* a tab, question, step or leader's view changed: one new entry per change, however many parts moved together */
+  function page() {
+    if (tmr) return;
+    tmr = setTimeout(function () {
+      tmr = 0;
+      if (busy) return;
+      if (skip || pend) return void page();
+      var s = snap();
+      if (null == s.tab) return;
+      var cur = H.state;
+      /* coming back to the leader's dashboard (it reloads the page): open the view this entry was on */
+      if (!live && cur && cur.bcm && DV[cur.ld] && DV[s.ld] && (cur.ld !== s.ld || cur.lp !== s.lp)) {
+        live = 1;
+        busy++;
+        try {
+          restore(cur);
+        } finally {
+          busy--;
+        }
+        return;
+      }
+      if (!live || !cur || !cur.bcm) return void first();
+      if (same(s, cur) || null == cur.tab) return;
+      S.length = 0;
+      PQ = [];
+      /* leading a project, the leader's view is the page: the tab it opens is part of it, not a page of its own */
+      put(mk(0), (!!s.ld && !cur.ld) || (DV[s.ld] && s.ld === cur.ld && s.lp === cur.lp));
+    }, 0);
+  }
+  function restore(s) {
+    var ln = document.getElementById("gsm-lnav"),
+      n = snap();
+    if (ln && ln._on && DV[s.ld] && DV[n.ld] && (s.ld !== n.ld || s.lp !== n.lp) && ("person" !== s.ld || s.lp)) {
+      try {
+        ln._on(s.ld, s.lp || "");
+      } catch (e) {}
+      n = snap();
+    }
+    DV[s.ld] ? 0 : null != s.tab && window.gsmTab && s.tab !== n.tab && window.gsmTab(s.tab);
+    null != s.c && window.gsmCStep && s.c !== g(window.gsmCStepGet) && window.gsmCStep(s.c);
+    null != s.m && window.gsmMStep && s.m !== g(window.gsmMStepGet) && window.gsmMStep(s.m);
+    var y = +s.y || 0;
+    [0, 120].forEach(function (t) {
+      setTimeout(function () {
+        window.scrollTo(0, y);
+      }, t);
+    });
+  }
+  window.addEventListener("popstate", function (e) {
+    if (skip) {
+      skip--;
+      skip || pend || flush();
+      return;
+    }
+    var s = e.state;
+    if (!s || !s.bcm) return;
+    var d = s.d || 0;
+    busy++;
+    try {
+      if (d < S.length) {
+        while (S.length > d) {
+          var x = S.pop();
+          try {
+            x.u && x.u();
+          } catch (er) {}
+        }
+      } else restore(s);
+    } finally {
+      busy--;
+    }
+  });
+  /* where each page was scrolled, so Back lands there */
+  window.addEventListener(
+    "scroll",
+    function () {
+      clearTimeout(stmr);
+      stmr = setTimeout(function () {
+        var c = H.state;
+        if (!busy && !skip && c && c.bcm && !(c.d > 0) && Math.abs((c.y || 0) - window.pageYOffset) > 4) {
+          var o = {};
+          for (var k in c) o[k] = c[k];
+          o.y = window.pageYOffset;
+          put(o, 1);
+        }
+      }, 450);
+    },
+    { passive: !0 },
+  );
+  /* any "Full screen" button that opens something: Back closes it */
+  var FS = /^full screen$/i,
+    tx = function (b) {
+      return (b.textContent || "").replace(/\s+/g, " ").trim();
+    };
+  function fsCheck(b) {
+    if (!b._gsmFs) return;
+    b._gsmFs = 0;
+    if (FS.test(tx(b))) return;
+    var en = push("fs", function () {
+      FS.test(tx(b)) || b.click();
+    });
+    if (!en || !window.MutationObserver) return;
+    var mo = new MutationObserver(function () {
+      FS.test(tx(b)) && (mo.disconnect(), drop(en));
+    });
+    mo.observe(b, { childList: !0, characterData: !0, subtree: !0 });
+  }
+  document.addEventListener(
+    "click",
+    function (ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("button");
+      if (!b || busy || !FS.test(tx(b)) || !b.closest("#gsm,#gsm-lead,#gsm-mount")) return;
+      b._gsmFs = 1;
+      setTimeout(function () {
+        fsCheck(b);
+      }, 0);
+    },
+    !0,
+  );
+  /* once the button's own handler has run, in the same moment, so what opens next stacks above it */
+  window.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("button");
+    b && b._gsmFs && fsCheck(b);
+  });
+  window.gsmNav = {
+    page: page,
+    push: push,
+    drop: drop,
+    dropLast: dropLast,
+    dropWhile: dropWhile,
+    busy: function () {
+      return busy > 0;
+    },
+    open: function () {
+      return S.map(function (x) {
+        return x.k;
+      });
+    },
+  };
 })();
 !(function () {
   var FONT = "https://fonts.googleapis.com/css2?family=Questrial&display=swap",
@@ -1031,7 +1291,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{cursor:pointer;font-size:12.5px;letter-spacing:.1em;text-decoration:underline;margin:6px 0}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#666}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
     document.head.appendChild(st);
   }
   function gsmTASay(s) {
@@ -1302,10 +1562,10 @@ window.gsmWhose = function (yours, project, person) {
       }
     }
     li && (h += '<div class="tafmr"><span class="tsl">FIRST MOVE</span> ' + li.innerHTML + "</div>");
-    why && (h += '<div><span class="tsl">WHY THIS HELPS THE GOAL</span> ' + Gt(why) + "</div>");
-    cost && (h += '<div><span class="tsl">WHAT IT WILL TAKE</span> ' + (ws ? gsmStnLabels(cost) : Gt(cost)) + "</div>");
+    why && (h += '<div class="tawy"><span class="tsl">WHY THIS HELPS THE GOAL</span> ' + Gt(why) + "</div>");
+    cost && (h += '<div class="tacost"><span class="tsl">WHAT IT WILL TAKE</span> ' + (ws ? gsmStnLabels(cost) : Gt(cost)) + "</div>");
     (c._tsp || []).length
-      ? (h += '<div><span class="tsl">WHAT TO WATCH FOR</span> ' + c._tsp.join(" ") + "</div>")
+      ? (h += '<div class="tawatch"><span class="tsl">WHAT TO WATCH FOR</span> ' + c._tsp.join(" ") + "</div>")
       : tv &&
         "yes" !== tv &&
         ts &&
@@ -1320,7 +1580,7 @@ window.gsmWhose = function (yours, project, person) {
             };
           return !t || cnt(root) <= cnt(c);
         })() &&
-        (h += '<div><span class="tsl">WHAT STILL STANDS IN THE WAY</span> ' + gsmStnLabels(ts) + "</div>");
+        (h += '<div class="tawatch"><span class="tsl">WHAT STILL STANDS IN THE WAY</span> ' + gsmStnLabels(ts) + "</div>");
     gsmGoalEditable() && (h += '<div class="tagoalr"><button type="button" class="tagoal">Revise goal</button><span class="tagoalh">The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.</span></div>');
     var sp = document.createElement("div");
     sp.className = "tastrip";
@@ -1333,6 +1593,10 @@ window.gsmWhose = function (yours, project, person) {
       x[1] !== mapSec && w.appendChild(x[1]);
     });
     bd.insertBefore(sp, bd.firstChild);
+    /* v354: why it is a strategy or a program (with its switch) moves up from "in full", under WHY THIS HELPS THE GOAL */
+    var cc = h && w.querySelector(":scope > .coacall"),
+      wyd = sp.querySelector(":scope > .tawy");
+    cc && sp.insertBefore(cc, wyd ? wyd.nextSibling : sp.querySelector(":scope > .tagoalr"));
     var at0 = h ? sp : (sp.parentNode.removeChild(sp), null);
     /* the map stays visible, straight under the strip */
     mapSec && (mapSec.classList.add("tamap"), at0 ? bd.insertBefore(mapSec, at0.nextSibling) : bd.insertBefore(mapSec, bd.firstChild));
@@ -23033,7 +23297,8 @@ window.gsmWhose = function (yours, project, person) {
                     ? "Next: question 1"
                     : t < 7
                       ? "Next: question " + (t + 1)
-                      : "Next: Mapping Landscape →"));
+                      : "Next: Mapping Landscape →"),
+                window.gsmNav && window.gsmNav.page());
             }
             function w() {
               (N.classList.toggle("lmuse", !!document.querySelector("#gsm-marks > *")),
@@ -23043,11 +23308,18 @@ window.gsmWhose = function (yours, project, person) {
                   1 === e ? "<b>Step 1 of 2</b> · mark the map" : "<b>Step 2 of 2</b> · describe your notes"),
                 (a.textContent = 2 === e ? "Back to the map" : "← Back: Mapping Context"),
                 (s.style.display = 1 === e ? "" : "none"),
-                1 === e && window.gsmPlaceShow && setTimeout(window.gsmPlaceShow, 0));
+                1 === e && window.gsmPlaceShow && setTimeout(window.gsmPlaceShow, 0),
+                window.gsmNav && window.gsmNav.page());
             }
             (v && (v.classList.add("mc2"), (v.id = "gsm-mcnx")),
               (window.gsmCStep = function (e) {
                 ((t = Math.max(0, Math.min(7, e))), y());
+              }),
+              (window.gsmCStepGet = function () {
+                return t;
+              }),
+              (window.gsmMStepGet = function () {
+                return e;
               }),
               (window.gsmMStep = function (t) {
                 ((e = t), w(), window.gsmJsub && window.gsmJsub());
@@ -23116,6 +23388,9 @@ window.gsmWhose = function (yours, project, person) {
           })(),
           (window.gsmTab = function (t, e) {
             t !== r && A(t, e);
+          }),
+          (window.gsmTabGet = function () {
+            return r;
           }));
         var y = le;
         ((le = function (t, e) {
@@ -23270,6 +23545,7 @@ window.gsmWhose = function (yours, project, person) {
           localStorage.setItem(o, String(i));
         } catch (t) {}
         1 === i && window.gsmPlaceShow && setTimeout(window.gsmPlaceShow, 0);
+        window.gsmNav && window.gsmNav.page();
       }
       function A(e, n) {
         var o = r;
@@ -26369,7 +26645,13 @@ window.gsmWhose = function (yours, project, person) {
       );
       /* v237: on a strategy, way A is the path the data gives: low ground (nearest the ridge first, defiance last),
          over the nearest ridge of indifference, up to the acceptance above it, then the goal */
-      var aName = "Its way through its notes";
+      var aName = "Its way through its notes",
+        aKind = "own",
+        aOrd = shortOrder(ns, [START.x, START.y], [GOAL.x, GOAL.y]).map(function (n) {
+          return n.k;
+        }),
+        aRg = null,
+        aTg = null;
       if (cd.mode === "STRATEGY") {
         var STEP = { 2: 1, 0: 2, 4: 3 },
           lowNs = ns.filter(function (n) {
@@ -26442,9 +26724,15 @@ window.gsmWhose = function (yours, project, person) {
             ) +
             (rgN ? ", over the ridge at N" + rgN.k : ", straight up over bare rock") +
             (tgN ? ", up to acceptance at N" + tgN.k : "");
+          aKind = "land";
+          aOrd = lowNs.map(function (n) {
+            return n.k;
+          });
+          aRg = rgN ? rgN.k : null;
+          aTg = tgN ? tgN.k : null;
         }
       }
-      ROUTES.push({ key: "A", name: aName, pts: own, st: routeStats(own), dash: [] });
+      ROUTES.push({ key: "A", name: aName, pts: own, st: routeStats(own), dash: [], kind: aKind, ord: aOrd, rg: aRg, tg: aTg });
       if (cd.mode === "STRATEGY") {
         function legs(stops) {
           var out = [];
@@ -26459,10 +26747,11 @@ window.gsmWhose = function (yours, project, person) {
           return hAt(n.x, n.y) > 0.1;
         });
         if (firmNs.length) {
+          var fOrd = shortOrder(firmNs, [START.x, START.y], [GOAL.x, GOAL.y]);
           var fb = legs(
             [[START.x, START.y]]
               .concat(
-                shortOrder(firmNs, [START.x, START.y], [GOAL.x, GOAL.y]).map(function (n) {
+                fOrd.map(function (n) {
                   return [n.x, n.y];
                 }),
               )
@@ -26481,6 +26770,10 @@ window.gsmWhose = function (yours, project, person) {
             pts: fb,
             st: routeStats(fb),
             dash: [7, 4],
+            kind: "firm",
+            ord: fOrd.map(function (n) {
+              return n.k;
+            }),
           });
         }
         var sup = [],
@@ -26520,6 +26813,10 @@ window.gsmWhose = function (yours, project, person) {
             pts: r3,
             st: routeStats(r3),
             dash: [2, 4],
+            kind: "sup",
+            ord: sup.map(function (n) {
+              return n.k;
+            }),
           });
         }
       }
@@ -27696,6 +27993,270 @@ window.gsmWhose = function (yours, project, person) {
     var SXA = null,
       SYA = null;
     var FMK;
+    /* v354 (Gregory, 1 Dec 2026: "The text ... should be reflective of which strategy I select. Each strategy ...
+       should get its own description, that includes an 'Ideal Outcome' conclusion"): the card's top text follows the
+       way chosen on the map. A way gets its own first move, what the way is, what it will take, what to watch for on
+       it, and IDEAL OUTCOME; "All ways" shows THE WAYS, each a button, with how they compare. */
+    var WSK = null,
+      WEN = ["aggression", "acceptance", "distrust", "indifference", "defiance"];
+    function wayShort(R) {
+      return "land" === R.kind
+        ? "the way the landscape points"
+        : "firm" === R.kind
+          ? "firm ground only"
+          : "sup" === R.kind
+            ? "from the support"
+            : "through its notes";
+    }
+    function wayStrip(k) {
+      var card = host.closest && host.closest(".coa"),
+        sp = card && card.querySelector(".tastrip");
+      if (!sp || !ROUTES.length || null == COURSE || !CARDS[COURSE]) return;
+      var cd = CARDS[COURSE];
+      1 === ROUTES.length && (k = ROUTES[0].key);
+      var R = k
+          ? ROUTES.filter(function (r) {
+              return r.key === k;
+            })[0]
+          : null,
+        sig = (R ? R.key : "-") + ROUTES.length;
+      if (sig === WSK && sp.querySelector(".taw")) return;
+      WSK = sig;
+      [].slice.call(sp.querySelectorAll(".taw")).forEach(function (e) {
+        e.parentNode && e.parentNode.removeChild(e);
+      });
+      var q = function (s) {
+          return sp.querySelector(":scope > " + s);
+        },
+        fm = q(".tafmr"),
+        wy = q(".tawy"),
+        cs = q(".tacost"),
+        wt = q(".tawatch"),
+        gr = q(".tagoalr"),
+        esc = function (t) {
+          return String(null == t ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        },
+        E = function (key) {
+          var n = noteById(NP + key);
+          return n && null != n.e ? n.e : null;
+        },
+        ids = function (a, m) {
+          a = a.map(function (x) {
+            return NP + x;
+          });
+          m = m || 4;
+          return a.length > m ? a.slice(0, m - 1).join(", ") + ", and " + (a.length - m + 1) + " more" : list(a);
+        },
+        semi = function (a) {
+          return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join("; ") + "; and " + a[a.length - 1];
+        },
+        byEmo = function (a) {
+          var gp = {};
+          a.forEach(function (x) {
+            var e = E(x);
+            null != e && (gp[e] = gp[e] || []).push(x);
+          });
+          return [2, 0, 4, 3, 1]
+            .filter(function (e) {
+              return gp[e];
+            })
+            .map(function (e) {
+              return "the " + WEN[e] + " at " + ids(gp[e], 3);
+            });
+        },
+        chip = function (R2) {
+          var c = "B" === R2.key ? "#fff" : (RCOL && RCOL[R2.key]) || "#111";
+          return (
+            '<span class="tawk" style="background:' + c + ";color:" + ("B" === R2.key ? "#111" : "#fff") + '">' + R2.key + "</span>"
+          );
+        },
+        add = function (cls, lab, html, before) {
+          var d = document.createElement("div");
+          d.className = "taw" + (cls ? " " + cls : "");
+          d.innerHTML = (lab ? '<span class="tsl">' + lab + "</span> " : "") + html;
+          sp.insertBefore(d, void 0 === before ? gr || null : before);
+          return d;
+        },
+        goal = String(("undefined" !== typeof GOALTEXT && GOALTEXT) || (window.gsmData && window.gsmData().goal) || "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/[.\s]+$/, "");
+      goal.length > 170 && (goal = goal.slice(0, 160).replace(/\s+\S*$/, "") + "…");
+      goal = goal.replace(/^To /, "to ");
+      /* one way only: the card's own first move and cost stay, and the way adds to them */
+      var one = 1 === ROUTES.length;
+      fm && (fm.style.display = R && !one ? "none" : "");
+      /* the map's own rough count ("switches between helping and hindering…") gives way to this way's reading */
+      var csMap = cs && /switches between helping and hindering/.test(cs.textContent);
+      cs && (cs.style.display = R && (!one || csMap) ? "none" : "");
+      sp._tawOn ||
+        ((sp._tawOn = 1),
+        sp.addEventListener("click", function (ev) {
+          var b = ev.target.closest && ev.target.closest("[data-tawk]");
+          if (!b) return;
+          var want = b.getAttribute("data-tawk"),
+            bar = card.querySelector(".gtrb");
+          bar &&
+            [].slice.call(bar.querySelectorAll("button")).some(function (x) {
+              var t = x.textContent.trim();
+              return (want ? 0 === t.indexOf(want + ":") : /^All ways$/.test(t)) && (x.click(), !0);
+            });
+        }));
+      if (!R) {
+        /* All ways: each way as a button, and how they compare (this sat under Evidence) */
+        var cmp = "";
+        try {
+          courseReadings(COURSE).forEach(function (r) {
+            !r.k && /^Comparing/.test(r.title) && (cmp = r.text.replace(/^Sketched side by side: /, ""));
+          });
+        } catch (e) {}
+        cmp && (cmp = cmp.charAt(0).toUpperCase() + cmp.slice(1));
+        add(
+          "tawall",
+          "THE WAYS",
+          ROUTES.map(function (R2) {
+            return '<button type="button" class="tawpick" data-tawk="' + R2.key + '">' + chip(R2) + " " + esc(wayShort(R2)) + "</button>";
+          }).join("") +
+            '<div class="tawcmp">' +
+            esc((cmp ? cmp + " " : "") + "Choose a way to read its first move, what it will take, and its ideal outcome.") +
+            "</div>",
+          wt ? wt.nextSibling : gr,
+        );
+        return;
+      }
+      var st = R.st,
+        o = R.ord || [],
+        prog = "PROGRAM" === cd.mode,
+        cardN = (cd.ids || []).map(noteById).filter(Boolean),
+        skipped = cardN
+          .filter(function (n) {
+            var mk = String(n.k);
+            return (
+              hAt(n.x, n.y) < -0.1 &&
+              !o.concat(st.hard || [], st.ind || [], st.acc || []).some(function (x) {
+                return String(x) === mk;
+              })
+            );
+          })
+          .map(function (n) {
+            return n.k;
+          });
+      /* which way this is */
+      ROUTES.length > 1 &&
+        add(
+          "tawh",
+          "",
+          chip(R) +
+            ' <b>Way ' + R.key + ":</b> " + esc(wayShort(R)) +
+            ' <button type="button" class="tawback" data-tawk="">All ways</button>',
+          sp.firstChild,
+        );
+      /* FIRST MOVE, on this way */
+      var f = o[0],
+        fe = null != f ? E(f) : null,
+        mv;
+      if ("sup" === R.kind && o.length) mv = "Start with the support at " + ids(o, 3) + ": the people already behind it carry the first step.";
+      else if (null == f) mv = "Start where the way leaves the present, and keep to the line drawn on the map.";
+      else if (1 === fe) mv = "Start with the people at " + NP + f + ", where the acceptance already is, and carry the work out from there.";
+      else if (3 === fe) mv = "Start at " + NP + f + ", in the indifference: win it over before it tips the other way.";
+      else if (null != fe) mv = "Start at " + NP + f + ", in the " + WEN[fe] + ": bring something people can do, not an argument.";
+      else mv = "Start at " + NP + f + ".";
+      "sup" !== R.kind && o.length > 1 && (mv += " Then " + ids(o.slice(1), 4) + (o.length > 2 ? ", in that order." : "."));
+      one || add("tafmr", "FIRST MOVE", esc(mv), wy || gr);
+      /* what the way is, and what it meets */
+      var why =
+          "land" === R.kind
+            ? "It follows the landscape: the low ground first" +
+              (o.length > 1 ? ", nearest the ridge first and defiance last" : "") +
+              (null != R.rg ? ", then over the ridge of indifference at " + NP + R.rg : ", then straight up over bare rock, with no ridge of indifference to cross on") +
+              (null != R.tg ? ", up to the acceptance at " + NP + R.tg : "") +
+              ". Below the ridge, bring behaviors first; from the ridge up, emotions first (Vigneaux, 2026)."
+            : "firm" === R.kind
+              ? "It goes only through this card's notes that sit on raised ground (" + ids(o, 4) + "), the firmest footing this card has."
+              : "sup" === R.kind
+                ? "It starts from the support this card already has, then takes the firmest ground to the goal."
+                : "It runs through this card's own notes in the shortest order.",
+        met = byEmo((st.hard || []).concat(st.ind || [], st.acc || []));
+      add("", "THE WAY", esc(why + (met.length ? " Along it: " + semi(met) + "." : "")), wy ? wy.nextSibling : gr);
+      /* what it will take, on this way */
+      var tk = describeRoute(st).replace(/ It passes through [^.]*\./, "");
+      if (ROUTES.length > 1) {
+        var srt = ROUTES.slice().sort(function (a, b) {
+            return a.st.effort - b.st.effort;
+          }),
+          at = srt.indexOf(R);
+        tk +=
+          0 === at
+            ? " The least effort of the " + ROUTES.length + " ways."
+            : at === srt.length - 1
+              ? " The most effort of the " + ROUTES.length + " ways."
+              : " More effort than way " + srt[at - 1].key + ", less than way " + srt[at + 1].key + ".";
+      }
+      var rk = (st.rocks || []).filter(function (r) {
+        return null != r.a && null != r.b && r.a !== r.b;
+      });
+      rk.length &&
+        (tk +=
+          " It climbs bare rock " +
+          (1 === rk.length ? "once" : rk.length + " times") +
+          ", where the " + WEN[rk[0].ea] + " at " + NP + rk[0].a + " meets the " + WEN[rk[0].eb] + " at " + NP + rk[0].b +
+          " with no ridge between them: a big move takes energy either way.");
+      if (one && cs && !csMap) {
+        var sk = document.createElement("span");
+        sk.className = "taw";
+        sk.textContent = " " + tk;
+        cs.appendChild(sk);
+      } else add("", "WHAT IT WILL TAKE", esc(tk), cs || wt || gr);
+      /* what to watch for on this way */
+      var w = [];
+      (st.pits || []).length &&
+        w.push("It passes through " + (1 === st.pits.length ? "a place" : st.pits.length + " places") + " where it is easy to get stuck.");
+      (st.boom || []).length &&
+        w.push("Where it first enters the low ground (" + ids(st.boom, 3) + "), expect resistance: that is where it can stall.");
+      skipped.length &&
+        w.push(
+          "It goes around " + ids(skipped, 3) + (1 === skipped.length ? ", which stays as it is and may need a way of its own." : ", which stay as they are and may need a way of their own."),
+        );
+      if (w.length)
+        if (wt) {
+          var sx = document.createElement("span");
+          sx.className = "taw";
+          sx.textContent = (one ? " On this way: " : " On way " + R.key + ": ") + w.join(" ");
+          wt.appendChild(sx);
+        } else add("", "WHAT TO WATCH FOR", esc(w.join(" ")), gr);
+      /* IDEAL OUTCOME: where this way ends if it works */
+      var hard = byEmo(st.hard || []),
+        left = byEmo(
+          cardN
+            .filter(function (n) {
+              return (0 === n.e || 2 === n.e || 4 === n.e) && (st.hard || []).indexOf(n.k) < 0 && (st.hard || []).indexOf(+n.k) < 0;
+            })
+            .map(function (n) {
+              return n.k;
+            }),
+        ),
+        acc = (st.acc || []).length ? "the acceptance at " + ids(st.acc, 3) : null != R.tg ? "the acceptance at " + NP + R.tg : "acceptance",
+        io;
+      if (hard.length)
+        io =
+          "what pulls against the goal here (" + semi(hard) + ") comes up" +
+          ((st.ind || []).length ? " through the indifference at " + ids(st.ind, 3) : "") +
+          " to " + acc;
+      else if ((st.acc || []).length)
+        io = acc + " carries the work" + ((st.ind || []).length ? ", the indifference at " + ids(st.ind, 3) + " is won over on the way" : "");
+      else if ((st.ind || []).length) io = "the indifference at " + ids(st.ind, 3) + " is won over before it tips the other way";
+      else io = "the work keeps to this line from the present to the goal";
+      left.length && (io += ", while the rest (" + semi(left) + ") is left no worse than it is");
+      io =
+        (prog ? "If it runs to completion, " : "If way " + R.key + " works, ") +
+        io +
+        ", and the goal is reached" +
+        (st.raised >= 0.5 ? " on ground that holds" : "") +
+        (goal ? ": " + goal : "") +
+        (/\u2026$/.test(goal) ? "" : ".");
+      prog && (io += " Decide now what finished looks like, and who says so.");
+      add("taideal", "IDEAL OUTCOME", esc(io), gr);
+    }
     function wayMoves(k) {
       if (k === FMK) return;
       FMK = k;
@@ -27736,6 +28297,10 @@ window.gsmWhose = function (yours, project, person) {
     }
     function render(st) {
       CARDH && wayMoves(ROUTESEL);
+      if (CARDH)
+        try {
+          wayStrip(ROUTESEL);
+        } catch (e) {}
       if (host._rel) {
         if (ANH) {
           host._rel.focusQ && host._rel.focusQ(BAREH ? -1 : AQ);
@@ -30477,7 +31042,9 @@ window.gsmWhose = function (yours, project, person) {
             R.key,
             R.key +
               ": " +
-              (/firm ground/.test(R.name)
+              (/^The way the landscape points/.test(R.name)
+                ? "the way the landscape points"
+                : /firm ground/.test(R.name)
                 ? "firm ground only"
                 : /support/.test(R.name)
                   ? "from the support"
@@ -36106,14 +36673,16 @@ var qrcode = function() {
       jump.insertBefore(el, jump.firstChild);
       el.addEventListener("click", function (e) {
         var b = e.target.closest && e.target.closest("button[data-n]");
-        b && el._on && el._on(b.getAttribute("data-n"), "");
+        b && el._on && (el._on(b.getAttribute("data-n"), ""), window.gsmNav && window.gsmNav.page());
       });
       el.addEventListener("change", function (e) {
         var t = e.target;
-        t && t.getAttribute("data-n") === "person" && t.value && el._on && el._on("person", t.value);
+        t && t.getAttribute("data-n") === "person" && t.value && el._on && (el._on("person", t.value), window.gsmNav && window.gsmNav.page());
       });
     }
     el._on = cfg.on;
+    el._cur = cfg.cur;
+    window.gsmNav && window.gsmNav.page();
     var cur = cfg.cur,
       /* v340: One person lists people by name (Person 2 before Person 10) */
       ppl = (cfg.people || []).slice().sort(function (a, b) {

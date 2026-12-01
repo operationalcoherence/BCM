@@ -754,7 +754,10 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   function clFocus(i) { WCL.children.forEach(m => { const on = m.userData.cl === i; m.material = m.material; m.visible = true; m.material.opacity = on ? 1 : 0.35; }); WCLL.forEach(o => { o.el.style.opacity = o.cl === i ? '1' : '0.45'; }); }
   const tube3 = (pts2, ri, r) => { const P = pts2.filter((p, q) => q % 2 === 0 || q === pts2.length - 1).map(p => new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + 2 + ri * 0.4, Z(p[1]))); if (P.length < 2) return null; if (P.length === 2) P.splice(1, 0, P[0].clone().lerp(P[1], 0.5)); const c = new THREE.CatmullRomCurve3(P); return { c, g: ribbon(c, r * 2.4, r > 2.5 ? 1.6 : r > 1.5 ? 1.8 : 1.6) }; };
   function walkClear() { while (WG.children.length) { const m = WG.children.pop(); m.geometry.dispose(); if (m.material !== legMat && m.material !== legEdge && m.material !== legGhost) m.material.dispose(); } }
-  function walkShow(i) { const Wk = WALK; if (!Wk) return; const n = Wk.st.length; i = Math.max(1, Math.min(n - 1, i)); Wk.i = i; walkClear();
+  /* v354 (Gregory, 1 Dec 2026): the browser's Back steps back through a walk, then ends it */
+  let navI = 0;
+  function navWalk(i) { const N = window.gsmNav; if (!N) return; const from = navI; navI = i; if (N.busy() || i === from) return; if (!from && i) N.push('walk', () => walkEnd(), { h: host }); else if (!i) N.dropLast(x => x.k === 'walk' && x.x && x.x.h === host); else if (i > from) N.push('walkstep', () => walkShow(from), { h: host, f: from }); else N.dropWhile(x => x.k === 'walkstep' && x.x && x.x.h === host && x.x.f >= i); }
+  function walkShow(i) { const Wk = WALK; if (!Wk) return; const n = Wk.st.length; i = Math.max(1, Math.min(n - 1, i)); Wk.i = i; navWalk(i); walkClear();
     const ri = Wk.w.ri, a = Wk.idx[i - 1], b = Wk.idx[i];
     if (a > 0) { const t = tube3(Wk.w.rp.slice(0, a + 1), ri, 0.9); if (t) WG.add(new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7))); }
     const t = tube3(Wk.w.rp.slice(a, Math.max(a + 2, b + 1)), ri, 2.1);
@@ -791,7 +794,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
     if (Wk.ncl) clRings(Wk); walkShow(1); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
-  function walkEnd() { if (!WALK) return; WALK = null; walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn();
+  function walkEnd() { if (!WALK) return; WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn();
     if (walkFs) { walkFs = false; const fb = cardFs(); if (fb && host.closest('.gtfs-on')) fb.click(); } dirty = true; }
   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button');
   wPrev.className = wEnd.className = 'bt'; wNext.className = 'bt wnx'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = 'Stop walking'; [wPrev, wNext, wEnd].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
