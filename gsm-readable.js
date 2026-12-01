@@ -16332,25 +16332,145 @@ window.gsmWhose = function (yours, project, person) {
                     : 0;
               return S.join(" ");
             }
+            /* v352: where in the workbook the notes sit, by the question they answer, in plain words */
+            var QW = ["", "inside what keeps it from taking root", "among the opposition", "among the supporters", "in the conditions it needs", "in what you would design", "in what you would redesign", "in what you would reinforce"];
+            function QOF(x) {
+              var r = x.line || x.place;
+              return r && r[0] >= 1 && r[0] <= 7 ? r[0] : 0;
+            }
+            function WHERE(xs, k) {
+              var c = {};
+              xs.forEach(function (x) {
+                var q = QOF(x);
+                q && (c[q] = (c[q] || 0) + 1);
+              });
+              return Object.keys(c)
+                .sort(function (p, q) {
+                  return c[q] - c[p] || p - q;
+                })
+                .slice(0, k || 2)
+                .map(Number);
+            }
+            /* v352: what a set of notes is about, in the user's own words: phrases these notes share with the rest
+               of the workbook (another note or an answer), not the goal's own words, never a bare verb phrase */
+            var VB0 = /^(create|creates|make|makes|build|builds|begin|begins|start|starts|develop|develops|provide|provides|offer|offers|send|sends|allow|allows|enable|enables|keep|keeps|get|gets|give|gives|take|takes|use|uses|bring|brings|help|helps|introduce|introduces|design|designs|redesign|redesigns|perform|performs|spread|spreads|engage|engages|reinforce|reinforces|support|supports|need|needs|want|wants|see|sees|go|goes|going)$/i;
+            function SK(t) {
+              return (
+                " " +
+                String(t || "")
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, " ")
+                  .trim()
+                  .split(" ")
+                  .map(function (w) {
+                    return w.length > 3 ? w.replace(/s$/, "") : w;
+                  })
+                  .join(" ") +
+                " "
+              );
+            }
+            function ABOUT(xs, k) {
+              var goal = SK(C.goal),
+                mine = {},
+                cnt = {},
+                shown = {};
+              xs.forEach(function (x) {
+                mine[SK(x.txt)] = 1;
+              });
+              var rest = (C.m || [])
+                .concat((C.p && C.p.m) || [])
+                .map(function (r) {
+                  return r && SK(r[3]);
+                })
+                .filter(function (t) {
+                  return t && !mine[t];
+                })
+                .concat((C.a || []).map(SK));
+              xs.forEach(function (x) {
+                var seen = {};
+                String(x.txt || "")
+                  .replace(/\([^)]*\)/g, " ")
+                  .split(/[.,;:!?()\[\]"“”—–\n]+/)
+                  .forEach(function (part) {
+                    var w = part.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+                    for (var len = 2; len <= 4; len++)
+                      for (var i = 0; i + len <= w.length; i++) {
+                        var g = w.slice(i, i + len);
+                        if (StStop.test(g[0]) || StStop.test(g[len - 1]) || VB0.test(g[0]) || /^[a-z]{3,}[^su]s$/.test(g[0])) continue; /* "refers families": a verb, not a thing */
+                        if (
+                          g.some(function (z) {
+                            return (StStop.test(z) && !/^(and|of)$/i.test(z)) || StEmo.test(z);
+                          })
+                        )
+                          continue;
+                        var key = SK(g.join(" "));
+                        if (seen[key] || goal.indexOf(key) >= 0 || /\b(\w+)\b.*\b\1\b/.test(key.trim())) continue;
+                        if (
+                          !rest.some(function (t) {
+                            return t.indexOf(key) >= 0;
+                          })
+                        )
+                          continue;
+                        seen[key] = 1;
+                        cnt[key] = (cnt[key] || 0) + 1;
+                        shown[key] || (shown[key] = gsmStLow(g.join(" ")));
+                      }
+                  });
+              });
+              var ks = Object.keys(cnt).sort(function (p, q) {
+                  return cnt[q] - cnt[p] || q.length - p.length;
+                }),
+                out = [];
+              ks.forEach(function (key) {
+                if (
+                  out.some(function (o) {
+                    return o.indexOf(key) >= 0 || key.indexOf(o) >= 0;
+                  })
+                )
+                  return;
+                out.push(key);
+              });
+              return out.slice(0, k || 3).map(function (key) {
+                return shown[key];
+              });
+            }
             function PSTORY(xs, kind) {
               var gs = GRP(xs),
-                th = xs.length >= 2 ? gsmStThemes(xs, 2) : [],
                 acc = gs.filter(function (g) {
                   return 1 === g.e;
                 })[0],
                 ind = gs.filter(function (g) {
                   return 3 === g.e;
                 })[0],
+                wh = WHERE(xs, 2),
+                top = [],
                 S = [];
+              gsmStThemes(xs, 3)
+                .concat(ABOUT(xs, 3))
+                .forEach(function (t) {
+                  top.length < 3 &&
+                    !top.some(function (o) {
+                      return gsmStIn(o, t) || gsmStIn(t, o);
+                    }) &&
+                    top.push(t);
+                });
               S.push(
                 ("alt" === kind
                   ? "An alternative to the present way already exists"
                   : 1 === xs.length
                     ? "Part of the ground already helps the goal"
                     : "Some of the ground already helps the goal") +
-                  (th.length ? ", around " + phList(th) : "") +
+                  (wh.length
+                    ? ", " +
+                      phList(
+                        wh.map(function (q) {
+                          return QW[q];
+                        }),
+                      )
+                    : "") +
                   ".",
               );
+              top.length && S.push("It gathers around " + phList(top) + ".");
               acc && ind
                 ? S.push("Some people already accept the change" + AIM(acc, ", including ") + ", and others are not against it and could still be won" + AIM(ind, ", including on ") + ".")
                 : acc
@@ -16358,12 +16478,87 @@ window.gsmWhose = function (yours, project, person) {
                   : ind
                     ? S.push("People here are not against the change" + AIM(ind, ", including on ") + ", and could still be won.")
                     : 0;
+              /* what its place means */
+              wh.indexOf(1) >= 0 || wh.indexOf(2) >= 0
+                ? S.push(
+                    "That some of it sits " +
+                      (wh.indexOf(1) >= 0 ? QW[1] : QW[2]) +
+                      " matters: the resistance is not of one piece, and the people here can carry the change from the inside.",
+                  )
+                : wh.indexOf(4) >= 0
+                  ? S.push("Some of the conditions the goal needs are already forming.")
+                  : wh.indexOf(3) >= 0
+                    ? S.push("The supporters are already there; what they lack is something to build with.")
+                    : wh.some(function (q) {
+                          return q >= 5;
+                        }) && acc
+                      ? S.push("Part of what you plan already has acceptance behind it.")
+                      : 0;
               S.push(
                 "Nothing proposed builds on it yet. " +
                   (acc
                     ? "Left unused, acceptance can slip back toward indifference, and the work would have to win it again."
                     : "Left alone, indifference can settle into a resting place, or drift the other way."),
               );
+              return S.join(" ");
+            }
+            /* v352: how much of a set the proposed actions reach, in words */
+            function REACHW(nm, nn) {
+              var t = nm + nn;
+              return !nm
+                ? "Nothing proposed reaches it yet"
+                : !nn
+                  ? "What you would design reaches all of it"
+                  : nm * 3 <= t
+                    ? "What you would design reaches only a little of it"
+                    : "What you would design reaches part of it";
+            }
+            /* v352: WHERE IT CAN SHIFT, told as a story */
+            function SHIFTSTORY(xs, t) {
+              var pl = gsmPlaceOnly(),
+                g = GRP(xs).filter(function (g) {
+                  return 3 === g.e;
+                })[0],
+                wh = WHERE(xs, 2),
+                top = ABOUT(xs, 2),
+                S = [];
+              S.push(
+                (pl ? "The likeliest place for things to shift is the indifference" : "The likeliest place for things to shift is the ridge of indifference") +
+                  ": people not yet for or against the change.",
+              );
+              g && g.t.length && S.push("Some are indifferent toward " + phList(g.t.slice(0, 3)) + ".");
+              wh.length > 1
+                ? S.push("It runs " + QW[wh[0]] + " and " + QW[wh[1]] + (top.length ? ", around " + phList(top) : "") + ".")
+                : wh.length
+                  ? S.push("It sits " + QW[wh[0]] + (top.length ? ", around " + phList(top) : "") + ".")
+                  : 0;
+              S.push("Most moves toward the goal pass through it, and so do moves away from it.");
+              S.push(
+                REACHW(t.met.length, t.not.length) +
+                  (t.not.length ? ", so " + (t.met.length ? "the rest" : "it") + " can settle where it is, or be pulled back toward the resistance." : "."),
+              );
+              return S.join(" ");
+            }
+            /* v352: AFTER THE GOAL, told as a story */
+            function AFTERSTORY(xs, t) {
+              var gs = GRP(xs),
+                S = [],
+                E = function (g) {
+                  return 4 === g.e
+                    ? "defiance" + AIM(g, " toward ")
+                    : 0 === g.e
+                      ? "aggression" + AIM(g, " toward ")
+                      : 2 === g.e
+                        ? "distrust" + AIM(g, " of ")
+                        : 3 === g.e
+                          ? "indifference" + AIM(g, " toward ")
+                          : "acceptance of the old way" + AIM(g, ", including ");
+                },
+                top = ABOUT(xs, 2);
+              S.push("Close to the goal, on the side that hinders, there is still " + (gs.length ? phList(gs.slice(0, 2).map(E)) : "resistance") + (top.length ? ", around " + phList(top) : "") + ".");
+              S.push("This is where the change could be counted as done and still come undone: the new way is announced while the old one carries on.");
+              S.push(REACHW(t.met.length, t.not.length) + ".");
+              S.push("Count the goal reached by how people work, not by what is announced.");
               return S.join(" ");
             }
             function WHICH(xs) {
@@ -16897,20 +17092,7 @@ window.gsmWhose = function (yours, project, person) {
                 .join(""),
               tR = TEST(RIDGE, 0),
               shift = RIDGE.length
-                ? "<div>" +
-                  VL(tR) +
-                  (gsmPlaceOnly() ? " Most shifts pass through indifference, where people are not yet for or against: " : " Most shifts happen on the ridge of indifference, where people are not yet for or against: ") +
-                  NAMES(RIDGE, 4).replace(/^(?![NP]\d)./, function (c) {
-                    return c.toLowerCase();
-                  }) +
-                  IDS(RIDGE, 1) +
-                  ". " +
-                  (tR.met.length
-                    ? tR.not.length
-                      ? "The proposed actions reach " + gsmStCount(tR.met.length, "").split(" ")[0] + " of them, but not yet " + (1 === tR.not.length ? (2 === tR.met.length + tR.not.length ? "the other" : "the last one") : "the other " + gsmStCount(tR.not.length, "").split(" ")[0]) + "."
-                      : "The proposed actions reach all of them."
-                    : "The proposed actions don\u2019t reach them yet.") +
-                  "</div>"
+                ? "<div>" + VL(tR) + " " + Gt(SHIFTSTORY(RIDGE, tR)) + WHICH(RIDGE) + "</div>"
                 : "<div>" + VL({ v: "not yet" }) + (gsmPlaceOnly() ? " No one is mapped as not yet for or against, so there is no indifference to pass through: every shift is a big jump. Ask who is not yet for or against.</div>" : " No one is mapped as not yet for or against, so there is no ridge of indifference: every shift is a climb over bare rock. Ask who is not yet for or against.</div>"),
               FT = "",
               first = (function () {
@@ -16969,19 +17151,7 @@ window.gsmWhose = function (yours, project, person) {
                 tA.v = tA.not.length ? (tA.met.length ? "partly" : "not yet") : "yes";
                 return row(
                   "After the goal",
-                  "<div>" +
-                    VL(tA) +
-                    " " +
-                    NAMES(AX) +
-                    " wait close to the goal, on the side that hinders, where the change could be counted as done and still come undone." +
-                    IDS(AX, 1) +
-                    " " +
-                    (tA.met.length
-                      ? tA.not.length
-                        ? "The proposed actions reach " + gsmStCount(tA.met.length, "").split(" ")[0] + " of them, but not yet " + phList(tA.not.map(NB)) + "."
-                        : "The proposed actions reach all of them."
-                      : "The proposed actions don\u2019t reach them yet.") +
-                    " Count the goal reached by how people work, not by what is announced.</div>",
+                  "<div>" + VL(tA) + " " + Gt(AFTERSTORY(AX, tA)) + WHICH(AX) + "</div>",
                 );
               })() +
               (function () {
@@ -23318,7 +23488,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v351");
+        t && (t.textContent = "v352");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
