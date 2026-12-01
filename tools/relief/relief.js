@@ -35,6 +35,8 @@ const CSS = `
 .grel .tourcap .wk span.at{color:#111;background:#f2b400;border-color:#111;font-weight:700}
 .grel .tourcap .wk span.fr{color:#fff;background:#111;border-color:#111;font-weight:700}
 .grel .tourcap .wk i{color:#999;font-style:normal;padding:2px 0}\n.grel.capdock:not(.fs):not(.cfs){height:auto!important}.grel.capdock:not(.fs):not(.cfs) .tourcap{position:relative!important;left:0!important;right:auto!important;top:auto!important;max-width:none!important;margin:0;box-shadow:none;border-width:1px 0 0;background:#fff}\n.grel.capdock.fs .tourcap,.grel.capdock.cfs .tourcap{top:auto!important;bottom:10px;right:12px;max-width:none!important;max-height:34%;overflow:auto;padding:8px 12px;font-size:14px}\n.grel.capdock .tourcap .wk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.grel.capdock .tourcap .tx{max-height:2.9em}.grel.capdock .tourcap .tt{font-size:16px}
+.grel .dlm{position:absolute;top:44px;right:8px;z-index:7;background:#fff;border:1px solid #222;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;min-width:220px}.grel .dlm button{border:0;border-top:1px solid #e4e4e4;background:#fff;color:#111;text-align:left;padding:10px 14px;font:14px Questrial,Helvetica,Arial,sans-serif;cursor:pointer}.grel .dlm button:first-child{border-top:0}.grel .dlm button:hover{background:#f1efe9}.grel .dlm .dlh{padding:8px 14px 2px;font:11px Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#666}
+.grel .recb{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;background:#b3261e;color:#fff;font:bold 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;padding:5px 12px;border-radius:14px;display:none}.grel.recording .recb{display:block}
 .grbrand{text-align:right;margin:5px 2px 0;font:12px Questrial,Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#333}.grbrand b{font-weight:700}
 .grel .attr{position:absolute;left:6px;bottom:4px;z-index:3;font:10px Helvetica,Arial,sans-serif;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;pointer-events:none}.grel .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font:13px Questrial,Helvetica,Arial,sans-serif}
 .grleg{margin:8px 0 2px;font-size:12.5px;line-height:1.45;color:#333}
@@ -570,6 +572,87 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3'; [bReset, bFs].forEach(b => { b.style.position = 'static'; bar.appendChild(b); });
   const barW = bar;
   if (D.card || TL.length < 2) tbar.style.display = 'none'; if (D.card) bFs.style.display = 'none'; wrap.appendChild(bar);
+  /* v347: Download (Gregory, 1 Dec 2026: every image and video downloadable, with a legend and a watermark). A picture of
+     the view as it is now, or, where the map has a tour, a video of the tour. Both carry the section's name, the labels
+     on the map, the legend, the method's name over the image, the imagery credit, and the site. */
+  const bDl = document.createElement('button'); bDl.type = 'button'; bDl.className = 'bt'; bDl.textContent = 'Download'; bDl.style.position = 'static'; bar.insertBefore(bDl, bar.firstChild);
+  const canVid = !D.card && TL.length >= 2 && !!window.MediaRecorder && !!HTMLCanvasElement.prototype.captureStream;
+  const dlm = document.createElement('div'); dlm.className = 'dlm'; dlm.style.display = 'none';
+  dlm.innerHTML = '<div class="dlh">DOWNLOAD, WITH THE LEGEND</div><button type="button" data-k="png">Picture of this view (PNG)</button>' + (canVid ? '<button type="button" data-k="vid">Video of the tour</button>' : '');
+  wrap.appendChild(dlm); const recb = document.createElement('div'); recb.className = 'recb'; recb.textContent = '● RECORDING · the video downloads when the tour ends'; wrap.appendChild(recb);
+  bDl.onclick = ev => { ev.stopPropagation(); dlm.style.display = dlm.style.display === 'none' ? 'flex' : 'none'; };
+  wrap.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.dlm,.bt'))) dlm.style.display = 'none'; });
+  dlm.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); dlm.style.display = 'none'; if (b.dataset.k === 'png') dlPng(); else recStart(); };
+  const figTitle = () => { if (D.title) return D.title; const hx = h => { const k = h.cloneNode(true); k.querySelectorAll('span,button,i,a,.psum,.chev').forEach(x => x.remove()); return k.textContent.replace(/[+\u2212\u25BE\u25B8]\s*$/, '').replace(/\s+/g, ' ').trim(); };
+    const sb = host.closest && host.closest('.secb'), ph = sb && sb.previousElementSibling; if (ph && /plab/.test(ph.className) && hx(ph)) return hx(ph);
+    const cd = host.closest && host.closest('.coa'), cb = cd && cd.querySelector('.hd b'); if (cb && cb.textContent.trim()) return cb.textContent.trim(); let e = host;
+    for (let k = 0; k < 30 && e; k++) { let p = e.previousElementSibling; while (p) { const hs = p.matches && p.matches('.plab,.gsec,h2,h3') ? [p] : p.querySelectorAll ? [].slice.call(p.querySelectorAll('.plab,h2,h3')) : []; const h = hs[hs.length - 1];
+      if (h) { const t = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent).replace(/[+−▾▸]\s*$/, '').trim(); if (t) return t; } p = p.previousElementSibling; } e = e.parentElement; } return 'The landscape'; };
+  const legRows = () => [].slice.call(leg.querySelectorAll('.r')).map(r => { const i = r.querySelector('i'), t = r.textContent.replace(/\s+/g, ' ').trim(); if (!t || /^Drag to turn/.test(t)) return null;
+    let c = null; if (i) { const cs = getComputedStyle(i); c = { bg: cs.backgroundColor, img: cs.backgroundImage, br: cs.borderTopColor, bw: parseFloat(cs.borderTopWidth) || 0, round: parseFloat(cs.borderTopLeftRadius) > 4, h: Math.min(12, i.offsetHeight || 12) }; } return { c, t }; }).filter(Boolean);
+  function wrapTxt(c, t, mw) { const w = String(t).split(/\s+/), L = []; let l = ''; w.forEach(x => { const q = l ? l + ' ' + x : x; if (c.measureText(q).width > mw && l) { L.push(l); l = x; } else l = q; }); if (l) L.push(l); return L; }
+  /* the band under the image: legend in one or two columns, then the credit lines */
+  function band(c, s, Wd, draw) { const pad = 18 * s, cols = Wd > 760 * s ? 2 : 1, cw = (Wd - pad * 2 - (cols - 1) * 24 * s) / cols, R = legRows(); let y = 0;
+    c.font = `${12.5 * s}px Helvetica,Arial,sans-serif`; const rows = R.map(r => ({ r, L: wrapTxt(c, r.t, cw - 36 * s) })); const lh = 16 * s;
+    const per = Math.ceil(rows.length / cols); let colH = [0, 0];
+    rows.forEach((o, k) => { const col = cols === 2 && k >= per ? 1 : 0, x = pad + col * (cw + 24 * s), yy = colH[col] + 30 * s;
+      if (draw) { if (o.r.c) { const sc = o.r.c; c.save(); const sx = x, sy = yy + 2 * s, sw = 26 * s, sh = sc.h * s; if (/gradient/.test(sc.img)) { const g = c.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, '#cfc8b8'); g.addColorStop(1, '#7d7566'); c.fillStyle = g; } else c.fillStyle = sc.bg && !/rgba\(0, 0, 0, 0\)/.test(sc.bg) ? sc.bg : '#ccc';
+          c.beginPath(); if (sc.round) c.arc(sx + sh / 2, sy + sh / 2, sh / 2, 0, 7); else c.rect(sx, sy, sw, sh); c.fill(); if (sc.bw) { c.lineWidth = sc.bw * s; c.strokeStyle = sc.br; c.stroke(); } c.restore(); }
+        c.fillStyle = '#333'; c.textBaseline = 'top'; c.font = `${12.5 * s}px Helvetica,Arial,sans-serif`; o.L.forEach((l, j) => c.fillText(l, x + (o.r.c ? 36 * s : 0), yy + j * lh)); }
+      colH[col] += o.L.length * lh + 6 * s; });
+    y = Math.max(colH[0], colH[1]) + 30 * s;
+    const cred = [(PL ? attr.textContent + '. ' : '') + 'Landscape after Vigneaux (2026) and Juarrero (2023).', 'The Bear Canyon Method is free to use; attribution to Operational Coherence is required. operationalcoherence.com/bcm · ' + new Date().toISOString().slice(0, 10)];
+    c.font = `${11 * s}px Helvetica,Arial,sans-serif`; const CL = []; cred.forEach(t => wrapTxt(c, t, Wd - pad * 2).forEach(l => CL.push(l)));
+    if (draw) { c.fillStyle = '#222'; c.font = `bold ${11 * s}px Helvetica,Arial,sans-serif`; c.textBaseline = 'top'; c.fillText('LEGEND', pad, 10 * s); c.fillStyle = '#666'; c.font = `${11 * s}px Helvetica,Arial,sans-serif`; CL.forEach((l, j) => c.fillText(l, pad, y + j * 15 * s)); }
+    return y + CL.length * 15 * s + 14 * s; }
+  /* the map as it is on screen, with its labels and leader lines, the caption if a tour is running, and the method's name over it */
+  function scene2d(c, s, ox, oy, vw, h, withCap) { const gl = renderer.domElement; c.drawImage(gl, ox, oy, vw * s, h * s); const r0 = lbs.getBoundingClientRect();
+    c.save(); c.beginPath(); c.rect(ox, oy, vw * s, h * s); c.clip();
+    [].slice.call(lbs.children).forEach(el => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return;
+      if (el.classList.contains('ldr')) { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*rotate\(([-\d.]+)rad\)/.exec(el.style.transform || ''); if (!m) return; const x = +m[1], y = +m[2], a = +m[3], L = parseFloat(el.style.width) || 0;
+        c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3 * s; c.beginPath(); c.moveTo(ox + x * s, oy + y * s); c.lineTo(ox + (x + Math.cos(a) * L) * s, oy + (y + Math.sin(a) * L) * s); c.stroke(); c.strokeStyle = 'rgba(20,20,20,.8)'; c.lineWidth = 1 * s; c.stroke(); return; }
+      const b = el.getBoundingClientRect(); if (!b.width) return; const x = ox + (b.left - r0.left) * s, y = oy + (b.top - r0.top) * s, w = b.width * s, hh = b.height * s, t = el.textContent.trim(); if (!t) return;
+      const fo = /opacity\(([\d.]+)\)/.exec(el.style.filter || ''); c.globalAlpha = (+cs.opacity || 1) * (fo ? +fo[1] : 1);
+      const bg = cs.backgroundColor, hasBg = bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg), rad = Math.min(hh / 2, (parseFloat(cs.borderTopLeftRadius) || 0) * s);
+      if (hasBg) { c.fillStyle = bg; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, hh, rad) : c.rect(x, y, w, hh); c.fill(); const bw = parseFloat(cs.borderTopWidth) || 0; if (bw) { c.lineWidth = bw * s; c.strokeStyle = cs.borderTopColor; c.stroke(); } }
+      c.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * s}px ${cs.fontFamily}`; c.textBaseline = 'middle'; c.textAlign = 'center'; const ls = parseFloat(cs.letterSpacing) || 0; try { c.letterSpacing = ls * s + 'px'; } catch (e) {}
+      if (!hasBg) { c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3.5 * s; c.lineJoin = 'round'; c.strokeText(t, x + w / 2, y + hh / 2 + 0.5 * s); }
+      c.fillStyle = cs.color; c.fillText(t, x + w / 2, y + hh / 2 + 0.5 * s); try { c.letterSpacing = '0px'; } catch (e) {} c.textAlign = 'left'; c.globalAlpha = 1; });
+    if (withCap && cap.style.display === 'block') { const tt = (cap.querySelector('.tt') || {}).textContent || '', tx = (cap.querySelector('.tx') || {}).textContent || '', mw = Math.min(620, vw * 0.62) * s, px = 14 * s;
+      c.font = `bold ${17 * s}px Helvetica,Arial,sans-serif`; const L1 = tt ? wrapTxt(c, tt, mw - px * 2) : []; c.font = `${15 * s}px Helvetica,Arial,sans-serif`; const L2 = tx ? wrapTxt(c, tx, mw - px * 2) : [];
+      const bh = px * 2 + L1.length * 22 * s + L2.length * 20 * s + (L1.length && L2.length ? 6 * s : 0), bx = ox + 12 * s, by = oy + 14 * s;
+      c.fillStyle = 'rgba(255,255,255,.96)'; c.fillRect(bx, by, mw, bh); c.strokeStyle = '#222'; c.lineWidth = s; c.strokeRect(bx, by, mw, bh); c.fillStyle = '#111'; c.textBaseline = 'top';
+      let yy = by + px; c.font = `bold ${17 * s}px Helvetica,Arial,sans-serif`; L1.forEach(l => { c.fillText(l, bx + px, yy); yy += 22 * s; }); if (L1.length) yy += 6 * s; c.font = `${15 * s}px Helvetica,Arial,sans-serif`; c.fillStyle = '#333'; L2.forEach(l => { c.fillText(l, bx + px, yy); yy += 20 * s; }); }
+    /* the watermark */
+    const wm = 'THE BEAR CANYON METHOD · BY OPERATIONAL COHERENCE'; c.font = `bold ${12 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = 1.4 * s + 'px'; } catch (e) {} const ww = c.measureText(wm).width;
+    c.fillStyle = 'rgba(255,255,255,.78)'; c.fillRect(ox + vw * s - ww - 26 * s, oy + 8 * s, ww + 16 * s, 22 * s); c.fillStyle = '#222'; c.textBaseline = 'middle'; c.fillText(wm, ox + vw * s - ww - 18 * s, oy + 19 * s); try { c.letterSpacing = '0px'; } catch (e) {}
+    c.save(); c.globalAlpha = 0.09; c.translate(ox + vw * s / 2, oy + h * s / 2); c.rotate(-0.32); c.font = `bold ${Math.max(28, vw / 17) * s}px Helvetica,Arial,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('THE BEAR CANYON METHOD', 0, 0); c.restore();
+    c.restore(); }
+  function head(c, s, Wd, title) { c.fillStyle = '#111'; c.font = `bold ${15 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = 1.6 * s + 'px'; } catch (e) {} c.textBaseline = 'middle'; c.fillText(title.toUpperCase(), 18 * s, 24 * s); try { c.letterSpacing = '0px'; } catch (e) {}
+    c.strokeStyle = '#222'; c.lineWidth = s; c.beginPath(); c.moveTo(18 * s, 44 * s); c.lineTo(Wd - 18 * s, 44 * s); c.stroke(); }
+  const fname = (ext) => 'bcm-' + figTitle().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) + '-' + new Date().toISOString().slice(0, 10) + '.' + ext;
+  function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  function dlPng() { const pr = renderer.getPixelRatio(), up = Math.max(2, pr); renderer.setPixelRatio(up); size(); draw(); place();
+    const gl = renderer.domElement, vw = gl.clientWidth, h = gl.clientHeight, s = gl.width / vw, title = figTitle();
+    const c0 = document.createElement('canvas').getContext('2d'); const bh = band(c0, s, vw * s, false), TOP = 52 * s;
+    const cv = document.createElement('canvas'); cv.width = Math.round(vw * s); cv.height = Math.round(TOP + h * s + bh); const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); head(c, s, cv.width, title); scene2d(c, s, 0, TOP, vw, h, true); c.save(); c.translate(0, TOP + h * s); band(c, s, cv.width, true); c.restore();
+    renderer.setPixelRatio(pr); size(); dirty = true;
+    try { cv.toBlob(b => { if (b) save(b, fname('png')); }, 'image/png'); } catch (e) { alert('This picture could not be saved: the map imagery would not allow it.'); } }
+  /* a video of the tour: the tour plays (full screen, as always) and every frame is drawn, with the legend, into the file */
+  var REC = null;
+  function recStart() { if (REC) return; if (TOUR) stopTour(); startTour(); const legOpen = !fsl.classList.contains('shut'); if (legOpen) fsb.onclick({ stopPropagation() {} }); const gl = renderer.domElement, vw = gl.clientWidth, h = gl.clientHeight, s = gl.width / vw, title = figTitle();
+    const c0 = document.createElement('canvas').getContext('2d'), bh = band(c0, s, vw * s, false), TOP = 52 * s, cv = document.createElement('canvas');
+    cv.width = Math.round(vw * s) & ~1; cv.height = Math.round(TOP + h * s + bh) & ~1;
+    const bandCv = document.createElement('canvas'); bandCv.width = cv.width; bandCv.height = Math.ceil(bh); band(bandCv.getContext('2d'), s, cv.width, true);
+    const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'], mt = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    const st = cv.captureStream(30), mr = new MediaRecorder(st, mt ? { mimeType: mt, videoBitsPerSecond: 8e6 } : undefined), parts = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    mr.onstop = () => { const ty = mr.mimeType || mt || 'video/webm'; save(new Blob(parts, { type: ty }), fname(/mp4/.test(ty) ? 'mp4' : 'webm')); };
+    REC = { cv, c: cv.getContext('2d'), s, vw, h, TOP, bandCv, title, mr, legOpen, t0: performance.now() }; wrap.classList.add('recording'); mr.start(500); }
+  function recFrame() { const R = REC; if (!TOUR) { REC = null; wrap.classList.remove('recording'); try { R.mr.stop(); } catch (e) {} if (R.legOpen && fsl.classList.contains('shut')) fsb.onclick({ stopPropagation() {} }); return; }
+    const gl = renderer.domElement; if (gl.clientWidth !== R.vw || gl.clientHeight !== R.h) return; const c = R.c;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, R.cv.width, R.cv.height); head(c, R.s, R.cv.width, R.title); scene2d(c, R.s, 0, R.TOP, R.vw, R.h, true); c.drawImage(R.bandCv, 0, R.TOP + R.h * R.s); }
   let hMax = -1e9; for (let q = 0; q < hGrid.length; q++) if (hGrid[q] > hMax) hMax = hGrid[q];
   const corners = []; [-W / 2 - 16, W / 2].forEach(x => [BASE - 30, hMax + 14].forEach(y => [-H / 2, H / 2].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
   function home() { const tgt = new THREE.Vector3(0, (BASE + hMax) / 2 - 6, 8), dir = new THREE.Vector3(0, 290, 330).normalize(); let d = 440;
@@ -767,7 +850,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     if (!!(D.card && host.closest('.gtfs-on')) !== lastCfs) dirty = true;
     { const sh = cap.style.display === 'block' || wrap.classList.contains('walking'); if (sh !== wrap.classList.contains('capdock')) { wrap.classList.toggle('capdock', sh); cap.style.top = cap.style.right = ''; size(); dirty = true; }
       if (sh) { const at = cap.querySelector('.wk .at'), wk = cap.querySelector('.wk'); if (at && wk && wk._at !== at) { wk._at = at; wk.scrollLeft = Math.max(0, at.offsetLeft - wk.clientWidth / 2); } } }
-    if (dirty && wrap.clientWidth) { RD.forEach(o => o.rim && o.rim.quaternion.copy(camera.quaternion)); if ((wrap.clientWidth !== lastW || !!(D.card && host.closest('.gtfs-on')) !== lastCfs) && !wrap.classList.contains('fs')) { lastCfs = !!(D.card && host.closest('.gtfs-on')); size(); } draw(); place(); dirty = false; } requestAnimationFrame(loop); }
+    if (dirty && wrap.clientWidth) { RD.forEach(o => o.rim && o.rim.quaternion.copy(camera.quaternion)); if ((wrap.clientWidth !== lastW || !!(D.card && host.closest('.gtfs-on')) !== lastCfs) && !wrap.classList.contains('fs')) { lastCfs = !!(D.card && host.closest('.gtfs-on')); size(); } draw(); place(); dirty = false; } if (REC) recFrame(); requestAnimationFrame(loop); }
   function dispose() { if (!alive) return; alive = false; if (ro) ro.disconnect(); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); document.removeEventListener('click', offClick, true); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} }
   size(); home(); loop(); placeGround();
   /* v340: tap a color in WHAT THIS LANDSCAPE IS DOING: its ground stays lit, the rest dims */
