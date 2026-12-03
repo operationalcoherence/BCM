@@ -1335,7 +1335,7 @@ window.gsmWhose = function (yours, project, person) {
         }
       }
       try {
-        return gsmThing(x) ? x.toLowerCase() : "";
+        return gsmThing(x) ? gsmFsCompound(x) : "";
       } catch (e) {
         return "";
       }
@@ -1345,7 +1345,7 @@ window.gsmWhose = function (yours, project, person) {
     if (
       w.some(function (y, i) {
         y = y.replace(/[^a-z']/gi, "");
-        return (i > 0 && (GSM_VS.test(y) || GSM_VB.test(y))) || (i === 0 && GSM_VS.test(y)) || GSM_EMO_RE.test(y.toLowerCase()) || (i === w.length - 1 && /ly$/i.test(y));
+        return (i > 0 && (GSM_VS.test(y) || GSM_VB.test(y))) || (i === 0 && GSM_VS.test(y)) || GSM_EMO_RE.test(y.toLowerCase()) || (i === w.length - 1 && /ly$/i.test(y)) || (i > 0 && i === w.length - 1 && /[^e]ed$/i.test(y) && !/^(need|seed|feed|bed|shed|speed|reed|creed|greed|steed|shared)$/i.test(y));
       })
     )
       return "";
@@ -1358,6 +1358,76 @@ window.gsmWhose = function (yours, project, person) {
       c = gsmTAFrag(x) ? 1 : 0;
     }
     return c ? "" : /^[A-Z][a-z]+\s[A-Z]/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1);
+  }
+  /* v359: a single word names something only when the user's words use it for one thing. Read every place it
+     appears: when one pairing carries it ("fuel break", "fire crews"), that pairing is the name; when it mostly stands
+     alone ("the lease"), the word is the name; when it is split across different pairings ("prescribed fire", "last
+     year's fire", "fire crews"), it stands for different things in different places, so it names nothing. */
+  function gsmFsCompound(word) {
+    var lw = String(word || "").toLowerCase().replace(/[^a-z]/g, "");
+    if (!lw) return "";
+    var d = window.gsmData ? window.gsmData() : { a: [], m: [] },
+      txt = [d.goal || ""]
+        .concat(d.a || [])
+        .concat((d.m || []).map(function (x) { return (x && x[3]) || ""; }))
+        .concat(((d.p && d.p.m) || []).map(function (x) { return (x && x[3]) || ""; })),
+      cl = function (y) { return String(y || "").toLowerCase().replace(/[^a-z'-]/g, "").replace(/^'+|'+$/g, ""); },
+      me = function (y) { y = cl(y); return y === lw || y === lw + "s" || y === lw + "es" || (/s$/.test(lw) && y === lw.replace(/e?s$/, "")); },
+      mod = function (y, raw) {
+        return y.length >= 3 && !/[,;:.!?)]$/.test(raw || "") && !/\d/.test(raw || "") && !StStop.test(y) && !GSM_DET.test(y) && !GSM_VS.test(y) && !GSM_VB.test(y) && !GSM_EMO_RE.test(y) && !/(ly|ing)$/.test(y) && !/'s$/.test(y) && !me(y);
+      },
+      bare = 0,
+      tot = 0,
+      cp = {};
+    txt.forEach(function (t) {
+      var w = String(t).replace(/\s+/g, " ").trim().split(" ");
+      w.forEach(function (x, i) {
+        if (!me(x)) return;
+        tot++;
+        var L = i > 0 ? cl(w[i - 1]) : "",
+          LL = i > 1 ? cl(w[i - 2]) : "",
+          R = /[,;:.!?)]$/.test(x) ? "" : cl(w[i + 1]),
+          k = "";
+        if (L && mod(L, w[i - 1])) {
+          k = L + " " + lw;
+          LL && mod(LL, w[i - 2]) && (cp[LL + " " + k] = (cp[LL + " " + k] || 0) + 1);
+        } else if (R && mod(R, w[i + 1]) && /[^s]s$/.test(R)) k = lw + " " + R;
+        k ? (cp[k] = (cp[k] || 0) + 1) : bare++;
+      });
+    });
+    if (!tot) return String(word).toLowerCase();
+    /* the pairing that carries it, three words before two when the longer one holds as often */
+    var top = "";
+    Object.keys(cp)
+      .sort(function (a, b) { return cp[b] - cp[a] || b.split(" ").length - a.split(" ").length; })
+      .some(function (k) {
+        if (cp[k] < 2 || (cp[k] < 3 ? cp[k] * 2 < tot : cp[k] * 4 < tot)) return !1;
+        var three = Object.keys(cp).filter(function (z) { return z.split(" ").length === 3 && z.slice(-k.length - 1) === " " + k && cp[z] * 3 >= cp[k] * 2; })[0];
+        return (top = three || k), !0;
+      });
+    if (top) return top;
+    /* words that name any piece of work at all name nothing on their own */
+    if (/^(work|works|plan|plans|change|changes|issue|issues|problem|problems|process|situation|project|projects|effort|efforts|people|person|stuff|place|places|goal|goals|system|systems|action|actions|approach|support|help|need|needs)$/.test(lw)) return "";
+    /* a word the goal itself uses is named as the goal names it ("the shaded fuel break", not "the break"), and
+       "the clinic" elsewhere is read as that one */
+    var gw = String(d.goal || "").replace(/\s+/g, " ").trim().split(" "),
+      gi = -1,
+      gph = "",
+      gk = 0;
+    gw.forEach(function (y, i) {
+      gi < 0 && me(y) && (gi = i);
+    });
+    if (gi > 0) {
+      var pre = [];
+      for (var j = gi - 1; j >= 0 && j >= gi - 2 && mod(cl(gw[j]), gw[j]); j--) pre.unshift(gw[j].replace(/[^A-Za-z'-]/g, ""));
+      if (pre.length) {
+        gph = pre.concat(cl(gw[gi])).join(" ");
+        gph = /^[A-Z]/.test(gph) ? "the " + gph : gph.toLowerCase();
+        gk = cp[cl(pre[pre.length - 1]) + " " + lw] || 0;
+      }
+    }
+    if ((bare + gk) * 5 < tot * 3) return "";
+    return gph || String(word).toLowerCase();
   }
   /* v358: what a long sentence is about, as a short name taken from its own words ("bus routes"), or "" */
   function gsmFsKey(sent) {
@@ -1459,7 +1529,8 @@ window.gsmWhose = function (yours, project, person) {
   /* WHAT STANDS OUT: one sentence per finding, in the order they were ranked */
   function gsmFsStand(sec) {
     var S = [],
-      anon = 0;
+      anon = 0,
+      settle = 0;
     sec.querySelectorAll(".rule").forEach(function (r) {
       var lab = gsmFsTxt(r.querySelector(".rl")),
         mean = gsmFsTxt(r.querySelector(".rmean2")),
@@ -1486,7 +1557,9 @@ window.gsmWhose = function (yours, project, person) {
             (X ? gsmFsCap(X) + " " + is : "The same thing is") +
             " a reason for the goal and a reason against it" +
             (/REDESIGN/.test(lab) ? ", and " + (pl ? "they are" : "it is") + " already on your redesign list" : /MAP/.test(lab) ? ", on the map as well as in your answers" : "") +
-            ". People use the same words to pull the work two ways, so whoever settles what " + (pl ? "they mean" : "it means") + " will tip the work. Settle it with the people involved, not for them.";
+            (settle++
+              ? ", so " + (pl ? "what they mean" : "what it means") + " is still open too."
+              : ". People use the same words to pull the work two ways, so whoever settles what " + (pl ? "they mean" : "it means") + " will tip the work. Settle it with the people involved, not for them.");
           break;
         case "CROSSES THE GROUND LINE":
           var ot = [].slice.call(r.querySelectorAll("p")).filter(function (p) {
@@ -3877,6 +3950,86 @@ window.gsmWhose = function (yours, project, person) {
     [/\bemotions[- ]first\b/i, "EMOTIONS FIRST", "Emotions first suits acceptance and indifference: connect people to acceptance, or something close to it, then tie that acceptance to what needs doing (Vigneaux, 2026)."],
     [/\bbehaviors first\b/i, "BEHAVIORS FIRST", "Behaviors first suits aggression, distrust, and defiance: introduce the behavior itself, without its label, in a form that fits the emotions already there, and let a small shift in emotion follow over time. The result is more important than the dominant emotion that produces it (Vigneaux, 2026)."],
   ];
+  /* v359: house style on the reading pages, applied to what the engine writes (never to the user's own words):
+     a sentence never starts with digits ("19 notes remain" is "Nineteen notes remain"; past 99, "In all, 114 notes"),
+     and no space is left before a full stop where a hidden label used to sit ("six notes ." is "six notes."). */
+  var GSM_TIDY_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"],
+    GSM_TIDY_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"],
+    GSM_TIDY_SKIP = "button,textarea,input,select,option,script,style,svg,code,pre,[contenteditable],.stn,.revn,.srev,details.fsev,.gsg";
+  function gsmTidyWord(n) {
+    return n < 20 ? GSM_TIDY_ONES[n] : GSM_TIDY_TENS[Math.floor(n / 10)] + (n % 10 ? "-" + GSM_TIDY_ONES[n % 10] : "");
+  }
+  function gsmTidyNum(n) {
+    var w = n >= 100 ? "In all, " + n : gsmTidyWord(n);
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }
+  function gsmTidy(root) {
+    var pat = document.getElementById("gsm-pat");
+    if (!pat || (root && !pat.contains(root))) return;
+    var now = Date.now();
+    if (gsmTidy.own && now - gsmTidy.at < 300) return gsmTidyRun(pat, root, gsmTidy.own);
+    var d = window.gsmData ? window.gsmData() : null,
+      own = [];
+    d &&
+      [d.goal || ""]
+        .concat(d.a || [])
+        .concat((d.m || []).map(function (x) { return (x && x[3]) || ""; }))
+        .concat(((d.p && d.p.m) || []).map(function (x) { return (x && x[3]) || ""; }))
+        .forEach(function (t) {
+          String(t)
+            .split(/(?<=[.!?])\s+|\n+/)
+            .forEach(function (z) {
+              z = z.replace(/\s+/g, " ").trim();
+              /^\d/.test(z) && own.push(z.slice(0, 24));
+            });
+        });
+    gsmTidy.own = own;
+    gsmTidy.at = now;
+    gsmTidyRun(pat, root, own);
+  }
+  function gsmTidyRun(pat, root, own) {
+    var tw = document.createTreeWalker(root || pat, NodeFilter.SHOW_TEXT, null),
+      all = [],
+      list = [],
+      n;
+    while ((n = tw.nextNode())) n.nodeValue && (all.push(n), !(n.parentNode.closest && n.parentNode.closest(GSM_TIDY_SKIP)) && list.push(n));
+    var blk = function (x) { return x.parentNode.closest("p,li,div,td,dd,summary,h1,h2,h3,h4,h5"); },
+      /* the user's own sentence, or the start of one cut short */
+      mine = function (t) {
+        t = t.replace(/\s+/g, " ").replace(/[…”"].*$/, "").trim();
+        return own.some(function (o) { return t.indexOf(o) === 0 || (t.length >= 8 && o.indexOf(t) === 0); });
+      },
+      /* inside the user's quoted words, counted across the block so far */
+      quoted = function (before) {
+        return (before.match(/“/g) || []).length > (before.match(/”/g) || []).length;
+      },
+      ix = new Map();
+    all.forEach(function (x, k) { ix.set(x, k); });
+    list.forEach(function (node) {
+      var i = ix.get(node),
+        v = node.nodeValue,
+        b = blk(node),
+        prev = i > 0 && blk(all[i - 1]) === b ? all[i - 1] : null,
+        next = all[i + 1] && blk(all[i + 1]) === b ? all[i + 1] : null,
+        lead = "",
+        w = v;
+      for (var j = i - 1; j >= 0 && blk(all[j]) === b; j--) lead = all[j].nodeValue + lead;
+      /* digits that start a sentence */
+      w = w.replace(/(^|[.!?]["”)]?\s+)(\d{1,3}(?:,\d{3})*)(?=\s+[a-z])/g, function (z, pre, num, at, s) {
+        if (quoted(lead + s.slice(0, at + pre.length))) return z;
+        if (!pre && prev && !/[.!?]["”)]?\s*$/.test(prev.nodeValue) && prev.nodeValue.trim()) return z;
+        if (mine(s.slice(at + pre.length))) return z;
+        var k = parseInt(num.replace(/,/g, ""), 10);
+        return isNaN(k) ? z : pre + gsmTidyNum(k);
+      });
+      /* a space left before a full stop or comma */
+      w = w.replace(/([A-Za-z0-9”)]) +([.,;:])(?=\s|$)/g, function (z, a, c, at, s) {
+        return quoted(lead + s.slice(0, at)) ? z : a + c;
+      });
+      next && /\s$/.test(w) && /^[.,;:](?:\s|$)/.test(next.nodeValue) && !quoted(lead + w) && (w = w.replace(/\s+$/, ""));
+      w !== v && (node.nodeValue = w);
+    });
+  }
   var GSMGLSKIP = "a,button,textarea,input,select,option,label,summary,svg,script,style,h1,h2,h3,h4,.gsg,.glance,.csl,.plab,.rl,.wh,.cqm,.mode,.stage,.grel,.grleg,.legbox,.bar,.gtrb,.tip,.part,.lnk,.morebtn,[data-ref],[data-hid]";
   function gsmGloss() {
     var pat = document.getElementById("gsm-pat");
@@ -3966,10 +4119,35 @@ window.gsmWhose = function (yours, project, person) {
       pin || hide();
     }, true);
     function arm() {
-      new MutationObserver(function () {
-        clearTimeout(tm);
-        tm = setTimeout(gsmGloss, 250);
+      new MutationObserver(function (recs) {
+        /* v359: what was just added is tidied at once, before it is painted; the whole page again below */
+        try {
+          var seen = [];
+          recs.forEach(function (r) {
+            [].forEach.call(r.addedNodes || [], function (x) {
+              var el = 1 === x.nodeType ? x : x.parentNode;
+              el = el && el.closest ? el.closest(".secb,.coa,.gterr,.fstory,p,li") || el : null;
+              el && seen.indexOf(el) < 0 && !seen.some(function (y) { return y.contains(el); }) && seen.push(el);
+            });
+          });
+          seen.forEach(function (el) {
+            gsmTidy(el);
+          });
+        } catch (e) {}
+        /* v359: at most every 250 ms, rather than 250 ms after the last change: a page that keeps changing (the 3D
+           landscape loading) used to put this off for good */
+        tm ||
+          (tm = setTimeout(function () {
+          tm = 0;
+          try {
+            gsmTidy();
+          } catch (e) {}
+          gsmGloss();
+        }, 250));
       }).observe(document.body, { childList: !0, subtree: !0 });
+      try {
+        gsmTidy();
+      } catch (e) {}
       gsmGloss();
     }
     document.body ? arm() : document.addEventListener("DOMContentLoaded", arm);
@@ -20856,16 +21034,15 @@ window.gsmWhose = function (yours, project, person) {
                           }) &&
                           UP.push(m.ph);
                       });
-                      return U.length
-                        ? U.length +
-                            (1 === U.length ? " thing you name as standing in the way has" : " things you name as standing in the way have") +
-                            " nothing designed, redesigned, or reinforced for " +
-                            (1 === U.length ? "it" : "them") +
-                            " yet" +
-                            (UP.length ? (1 === U.length ? ": “" : ", among them “") + UP.map(jt).join("” and “") + "”" : "") +
-                            ". Tap to see " +
-                            (1 === U.length ? "it." : "them all.")
-                        : d.textContent;
+                      /* v359: a sentence, not digits and cut quotes: the names in plain words, kept only when they fit the tile */
+                      var gh =
+                          gsmTidyNum(U.length) +
+                          (1 === U.length ? " thing you name as standing in the way has" : " things you name as standing in the way have") +
+                          " nothing designed, redesigned, or reinforced for " +
+                          (1 === U.length ? "it" : "them") +
+                          " yet",
+                        gn = UP.length ? (1 === U.length ? ": " : ", among them ") + gsmMeanList(UP.map(function (p) { return gsmFsThe(jt(p)); })) : "";
+                      return U.length ? gh + (gh.length + gn.length < 150 ? gn : "") + "." : d.textContent;
                     })(),
                     d,
                   ]),
@@ -24669,7 +24846,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v357");
+        t && (t.textContent = "v359");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
