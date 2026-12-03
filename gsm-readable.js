@@ -1447,6 +1447,8 @@ window.gsmWhose = function (yours, project, person) {
   function gsmFsThe(x) {
     return !x ? "" : /^(the|a|an|this|that|these|those|their|your|our|last|next|every|each)\s/i.test(x) || /^\w+'s\s/.test(x) || /^[A-Z]/.test(x) || /^[a-z]+ing$/.test(x) ? x : "the " + x;
   }
+  /* v360: the naming helpers, for the map's readings (another closure) */
+  window.gsmFsKit = { name: gsmFsName, the: gsmFsThe, cap: gsmFsCap, n: gsmFsN, isTime: function (x) { return GSM_TIME.test(String(x || "")); } };
   /* the names a block of findings is about: its bold words, then its short quoted phrases */
   function gsmFsNames(el, max) {
     var out = [],
@@ -24846,7 +24848,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v359");
+        t && (t.textContent = "v360");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -26631,6 +26633,122 @@ window.gsmWhose = function (yours, project, person) {
         );
       return { t: out.join(" "), ask: ask, cat: cat, grp: ns };
     }
+    /* v360: a phrase's reading on the map, told as a story. The note numbers move to "read more", where they can
+       be checked; nothing in the story is a cut quote. */
+    function phraseStory(th, r) {
+      var K = window.gsmFsKit || {},
+        gsmFsName = K.name || function () { return ""; },
+        gsmFsThe = K.the || function (x) { return x; },
+        gsmFsCap = K.cap || function (t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); },
+        gsmFsN = K.n || function (n) { return String(n); },
+        isTime = K.isTime || function () { return !1; };
+      var ns = r.grp || [],
+        up = [],
+        dn = [];
+      ns.forEach(function (n) {
+        var h = PLACE ? (null == n.e ? 0 : 1 === n.e || 3 === n.e ? 1 : -1) : hAt(n.x, n.y) > 0.1 ? 1 : hAt(n.x, n.y) < -0.1 ? -1 : 0;
+        h > 0 ? up.push(n) : h < 0 && dn.push(n);
+      });
+      var w = String(th.w || "").toLowerCase(),
+        time = isTime(w),
+        nm = "";
+      if (!time)
+        try {
+          nm = gsmFsName(th.w) || "";
+        } catch (e) {}
+      var subj = time ? (/^(last|past)\s/.test(w) ? "what happened " + w : /^next\s/.test(w) ? "what is expected " + w : w) : nm ? gsmFsThe(nm) : "",
+        what = time ? "memory" : "idea",
+        uniq = function (a) {
+          var o = [];
+          a.forEach(function (x) {
+            x && o.indexOf(x) < 0 && o.push(x);
+          });
+          return o;
+        },
+        lst = function (a) {
+          return a.length < 2 ? a[0] || "" : a.slice(0, -1).join(", ") + (a.length > 2 ? ", and " : " and ") + a[a.length - 1];
+        },
+        emos = function (a) {
+          var c = {},
+            k;
+          a.forEach(function (n) {
+            null != n.e && EMO[n.e] && (c[n.e] = (c[n.e] || 0) + 1);
+          });
+          k = Object.keys(c).sort(function (x, y) {
+            return c[y] - c[x];
+          });
+          var nm = function (e) {
+            return EMO[e][0].toLowerCase();
+          };
+          /* more than two emotions read as the one or two that carry most of it, not a list of all five */
+          return k.length < 3 ? lst(k.map(nm)) : c[k[0]] + c[k[1]] >= (a.length * 2) / 3 && c[k[1]] * 2 > c[k[0]] ? "mostly " + nm(k[0]) + " and " + nm(k[1]) : "mostly " + nm(k[0]);
+        },
+        voice = function (v) {
+          v = String(v || "").replace(/^\s*other\s*:\s*/i, "").trim();
+          v = /^[A-Z][a-z]+(\s[a-z]+)*$/.test(v) ? v.charAt(0).toLowerCase() + v.slice(1) : v;
+          return /^[a-z]/.test(v) && !/s$/.test(v) && !/^(the|a|an|my|our|their)\s/.test(v) && !/^(them|us|me|you|him|her|it|everyone|others?)$/.test(v) ? "the " + v : v;
+        },
+        voices = function (a) {
+          var v = uniq(a.map(function (n) {
+            return voice(n.v);
+          }));
+          return v.length && v.length <= 3 ? " from " + lst(v) : "";
+        },
+        notes = function (a) {
+          return gsmFsN(a.length) + (a.length === 1 ? " note" : " notes");
+        },
+        ids = function (a) {
+          return list(a.map(function (n) {
+            return NP + n.k;
+          }));
+        },
+        hi = PLACE ? "where acceptance or indifference gathers" : "on raised ground",
+        lo = PLACE ? "where distrust, aggression, or defiance gathers" : "in sunk ground",
+        among = function (a) {
+          var e = emos(a);
+          return e ? (/^mostly /.test(e) ? ", mostly among " + e.slice(7) : ", among " + e) : "";
+        },
+        Subj = subj ? gsmFsCap(subj) : "",
+        words = "the words \u201c" + th.w + "\u201d",
+        title,
+        out = [],
+        near = ns.filter(function (n) {
+          return Math.abs(n.y - trailY(n.x)) < 28;
+        }).length,
+        line = PLACE ? "" : near === ns.length ? " It lies on the line between present and goal, so the way there passes through it." : near ? " Part of it lies on the line between present and goal." : "";
+      if (r.cat === "contested") {
+        title = Subj ? Subj + " is told two ways" : "Words that pull both ways";
+        out.push(
+          (Subj ? "" : gsmFsCap(words) + " are told two ways. ") +
+            "In " + notes(up) + voices(up) + " " + (subj ? "it" : "they") + " sit" + (subj ? "s " : " ") + hi + among(up) + ", holding the change up; in " +
+            notes(dn) + voices(dn) + " " + (subj ? "it" : "they") + " sit" + (subj ? "s " : " ") + lo + among(dn) + ", holding it back." +
+            " So the same " + what + " carries both the change and the resistance to it, and which way it pulls depends on who is telling it." +
+            line +
+            " Before leaning on it, find out what each side means by it.",
+        );
+      } else if (r.cat === "footing") {
+        title = Subj ? Subj + " has footing" : "Words with footing";
+        out.push(
+          (Subj ? "It" : gsmFsCap(words)) + " come" + (Subj ? "s" : "") + " up in " + notes(up) + voices(up) + ", " + (up.length > 2 ? "all " : up.length === 2 ? "both " : "") + hi + among(up) +
+            ", where things hold up, so the change has a place to build from." + line,
+        );
+      } else {
+        var pit = !PLACE && dn.some(function (n) {
+          return pitOf(n) >= 0;
+        });
+        title = Subj ? Subj + " holds the landscape down" : "Words that hold the landscape down";
+        out.push(
+          (Subj ? "It" : gsmFsCap(words)) + " come" + (Subj ? "s" : "") + " up in " + notes(dn) + voices(dn) + ", " + lo + among(dn) +
+            (pit ? ", in the hollow where it is easiest to get stuck" : "") +
+            ", so it is part of what keeps things where they are." + line +
+            " Work there starts with what it means to the people who raised it.",
+        );
+      }
+      var more = (up.length ? "Its notes " + hi + ": " + ids(up) + "." : "") + (dn.length ? (up.length ? " " : "") + "Its notes " + lo + ": " + ids(dn) + "." : ""),
+        ak = /Until you answer[^.]*\./.exec(r.t || "");
+      ak && (more += " " + ak[0]);
+      return { title: title, short: out.join(" "), more: more, nm: Subj ? subj : words };
+    }
     function climbPath(fromIdx, okTarget) {
       /* gentlest way up: climbing costs, the indifference ridge is easy going */
       var n = VX * VY,
@@ -27332,11 +27450,8 @@ window.gsmWhose = function (yours, project, person) {
         var r = readPhrase(th);
         if (seen[r.cat] || r.cat === "level" || r.cat === "answers") return;
         seen[r.cat] = 1;
-        var title = {
-          footing: "“" + th.w + "” has footing",
-          stuck: "“" + th.w + "” holds the ground down",
-          contested: "“" + th.w + "” stands on both kinds of ground",
-        }[r.cat];
+        var st = phraseStory(th, r),
+          title = st.title;
         var sunkN = r.grp.filter(function (n) {
             return hAt(n.x, n.y) < -0.1;
           }),
@@ -27346,12 +27461,13 @@ window.gsmWhose = function (yours, project, person) {
               : r.grp.length
                 ? cen(r.grp)
                 : null;
-        var f = firstSentence(r.t);
         R.push({
           grp: { footing: 0, stuck: 1, contested: 3 }[r.cat],
           title: title,
-          short: f[0],
-          more: f[1],
+          short: st.short,
+          more: st.more,
+          ph: r.cat,
+          nm: st.nm,
           at: at,
           kind: "phrase",
           w: th.w,
@@ -30210,9 +30326,9 @@ window.gsmWhose = function (yours, project, person) {
       /* the high ground */
       var p = [],
         foot = by[0].filter(function (r) {
-          return /has footing$/.test(r.title);
+          return r.ph === "footing";
         }).map(function (r) {
-          return qs(r.title);
+          return r.nm;
         }).filter(Boolean),
         hill = by[0].filter(function (r) {
           return /^High ground/.test(r.title);
@@ -30233,13 +30349,13 @@ window.gsmWhose = function (yours, project, person) {
             (from.length ? " It is built mostly from your notes on " + lst(from) + "." : ""),
         );
       }
-      foot.length && p.push(lst(foot) + (foot.length > 1 ? " stand" : " stands") + " on firm ground.");
+      foot.length && p.push(window.gsmFsKit.cap(lst(foot)) + (foot.length > 1 ? " stand" : " stands") + " on firm ground.");
       if (fall) {
         var fm = fall.short.match(/\(([a-z]+)\) sits closest to [NP]\d+ \(([a-z]+)\)/);
         fm && p.push((p.length ? "Its edge is where " : "The high ground's edge is where ") + fm[1] + " comes closest to " + fm[2] + ": there the high ground drops away fastest.");
       }
       by[0].forEach(function (r) {
-        if (r === hill || r === fall || /has footing$/.test(r.title)) return;
+        if (r === hill || r === fall || r.ph === "footing") return;
         var c = clean(r.short);
         c && p.push(c);
       });
@@ -30250,9 +30366,9 @@ window.gsmWhose = function (yours, project, person) {
           return /get stuck$/.test(r.title);
         }),
         down = by[1].filter(function (r) {
-          return /holds the ground down$/.test(r.title);
+          return r.ph === "stuck";
         }).map(function (r) {
-          return qs(r.title);
+          return r.nm;
         }).filter(Boolean),
         back = by[1].filter(function (r) {
           return /longest way back/.test(r.title);
@@ -30277,13 +30393,13 @@ window.gsmWhose = function (yours, project, person) {
         );
         p[0] = p[0].charAt(0).toUpperCase() + p[0].slice(1);
       }
-      down.length && p.push(lst(down) + (down.length > 1 ? " hold" : " holds") + " the ground down: " + (down.length > 1 ? "their" : "its") + " notes sit in sunk ground.");
+      down.length && p.push(window.gsmFsKit.cap(lst(down)) + (down.length > 1 ? " hold" : " holds") + " the ground down: " + (down.length > 1 ? "their" : "its") + " notes sit in sunk ground.");
       if (back) {
         var bm = back.short.match(/is ([a-z]+), the deepest ground on the map\. The way from there up to ([a-z]+)[^.]* climbs (\d+%)/);
         bm && p.push(bm[1].charAt(0).toUpperCase() + bm[1].slice(1) + " is the deepest ground. The climb from it to " + bm[2] + " takes " + bm[3] + " of the map's height, the longest way back. Start elsewhere, and come back here once acceptance is moving on its own.");
       }
       by[1].forEach(function (r) {
-        if (r === back || stuck.indexOf(r) >= 0 || /holds the ground down$/.test(r.title)) return;
+        if (r === back || stuck.indexOf(r) >= 0 || r.ph === "stuck") return;
         var c = clean(r.short);
         c && p.push(c);
       });
@@ -30323,13 +30439,13 @@ window.gsmWhose = function (yours, project, person) {
       /* what keeps it this way */
       p = [];
       var both = by[3].filter(function (r) {
-        return /both kinds of ground$/.test(r.title);
+        return r.ph === "contested";
       }).map(function (r) {
-        return qs(r.title);
+        return r.nm;
       }).filter(Boolean);
       both.length && p.push("What keeps it this way: " + lst(both) + (both.length > 1 ? " stand" : " stands") + " on both kinds of ground, raised in one place and sunk in another, so the same words carry the change and the resistance to it.");
       by[3].forEach(function (r) {
-        if (/both kinds of ground$/.test(r.title)) return;
+        if (r.ph === "contested") return;
         var c = clean(r.short);
         c && p.push(c);
       });
