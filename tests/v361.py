@@ -37,7 +37,7 @@ with sync_playwright() as p:
             ('hard-ground line names questions', 'something you would do, placed in hard ground' not in A, ''),
             ('no "of them carry indifference"', 'of them carry indifference' not in A, ''),
             ('goal end state said with context', (not goalend) or ('the transition to a complex adaptive system' in T and not re.search(r'(toward|of|expect) the complex adaptive system', T)), re.findall(r'.{30}the complex adaptive system.{20}', T)[:2]),
-            ('two ways card quotes its sentence', ('TWO WAYS OF RUNNING' not in A) or ('Is the goal two ways of working' in A), ''),
+            ('two ways card quotes its sentence', ('TWO WAYS OF RUNNING' not in A) or ('Which ways stay?' in A), ''),
             ('no page errors', not errs, errs[:2]),
         ]
         for lab, ok, why in checks:
