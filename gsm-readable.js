@@ -24935,7 +24935,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v363");
+        t && (t.textContent = "v364");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -37702,7 +37702,7 @@ var qrcode = function() {
   var ADMIN = "operationalcoherence@gmail.com",
     NOWMS = 5 * 60000,
     box = null,
-    st = { busy: false, msg: "", at: 0, P: [], W: [] };
+    st = { busy: false, msg: "", at: 0, P: [], W: [], open: {} };
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -37748,6 +37748,311 @@ var qrcode = function() {
   function me() {
     return window.gsmF8 && window.gsmF8.user();
   }
+  /* v364: THE BARE LANDSCAPES (Gregory, 4 Dec 2026: "a way to record bare landscapes without notes"). Each landscape is
+     read from the emotions alone, as THE BARE LANDSCAPE on Landscape Analysis reads it: nothing anyone wrote is shown
+     or saved, and nobody is named (respondents are numbered within their project). */
+  function wbOf(x) {
+    var w = null;
+    try {
+      w = JSON.parse((x.data && x.data.json) || "null");
+    } catch (e) {}
+    w && w.app && w.data && (w = w.data);
+    return w && typeof w === "object" ? w : null;
+  }
+  var EMN = ["Aggression", "Acceptance", "Distrust", "Indifference", "Defiance"],
+    EMC = ["rgb(200,53,46)", "rgb(42,157,143)", "rgb(164,143,208)", "rgb(230,190,79)", "rgb(27,42,143)"],
+    EORD = [1, 3, 2, 0, 4],
+    SRC = ["saw", "told", "record", "assumed"];
+  function hasT(n) {
+    return Array.isArray(n) && String(n[3] || "").trim();
+  }
+  /* the numbers of one landscape; ws = parsed workbooks (one, or a whole project together) */
+  function bareOf(ws) {
+    var L = [], Pm = [], links = 0, ans = 0, cov = [0, 0, 0, 0, 0, 0, 0], goal = "";
+    ws.forEach(function (w) {
+      if (!w) return;
+      goal = goal || String(w.goal || "").trim();
+      for (var q = 0; q < 7; q++) String((w.a || [])[q] || "").trim() && (cov[q] = 1);
+      (Array.isArray(w.m) ? w.m : []).forEach(function (n) { hasT(n) && L.push(n); });
+      (w.p && Array.isArray(w.p.m) ? w.p.m : []).forEach(function (n) { hasT(n) && Pm.push(n); });
+      links += Array.isArray(w.links) ? w.links.length : 0;
+      for (var i = 0; i < 7; i++) String((w.a || [])[i] || "").trim() && ans++;
+    });
+    var place = !L.length && Pm.length > 0,
+      rows = place ? Pm : L,
+      up = function (n) { return place ? !(n[0] <= 2) : n[2] < 118; },
+      grasp = function (n) { return (n[0] || 0) <= 4; },
+      E = rows.filter(function (n) { return n[5] != null && EMN[n[5]]; }),
+      T = E.length,
+      r = { map: rows.length ? (place ? "place" : "line") : "", ready: !!goal && cov.indexOf(0) < 0, notes: rows.length, n: T, answered: ans, links: links, by: {}, toward: 0, src: [0, 0, 0, 0, 0] };
+    EORD.forEach(function (k) {
+      var K = E.filter(function (n) { return n[5] === k; });
+      r.by[k] = { n: K.length, toward: K.filter(up).length };
+    });
+    r.toward = E.filter(up).length;
+    rows.forEach(function (n) { var v = n[6]; v != null && v >= 0 && v < 4 ? r.src[v]++ : r.src[4]++; });
+    var pc = function (a, b) { return b ? Math.round((100 * a) / b) : null; },
+      B = r.by;
+    r.towardPct = pc(r.toward, T);
+    r.lowPct = pc(B[2].n + B[0].n + B[4].n, T);
+    r.holdPct = pc(B[1].n - B[1].toward + (B[2].n - B[2].toward) + (B[4].n - B[4].toward), T);
+    r.nowPct = pc(B[1].toward + B[3].n, T);
+    if (!place) {
+      var g = E.filter(grasp), d = E.filter(function (n) { return !grasp(n); });
+      r.grasp = { n: g.length, toward: pc(g.filter(up).length, g.length) };
+      r.design = { n: d.length, toward: pc(d.filter(up).length, d.length) };
+    }
+    return r;
+  }
+  function barHtml(b) {
+    if (!b.n) return '<span class="bnone">No emotions marked yet, so there is no landscape.</span>';
+    return '<span class="bbar" role="img" aria-label="' + esc(EORD.filter(function (k) { return b.by[k].n; }).map(function (k) { return EMN[k] + " " + Math.round((100 * b.by[k].n) / b.n) + "%"; }).join(", ")) + '">' +
+      EORD.map(function (k) {
+        return b.by[k].n ? '<i style="width:' + (100 * b.by[k].n) / b.n + "%;background:" + EMC[k] + '" title="' + EMN[k] + " " + Math.round((100 * b.by[k].n) / b.n) + '%"></i>' : "";
+      }).join("") + "</span>";
+  }
+  function leanTxt(b) {
+    return b.n ? b.towardPct + "% toward the goal · " + b.lowPct + "% on low ground · " + b.n + (b.n === 1 ? " note" : " notes") + " with an emotion" : "";
+  }
+  /* respondents keep one number within their project, in a fixed order */
+  function respOf(pid) {
+    return st.W.filter(function (w) { return w.pid === pid; }).sort(function (a, b) { return a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0; });
+  }
+  function bareRows() {
+    var out = [];
+    st.P.forEach(function (p) {
+      var R = respOf(p.id);
+      out.push({ p: p, who: "Everyone together", voice: "", at: Math.max.apply(null, [0].concat(R.map(function (w) { return w.at; }))), b: bareOf(R.map(function (w) { return w.w; })), k: R.length });
+      R.forEach(function (w, i) {
+        out.push({ p: p, who: "Respondent " + (i + 1), voice: w.voice, at: w.at, b: bareOf([w.w]), k: 1 });
+      });
+    });
+    return out;
+  }
+  function stamp() {
+    var d = new Date(), z = function (x) { return (x < 10 ? "0" : "") + x; };
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + z(d.getMinutes());
+  }
+  function fileSafe(t) {
+    return String(t).replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "project";
+  }
+  function saveBlob(name, type, body) {
+    var a = document.createElement("a"),
+      u = typeof body === "string" && /^data:/.test(body) ? body : URL.createObjectURL(new Blob([body], { type: type }));
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      a.parentNode && a.parentNode.removeChild(a);
+      /^blob:/.test(u) && URL.revokeObjectURL(u);
+    }, 500);
+  }
+  function recOf(x) {
+    var b = x.b, o = {
+      recorded: new Date().toISOString(), project: x.p.name, project_id: x.p.id, project_started: x.p.created ? new Date(x.p.created).toISOString().slice(0, 10) : "",
+      scope: x.k > 1 || x.who === "Everyone together" ? "project" : "respondent", respondent: x.who, respondents: x.k, voice: x.voice, map: b.map,
+      last_saved: x.at ? new Date(x.at).toISOString() : "", questions_answered: b.answered, notes: b.notes, notes_with_emotion: b.n, notes_without_emotion: b.notes - b.n,
+    };
+    EORD.forEach(function (k) {
+      var e = EMN[k].toLowerCase();
+      o[e] = b.by[k].n;
+      o[e + "_toward_goal"] = b.by[k].toward;
+    });
+    o.toward_goal = b.toward;
+    o.toward_goal_pct = b.towardPct;
+    o.low_ground_pct = b.lowPct;
+    o.holds_in_place_pct = b.holdPct;
+    o.can_move_now_pct = b.nowPct;
+    o.grasping_context_notes = b.grasp ? b.grasp.n : "";
+    o.grasping_context_toward_pct = b.grasp ? b.grasp.toward : "";
+    o.designing_notes = b.design ? b.design.n : "";
+    o.designing_toward_pct = b.design ? b.design.toward : "";
+    SRC.forEach(function (s, i) { o["source_" + s] = b.src[i]; });
+    o.source_unmarked = b.src[4];
+    o.links = b.links;
+    return o;
+  }
+  function saveAll(kind) {
+    var R = bareRows().map(recOf), name = "BCM bare landscapes " + stamp();
+    if (kind === "json") return saveBlob(name + ".json", "application/json", JSON.stringify({ about: "BCM bare landscapes: emotions only. No note, answer or name is included.", records: R }, null, 1));
+    if (!R.length) return;
+    var H = Object.keys(R[0]),
+      cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    saveBlob(name + ".csv", "text/csv", "\ufeff" + [H.join(",")].concat(R.map(function (o) { return H.map(function (h) { return cell(o[h]); }).join(","); })).join("\r\n"));
+  }
+  function b3Btn(b, pid, i) {
+    if (!b.n) return "<span></span>";
+    if (!b.ready) return '<span class="ev" title="The 3D landscape is built once there is a goal and every one of the seven questions has an answer.">3D after Q.1 to Q.7</span>';
+    return '<button type="button" class="lnk sm" data-a="b3d" data-p="' + esc(pid) + '" data-i="' + i + '">See it in 3D</button>';
+  }
+  function bareHtml() {
+    if (!st.P.length) return "";
+    var h = '<div class="ash">BARE LANDSCAPES</div><div class="lh">Each landscape with the notes and questions removed: only the emotions. Nothing anyone wrote is shown or saved here, and respondents are numbered, not named. ' +
+      'A saved record is dated, so records saved over time show how a landscape moves.</div>' +
+      '<div class="lrow"><button type="button" class="btn" data-a="csv">Save all as a spreadsheet (CSV)</button><button type="button" class="btn" data-a="json">Save all as data (JSON)</button></div>';
+    st.P.slice().sort(function (a, b) { return (b.updated || b.created) - (a.updated || a.created); }).forEach(function (p) {
+      var R = respOf(p.id), all = bareOf(R.map(function (w) { return w.w; }));
+      h += '<details class="abp" data-p="' + esc(p.id) + '"' + (st.open[p.id] ? " open" : "") + '><summary><b>' + esc(p.name) + '</b><span class="ev">' + R.length + (R.length === 1 ? " respondent" : " respondents") + "</span>" + barHtml(all) + "</summary>" +
+        '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + b3Btn(all, p.id, -1) + "</div>" +
+        R.map(function (w, i) {
+          var b = bareOf([w.w]);
+          return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + "</span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + b3Btn(b, p.id, i) + "</div>";
+        }).join("") + "</details>";
+    });
+    return h;
+  }
+  /* the 3D bare landscape, built by the workbook itself in a frame of its own (as on the lead's At a glance): the frame's
+     storage is a plain object, so nothing is saved on this device, and only THE BARE LANDSCAPE is built */
+  var b3 = { el: null, timer: 0, cur: null, fs: false };
+  function together(p, ws, who) {
+    var W = { goal: p.goal || (ws.map(function (r) { return String((r.w && r.w.goal) || "").trim(); }).filter(Boolean)[0] || ""), a: ["", "", "", "", "", "", ""], m: [], p: { m: [] }, voices: [], links: [], others: [], who: who, log: [], decisions: {} };
+    if (p.map && p.map.kind === "place" && p.map.p)
+      try {
+        var pl = JSON.parse(p.map.p);
+        pl && typeof pl === "object" && ((W.p = pl), (W.p.m = []));
+      } catch (e) {}
+    var A = [[], [], [], [], [], [], []];
+    ws.forEach(function (r, ri) {
+      var w = r.w || {}, tag = "w" + ri + "-";
+      for (var i = 0; i < 7; i++) String((w.a || [])[i] || "").trim() && A[i].push(String(w.a[i]).trim());
+      [[w.m, W.m], [w.p && w.p.m, W.p.m]].forEach(function (pr) {
+        (Array.isArray(pr[0]) ? pr[0] : []).forEach(function (n, j) {
+          if (!Array.isArray(n)) return;
+          var c = n.slice();
+          for (; c.length < 10; ) c.push(null);
+          c[8] = tag + (c[8] || (pr[1] === W.m ? "L" : "P") + j);
+          c[9] = "R" + (ri + 1);
+          c[7] || (c[7] = r.voice || null);
+          pr[1].push(c);
+        });
+      });
+      !W.p.loc && w.p && w.p.loc && ((W.p.loc = w.p.loc), (W.p.c = w.p.c), (W.p.name = w.p.name));
+      r.voice && W.voices.indexOf(r.voice) < 0 && W.voices.push(r.voice);
+    });
+    W.a = A.map(function (L) { return L.join("\n\n"); });
+    W.view = W.p.loc && W.p.m.length && !W.m.length ? "place" : "line";
+    return W;
+  }
+  function b3Open(pid, i) {
+    var p = st.P.filter(function (x) { return x.id === pid; })[0], R = respOf(pid);
+    if (!p || !R.length) return;
+    var ws = i < 0 ? R : [R[i]], who = i < 0 ? "" : "Respondent " + (i + 1),
+      sc = document.querySelector('script[src*="gsm-preview.js"]'), src = sc ? sc.src : "";
+    if (!src) return;
+    b3Close();
+    b3.cur = { p: p, i: i, who: who || "Everyone together", ws: ws };
+    var K = document.getElementById("gsm-a3d");
+    if (!K) return;
+    var priv = {};
+    ["solo", "join", "lead", "live"].forEach(function (k) { priv[k] = { v: "9999", at: null }; });
+    window.__gsmAdminPeek = {
+      pid: pid,
+      meta: { name: p.name, voice: "", who: who, n: ws.length, at: Date.now() },
+      store: { "groundsmith-web-v1": JSON.stringify(together(p, ws, who || "Everyone")), "groundsmith-web-welcomed": "1", "groundsmith-web-privacy": JSON.stringify(priv) },
+    };
+    K.innerHTML =
+      '<div class="a3h"><span><b>' + esc(String(p.name).toUpperCase()) + "</b> · " + esc(String(b3.cur.who).toUpperCase()) + "</span>" +
+      '<span class="a3b"><button type="button" class="btn" data-a="bimg" disabled>Save image</button><button type="button" class="btn" data-a="brec">Save record</button><button type="button" class="lnk sm" data-a="bx">Close</button></span></div>' +
+      '<div class="lh a3s" role="status">Building the bare landscape… about 10 to 15 seconds.</div>' +
+      '<iframe title="The bare landscape in 3D" style="display:block;width:100%;height:0;border:0"></iframe>';
+    K.style.display = "";
+    var fr = K.querySelector("iframe");
+    fr.srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff}</style></head><body><div id="gsm-mount"></div>' +
+      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent.__gsmAdminPeek;<\/script>" +
+      '<script src="' + esc(src) + '"><\/script></body></html>';
+    try {
+      K.scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch (e) {}
+    var tries = 0;
+    b3.timer = setInterval(function () {
+      tries++;
+      if (!K.isConnected || !b3.cur) return void clearInterval(b3.timer);
+      var d = null;
+      try {
+        d = fr.contentDocument;
+      } catch (e) {}
+      var bare = d && d.querySelector("#gsm-pat .gtbare"),
+        cv = bare && bare.querySelector(".grel canvas");
+      if (!cv && tries < 80) return;
+      clearInterval(b3.timer);
+      var s0 = K.querySelector(".a3s");
+      if (!cv) {
+        s0.textContent = "The bare landscape couldn’t be built here. Try again, or on a computer.";
+        return;
+      }
+      s0.textContent = "Drag to turn, scroll or pinch to zoom. Tap the landscape or a color to read what it is doing.";
+      var hide = function () {
+        for (var n = bare; n && n !== d.body; n = n.parentElement)
+          n.parentElement && [].forEach.call(n.parentElement.children, function (c) {
+            c !== n && !/^(SCRIPT|STYLE|LINK)$/.test(c.tagName) && c.style.display !== "none" && (c.style.display = "none");
+          });
+      };
+      var gs = d.getElementById("gsm");
+      gs && ((gs.style.padding = "0 0 0 2px"), (gs.style.maxWidth = "none"));
+      var fit = function () {
+        if (b3.fs) return;
+        hide();
+        fr.style.height = Math.ceil(bare.getBoundingClientRect().height) + 14 + "px";
+      };
+      try {
+        var rel = bare.querySelector(".grel"), keep = "";
+        new fr.contentWindow.MutationObserver(function () {
+          var on = rel.classList.contains("fs");
+          if (on === b3.fs) return;
+          b3.fs = on;
+          if (on) {
+            keep = fr.style.cssText;
+            fr.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;border:0;display:block;background:#fff";
+            document.documentElement.style.overflow = "hidden";
+          } else {
+            fr.style.cssText = keep;
+            document.documentElement.style.overflow = "";
+            fit();
+          }
+        }).observe(rel, { attributes: true, attributeFilter: ["class"] });
+      } catch (e) {}
+      fit();
+      try {
+        new fr.contentWindow.ResizeObserver(fit).observe(bare);
+      } catch (e) {
+        setTimeout(fit, 1500);
+      }
+      var bi = K.querySelector('[data-a="bimg"]');
+      bi && (bi.disabled = false);
+      b3.doc = d;
+    }, 500);
+  }
+  function b3Close() {
+    clearInterval(b3.timer);
+    b3.cur = null;
+    b3.doc = null;
+    b3.fs = false;
+    document.documentElement.style.overflow = "";
+    var K = document.getElementById("gsm-a3d");
+    K && ((K.innerHTML = ""), (K.style.display = "none"));
+  }
+  function b3Img() {
+    var d = b3.doc, c = b3.cur, bare = d && d.querySelector("#gsm-pat .gtbare"), url = "";
+    try {
+      url = bare && bare._rel && bare._rel.snap();
+    } catch (e) {}
+    if (!url) {
+      var cv = bare && bare.querySelector(".grel canvas");
+      try {
+        url = cv && cv.toDataURL("image/jpeg", 0.9);
+      } catch (e) {}
+    }
+    if (!url) return;
+    saveBlob("BCM bare landscape " + fileSafe(c.p.name) + " " + c.who + " " + stamp() + ".jpg", "image/jpeg", url);
+  }
+  function b3Rec() {
+    var c = b3.cur;
+    if (!c) return;
+    var o = recOf({ p: c.p, who: c.who, voice: c.i < 0 ? "" : c.ws[0].voice, at: Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at; }))), b: bareOf(c.ws.map(function (w) { return w.w; })), k: c.ws.length });
+    saveBlob("BCM bare landscape " + fileSafe(c.p.name) + " " + c.who + " " + stamp() + ".json", "application/json", JSON.stringify(o, null, 1));
+  }
   function isAdmin() {
     var u = me();
     return !!(u && !u.anon && String(u.email || "").toLowerCase() === ADMIN);
@@ -37765,13 +38070,13 @@ var qrcode = function() {
       .then(function (res) {
         st.P = res[0].docs.map(function (d) {
           var x = d.data();
-          return { id: d.id, name: x.name || "Untitled", lead: x.lead || "", leadName: x.leadName || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0 };
+          return { id: d.id, name: x.name || "Untitled", lead: x.lead || "", leadName: x.leadName || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0, goal: x.goal || "", map: x.map || null };
         });
         st.W = res[1].docs.map(function (d) {
           var x = d.data(),
             c = count(x),
             pp = d.ref && d.ref.parent && d.ref.parent.parent;
-          return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes };
+          return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: x.voice || "", w: wbOf(x) };
         });
         st.busy = false;
         st.at = Date.now();
@@ -37857,13 +38162,15 @@ var qrcode = function() {
       h +=
         '<div class="lrow" style="margin:4px 0 10px"><span class="lh">' + (st.busy ? "Reading…" : st.at ? "Updated " + ago(st.at) : "") +
         ' · <button type="button" class="lnk sm" data-a="ref">Refresh</button></span></div>';
-      st.at && (h += viewData());
+      st.at && (h += viewData() + bareHtml());
       h +=
-        '<div class="lh" style="margin-top:12px">Counts only. Nobody answering is named, and no answers or notes are shown here. ' +
+        '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. Nobody answering is named, and no answers or notes are shown here. ' +
         "The solo version is not counted: those workbooks stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
     }
     st.msg && (h += '<div class="lmsg" role="status">' + esc(st.msg) + "</div>");
-    box.innerHTML = h;
+    var D = document.getElementById("gsm-adraw");
+    D ? (D.innerHTML = h) : (box.innerHTML = h);
+    if (!isAdmin()) b3Close();
   }
   function onClick(ev) {
     var b = ev.target.closest("[data-a]");
@@ -37880,8 +38187,13 @@ var qrcode = function() {
           st.msg = errText(e);
           draw();
         });
-    else if (k === "out") window.gsmF8.signOut().then(function () { st.at = 0; st.P = []; st.W = []; draw(); });
+    else if (k === "out") window.gsmF8.signOut().then(function () { st.at = 0; st.P = []; st.W = []; b3Close(); draw(); });
     else if (k === "ref") load();
+    else if (k === "csv" || k === "json") saveAll(k);
+    else if (k === "b3d") b3Open(b.getAttribute("data-p"), +b.getAttribute("data-i"));
+    else if (k === "bx") b3Close();
+    else if (k === "bimg") b3Img();
+    else if (k === "brec") b3Rec();
   }
   var CSS =
     "#gsm-admin{border:1.5px solid #222;padding:14px 16px;margin:14px 0 4px;font-size:14.5px;line-height:1.45;background:#fff}" +
@@ -37896,6 +38208,14 @@ var qrcode = function() {
     "@media(max-width:620px){#gsm-admin .ewb thead{display:none}#gsm-admin .ewb,#gsm-admin .ewb tbody,#gsm-admin .ewb tr,#gsm-admin .ewb td{display:block;width:100%}" +
     "#gsm-admin .ewb tr{border-top:1.5px solid #222;padding:6px 0}#gsm-admin .ewb td{border:0;padding:2px 0;display:flex;gap:8px}" +
     "#gsm-admin .ewb td[data-h]:before{content:attr(data-h);flex:0 0 104px;font-size:10.5px;letter-spacing:.12em;font-weight:700;color:#555;padding-top:2px}}" +
+    "#gsm-admin .ash{font-weight:700;letter-spacing:.14em;font-size:12px;margin:22px 0 4px;padding-top:12px;border-top:1.5px solid #222}" +
+    "#gsm-admin .btn{border:1.5px solid #222;background:#fff;border-radius:18px;padding:6px 14px;font:13px 'Questrial',sans-serif;color:#111;cursor:pointer}#gsm-admin .btn:hover:not([disabled]){background:#222;color:#fff}#gsm-admin .btn[disabled]{opacity:.45;cursor:default}" +
+    "#gsm-admin details.abp{border-bottom:1px solid #ddd;padding:2px 0}#gsm-admin details.abp>summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(120px,1fr);gap:4px 12px;align-items:center;padding:8px 0;list-style:none}" +
+    "#gsm-admin details.abp>summary::-webkit-details-marker{display:none}#gsm-admin details.abp>summary:before{content:'+';position:absolute;margin-left:-14px;color:#888}#gsm-admin details.abp[open]>summary:before{content:'−'}#gsm-admin details.abp{padding-left:14px;position:relative}" +
+    "#gsm-admin .bbar{display:flex;height:14px;border:1px solid #222;min-width:80px}#gsm-admin .bbar i{display:block;height:100%}#gsm-admin .bnone{font-size:12.5px;color:#888}" +
+    "#gsm-admin .abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #eee;font-size:13.5px}#gsm-admin .abr .ev,#gsm-admin summary .ev{color:#666;font-size:12.5px}" +
+    "#gsm-admin #gsm-a3d{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}#gsm-admin .a3h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em}#gsm-admin .a3b{display:flex;gap:8px;align-items:center;letter-spacing:0}" +
+    "@media(max-width:620px){#gsm-admin .abr{grid-template-columns:1fr auto}#gsm-admin .abr .bbar,#gsm-admin .abr>.ev{grid-column:1/-1}#gsm-admin details.abp>summary{grid-template-columns:1fr auto}#gsm-admin details.abp>summary .bbar{grid-column:1/-1}}" +
     "@media print{#gsm-admin{display:none}}";
   function start() {
     var host = document.getElementById("gsm"),
@@ -37908,11 +38228,19 @@ var qrcode = function() {
     box.id = "gsm-admin";
     after.parentNode.insertBefore(box, after.nextSibling);
     box.addEventListener("click", onClick);
+    box.addEventListener(
+      "toggle",
+      function (e) {
+        var t = e.target;
+        t && t.classList && t.classList.contains("abp") && (st.open[t.getAttribute("data-p")] = t.open);
+      },
+      true,
+    );
     try {
       window.gsmTab && window.gsmTab(5);
     } catch (e) {}
     st.msg = "";
-    box.innerHTML = '<div class="lt">BCM ADMIN</div><div class="lh">Opening…</div>';
+    box.innerHTML = '<div id="gsm-adraw"><div class="lt">BCM ADMIN</div><div class="lh">Opening…</div></div><div id="gsm-a3d" style="display:none"></div>';
     window.gsmF8
       .load()
       .then(function () {
