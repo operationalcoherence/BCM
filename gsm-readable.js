@@ -38220,7 +38220,7 @@ var qrcode = function() {
   function b3Btn(b, pid, i) {
     if (!b.n) return "<span></span>";
     if (!b.ready) return '<span class="ev" title="The 3D landscape is built once there is a goal and every one of the seven questions has an answer.">3D after Q.1 to Q.7</span>';
-    return '<button type="button" class="lnk sm" data-a="b3d" data-p="' + esc(pid) + '" data-i="' + i + '">See it in 3D</button>';
+    return '<button type="button" class="btn abs" data-a="b3d" data-p="' + esc(pid) + '" data-i="' + i + '">See it in 3D</button>';
   }
   function bareHtml() {
     if (!st.P.length) return "";
@@ -38378,8 +38378,8 @@ var qrcode = function() {
   var WHERE = { start: "at the start", mid: "partway to the goal", goal: "close to the goal", place: "on the place map" };
   function stBtn(b, pid, i, rc) {
     if (!b.n) return "";
-    if (i >= 0 && st.research && rc !== "yes") return '<span class="ev" title="This respondent has not said yes to research. Untick “Only respondents who said yes to research” to read it for the service’s own records.">story: no research consent</span>';
-    return '<button type="button" class="lnk sm" data-a="bst" data-p="' + esc(pid) + '" data-i="' + i + '">Read the story</button>';
+    if (i >= 0 && st.research && rc !== "yes") return '<span class="ev abn">' + (rc === "no" ? "Said no to research." : "Not asked about research yet.") + " Untick the box above to read the story.</span>";
+    return '<button type="button" class="btn abs" data-a="bst" data-p="' + esc(pid) + '" data-i="' + i + '">Read the story</button>';
   }
   function astWs(pid, i) {
     var R = respOf(pid);
@@ -38792,9 +38792,9 @@ var qrcode = function() {
     "#gsm-admin details.abp>summary::-webkit-details-marker{display:none}#gsm-admin details.abp>summary:before{content:'+';position:absolute;margin-left:-14px;color:#888}#gsm-admin details.abp[open]>summary:before{content:'−'}#gsm-admin details.abp{padding-left:14px;position:relative}" +
     "#gsm-admin .arc{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:8px 0 0;cursor:pointer}#gsm-admin .arc input{width:18px;height:18px;margin:0;accent-color:#222}" +
     "#gsm-admin .bbar{display:flex;height:14px;border:1px solid #222;min-width:80px}#gsm-admin .bbar i{display:block;height:100%}#gsm-admin .bnone{font-size:12.5px;color:#888}" +
-    "#gsm-admin .abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #eee;font-size:13.5px}#gsm-admin .abr .ev,#gsm-admin summary .ev{color:#666;font-size:12.5px}" +
+    "#gsm-admin .btn.abs{flex:0 0 auto;width:130px;min-height:0;padding:5px 10px;white-space:nowrap}#gsm-admin .btn.abs[data-a=bst]{background:#222;color:#fff}#gsm-admin .btn.abs[data-a=bst]:hover{background:#fff;color:#111}#gsm-admin .abn{width:130px;text-align:left;font-size:12px}#gsm-admin .abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #eee;font-size:13.5px}#gsm-admin .abr .ev,#gsm-admin summary .ev{color:#666;font-size:12.5px}" +
     "#gsm-admin #gsm-a3d{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}#gsm-admin .a3h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em}#gsm-admin .a3b{display:flex;gap:8px;align-items:center;letter-spacing:0}" +
-    "#gsm-admin .abx{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}#gsm-admin #gsm-ast{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}" +
+    "#gsm-admin .abx{display:flex;flex-direction:column;gap:6px;align-items:flex-end}@media(max-width:620px){#gsm-admin .abx{flex-direction:row;flex-wrap:wrap;align-items:center}#gsm-admin .abn{width:auto;flex:1 1 120px}}#gsm-admin #gsm-ast{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}" +
     "#gsm-admin .ast1{border-left:3px solid #111;padding:2px 0 2px 12px;margin:12px 0}#gsm-admin .ast1 .s1h{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin-bottom:4px}#gsm-admin .ast1 p,#gsm-admin .astp p{font-size:15px;line-height:1.6;color:#111;margin:0 0 8px}" +
     "#gsm-admin .astm{font-size:13px;color:#444;margin:4px 0 8px}#gsm-admin .astm b{font-weight:700;color:#111}#gsm-admin .asl{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin:14px 0 4px}" +
     "@media(max-width:620px){#gsm-admin .abr{grid-template-columns:1fr auto}#gsm-admin .abr .bbar,#gsm-admin .abr>.ev{grid-column:1/-1}#gsm-admin details.abp>summary{grid-template-columns:1fr auto}#gsm-admin details.abp>summary .bbar{grid-column:1/-1}}" +
