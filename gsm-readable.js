@@ -4312,8 +4312,7 @@ window.gsmWhose = function (yours, project, person) {
       return;
     }
     var fd = sm.parentNode;
-    /* v339: one person's copy, opened from the lead's dashboard, leaves the story out */
-    if (window.gsmOwner && window.gsmOwner()) return void fd.parentNode.removeChild(fd);
+    /* v339 left the story out of one person's copy; v366 puts it back (Gregory, 4 Dec 2026: leaders read every story) */
     var anchor =
         [].slice.call(root.querySelectorAll(".plab")).filter(function (p) {
           return /^(WHY IT BEHAVES THIS WAY|WHAT YOUR USE OF THE BEAR CANYON METHOD PRODUCED)/.test(p.textContent.trim());
@@ -5353,7 +5352,7 @@ window.gsmWhose = function (yours, project, person) {
         S2 = S.slice(3).filter(function (x) {
           return x && !said[x] && (said[x] = 1);
         });
-      chap.push({ x: g.x, wh: wh, e0: e0, acc: acc, hg: hg });
+      chap.push({ x: g.x, wh: wh, e0: e0, e1: e1, acc: acc, hg: hg, n: g.n.length, c: c.slice(), ridge: cr.length > 0, second: !!second, gw: gw });
       var TL = { start: second ? "AT THE START, A SECOND LOW GROUND" : "AT THE START", mid: "PARTWAY TO THE GOAL", goal: "CLOSE TO THE GOAL" }[wh];
       out.push(
         '<div class="story1"><div class="s1h">STORY ' +
@@ -5496,6 +5495,39 @@ window.gsmWhose = function (yours, project, person) {
         }),
       ),
       EP = [];
+    /* v366: what each story is made of, with none of anyone's words: for the admin page's research reading */
+    try {
+      var EN = function (cc) {
+        var o = {};
+        GSMEMO.forEach(function (nm, i) {
+          o[nm] = cc[i] || 0;
+        });
+        return o;
+      };
+      window.gsmStoryMeta = {
+        map: "line",
+        hollows: Y.low.length,
+        protects: K,
+        loop: HAS("loop"),
+        answeredInKind: !!helpAgg,
+        stories: ST.map(function (g, k) {
+          var c = chap[k];
+          return {
+            n: k + 1,
+            where: c.wh,
+            second: c.second,
+            notes: c.n,
+            emotions: EN(c.c),
+            lowest: GSMEMO[c.e0],
+            alsoLow: null != c.e1 ? GSMEMO[c.e1] : "",
+            acceptanceInside: !!c.acc,
+            ridgeOut: !!c.ridge,
+            nearGoalShown: !!c.gw,
+            protects: c.key,
+          };
+        }),
+      };
+    } catch (e) {}
     /* v257: four paragraphs (his go-ahead 11-24 12:10). 1 the pattern and how it moves; 2 what keeps
        it going, after the user's own Q.1 reasons; 3 what it protects and why that is reasonable;
        4 what the user's own design already reaches, and what nothing yet answers. */
@@ -5815,6 +5847,25 @@ window.gsmWhose = function (yours, project, person) {
       });
     });
     var walk = near < 400 ? "a few minutes' walk" : near < 1500 ? "a short walk" : near < 5000 ? "a short drive" : "";
+    /* v366: what the story is made of, with none of anyone's words (admin page) */
+    try {
+      var PC = [0, 0, 0, 0, 0];
+      HIN.concat(HELP).forEach(function (p) {
+        null != p.em && PC[p.em]++;
+      });
+      var PE = {};
+      GSMEMO.forEach(function (nm, i) {
+        PE[nm] = PC[i];
+      });
+      window.gsmStoryMeta = {
+        map: "place",
+        hollows: 1,
+        protects: KEYS.join(" "),
+        loop: false,
+        answeredInKind: false,
+        stories: [{ n: 1, where: "place", second: false, notes: HIN.length + HELP.length, holdingBack: HIN.length, alreadyDoing: HELP.length, emotions: PE, nearestDoing: walk || "far", lowest: "", alsoLow: "", acceptanceInside: false, ridgeOut: P.some(function (p) { return 3 === p.e; }), nearGoalShown: false, protects: KEYS.join(" ") }],
+      };
+    } catch (e) {}
     /* emotions on the side that holds back, most first */
     var cnt = [0, 0, 0, 0, 0];
     HIN.forEach(function (p) {
@@ -19583,12 +19634,12 @@ window.gsmWhose = function (yours, project, person) {
                     U >= 3 &&
                     S.push(
                       (hn.length * 2 > H && pl.length * 2 > U
-                        ? "In the context you have grasped, most of what hinders sits in the present, and most of what helps lies further on: the help is still ahead of the trouble."
+                        ? "In the context " + gsmWhose("you have", "the project has", "they have") + " grasped, most of what hinders sits in the present, and most of what helps lies further on: the help is still ahead of the trouble."
                         : hl.length * 2 > H && pn.length * 2 > U
-                          ? "In the context you have grasped, most of what helps is already here, and most of what hinders lies further on: the trouble is still ahead, which leaves time to meet it."
+                          ? "In the context " + gsmWhose("you have", "the project has", "they have") + " grasped, most of what helps is already here, and most of what hinders lies further on: the trouble is still ahead, which leaves time to meet it."
                           : hn.length * 2 > H && pn.length * 2 > U
-                            ? "In the context you have grasped, most of what hinders and most of what helps sit in the present, so little of it yet reaches toward the goal."
-                            : "In the context you have grasped, what hinders and what helps are spread from the present toward the goal, so the work meets both all the way along."),
+                            ? "In the context " + gsmWhose("you have", "the project has", "they have") + " grasped, most of what hinders and most of what helps sit in the present, so little of it yet reaches toward the goal."
+                            : "In the context " + gsmWhose("you have", "the project has", "they have") + " grasped, what hinders and what helps are spread from the present toward the goal, so the work meets both all the way along."),
                     );
                 } else {
                   var q2 = byQ([2]),
@@ -19691,7 +19742,7 @@ window.gsmWhose = function (yours, project, person) {
                 s2 = "Support for the goal is already at work.";
                 OP.length >= 2 * SU.length &&
                   (s2 =
-                    "Support for the goal is already at work, but the map leans hard toward what is wrong. That may be how things are, or it may be where you have looked; it is worth asking who else could name what is working.");
+                    "Support for the goal is already at work, but the map leans hard toward what is wrong. That may be how things are, or it may be where " + gsmWhose("you have", "the project has", "they have") + " looked; it is worth asking who else could name what is working.");
                 0 &&
                   (FR.unused || []).length &&
                   (s2 +=
@@ -19731,7 +19782,7 @@ window.gsmWhose = function (yours, project, person) {
                 ].sort(function (a, b) {
                   return b[0] - a[0];
                 });
-                s4 = "Most of what you would do would " + big[0][1].replace(/ \(Q\.\d\)$/, "") + ".";
+                s4 = "Most of what " + gsmWhose("you", "they", "they") + " would do would " + big[0][1].replace(/ \(Q\.\d\)$/, "") + ".";
                 un.length &&
                   (s4 +=
                     " Nothing you would design, redesign, or reinforce deals yet with " +
@@ -24963,7 +25014,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v365");
+        t && (t.textContent = "v366");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -35865,6 +35916,7 @@ var qrcode = function() {
     "#gsm-lead details.rfold[data-k=cmp]>summary{text-decoration:none;font-weight:700;letter-spacing:.12em;font-size:11.5px;margin-top:14px}#gsm-lead details.rfold[data-k=cmp]>summary::after{content:' +';font-weight:400}#gsm-lead details.rfold[data-k=cmp][open]>summary::after{content:' \\2212'}" +
     "#gsm-lead .etake{margin:8px 0 12px;align-items:center}" +
     "#gsm-lead .pkwait{border:1.5px dashed #9a9a9a;background:#faf9f6;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;margin:8px 0;animation:gsmpk 1.6s ease-in-out infinite alternate}" +
+    "#gsm-lead .pkwait.pstw{min-height:110px}#gsm-lead .pstb{margin:4px 0 10px}#gsm-lead .pstb .stories>.stsn{margin-top:0}" +
     "#gsm-lead .pkwait b{letter-spacing:.04em}#gsm-lead .pkwait span{font-size:13px;color:#666}@keyframes gsmpk{from{background:#faf9f6}to{background:#efece4}}" +
     "@media (max-width:600px){#gsm-lead .gtiles{grid-template-columns:1fr 1fr}#gsm-lead .gti:last-child{grid-column:1 / -1}#gsm-lead .evg{grid-template-columns:1fr}}" +
     "#gsm-lead .rdg2{border-top:0;margin-top:6px;padding-top:0}" +
@@ -36407,6 +36459,7 @@ var qrcode = function() {
     if (!r.ok) return h + '<div class="lh">This workbook couldn’t be read. It may have been saved by a newer or older version of the workbook.</div></div>';
     if (r.ok)
       h += '<div class="lh" style="margin:2px 0 0">Their workbook opens on its own as a copy for reading, with Landscape Analysis and Taking Action. Nothing there is sent or kept.</div>';
+    r.ok && (h += pstHtml(r));
     var g = r.qa.slice(0, 4).filter(Boolean).length,
       d = r.qa.slice(4).filter(Boolean).length;
     h +=
@@ -36671,6 +36724,84 @@ var qrcode = function() {
       K.querySelector(".pkstory").appendChild(sh);
       K.querySelector(".pkstory").appendChild(sc);
     }
+  }
+  /* v366: one respondent's stories (THEIR STORY SO FAR), read from their workbook alone in a hidden frame of its own, as
+     AT A GLANCE reads everyone's. Kept until their workbook changes. Gregory, 4 Dec 2026: "I would also like to be able to
+     read the stories generated in Landscape Analysis", leaders yes. */
+  var pst = { cache: {}, busy: "", fr: null, timer: 0 };
+  function pstKey(r) {
+    return st.cur.id + "/" + r.uid + "@" + (r.at || 0);
+  }
+  function pstHtml(r) {
+    var k = pstKey(r),
+      c = pst.cache[k],
+      h = '<div class="rh">THEIR STORY SO FAR</div>';
+    if (c == null) {
+      pst.busy !== k &&
+        setTimeout(function () {
+          pstRun(r);
+        }, 0);
+      return h + '<div class="pkwait pstw"><b>Reading ' + esc(r.name) + "’s story…</b><span>It appears here in about 10 to 15 seconds.</span></div>";
+    }
+    if (!c) return h + '<div class="lh">Their workbook doesn’t hold a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div>';
+    return h + '<div class="pkbody pstb">' + c + "</div>";
+  }
+  function storyBody(story) {
+    var sc = story.cloneNode(true),
+      sm = sc.querySelector("summary");
+    sm && sm.parentNode.removeChild(sm);
+    sc.querySelectorAll("[id]").forEach(function (x) {
+      x.removeAttribute("id");
+    });
+    sc.querySelectorAll("script").forEach(function (x) {
+      x.parentNode.removeChild(x);
+    });
+    return sc.innerHTML;
+  }
+  function pstRun(r) {
+    var k = pstKey(r),
+      src = peekSrc();
+    if (!src || pst.busy === k || pst.cache[k] != null) return;
+    clearInterval(pst.timer);
+    pst.fr && pst.fr.parentNode && pst.fr.parentNode.removeChild(pst.fr);
+    pst.busy = k;
+    var priv = {};
+    ["solo", "join", "lead", "live"].forEach(function (x) {
+      priv[x] = { v: "9999", at: null };
+    });
+    window.__gsmPstData = {
+      pid: st.cur.id,
+      meta: { name: st.cur.name, voice: "", who: r.name, n: 1, at: Date.now() },
+      store: { "groundsmith-web-v1": JSON.stringify(Object.assign(together([r]), { who: r.name })), "groundsmith-web-welcomed": "1", "groundsmith-web-privacy": JSON.stringify(priv) },
+    };
+    var fr = document.createElement("iframe");
+    fr.setAttribute("aria-hidden", "true");
+    fr.tabIndex = -1;
+    fr.style.cssText = "position:absolute;left:-12000px;top:0;width:1000px;height:900px;border:0;visibility:hidden";
+    fr.srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount"></div>' +
+      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent.__gsmPstData;<\/script>" +
+      '<script src="' + esc(src) + '"><\/script></body></html>';
+    document.body.appendChild(fr);
+    pst.fr = fr;
+    var tries = 0;
+    pst.timer = setInterval(function () {
+      tries++;
+      var d = null;
+      try {
+        d = fr.contentDocument;
+      } catch (e) {}
+      var pat = d && d.getElementById("gsm-pat"),
+        story = pat && pat.querySelector(".storylead details");
+      /* a workbook without a story has no fold: give it time to be written, then say so */
+      if (!story && tries < 50) return;
+      clearInterval(pst.timer);
+      pst.cache[k] = story ? storyBody(story) : "";
+      pst.busy = "";
+      fr.parentNode && fr.parentNode.removeChild(fr);
+      pst.fr = null;
+      dash.who === r.uid && drawDash();
+    }, 400);
   }
   function rowOf(u) {
     for (var i = 0; i < dash.rows.length; i++) if (dash.rows[i].uid === u) return dash.rows[i];
@@ -38097,15 +38228,17 @@ var qrcode = function() {
       'A saved record is dated, so records saved over time show how a landscape moves.</div>' +
       '<label class="arc"><input type="checkbox" data-a="rsch"' + (st.research ? " checked" : "") + "> Only respondents who said yes to research (" + st.W.filter(function (w) { return w.rc === "yes"; }).length + " of " + st.W.length + ")</label>" +
       '<div class="lrow"><button type="button" class="btn" data-a="csv">Save all as a spreadsheet (CSV)</button><button type="button" class="btn" data-a="json">Save all as data (JSON)</button>' +
-      '<button type="button" class="btn" data-a="chg">Save emotion changes (CSV)</button><button type="button" class="btn" data-a="ovt">Save landscapes over time (CSV)</button></div>' +
-      '<div class="lh">The spreadsheet holds, for each landscape: the emotions and their lean, what each emotion rests on (seen, told, a record, or assumed), how often emotions changed and whether through indifference, rock faces and ridge crossings on line maps, courses of action kept, changed, or dropped, Two Ways answers, goal revisions, and timing. Emotion changes has one row per change; landscapes over time has one row per day a landscape changed.</div>';
+      '<button type="button" class="btn" data-a="chg">Save emotion changes (CSV)</button><button type="button" class="btn" data-a="ovt">Save landscapes over time (CSV)</button>' +
+      '<button type="button" class="btn" data-a="stall"' + (ast.q ? " disabled" : "") + ">" + (ast.q ? "Reading stories… " + ast.q.done + " of " + ast.q.L.length : "Save every story (JSON and CSV)") + "</button></div>" +
+      '<div class="lh">The spreadsheet holds, for each landscape: the emotions and their lean, what each emotion rests on (seen, told, a record, or assumed), how often emotions changed and whether through indifference, rock faces and ridge crossings on line maps, courses of action kept, changed, or dropped, Two Ways answers, goal revisions, and timing. Emotion changes has one row per change; landscapes over time has one row per day a landscape changed.</div>' +
+      '<div class="lh">Stories are those Landscape Analysis writes, with nothing anyone wrote in them: what each story is made of (where it sits, its emotions, what it protects) and the method’s own prose. Any sentence that shares five words in a row with a respondent’s goal, answers, or notes is left out. Every story takes about 10 to 15 seconds to read.</div>';
     st.P.slice().sort(function (a, b) { return (b.updated || b.created) - (a.updated || a.created); }).forEach(function (p) {
       var R = respOf(p.id), all = bareOf(R.map(function (w) { return w.w; }));
       h += '<details class="abp" data-p="' + esc(p.id) + '"' + (st.open[p.id] ? " open" : "") + '><summary><b>' + esc(p.name) + '</b><span class="ev">' + R.length + (R.length === 1 ? " respondent" : " respondents") + "</span>" + barHtml(all) + "</summary>" +
-        '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + b3Btn(all, p.id, -1) + "</div>" +
+        '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + '<span class="abx">' + b3Btn(all, p.id, -1) + stBtn(all, p.id, -1, "") + "</span></div>" +
         R.map(function (w, i) {
           var b = bareOf([w.w]);
-          return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + ' <span class="ev">· research: ' + esc(w.rc) + "</span></span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + b3Btn(b, p.id, i) + "</div>";
+          return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + ' <span class="ev">· research: ' + esc(w.rc) + "</span></span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + '<span class="abx">' + b3Btn(b, p.id, i) + stBtn(b, p.id, i, w.rc) + "</span></div>";
         }).join("") + "</details>";
     });
     return h;
@@ -38231,6 +38364,237 @@ var qrcode = function() {
       bi && (bi.disabled = false);
       b3.doc = d;
     }, 500);
+  }
+  /* v366: the stories Landscape Analysis writes, read for research with nothing anyone wrote in them (Gregory, 4 Dec
+     2026: "maybe just show to admin a summary (no notes …) or the meta-data of each story"). The workbook writes the
+     story in a hidden frame of its own; only the method's own prose and what each story is made of come back. */
+  var ast = { cur: null, fr: null, timer: 0, q: null };
+  var PROT = {
+    legit: "the present arrangement's standing as the right one", ident: "identity", trust: "who may decide", work: "control of the routines",
+    place: "each person's place", practice: "the old practice under a new name", order: "the present order of control", trad: "tradition",
+    liv: "livelihoods", fear: "safety from blame", expect: "what the public and those in power expect", look: "how the place looks",
+    risk: "a risk that shows no cost while waiting", cost: "cost", worth: "doubt the work is worth it", loop: "a loop that feeds itself",
+  };
+  var WHERE = { start: "at the start", mid: "partway to the goal", goal: "close to the goal", place: "on the place map" };
+  function stBtn(b, pid, i, rc) {
+    if (!b.n) return "";
+    if (i >= 0 && st.research && rc !== "yes") return '<span class="ev" title="This respondent has not said yes to research. Untick “Only respondents who said yes to research” to read it for the service’s own records.">story: no research consent</span>';
+    return '<button type="button" class="lnk sm" data-a="bst" data-p="' + esc(pid) + '" data-i="' + i + '">Read the story</button>';
+  }
+  function astWs(pid, i) {
+    var R = respOf(pid);
+    if (i >= 0) return R[i] ? [R[i]] : [];
+    return st.research ? R.filter(function (w) { return w.rc === "yes"; }) : R;
+  }
+  /* five words in a row from anything a respondent wrote */
+  function astGrams(ws) {
+    var G = {}, T = [];
+    ws.forEach(function (x) {
+      var w = x.w || {};
+      T.push(w.goal, w.who, x.voice);
+      (w.a || []).forEach(function (a) { T.push(a); });
+      [w.m, w.p && w.p.m].forEach(function (L) {
+        (Array.isArray(L) ? L : []).forEach(function (n) { Array.isArray(n) && T.push(n[3]); });
+      });
+    });
+    T.forEach(function (t) {
+      var W = String(t || "").toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+      for (var i = 0; i + 5 <= W.length; i++) G[W.slice(i, i + 5).join(" ")] = 1;
+    });
+    return G;
+  }
+  function astClean(txt, G, cut) {
+    return String(txt || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(/(?<=[.!?])\s+(?=[A-Z“"])/)
+      .filter(function (sn) {
+        if (/[“”"]/.test(sn)) return (cut.n++, false);
+        var W = sn.toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+        for (var i = 0; i + 5 <= W.length; i++) if (G[W.slice(i, i + 5).join(" ")]) return (cut.n++, false);
+        return true;
+      })
+      .join(" ");
+  }
+  function astRead(p, ws, who, done) {
+    var sc = document.querySelector('script[src*="gsm-preview.js"]'), src = sc ? sc.src : "";
+    if (!src || !ws.length) return done(null);
+    clearInterval(ast.timer);
+    ast.fr && ast.fr.parentNode && ast.fr.parentNode.removeChild(ast.fr);
+    var priv = {};
+    ["solo", "join", "lead", "live"].forEach(function (k) { priv[k] = { v: "9999", at: null }; });
+    window.__gsmAdminStory = {
+      pid: p.id,
+      meta: { name: p.name, voice: "", who: who, n: ws.length, at: Date.now() },
+      store: { "groundsmith-web-v1": JSON.stringify(together(p, ws, who || "Everyone")), "groundsmith-web-welcomed": "1", "groundsmith-web-privacy": JSON.stringify(priv) },
+    };
+    var fr = document.createElement("iframe");
+    fr.setAttribute("aria-hidden", "true");
+    fr.tabIndex = -1;
+    fr.style.cssText = "position:absolute;left:-12000px;top:0;width:1000px;height:900px;border:0;visibility:hidden";
+    fr.srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount"></div>' +
+      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent.__gsmAdminStory;<\/script>" +
+      '<script src="' + esc(src) + '"><\/script></body></html>';
+    document.body.appendChild(fr);
+    ast.fr = fr;
+    var tries = 0, G = astGrams(ws);
+    ast.timer = setInterval(function () {
+      tries++;
+      var d = null;
+      try {
+        d = fr.contentDocument;
+      } catch (e) {}
+      var pat = d && d.getElementById("gsm-pat"), lead = pat && pat.querySelector(".storylead details"), box = lead && lead.querySelector(".stories");
+      if (!box && tries < 50) return;
+      clearInterval(ast.timer);
+      var M = null;
+      try {
+        M = box && fr.contentWindow.gsmStoryMeta ? JSON.parse(JSON.stringify(fr.contentWindow.gsmStoryMeta)) : null;
+      } catch (e) {}
+      var cut = { n: 0 }, out = null;
+      if (box) {
+        var tx = function (el) { return el ? el.textContent : ""; };
+        out = {
+          intro: astClean(tx(box.querySelector(".stsn")), G, cut),
+          summary: [].map.call(box.querySelectorAll(".evo p"), function (x) { return astClean(x.textContent, G, cut); }).filter(Boolean),
+          stories: [].map.call(box.querySelectorAll(".story1"), function (x) {
+            return { title: tx(x.querySelector(".s1h")).trim(), text: [].map.call(x.querySelectorAll(".s1p p"), function (q) { return astClean(q.textContent, G, cut); }).filter(Boolean) };
+          }),
+          meta: M,
+          left_out: cut.n,
+        };
+      }
+      fr.parentNode && fr.parentNode.removeChild(fr);
+      ast.fr = null;
+      done(out);
+    }, 400);
+  }
+  function astMetaTxt(s) {
+    var E = s.emotions || {}, tot = 0;
+    Object.keys(E).forEach(function (k) { tot += E[k]; });
+    var em = EORD.filter(function (k) { return E[EMN[k].toLowerCase()]; }).map(function (k) { return EMN[k].toLowerCase() + " " + E[EMN[k].toLowerCase()]; });
+    em.length || (em = Object.keys(E).filter(function (k) { return E[k]; }).map(function (k) { return k + " " + E[k]; }));
+    return (
+      "<b>" + esc((WHERE[s.where] || s.where) + (s.second ? " (a second low ground)" : "")) + "</b> · " + s.notes + (s.notes === 1 ? " note" : " notes") +
+      (em.length ? " · " + esc(em.join(", ")) : "") +
+      (s.lowest ? " · lowest: " + esc(s.lowest) + (s.alsoLow ? " and " + esc(s.alsoLow) : "") : "") +
+      " · acceptance of the present inside it: " + (s.acceptanceInside ? "yes" : "no") +
+      " · a ridge of indifference out of it: " + (s.ridgeOut ? "yes" : "no") +
+      (s.protects ? " · protects: " + esc(String(s.protects).split(" ").map(function (k) { return PROT[k] || k; }).join(", ")) : "")
+    );
+  }
+  function astHtml(c, r) {
+    var h = '<div class="a3h"><span><b>' + esc(String(c.p.name).toUpperCase()) + "</b> · " + esc(String(c.who).toUpperCase()) + " · THE STORY, WITHOUT ANYONE’S WORDS</span>" +
+      '<span class="a3b"><button type="button" class="btn" data-a="strec"' + (r ? "" : " disabled") + '>Save story</button><button type="button" class="lnk sm" data-a="stx">Close</button></span></div>';
+    if (r === undefined) return h + '<div class="lh" role="status">Landscape Analysis is writing the story… about 10 to 15 seconds.</div>';
+    if (!r) return h + '<div class="lh" role="status">This landscape doesn’t hold a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div>';
+    var M = r.meta || {};
+    h += '<div class="astp">' + (r.intro ? "<p>" + esc(r.intro) + "</p>" : "") + "</div>";
+    M.stories &&
+      (h += '<div class="asl">WHAT EACH STORY IS MADE OF</div>' +
+        M.stories.map(function (s) { return '<div class="astm">Story ' + s.n + ": " + astMetaTxt(s) + "</div>"; }).join("") +
+        '<div class="astm">Across the landscape: ' + M.hollows + (M.hollows === 1 ? " low ground" : " low grounds") + " · protects: " + esc(String(M.protects || "").split(" ").map(function (k) { return PROT[k] || k; }).join(", ")) +
+        " · a loop that feeds itself: " + (M.loop ? "yes" : "no") + " · support answering resistance in kind: " + (M.answeredInKind ? "yes" : "no") + "</div>");
+    r.summary.length && (h += '<div class="asl">THE STORY, SUMMARIZED</div><div class="astp">' + r.summary.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>");
+    r.stories.forEach(function (s) {
+      h += '<div class="ast1"><div class="s1h">' + esc(s.title) + "</div>" + s.text.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
+    });
+    r.left_out && (h += '<div class="lh">' + r.left_out + (r.left_out === 1 ? " sentence was" : " sentences were") + " left out because it shared words with what a respondent wrote.</div>");
+    return h;
+  }
+  function astOpen(pid, i) {
+    var p = st.P.filter(function (x) { return x.id === pid; })[0], ws = astWs(pid, i), K = document.getElementById("gsm-ast");
+    if (!p || !K) return;
+    if (!ws.length) return ((st.msg = "No respondent in this project has said yes to research yet."), draw());
+    var c = (ast.cur = { p: p, i: i, who: i < 0 ? "Everyone together" : "Respondent " + (i + 1), ws: ws, r: undefined });
+    K.innerHTML = astHtml(c);
+    K.style.display = "";
+    try {
+      K.scrollIntoView({ block: "start", behavior: "smooth" });
+    } catch (e) {}
+    astRead(p, ws, i < 0 ? "" : c.who, function (r) {
+      if (ast.cur !== c) return;
+      c.r = r;
+      K.innerHTML = astHtml(c, r);
+    });
+  }
+  function astRec(c, r) {
+    return {
+      recorded: new Date().toISOString(), project: c.p.name, project_id: c.p.id, respondent: c.who, respondents: c.ws.length,
+      research_consent: c.i < 0 ? (st.research ? "yes (only those who said yes)" : "mixed") : c.ws[0].rc || "",
+      last_saved: new Date(Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at || 0; })))).toISOString(),
+      story: r ? { intro: r.intro, summary: r.summary, stories: r.stories, made_of: r.meta, sentences_left_out: r.left_out } : null,
+    };
+  }
+  function astClose() {
+    clearInterval(ast.timer);
+    ast.fr && ast.fr.parentNode && ast.fr.parentNode.removeChild(ast.fr);
+    ast.fr = null;
+    ast.cur = null;
+    var K = document.getElementById("gsm-ast");
+    K && ((K.innerHTML = ""), (K.style.display = "none"));
+  }
+  function astSave() {
+    var c = ast.cur;
+    if (!c || !c.r) return;
+    saveBlob("BCM story " + fileSafe(c.p.name) + " " + c.who + " " + stamp() + ".json", "application/json", JSON.stringify({ about: "A story Landscape Analysis wrote, with nothing anyone wrote in it.", record: astRec(c, c.r) }, null, 1));
+  }
+  /* every story, one after another (the respondents who said yes, when that box is ticked) */
+  function astAll() {
+    if (ast.q) return;
+    astClose();
+    var L = [];
+    st.P.forEach(function (p) {
+      var R = respOf(p.id);
+      R.forEach(function (w, i) {
+        (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
+      });
+      var ws = astWs(p.id, -1);
+      ws.length && bareOf(ws.map(function (w) { return w.w; })).n && L.push({ p: p, i: -1, who: "Everyone together", ws: ws });
+    });
+    if (!L.length) return ((st.msg = "No respondent has said yes to research yet. Untick “Only respondents who said yes to research” to save everyone for the service’s own records."), draw());
+    ast.q = { L: L, done: 0, out: [] };
+    st.msg = "";
+    draw();
+    var next = function () {
+      var q = ast.q;
+      if (!q) return;
+      if (q.done >= q.L.length) {
+        var name = "BCM stories " + stamp(), rows = [];
+        q.out.forEach(function (o) {
+          var m = o.story && o.story.made_of;
+          (m && m.stories ? m.stories : [null]).forEach(function (s) {
+            rows.push({
+              project: o.project, project_id: o.project_id, respondent: o.respondent, respondents: o.respondents, research_consent: o.research_consent, last_saved: o.last_saved,
+              map: m ? m.map : "", low_grounds: m ? m.hollows : "", protects: m ? m.protects : "", loop: m ? m.loop : "", answered_in_kind: m ? m.answeredInKind : "",
+              story: s ? s.n : "", where: s ? s.where : "", second_low_ground: s ? s.second : "", notes: s ? s.notes : "",
+              aggression: s ? s.emotions.aggression : "", acceptance: s ? s.emotions.acceptance : "", distrust: s ? s.emotions.distrust : "", indifference: s ? s.emotions.indifference : "", defiance: s ? s.emotions.defiance : "",
+              lowest: s ? s.lowest : "", also_low: s ? s.alsoLow : "", acceptance_inside: s ? s.acceptanceInside : "", ridge_out: s ? s.ridgeOut : "", story_protects: s ? s.protects : "",
+              has_story: !!o.story,
+            });
+          });
+        });
+        ast.q = null;
+        saveBlob(name + ".json", "application/json", JSON.stringify({ about: "Stories Landscape Analysis wrote, with nothing anyone wrote in them.", records: q.out }, null, 1));
+        var H = Object.keys(rows[0]),
+          cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        setTimeout(function () {
+          saveBlob(name + ".csv", "text/csv", "\ufeff" + [H.join(",")].concat(rows.map(function (o) { return H.map(function (h) { return cell(o[h]); }).join(","); })).join("\r\n"));
+        }, 600);
+        st.msg = "";
+        return draw();
+      }
+      var c = q.L[q.done];
+      astRead(c.p, c.ws, c.i < 0 ? "" : c.who, function (r) {
+        if (ast.q !== q) return;
+        q.out.push(astRec(c, r));
+        q.done++;
+        draw();
+        next();
+      });
+    };
+    next();
   }
   function b3Close() {
     clearInterval(b3.timer);
@@ -38404,6 +38768,10 @@ var qrcode = function() {
     else if (k === "bx") b3Close();
     else if (k === "bimg") b3Img();
     else if (k === "brec") b3Rec();
+    else if (k === "bst") astOpen(b.getAttribute("data-p"), +b.getAttribute("data-i"));
+    else if (k === "stx") astClose();
+    else if (k === "strec") astSave();
+    else if (k === "stall") astAll();
   }
   var CSS =
     "#gsm-admin{border:1.5px solid #222;padding:14px 16px;margin:14px 0 4px;font-size:14.5px;line-height:1.45;background:#fff}" +
@@ -38426,6 +38794,9 @@ var qrcode = function() {
     "#gsm-admin .bbar{display:flex;height:14px;border:1px solid #222;min-width:80px}#gsm-admin .bbar i{display:block;height:100%}#gsm-admin .bnone{font-size:12.5px;color:#888}" +
     "#gsm-admin .abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #eee;font-size:13.5px}#gsm-admin .abr .ev,#gsm-admin summary .ev{color:#666;font-size:12.5px}" +
     "#gsm-admin #gsm-a3d{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}#gsm-admin .a3h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em}#gsm-admin .a3b{display:flex;gap:8px;align-items:center;letter-spacing:0}" +
+    "#gsm-admin .abx{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}#gsm-admin #gsm-ast{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}" +
+    "#gsm-admin .ast1{border-left:3px solid #111;padding:2px 0 2px 12px;margin:12px 0}#gsm-admin .ast1 .s1h{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin-bottom:4px}#gsm-admin .ast1 p,#gsm-admin .astp p{font-size:15px;line-height:1.6;color:#111;margin:0 0 8px}" +
+    "#gsm-admin .astm{font-size:13px;color:#444;margin:4px 0 8px}#gsm-admin .astm b{font-weight:700;color:#111}#gsm-admin .asl{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin:14px 0 4px}" +
     "@media(max-width:620px){#gsm-admin .abr{grid-template-columns:1fr auto}#gsm-admin .abr .bbar,#gsm-admin .abr>.ev{grid-column:1/-1}#gsm-admin details.abp>summary{grid-template-columns:1fr auto}#gsm-admin details.abp>summary .bbar{grid-column:1/-1}}" +
     "@media print{#gsm-admin{display:none}}";
   function start() {
@@ -38451,7 +38822,7 @@ var qrcode = function() {
       window.gsmTab && window.gsmTab(5);
     } catch (e) {}
     st.msg = "";
-    box.innerHTML = '<div id="gsm-adraw"><div class="lt">BCM ADMIN</div><div class="lh">Opening…</div></div><div id="gsm-a3d" style="display:none"></div>';
+    box.innerHTML = '<div id="gsm-adraw"><div class="lt">BCM ADMIN</div><div class="lh">Opening…</div></div><div id="gsm-a3d" style="display:none"></div><div id="gsm-ast" style="display:none"></div>';
     window.gsmF8
       .load()
       .then(function () {
@@ -39122,7 +39493,7 @@ var qrcode = function() {
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-12-04.1",
+  var V = "2026-12-04.2",
     DATE = "2026-12-04",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
@@ -39208,7 +39579,7 @@ var qrcode = function() {
         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read it to look after the service. The other people invited to " + P + " cannot see your workbook."],
         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Delete my workbook removes it from " + P + " and from this device, for good. A copy " + ld + " has already saved as a file is theirs, and BCM can’t delete it."],
         ["Your own workbook stays apart.", "If you have a workbook of your own on this device, it is never sent. It comes back when you open the page without the invite link."],
-        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): which emotions there are, which side of the line they sit on, what you based them on, and how they change over time. Never your name or anything you write. Saying no changes nothing else, and you can change your answer at any time in the project bar."],
+        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): which emotions there are, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. Saying no changes nothing else, and you can change your answer at any time in the project bar."],
         AI
       ],
       x: "Don’t write anything you wouldn’t want " + ld + " to read."
@@ -39225,7 +39596,7 @@ var qrcode = function() {
         ["Copies you make are yours to look after.", "Save as a file puts a respondent’s workbook on your device. BCM can’t delete those copies; you are responsible for them."],
         ["Your invite link lets respondents in.", "Anyone holding it can answer. Share it only with the respondents you mean to ask. Stop taking answers closes it."],
         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read projects and workbooks to look after the service. The respondents you invite can’t see each other’s workbooks, and each of them can pause or delete their own at any time."],
-        ["Research, only with each respondent’s yes.", "Each respondent is asked whether Operational Coherence may study the landscape their notes make (the emotions, which side they sit on, and how they change), never their names or words. Only those who say yes are studied. How often the project’s goal is revised is counted too, never what it says."],
+        ["Research, only with each respondent’s yes.", "Each respondent is asked whether Operational Coherence may study the landscape their notes make (the emotions, which side they sit on, how they change, and the story Landscape Analysis writes about them in the method’s own words), never their names or words. Only those who say yes are studied. How often the project’s goal is revised is counted too, never what it says."],
         AI
       ]
     };
