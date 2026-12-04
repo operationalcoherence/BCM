@@ -14,7 +14,7 @@ const CSS = `
 .grel .tourbar .tpn{font:14px Questrial,Helvetica,Arial,sans-serif;padding:8px 14px;border-radius:20px;background:#fff;border:1px solid #222;display:none}
 .grel .ql{font:bold 12px Helvetica,Arial,sans-serif;background:#111;color:#fff;padding:2px 5px}
 .grel .pl{font:bold 13px Helvetica,Arial,sans-serif;letter-spacing:.1em;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
-.grel .side{font:bold 17.5px Helvetica,Arial,sans-serif;letter-spacing:.14em;color:#1f6f66;text-shadow:0 0 3px #fff,0 0 3px #fff}.grel .side.hd{color:#8a2a22}.grel .side.ax{color:#333}.grel .lb.hit{pointer-events:auto;cursor:pointer}.grel .tip{position:absolute;display:none;z-index:4;max-width:340px;max-height:60%;overflow:auto;background:#222;color:#fff;font:13px/1.45 Questrial,Helvetica,Arial,sans-serif;padding:8px 10px;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.grel .tip b{display:block;margin-bottom:3px}.grel .tip .sm{opacity:.75;font-size:12px;margin-top:4px}
+.grel .side{font:bold 17.5px Helvetica,Arial,sans-serif;letter-spacing:.14em;color:#1f6f66;text-shadow:0 0 3px #fff,0 0 3px #fff}.grel .side.hd{color:#8a2a22}@media(max-width:560px){.grel .side{font-size:12px;letter-spacing:.08em}}.grel .side.ax{color:#333}.grel .lb.hit{pointer-events:auto;cursor:pointer}.grel .tip{position:absolute;display:none;z-index:4;max-width:340px;max-height:60%;overflow:auto;background:#222;color:#fff;font:13px/1.45 Questrial,Helvetica,Arial,sans-serif;padding:8px 10px;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.grel .tip b{display:block;margin-bottom:3px}.grel .tip .sm{opacity:.75;font-size:12px;margin-top:4px}
 .grel .rdm{font:bold 12px Helvetica,Arial,sans-serif;color:#fff;background:#111;width:22px;height:22px;line-height:20px;text-align:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .grel .clt{font:600 12px Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #111;border-radius:999px;padding:3px 9px 3px 3px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:opacity .15s}.grel .clt i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .grel .rdm.on{background:#7a1d12;transform:scale(1.25)}
@@ -428,10 +428,10 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const ck = document.createElement('canvas'); ck.width = 96; ck.height = 64; { const c = ck.getContext('2d'); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#111111' : '#ffffff'; c.fillRect(i * 16, j * 16, 16, 16); } }
     const ctex = new THREE.CanvasTexture(ck); ctex.colorSpace = THREE.SRGBColorSpace; ctex.magFilter = THREE.NearestFilter;
     const st = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8, 12), new THREE.MeshStandardMaterial({ map: ctex, roughness: 0.6 })); st.position.set(X(g.x), hh + 20, Z(g.y) + 6); st.castShadow = true; scene.add(st); lab('GOAL', 'pl', g.x, g.y, 25, 3, -22, -22, { head: 'GOAL', body: D.goalText || 'No goal written yet.' }); }
-  if (!PL) { let nm = -1e9; for (let k = 0; k <= 60; k++) nm = Math.max(nm, gH(0, k / 60 * 20)); const o = lab('↑ HELP', 'side', 0, 2, 0, 4, -104, -10); o.v.set(X(-6), nm + 4, Z(2));
-    const o2 = lab('↓ HINDER', 'side hd', 0, H - 2, 0, 4, -128, -10); o2.v.set(X(-6), (gH(0, H - 2) + BASE) / 2, Z(H));
+  if (!PL) { let nm = -1e9; for (let k = 0; k <= 60; k++) nm = Math.max(nm, gH(0, k / 60 * 20)); const o = lab('↑ HELP', 'side', 0, 2, 0, 4, -104, -10); o.rt = 1; o.v.set(X(-6), nm + 4, Z(2));
+    const o2 = lab('↓ HINDER', 'side hd', 0, H - 2, 0, 4, -128, -10); o2.rt = 1; o2.v.set(X(-6), (gH(0, H - 2) + BASE) / 2, Z(H));
     const o3 = lab('← PRESENT', 'side ax', 0, H, 0, 4, 0, 10); o3.v.set(X(0), BASE, Z(H) + 4);
-    const o4 = lab('FUTURE →', 'side ax', W, H, 0, 4, -120, 10); o4.v.set(X(W), BASE, Z(H) + 4); }
+    const o4 = lab('FUTURE →', 'side ax', W, H, 0, 4, -120, 10); o4.rt = 1; o4.v.set(X(W), BASE, Z(H) + 4); }
   const RD = (D.read || []).map((r, i) => { const o = lab(String(i + 1), 'rdm', RP[i][0], RP[i][1], 21, 5, -11, -11, { head: (i + 1) + ' · ' + (r.title || ''), body: r.text || '', rd: i }); const h = gH(RP[i][0], RP[i][1]);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 20, 6), blk); st.position.set(X(RP[i][0]), h + 10, Z(RP[i][1])); st.castShadow = true; scene.add(st);
     const bl = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), blk); bl.position.set(X(RP[i][0]), h + 21, Z(RP[i][1])); bl.castShadow = true; scene.add(bl);
@@ -812,7 +812,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
 
   /* ---------- sizing, labels, loop ---------- */
   let dirty = true, alive = true, lastW = 0, lastCfs = false;
-  function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), cdk = (fs || cfs) && wrap.classList.contains('capdock'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(cdk ? 520 : 420, window.innerHeight * (cdk ? 1 : 0.78) - (cdk ? 72 : 0))) : Math.round(Math.max(300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
+  function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), cdk = (fs || cfs) && wrap.classList.contains('capdock'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(cdk ? 520 : 420, window.innerHeight * (cdk ? 1 : 0.78) - (cdk ? 72 : 0))) : Math.round(Math.max(w < 480 && !D.card ? 240 : 300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
     /* a strategy card in full screen gets the same legend drawer and name as the full-screen Pattern Synthesis map */
     wrap.classList.toggle('cfs', !!cfs); if (cfs) fillFsl(); leg.style.display = foot.style.display = cfs ? 'none' : '';
     const pad = (fs || cfs) && !fsl.classList.contains('shut') ? Math.min(340, Math.round(w * 0.86)) : 0, vw = Math.max(200, w - pad);
@@ -834,7 +834,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const hitR = (o, x, y, bw, bh) => { if (o.el.textContent === 'GOAL') return 0; let n = 0; for (const r of rings) if (r[0] > x - 3 && r[0] < x + bw + 3 && r[1] > y - 3 && r[1] < y + bh + 3) n += 30; return n; };
     const hitB = (x, y, bw, bh) => { let n = 0; for (const b of boxes) if (x < b[0] + b[2] && x + bw > b[0] && y < b[1] + b[3] && y + bh > b[1]) n += Math.min(x + bw, b[0] + b[2]) - Math.max(x, b[0]) + 1; return n; };
     const hitH = (o, x, y, bw, bh) => { let n = 0; if (!o.isN) return 0; for (const q of heads) { if (q.o === o) continue; const cx = Math.max(x, Math.min(q.x, x + bw)), cy = Math.max(y, Math.min(q.y, y + bh)); if ((cx - q.x) ** 2 + (cy - q.y) ** 2 < (q.r + 1) ** 2) n += 40 + q.r; } return n; };
-    L.map(o => { v.copy(o.v).project(camera); o.sx = (v.x * 0.5 + 0.5) * w; o.sy = (-v.y * 0.5 + 0.5) * h; return { o, x: o.sx + o.ax - (o.cen ? (o.el.offsetWidth || 0) / 2 : 0), y: o.sy + o.ay, off: v.z > 1 }; })
+    L.map(o => { v.copy(o.v).project(camera); o.sx = (v.x * 0.5 + 0.5) * w; o.sy = (-v.y * 0.5 + 0.5) * h; return { o, x: o.sx + (o.rt && w < 560 ? -(o.el.offsetWidth || 0) - 6 : o.ax) - (o.cen ? (o.el.offsetWidth || 0) / 2 : 0), y: o.sy + o.ay, off: v.z > 1 }; })
      .sort((a, b) => b.o.pri - a.o.pri || a.o.sy - b.o.sy)
      .forEach(p => { const o = p.o, sd = /\bside\b/.test(o.el.className); if (o.hid || p.off || (!sd && (p.x < -24 || p.x > w + 24 || p.y < -24 || p.y > h + 24))) { o.el.style.display = 'none'; if (o.ld) o.ld.style.display = 'none'; return; } o.el.style.display = '';
        const bw = o.el.offsetWidth || 30, bh = o.el.offsetHeight || 16; let x = p.x, y = p.y;
@@ -847,7 +847,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
          for (let i = 0; i < C.length; i++) { const [cx, cy] = C[i]; if (cx < 2 || cx + bw > w - 2 || cy < 2 || cy + bh > h - 2) continue; const sc = hitB(cx, cy, bw, bh) * 20 + hitH(o, cx, cy, bw, bh) * 20 + hitR(o, cx, cy, bw, bh) * 20 + i; if (sc < bs) { bs = sc; best = C[i]; } if (sc === i) break; }
          if (best) { x = best[0]; y = best[1]; } }
        if (o.isN) { const dd = camera.position.distanceTo(o.v), d0 = camera.position.distanceTo(controls.target), fz = Math.max(0, Math.min(1, (dd - d0 * 0.95) / (d0 * 0.4))), fo = (1 - 0.35 * fz).toFixed(2); o.el.style.filter = fo === '1.00' ? '' : 'opacity(' + fo + ')'; }
-       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+       x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } if (sd && w < 560) boxes.push([x - 8, y - 6, bw + 16, bh + 12]); else boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
        /* a leader line when the label has left its pin */
        const ex = Math.max(x, Math.min(o.sx, x + bw)), ey = Math.max(y, Math.min(o.sy, y + bh)), dl = Math.hypot(ex - o.sx, ey - o.sy), far = Math.hypot(x - p.x, y - p.y) > 3;
        if (far && dl > 7 && !sd) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }

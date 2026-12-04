@@ -1,0 +1,12 @@
+815c815
+<   function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), cdk = (fs || cfs) && wrap.classList.contains('capdock'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(cdk ? 520 : 420, window.innerHeight * (cdk ? 1 : 0.78) - (cdk ? 72 : 0))) : Math.round(Math.max(w < 480 ? 240 : 300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
+---
+>   function size() { const fs = wrap.classList.contains('fs'), w = fs ? window.innerWidth : wrap.clientWidth; if (!w) return; const cfs = D.card && host.closest('.gtfs-on'), cdk = (fs || cfs) && wrap.classList.contains('capdock'), h = fs ? window.innerHeight : cfs ? Math.round(Math.max(cdk ? 520 : 420, window.innerHeight * (cdk ? 1 : 0.78) - (cdk ? 72 : 0))) : Math.round(Math.max(w < 480 && !D.card ? 240 : 300, Math.min(D.card ? 520 : 620, w * (D.card ? 0.62 : 0.56))));
+837c837
+<     L.map(o => { v.copy(o.v).project(camera); o.sx = (v.x * 0.5 + 0.5) * w; o.sy = (-v.y * 0.5 + 0.5) * h; return { o, x: o.sx + (o.rt ? -(o.el.offsetWidth || 0) - 6 : o.ax) - (o.cen ? (o.el.offsetWidth || 0) / 2 : 0), y: o.sy + o.ay, off: v.z > 1 }; })
+---
+>     L.map(o => { v.copy(o.v).project(camera); o.sx = (v.x * 0.5 + 0.5) * w; o.sy = (-v.y * 0.5 + 0.5) * h; return { o, x: o.sx + (o.rt && w < 560 ? -(o.el.offsetWidth || 0) - 6 : o.ax) - (o.cen ? (o.el.offsetWidth || 0) / 2 : 0), y: o.sy + o.ay, off: v.z > 1 }; })
+850c850
+<        x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+---
+>        x = Math.max(2, Math.min(w - bw - 2, x)); if (sd) { const cb = 0; y = Math.max(2, Math.min(h - bh - 2 - cb, y)); } if (sd && w < 560) boxes.push([x - 8, y - 6, bw + 16, bh + 12]); else boxes.push([x, y, bw, bh]); o.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
