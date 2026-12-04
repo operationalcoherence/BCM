@@ -1,0 +1,617 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 5b305c3..9b8a383 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -1074,6 +1074,33 @@ window.gsmWhose = function (yours, project, person) {
+       H[H.length - 1][1] !== e && H.push([now, e]);
+     });
+   }
++  /* v365 (Gregory, 4 Dec 2026, for a follow-up paper to Vigneaux (2026)): one dated snapshot of the landscape a day,
++     emotions only: per emotion, how many notes and how many of them lean toward the goal. No words. Kept in the
++     workbook (C.ls); it leaves the device only where the workbook does (a shared project, or a saved file). */
++  function gsmLSrec() {
++    Array.isArray(C.ls) || (C.ls = []);
++    var has = function (r) { return Array.isArray(r) && String(r[3] || "").trim(); },
++      L = (C.m || []).filter(has),
++      pl = !L.length,
++      R = pl ? ((C.p && C.p.m) || []).filter(has) : L,
++      c = [0, 0, 0, 0, 0],
++      h = [0, 0, 0, 0, 0];
++    R.forEach(function (r) {
++      var e = r[5];
++      if (null == e || !(e >= 0 && e < 5)) return;
++      c[e]++;
++      (pl ? !(r[0] <= 2) : r[2] < 118) && h[e]++;
++    });
++    var d = new Date(), z = function (x) { return (x < 10 ? "0" : "") + x; },
++      day = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()),
++      snap = { d: day, n: R.length, c: c, h: h, map: R.length ? (pl ? "place" : "line") : "" },
++      last = C.ls[C.ls.length - 1],
++      same = last && last.n === snap.n && String(last.c) === String(c) && String(last.h) === String(h);
++    if (!R.length && !last) return;
++    if (last && last.d === day) C.ls[C.ls.length - 1] = snap;
++    else if (!same) C.ls.push(snap);
++    C.ls.length > 400 && C.ls.splice(0, C.ls.length - 400);
++  }
+   window.gsmHy = function (id) {
+     var H = C.eh && C.eh[id];
+     if (!Array.isArray(H) || !H.length) return null;
+@@ -7547,7 +7574,7 @@ window.gsmWhose = function (yours, project, person) {
+   }
+   window.gsmSaveP = P;
+   function P() {
+-    (B(), gsmEHrec(), setTimeout(gsmSince, 0), clearTimeout(j), (j = setTimeout(D, 400)), C.links && C.links.length && (C.links = y()));
++    (B(), gsmEHrec(), gsmLSrec(), setTimeout(gsmSince, 0), clearTimeout(j), (j = setTimeout(D, 400)), C.links && C.links.length && (C.links = y()));
+     try {
+       localStorage.setItem(S, JSON.stringify(C));
+     } catch (t) {}
+@@ -7561,6 +7588,7 @@ window.gsmWhose = function (yours, project, person) {
+     (C.gone && "object" == typeof C.gone && !Array.isArray(C.gone)) || (C.gone = {}),
+     (C.sv = 2),
+     gsmEHrec(),
++    gsmLSrec(),
+     Array.isArray(C.acts) || (C.acts = []),
+     (C.remap && "object" == typeof C.remap && !Array.isArray(C.remap)) || (C.remap = {}),
+     "string" != typeof C.who && (C.who = ""),
+@@ -24935,7 +24963,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v364");
++        t && (t.textContent = "v365");
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -36012,7 +36040,7 @@ var qrcode = function() {
+     return (
+       '<div class="lt">LEAD A PROJECT</div>' +
+       (u && !u.anon
+-        ? '<div class="lh">Signed in as ' + esc(u.name || u.email) + (u.email ? " (" + esc(u.email) + ")" : "") + ' · <button type="button" class="lnk sm" data-l="out">Sign out</button></div>'
++        ? '<div class="lh lsig">Signed in as ' + esc(u.name || u.email) + (u.email ? " (" + esc(u.email) + ")" : "") + ' · <button type="button" class="lnk sm" data-l="out">Sign out</button></div>'
+         : "")
+     );
+   }
+@@ -36261,6 +36289,8 @@ var qrcode = function() {
+     if (!p || dash.pid !== p.id || (dash.busy && !dash.at)) return h + '<div class="lh">Loading…</div></div>';
+     var rows = dash.rows,
+       now = rows.filter(function (r) { return r.at && Date.now() - r.at < NOWMS; }).length;
++    /* v365: one respondent's page opens on them, not on the whole project's counts */
++    if (rows.length && dash.who && rowOf(dash.who)) return '<div class="dash" id="gsm-ldash">' + (dash.err ? '<div class="lmsg" role="status">' + esc(dash.err) + "</div>" : "") + (dash.msg ? '<div class="lmsg lok" role="status">' + esc(dash.msg) + "</div>" : "") + personHtml(rowOf(dash.who)) + "</div>";
+     h +=
+       '<div class="esum"><b>' + (rows.length ? rows.length + (rows.length === 1 ? " respondent" : " respondents") + " started" : "Nobody has started yet") + "</b>" +
+       (rows.length ? "<span>" + now + " working now</span>" : "") +
+@@ -36279,7 +36309,7 @@ var qrcode = function() {
+   /* v339: at the top of People */
+   function takeHtml() {
+     return (
+-      '<div class="lrow etake"><button type="button" class="btn alt" style="width:auto;flex:none" data-l="dtake">' + (dash.taking ? "Stop taking answers" : "Start taking answers again") + "</button>" +
++      '<div class="lrow etake"><button type="button" class="pbtn" data-l="dtake">' + (dash.taking ? "Stop taking answers" : "Start taking answers again") + "</button>" +
+       '<span class="lh">' + (dash.taking ? "Stops new saves from everyone. You can start again at any time." : "Respondents’ work is sent again on their next save.") + "</span></div>"
+     );
+   }
+@@ -36365,14 +36395,14 @@ var qrcode = function() {
+     var p = st.cur,
+       u = esc(r.uid),
+       all = dash.rows.filter(function (x) { return x.ok; }),
+-      h = '<div class="eper"><button type="button" class="lnk sm" data-l="dback">← Everyone in ' + esc(p.name) + "</button>";
++      h = '<div class="eper"><button type="button" class="pback" data-l="dback">← All respondents</button>';
+     h +=
+       '<div class="eph"><b>' + esc(r.name) + "</b>" + (isNow(r) ? '<span class="enow">NOW</span>' : "") + "</div>" +
+       '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + " · last change " + esc(agoT(r.at)) + (r.ok ? " · " + r.notes + (r.notes === 1 ? " note" : " notes") : "") + "</div>";
+     h +=
+       '<div class="lrow">' +
+-      (r.ok ? '<button type="button" class="btn" style="width:auto;flex:none" data-l="rme" data-u="' + u + '">See their landscape →</button><button type="button" class="btn alt" style="width:auto;flex:none" data-l="dfile" data-u="' + u + '">Save as a file</button>' : "") +
+-      '<a class="lnk" href="' + esc(remindHref(r)) + '">Remind</a><button type="button" class="lnk" data-l="ddel" data-u="' + u + '">Delete</button></div>';
++      (r.ok ? '<button type="button" class="pbtn on" data-l="rme" data-u="' + u + '">See their landscape →</button><button type="button" class="pbtn" data-l="dfile" data-u="' + u + '">Save as a file</button>' : "") +
++      '<a class="pbtn" href="' + esc(remindHref(r)) + '">Remind</a><button type="button" class="pdel" data-l="ddel" data-u="' + u + '">Delete their workbook</button></div>';
+     dash.ask === r.uid && (h += delAsk(r));
+     if (!r.ok) return h + '<div class="lh">This workbook couldn’t be read. It may have been saved by a newer or older version of the workbook.</div></div>';
+     if (r.ok)
+@@ -36902,7 +36932,7 @@ var qrcode = function() {
+     if (thing(b.w)) return "\u201c" + trim(b.w, 40) + "\u201d";
+     var L = (xs && xs.length ? xs : b.xs).map(function (x) { return String(x.t).replace(/\s+/g, " ").trim(); }).sort(function (p, q) { return p.length - q.length; }),
+       t = L[0] || b.w;
+-    return "\u201c" + trim(t, 46) + "\u201d";
++    return "\u201c" + trim(t, 160) + "\u201d";
+   }
+   function said(x, b) {
+     return '<div class="rq"><b>' + esc(x.r.name) + "</b>" + (x.r.voice ? " · " + esc(x.r.voice) : "") + ": “" + (b ? hl(trim(x.t, 160), b) : esc(trim(x.t, 160))) + "” <i>(" + esc(whereOf(x)) + ")</i></div>";
+@@ -37391,7 +37421,7 @@ var qrcode = function() {
+       '<div class="gti"><div class="gtl">EMOTION</div>' +
+       (m.n
+         ? '<div class="ebar gtb" aria-hidden="true">' + order.map(function (i) { return m.c[i] ? '<span style="width:' + (100 * m.c[i]) / m.n + "%;background:" + EMOS[i][1] + '"></span>' : ""; }).join("") + "</div>" +
+-          '<div class="lh">' + top.slice(0, 3).map(function (i) { return '<span class="gte"><span class="esw" style="background:' + EMOS[i][1] + '"></span>' + EMOS[i][0] + " " + Math.round((100 * m.c[i]) / m.n) + "%</span>"; }).join(" ") + "</div>" +
++          '<div class="lh">' + top.map(function (i) { return '<span class="gte"><span class="esw" style="background:' + EMOS[i][1] + '"></span>' + EMOS[i][0] + " " + Math.round((100 * m.c[i]) / m.n) + "%</span>"; }).join(" ") + "</div>" +
+           '<div class="lh">' + m.n + " notes with an emotion</div>"
+         : '<div class="lh">No emotion marked yet.</div>') +
+       "</div></div>"
+@@ -37450,7 +37480,14 @@ var qrcode = function() {
+               return Object.assign({ id: ref.id, key: key, lead: u.uid }, shared);
+             });
+         }
+-        return M.updateDoc(M.doc(S.db, "projects", p.id), Object.assign({ privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("lead") : null }, shared))
++        /* v365: each change to the shared goal is dated (goalRevs), never its words, for research on goals that emerge */
++        st.sg || (st.sg = {});
++        var was = st.sg[p.id] || st.list.filter(function (x) { return x.id === p.id; })[0],
++          revs = Array.isArray(was && was.goalRevs) ? was.goalRevs.slice() : [];
++        was && String(was.goal || "").trim() !== String(f.goal || "").trim() && revs.push(new Date().toISOString());
++        was && ((was.goal = f.goal), (was.goalRevs = revs));
++        st.sg[p.id] = { goal: f.goal, goalRevs: revs };
++        return M.updateDoc(M.doc(S.db, "projects", p.id), Object.assign({ privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("lead") : null, goalRevs: revs }, shared))
+           .then(function () {
+             return M.updateDoc(M.doc(S.db, "projects", p.id, "keys", p.key), shared);
+           })
+@@ -37460,6 +37497,7 @@ var qrcode = function() {
+       })
+       .then(function (np) {
+         var wasNew = !p.id;
++        wasNew && np && np.id && ((st.sg || (st.sg = {}))[np.id] = { goal: np.goal, goalRevs: [] });
+         st.cur = np;
+         st.busy = false;
+         st.ok = true;
+@@ -37702,7 +37740,7 @@ var qrcode = function() {
+   var ADMIN = "operationalcoherence@gmail.com",
+     NOWMS = 5 * 60000,
+     box = null,
+-    st = { busy: false, msg: "", at: 0, P: [], W: [], open: {} };
++    st = { busy: false, msg: "", at: 0, P: [], W: [], open: {}, research: true };
+   function esc(t) {
+     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+@@ -37804,6 +37842,87 @@ var qrcode = function() {
+     }
+     return r;
+   }
++  /* v365: what a follow-up paper to Vigneaux (2026) needs, read from the workbook's own records: no text, no names.
++     RK: height of ground, acceptance highest (0) to defiance lowest (4). */
++  var RK = { 1: 0, 3: 1, 2: 2, 0: 3, 4: 4 };
++  function notesOf(w) {
++    var L = (Array.isArray(w.m) ? w.m : []).filter(hasT);
++    return L.length ? { place: false, rows: L } : { place: true, rows: (w.p && Array.isArray(w.p.m) ? w.p.m : []).filter(hasT) };
++  }
++  function deepOf(ws, one) {
++    var o = { srcEmo: {}, ch: 0, chNotes: 0, chInd: 0, chFar: 0, keep: 0, change: 0, drop: 0, tw: { y: 0, 1: 0, 2: 0, n: 0 }, sw: 0, acts: 0, goalRevs: "", rock: 0, cross: 0, lineN: 0 };
++    EORD.forEach(function (k) { o.srcEmo[k] = [0, 0, 0, 0, 0]; });
++    var LN = [];
++    ws.forEach(function (w) {
++      if (!w) return;
++      var N = notesOf(w);
++      N.rows.forEach(function (n) {
++        if (n[5] == null || !o.srcEmo[n[5]]) return;
++        var v = n[6];
++        o.srcEmo[n[5]][v != null && v >= 0 && v < 4 ? v : 4]++;
++      });
++      N.place || (LN = LN.concat(N.rows));
++      /* emotion changes, from the workbook's own history (eh) */
++      var EH = w.eh && typeof w.eh === "object" ? w.eh : {};
++      Object.keys(EH).forEach(function (id) {
++        var H = Array.isArray(EH[id]) ? EH[id] : [], any = 0;
++        for (var i = 1; i < H.length; i++) {
++          var a = H[i - 1][1], b = H[i][1];
++          if (a == null || b == null || a === b) continue;
++          any = 1;
++          o.ch++;
++          a === 3 || b === 3 ? o.chInd++ : Math.abs(RK[a] - RK[b]) >= 2 && o.chFar++;
++        }
++        o.chNotes += any;
++      });
++      var D = w.decisions && typeof w.decisions === "object" ? w.decisions : {};
++      Object.keys(D).forEach(function (k) {
++        var d = D[k] && D[k].d;
++        d === 0 ? o.keep++ : d === 1 ? o.change++ : d === 2 && o.drop++;
++      });
++      var A = w.asks && typeof w.asks === "object" ? w.asks : {};
++      Object.keys(A).forEach(function (k) {
++        if (k.indexOf("mode|") !== 0) return;
++        var v = String(A[k]);
++        v === "s" || v === "p" ? o.sw++ : v in o.tw && o.tw[v]++;
++      });
++      o.acts += Array.isArray(w.acts) ? w.acts.length : 0;
++    });
++    /* rock faces and ridge crossings, from where the notes sit on the line map (as THE BARE LANDSCAPE reads a tap) */
++    var E = LN.filter(function (n) { return n[5] != null && RK[n[5]] != null && isFinite(+n[1]) && isFinite(+n[2]); }), R2 = 45 * 45;
++    o.lineN = E.length;
++    E.forEach(function (n) {
++      var near = E.filter(function (m) { return m !== n && (m[1] - n[1]) * (m[1] - n[1]) + (m[2] - n[2]) * (m[2] - n[2]) < R2; }),
++        ind = near.some(function (m) { return m[5] === 3; });
++      if (n[5] === 3) near.some(function (m) { return RK[m[5]] === 0; }) && near.some(function (m) { return RK[m[5]] >= 2; }) && o.cross++;
++      else !ind && near.some(function (m) { return m[5] !== 3 && Math.abs(RK[m[5]] - RK[n[5]]) >= 2; }) && o.rock++;
++    });
++    if (one) {
++      var w = ws[0] || {}, LG = Array.isArray(w.log) ? w.log : [], first = [0, 0, 0, 0, 0, 0, 0].map(function () { return 0; }), t0 = 0, t1 = 0, days = {}, gl = 0;
++      LG.forEach(function (l) {
++        if (!l || !l.t) return;
++        var t = Date.parse(l.t);
++        if (!t) return;
++        t0 = t0 ? Math.min(t0, t) : t;
++        t1 = Math.max(t1, t);
++        days[String(l.t).slice(0, 10)] = 1;
++        l.k === "goal" && gl++;
++        var q = l.k === "answer" ? /Q\.(\d)/.exec(l.i || "") : l.k === "note+" ? /\(Q(\d)/.exec(l.d || "") : null;
++        q && +q[1] >= 1 && +q[1] <= 7 && (first[q[1] - 1] = first[q[1] - 1] ? Math.min(first[q[1] - 1], t) : t);
++      });
++      var g = first.slice(0, 4), d5 = first.slice(4).filter(Boolean),
++        mn = function (a, b) { return a && b ? Math.round((b - a) / 60000) : ""; },
++        aq = (w.a || []).map(function (x) { return !!String(x || "").trim(); }),
++        stop = aq.indexOf(false);
++      o.t0 = t0 ? new Date(t0).toISOString() : "";
++      o.toGrasp = g.every(Boolean) ? mn(t0, Math.max.apply(null, g)) : "";
++      o.designing = d5.length ? mn(Math.min.apply(null, d5), t1) : "";
++      o.days = Object.keys(days).length || "";
++      o.stop = stop < 0 ? "all answered" : "Q." + (stop + 1);
++      o.goalRevs = Math.max(0, gl - 1);
++    }
++    return o;
++  }
+   function barHtml(b) {
+     if (!b.n) return '<span class="bnone">No emotions marked yet, so there is no landscape.</span>';
+     return '<span class="bbar" role="img" aria-label="' + esc(EORD.filter(function (k) { return b.by[k].n; }).map(function (k) { return EMN[k] + " " + Math.round((100 * b.by[k].n) / b.n) + "%"; }).join(", ")) + '">' +
+@@ -37818,13 +37937,17 @@ var qrcode = function() {
+   function respOf(pid) {
+     return st.W.filter(function (w) { return w.pid === pid; }).sort(function (a, b) { return a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0; });
+   }
+-  function bareRows() {
++  function bareRows(forExport) {
+     var out = [];
+     st.P.forEach(function (p) {
+-      var R = respOf(p.id);
+-      out.push({ p: p, who: "Everyone together", voice: "", at: Math.max.apply(null, [0].concat(R.map(function (w) { return w.at; }))), b: bareOf(R.map(function (w) { return w.w; })), k: R.length });
+-      R.forEach(function (w, i) {
+-        out.push({ p: p, who: "Respondent " + (i + 1), voice: w.voice, at: w.at, b: bareOf([w.w]), k: 1 });
++      var R = respOf(p.id),
++        ix = {};
++      R.forEach(function (w, i) { ix[w.uid] = i + 1; });
++      forExport && st.research && (R = R.filter(function (w) { return w.rc === "yes"; }));
++      if (forExport && !R.length) return;
++      out.push({ p: p, who: "Everyone together", voice: "", at: Math.max.apply(null, [0].concat(R.map(function (w) { return w.at; }))), b: bareOf(R.map(function (w) { return w.w; })), k: R.length, ws: R, rc: "" });
++      R.forEach(function (w) {
++        out.push({ p: p, who: "Respondent " + ix[w.uid], voice: w.voice, at: w.at, b: bareOf([w.w]), k: 1, ws: [w], rc: w.rc });
+       });
+     });
+     return out;
+@@ -37851,7 +37974,7 @@ var qrcode = function() {
+   function recOf(x) {
+     var b = x.b, o = {
+       recorded: new Date().toISOString(), project: x.p.name, project_id: x.p.id, project_started: x.p.created ? new Date(x.p.created).toISOString().slice(0, 10) : "",
+-      scope: x.k > 1 || x.who === "Everyone together" ? "project" : "respondent", respondent: x.who, respondents: x.k, voice: x.voice, map: b.map,
++      scope: x.k > 1 || x.who === "Everyone together" ? "project" : "respondent", respondent: x.who, respondents: x.k, voice: x.voice, research_consent: x.rc || (x.who === "Everyone together" ? (st.research ? "yes (only those who said yes)" : "mixed") : ""), map: b.map,
+       last_saved: x.at ? new Date(x.at).toISOString() : "", questions_answered: b.answered, notes: b.notes, notes_with_emotion: b.n, notes_without_emotion: b.notes - b.n,
+     };
+     EORD.forEach(function (k) {
+@@ -37871,10 +37994,92 @@ var qrcode = function() {
+     SRC.forEach(function (s, i) { o["source_" + s] = b.src[i]; });
+     o.source_unmarked = b.src[4];
+     o.links = b.links;
++    var one = x.who !== "Everyone together",
++      D = deepOf((x.ws || []).map(function (w) { return w.w; }), one);
++    EORD.forEach(function (k) {
++      var e = EMN[k].toLowerCase();
++      SRC.concat(["unmarked"]).forEach(function (sn, i) { o[e + "_source_" + sn] = D.srcEmo[k][i]; });
++    });
++    o.emotion_changes = D.ch;
++    o.notes_whose_emotion_changed = D.chNotes;
++    o.changes_into_or_out_of_indifference = D.chInd;
++    o.changes_between_distant_emotions_directly = D.chFar;
++    o.rock_face_notes = b.map === "line" ? D.rock : "";
++    o.indifference_crossing_notes = b.map === "line" ? D.cross : "";
++    o.decisions_keep = D.keep;
++    o.decisions_change = D.change;
++    o.decisions_drop = D.drop;
++    o.two_ways_both_stay = D.tw.y;
++    o.two_ways_only_1 = D.tw[1];
++    o.two_ways_only_2 = D.tw[2];
++    o.two_ways_hidden = D.tw.n;
++    o.strategy_program_switches = D.sw;
++    o.actions_logged = D.acts;
++    o.goal_revisions = one ? D.goalRevs : x.p.goalRevs;
++    o.first_activity = one ? D.t0 : "";
++    o.minutes_to_grasp_context = one ? D.toGrasp : "";
++    o.minutes_designing = one ? D.designing : "";
++    o.active_days = one ? D.days : "";
++    o.stopped_at = one ? D.stop : "";
+     return o;
+   }
++  /* one row per change of a note's emotion; notes are numbered, never quoted */
++  function changeRows() {
++    var out = [];
++    bareRows(true).forEach(function (x) {
++      if (x.who === "Everyone together") return;
++      var w = x.ws[0].w || {}, EH = w.eh && typeof w.eh === "object" ? w.eh : {}, nn = 0;
++      Object.keys(EH).forEach(function (id) {
++        var H = Array.isArray(EH[id]) ? EH[id] : [];
++        if (H.length < 2) return;
++        nn++;
++        for (var i = 1; i < H.length; i++) {
++          var a = H[i - 1][1], b = H[i][1];
++          if (a == null || b == null || a === b) continue;
++          var ta = Date.parse(H[i - 1][0] || ""), tb = Date.parse(H[i][0] || "");
++          out.push({ project: x.p.name, project_id: x.p.id, respondent: x.who, voice: x.voice, research_consent: x.rc, note: "note " + nn,
++            from: EMN[a], to: EMN[b], from_height: RK[a], to_height: RK[b], through_indifference: a === 3 || b === 3 ? "yes" : "no",
++            steps_of_height: Math.abs(RK[a] - RK[b]), changed_at: H[i][0] || "", days_since_previous: ta && tb ? Math.round((tb - ta) / 864e5 * 10) / 10 : "" });
++        }
++      });
++    });
++    return out;
++  }
++  /* one row per day a respondent's landscape changed (the workbook's own snapshots, ls) */
++  function timeRows() {
++    var out = [];
++    bareRows(true).forEach(function (x) {
++      if (x.who === "Everyone together") return;
++      var L = Array.isArray((x.ws[0].w || {}).ls) ? x.ws[0].w.ls : [];
++      L.forEach(function (sn) {
++        var o = { project: x.p.name, project_id: x.p.id, respondent: x.who, voice: x.voice, research_consent: x.rc, date: sn.d, map: sn.map || "", notes: sn.n };
++        EORD.forEach(function (k) {
++          var e = EMN[k].toLowerCase();
++          o[e] = (sn.c || [])[k] || 0;
++          o[e + "_toward_goal"] = (sn.h || [])[k] || 0;
++        });
++        out.push(o);
++      });
++    });
++    return out;
++  }
++  function csvOf(R) {
++    if (!R.length) return "";
++    var H = [];
++    R.forEach(function (o) { Object.keys(o).forEach(function (h) { H.indexOf(h) < 0 && H.push(h); }); });
++    var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
++    return "\ufeff" + [H.join(",")].concat(R.map(function (o) { return H.map(function (h) { return cell(o[h]); }).join(","); })).join("\r\n");
++  }
++  function saveMore(kind) {
++    var R = kind === "chg" ? changeRows() : timeRows();
++    if (!R.length) return ((st.msg = kind === "chg" ? "No emotion has changed yet in the workbooks included." : "No landscape snapshots yet in the workbooks included."), draw());
++    st.msg = "";
++    saveBlob((kind === "chg" ? "BCM emotion changes " : "BCM landscapes over time ") + stamp() + ".csv", "text/csv", csvOf(R));
++  }
+   function saveAll(kind) {
+-    var R = bareRows().map(recOf), name = "BCM bare landscapes " + stamp();
++    var R = bareRows(true).map(recOf), name = "BCM bare landscapes " + stamp();
++    if (!R.length) return ((st.msg = "No respondent has said yes to research yet. Untick “Only respondents who said yes to research” to save everyone for the service’s own records."), draw());
++    st.msg = "";
+     if (kind === "json") return saveBlob(name + ".json", "application/json", JSON.stringify({ about: "BCM bare landscapes: emotions only. No note, answer or name is included.", records: R }, null, 1));
+     if (!R.length) return;
+     var H = Object.keys(R[0]),
+@@ -37890,14 +38095,17 @@ var qrcode = function() {
+     if (!st.P.length) return "";
+     var h = '<div class="ash">BARE LANDSCAPES</div><div class="lh">Each landscape with the notes and questions removed: only the emotions. Nothing anyone wrote is shown or saved here, and respondents are numbered, not named. ' +
+       'A saved record is dated, so records saved over time show how a landscape moves.</div>' +
+-      '<div class="lrow"><button type="button" class="btn" data-a="csv">Save all as a spreadsheet (CSV)</button><button type="button" class="btn" data-a="json">Save all as data (JSON)</button></div>';
++      '<label class="arc"><input type="checkbox" data-a="rsch"' + (st.research ? " checked" : "") + "> Only respondents who said yes to research (" + st.W.filter(function (w) { return w.rc === "yes"; }).length + " of " + st.W.length + ")</label>" +
++      '<div class="lrow"><button type="button" class="btn" data-a="csv">Save all as a spreadsheet (CSV)</button><button type="button" class="btn" data-a="json">Save all as data (JSON)</button>' +
++      '<button type="button" class="btn" data-a="chg">Save emotion changes (CSV)</button><button type="button" class="btn" data-a="ovt">Save landscapes over time (CSV)</button></div>' +
++      '<div class="lh">The spreadsheet holds, for each landscape: the emotions and their lean, what each emotion rests on (seen, told, a record, or assumed), how often emotions changed and whether through indifference, rock faces and ridge crossings on line maps, courses of action kept, changed, or dropped, Two Ways answers, goal revisions, and timing. Emotion changes has one row per change; landscapes over time has one row per day a landscape changed.</div>';
+     st.P.slice().sort(function (a, b) { return (b.updated || b.created) - (a.updated || a.created); }).forEach(function (p) {
+       var R = respOf(p.id), all = bareOf(R.map(function (w) { return w.w; }));
+       h += '<details class="abp" data-p="' + esc(p.id) + '"' + (st.open[p.id] ? " open" : "") + '><summary><b>' + esc(p.name) + '</b><span class="ev">' + R.length + (R.length === 1 ? " respondent" : " respondents") + "</span>" + barHtml(all) + "</summary>" +
+         '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + b3Btn(all, p.id, -1) + "</div>" +
+         R.map(function (w, i) {
+           var b = bareOf([w.w]);
+-          return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + "</span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + b3Btn(b, p.id, i) + "</div>";
++          return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + ' <span class="ev">· research: ' + esc(w.rc) + "</span></span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + b3Btn(b, p.id, i) + "</div>";
+         }).join("") + "</details>";
+     });
+     return h;
+@@ -38070,13 +38278,13 @@ var qrcode = function() {
+       .then(function (res) {
+         st.P = res[0].docs.map(function (d) {
+           var x = d.data();
+-          return { id: d.id, name: x.name || "Untitled", lead: x.lead || "", leadName: x.leadName || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0, goal: x.goal || "", map: x.map || null };
++          return { id: d.id, name: x.name || "Untitled", lead: x.lead || "", leadName: x.leadName || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0, goal: x.goal || "", map: x.map || null, goalRevs: Array.isArray(x.goalRevs) ? x.goalRevs.length : 0 };
+         });
+         st.W = res[1].docs.map(function (d) {
+           var x = d.data(),
+             c = count(x),
+             pp = d.ref && d.ref.parent && d.ref.parent.parent;
+-          return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: x.voice || "", w: wbOf(x) };
++          return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: x.voice || "", w: wbOf(x), rc: x.data && x.data.privacy && x.data.privacy.rc != null ? (x.data.privacy.rc === 1 ? "yes" : "no") : "not asked" };
+         });
+         st.busy = false;
+         st.at = Date.now();
+@@ -38190,6 +38398,8 @@ var qrcode = function() {
+     else if (k === "out") window.gsmF8.signOut().then(function () { st.at = 0; st.P = []; st.W = []; b3Close(); draw(); });
+     else if (k === "ref") load();
+     else if (k === "csv" || k === "json") saveAll(k);
++    else if (k === "chg" || k === "ovt") saveMore(k);
++    else if (k === "rsch") ((st.research = !!b.checked), draw());
+     else if (k === "b3d") b3Open(b.getAttribute("data-p"), +b.getAttribute("data-i"));
+     else if (k === "bx") b3Close();
+     else if (k === "bimg") b3Img();
+@@ -38212,6 +38422,7 @@ var qrcode = function() {
+     "#gsm-admin .btn{border:1.5px solid #222;background:#fff;border-radius:18px;padding:6px 14px;font:13px 'Questrial',sans-serif;color:#111;cursor:pointer}#gsm-admin .btn:hover:not([disabled]){background:#222;color:#fff}#gsm-admin .btn[disabled]{opacity:.45;cursor:default}" +
+     "#gsm-admin details.abp{border-bottom:1px solid #ddd;padding:2px 0}#gsm-admin details.abp>summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(120px,1fr);gap:4px 12px;align-items:center;padding:8px 0;list-style:none}" +
+     "#gsm-admin details.abp>summary::-webkit-details-marker{display:none}#gsm-admin details.abp>summary:before{content:'+';position:absolute;margin-left:-14px;color:#888}#gsm-admin details.abp[open]>summary:before{content:'−'}#gsm-admin details.abp{padding-left:14px;position:relative}" +
++    "#gsm-admin .arc{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:8px 0 0;cursor:pointer}#gsm-admin .arc input{width:18px;height:18px;margin:0;accent-color:#222}" +
+     "#gsm-admin .bbar{display:flex;height:14px;border:1px solid #222;min-width:80px}#gsm-admin .bbar i{display:block;height:100%}#gsm-admin .bnone{font-size:12.5px;color:#888}" +
+     "#gsm-admin .abr{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #eee;font-size:13.5px}#gsm-admin .abr .ev,#gsm-admin summary .ev{color:#666;font-size:12.5px}" +
+     "#gsm-admin #gsm-a3d{margin:14px 0 4px;border-top:1.5px solid #222;padding-top:10px}#gsm-admin .a3h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em}#gsm-admin .a3b{display:flex;gap:8px;align-items:center;letter-spacing:0}" +
+@@ -38589,6 +38800,7 @@ var qrcode = function() {
+     "#gsm-join .jst{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#gsm-join .jst b{font-weight:700}" +
+     "#gsm-join .jmsg{color:#a33;margin:6px 0;font-size:13.5px}#gsm-join .warn{background:#fbeeea;border:1px solid #c9a49b;padding:9px 11px;margin:8px 0}" +
+     "#gsm .goal.f8lock{background:#f6f5f1;color:#333}" +
++    "#gsm-join .jrc{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#444;margin:4px 0 2px;cursor:pointer}#gsm-join .jrc input{width:18px;height:18px;margin:0;flex:none;accent-color:#222}" +
+     "@media print{#gsm-join{display:none}}";
+   function head() {
+     return '<div class="jt">' + (inv ? esc(inv.name).toUpperCase() : "A SHARED PROJECT") + ' <span>(TEST: use test data)</span></div>';
+@@ -38633,7 +38845,8 @@ var qrcode = function() {
+         '<div class="jrow">' +
+         (st.closed || st.gone ? "" : '<button type="button" class="btn alt" data-j="pause">' + (me.paused ? "Resume sharing" : "Pause sharing") + "</button>") +
+         '<button type="button" class="lnk sm" data-j="del">Delete my workbook</button>' +
+-        '<a class="lnk sm" href="' + esc(own()) + '">Back to my own workbook</a></div>';
++        '<a class="lnk sm" href="' + esc(own()) + '">Back to my own workbook</a></div>' +
++        '<label class="jrc"><input type="checkbox" data-j="rc"' + ((window.gsmPrivacy && (window.gsmPrivacy.rec("join") || {}).rc) ? " checked" : "") + "> Operational Coherence may study my landscape for research (the emotions only, never my name or words)</label>";
+     if (st.msg) h += '<div class="jmsg" role="status">' + esc(st.msg) + "</div>";
+     return h;
+   }
+@@ -38668,7 +38881,7 @@ var qrcode = function() {
+     if (!me || !inv || me.paused || st.closed || st.gone || st.inflight) return;
+     if (!force && st.wait && Date.now() < st.wait) return;
+     var s = localStorage.getItem(S) || "",
+-      h = hash(s);
++      h = hash(s + "|rc" + ((window.gsmPrivacy && (window.gsmPrivacy.rec("join") || {}).rc) || 0));
+     if (!s || (h === me.sent && !st.problem)) return tickLine();
+     st.inflight = true;
+     tickLine();
+@@ -38809,7 +39022,12 @@ var qrcode = function() {
+       var o = document.getElementById("gsm-jo");
+       o && o.focus();
+     } else if (k === "go") begin();
+-    else if (k === "pause") {
++    else if (k === "rc") {
++      window.gsmPrivacy && window.gsmPrivacy.setRc(!!b.checked);
++      st.msg = b.checked ? "Thank you. Your landscape may be studied for research, without your name or words." : "Your landscape won’t be studied for research.";
++      draw();
++      send(true);
++    } else if (k === "pause") {
+       me.paused = !me.paused;
+       putMe();
+       st.msg = "";
+@@ -38904,8 +39122,8 @@ var qrcode = function() {
+    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
+    only when its version changes. Recorded in groundsmith-web-privacy. */
+ !(function () {
+-  var V = "2026-11-29.1",
+-    DATE = "2026-11-29",
++  var V = "2026-12-04.1",
++    DATE = "2026-12-04",
+     KEY = "groundsmith-web-privacy",
+     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
+     gate = null,
+@@ -38925,11 +39143,29 @@ var qrcode = function() {
+   }
+   function rec(kind) {
+     var r = get()[kind];
+-    return r && r.v ? { v: String(r.v), at: r.at || null } : null;
++    return r && r.v ? Object.assign({ v: String(r.v), at: r.at || null }, kind === "join" ? { rc: r.rc === 1 ? 1 : 0, rcAt: r.rcAt || null } : {}) : null;
++  }
++  /* v365: research consent, asked of respondents only, opt-in, and changeable at any time in the project bar */
++  function setRc(on) {
++    var all = get(),
++      r = all.join || { v: V, at: new Date().toISOString() };
++    r.rc = on ? 1 : 0;
++    r.rcAt = new Date().toISOString();
++    all.join = r;
++    try {
++      localStorage.setItem(KEY, JSON.stringify(all));
++    } catch (e) {}
+   }
+   function mark(kind) {
+-    var all = get();
++    var all = get(),
++      prev = all[kind] || {};
+     all[kind] = { v: V, at: new Date().toISOString() };
++    if (kind === "join") {
++      var cb = gate && gate.querySelector("#gsm-pvrc"),
++        on = cb ? (cb.checked ? 1 : 0) : prev.rc === 1 ? 1 : 0;
++      all[kind].rc = on;
++      all[kind].rcAt = cb && on !== (prev.rc === 1 ? 1 : 0) ? new Date().toISOString() : prev.rcAt || (cb ? new Date().toISOString() : null);
++    }
+     try {
+       localStorage.setItem(KEY, JSON.stringify(all));
+     } catch (e) {}
+@@ -38972,6 +39208,7 @@ var qrcode = function() {
+         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read it to look after the service. The other people invited to " + P + " cannot see your workbook."],
+         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Delete my workbook removes it from " + P + " and from this device, for good. A copy " + ld + " has already saved as a file is theirs, and BCM can’t delete it."],
+         ["Your own workbook stays apart.", "If you have a workbook of your own on this device, it is never sent. It comes back when you open the page without the invite link."],
++        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): which emotions there are, which side of the line they sit on, what you based them on, and how they change over time. Never your name or anything you write. Saying no changes nothing else, and you can change your answer at any time in the project bar."],
+         AI
+       ],
+       x: "Don’t write anything you wouldn’t want " + ld + " to read."
+@@ -38988,6 +39225,7 @@ var qrcode = function() {
+         ["Copies you make are yours to look after.", "Save as a file puts a respondent’s workbook on your device. BCM can’t delete those copies; you are responsible for them."],
+         ["Your invite link lets respondents in.", "Anyone holding it can answer. Share it only with the respondents you mean to ask. Stop taking answers closes it."],
+         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read projects and workbooks to look after the service. The respondents you invite can’t see each other’s workbooks, and each of them can pause or delete their own at any time."],
++        ["Research, only with each respondent’s yes.", "Each respondent is asked whether Operational Coherence may study the landscape their notes make (the emotions, which side they sit on, and how they change), never their names or words. Only those who say yes are studied. How often the project’s goal is revised is counted too, never what it says."],
+         AI
+       ]
+     };
+@@ -39004,11 +39242,12 @@ var qrcode = function() {
+     return (
+       '<div class="pvh" id="gsm-privh">THE BEAR CANYON METHOD · PRIVACY</div><div class="pvd">Last changed ' + esc(new Date(DATE + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + ".</div>" +
+       '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, 3)) +
+-      '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -1)) + "<p>" + esc(j.x) + "</p>" +
++      '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -2)) + "<p>" + esc(j.x) + "</p>" +
+       '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
+       '<div class="pvs">AI</div>' + list([AI]) +
+       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
+-      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM.</p>' +
++      '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p>" +
++      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM and, where a respondent has said yes, the research described above, which never uses names or words.</p>' +
+       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +
+       '<div class="pvs">QUESTIONS</div><p>Write to <a href="mailto:greg@operationalcoherence.com">greg@operationalcoherence.com</a>.</p>'
+     );
+@@ -39019,6 +39258,7 @@ var qrcode = function() {
+     "#gsm-priv .pvh{font-weight:700;letter-spacing:.14em;font-size:12.5px;margin:0 0 4px}#gsm-priv .pvd{font-size:13.5px;color:#555;margin:0 0 12px}" +
+     "#gsm-priv .pvs{font-weight:700;letter-spacing:.12em;font-size:11.5px;margin:16px 0 4px}#gsm-priv p{margin:0 0 10px}#gsm-priv a{color:#222}" +
+     "#gsm-priv .pvx{border-left:3px solid #222;padding-left:10px}" +
++    "#gsm-priv .pvc{display:flex;gap:10px;align-items:flex-start;border:1px solid #222;padding:10px 12px;margin:12px 0 0;font-size:14.5px;cursor:pointer}#gsm-priv .pvc input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#222}" +
+     "#gsm-priv .pvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}" +
+     "#gsm-priv .pvok{border:1px solid #111;background:#111;color:#fff;font:16px 'Questrial',sans-serif;padding:12px 22px;min-height:44px;cursor:pointer;letter-spacing:.03em}" +
+     "#gsm-priv .pvlnk{background:none;border:0;padding:0;font:13.5px 'Questrial',sans-serif;color:#222;text-decoration:underline;cursor:pointer}" +
+@@ -39043,7 +39283,7 @@ var qrcode = function() {
+     if (!gate) return;
+     if (e.key === "Escape") return void (e.preventDefault(), e.stopPropagation());
+     if (e.key !== "Tab") return;
+-    var f = gate.querySelectorAll("button,a[href]");
++    var f = gate.querySelectorAll("button,a[href],input");
+     if (!f.length) return void e.preventDefault();
+     var a = f[0],
+       z = f[f.length - 1];
+@@ -39056,6 +39296,7 @@ var qrcode = function() {
+     return (
+       '<div class="pvh" id="gsm-privh">' + esc(T.h) + '</div><div class="pvd">' + esc(T.d) + "</div>" + list(T.L) +
+       (T.x ? '<p class="pvx">' + esc(T.x) + "</p>" : "") +
++      (kind === "join" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get().join || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research: the emotions only, never my name or words.</label>" : "") +
+       '<div class="pvr"><button type="button" class="pvok" data-pv="ok">I understand</button><button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button></div>'
+     );
+   }
+@@ -39100,7 +39341,7 @@ var qrcode = function() {
+     ok && ok.focus();
+   }
+   document.addEventListener("keydown", trap, true);
+-  window.gsmPrivacy = { V: V, need: need, rec: rec, show: show };
++  window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc };
+   function start() {
+     var w = document.getElementById("gsm");
+     if (!w) return false;
+@@ -39993,3 +40234,40 @@ var qrcode = function() {
+       });
+     }, 100);
+ })();
++
++/* v365: the project leader's screens, after a scan of every view at 1100 and 390 px (Gregory, 4 Dec 2026: "proceed").
++   - A reading copy keeps nothing, so Taking Action's Keep / Change / Drop, Log it, and Make it a program / strategy
++     are not offered there.
++   - In project mode the reading notice is one quiet line under the project bar (the bar already names the project and
++     has Close the project).
++   - One family of buttons on a respondent's page, with Delete set apart; Stop taking answers matches them.
++   - WHERE THEY AGREE AND SPLIT shows each phrase whole (no "…"); the Compare fold has one marker.
++   - Larger tap targets on phones; Signed in as … stays on the project list, not inside a project. */
++!(function () {
++  var CSS =
++    "html.gsm-rd #gsm .dec,html.gsm-rd #gsm .acted,html.gsm-rd #gsm .gsmmode{display:none!important}" +
++    "#gsm-rbar.rlead{border:0;padding:0;margin:6px 0 0;background:none}#gsm-rbar.rlead>:not(.jh){display:none!important}#gsm-rbar.rlead .jh{font-size:12px;color:#777;margin:0}" +
++    "#gsm.lproj #gsm-lead .lsig{display:none}" +
++    "#gsm-lead .pbtn,#gsm #gsm-lead .pbtn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #222;background:#fff;color:#222;border-radius:0;padding:8px 16px;min-height:38px;margin:0;font:14px 'Questrial',sans-serif;letter-spacing:.03em;line-height:1.2;text-decoration:none;cursor:pointer;flex:none;width:auto;box-sizing:border-box}" +
++    "#gsm-lead .pbtn.on{background:#222;color:#fff}#gsm-lead .pbtn:hover,#gsm-lead .pbtn:focus-visible{background:#222;color:#fff}#gsm-lead .pbtn.on:hover{background:#000}" +
++    "#gsm-lead .pdel{margin-left:auto;background:none;border:0;padding:8px 0;min-height:38px;font:13.5px 'Questrial',sans-serif;color:#a33;text-decoration:underline;cursor:pointer}" +
++    "#gsm-lead .eper>.lrow{gap:8px;align-items:center}" +
++    "#gsm-lead .pback{background:none;border:0;padding:6px 0;min-height:36px;font:13.5px 'Questrial',sans-serif;color:#222;cursor:pointer;text-decoration:underline}" +
++    "#gsm-lead .rbl b,#gsm-lead .rbl small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}" +
++    "#gsm-lead details.rfold>summary{list-style:none}#gsm-lead details.rfold>summary::marker{content:''}" +
++    "@media(max-width:620px){#gsm-lead .lnk.sm,#gsm-lpeek .lnk.sm,#gsm-lead .ecn{display:inline-flex;align-items:center;min-height:36px;padding:4px 2px}#gsm-lead .eact .lnk{min-height:40px}" +
++    "#gsm-lead .eper>.lrow .pbtn{flex:1 1 auto}#gsm-lead .pdel{margin-left:0;flex-basis:100%;text-align:left}}";
++  try {
++    if (window.gsmRead) document.documentElement.classList.add("gsm-rd");
++  } catch (e) {}
++  var c = document.createElement("style");
++  c.id = "gsm-v365css";
++  c.textContent = CSS;
++  (document.head || document.documentElement).appendChild(c);
++  var n = 0,
++    t = setInterval(function () {
++      var r = document.getElementById("gsm-rbar");
++      r && document.getElementById("gsm-lnav") && r.classList.add("rlead");
++      ++n > 240 && clearInterval(t);
++    }, 250);
++})();
