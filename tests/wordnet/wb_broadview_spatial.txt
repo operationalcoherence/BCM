@@ -8,7 +8,7 @@ Mapping Landscape
 Landscape Analysis
 Taking Action
 ← Back to the map
-7 of 7 answered · goal set · 18 notes · 83 with emotion
+7 of 7 answered · goal set · 84 notes · 83 with emotion
 Landscape Analysis
 How the inputs make sense together.
 How Patterns works: it matches words and symbols across your answers and notes. It can point to things worth a closer look, but BCM does not yet understand what you wrote. Patterns suggests; you decide.
@@ -208,7 +208,7 @@ Mapping Landscape
 Landscape Analysis
 Taking Action
 ← Back to the map
-7 of 7 answered · goal set · 18 notes · 83 with emotion
+7 of 7 answered · goal set · 84 notes · 83 with emotion
 Taking Action
 2 · COURSES OF ACTION
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
@@ -240,11 +240,11 @@ Why a program?
 Scale the alternative that already exists: mitigation work
 The opportunity: mitigation work · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
-FIRST MOVE Scale what already exists: mitigation work.
+FIRST MOVE Scale what already exists: mitigation work. Begin with the note that shows it: “Reinforce work already taking place by inquiring what their needs are to continue it, and ask if they…”
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands in acceptance and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed.
-TIPPING POINT Among this card's notes, three undecided notes decide it. If three settle into resistance, resistance outweighs acceptance; if one reaches acceptance first, it holds even if the rest turn.
+TIME CHECK The goal sets its own clock (over the course of 6 months). This one can follow once the strategies are under way.
 LOOKING AHEAD
 IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
 HOW YOU’LL KNOW On your next re-map, it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.
@@ -259,7 +259,7 @@ The proposed actions reach one note. Four notes already help the goal, but nothi
 THE WAY ACROSS
 Already in acceptance: no crossing, so the cost is low. Emotions first, and keep it up: acceptance doesn’t hold on its own (Vigneaux, 2026).
 THE SEQUENCE
-Scale what already exists: mitigation work.
+Scale what already exists: mitigation work. Begin with the note that shows it: “Reinforce work already taking place by inquiring what their needs are to continue it, and ask if they…”
 Ask the people doing it what they need to keep going, and to grow.
 Add four notes to Q.7, so what you would reinforce builds on them.
 Check back that the acceptance holds: it doesn’t keep on its own.

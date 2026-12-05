@@ -2618,7 +2618,8 @@ window.gsmWhose = function (yours, project, person) {
         who = pv ? "the " + Gt(pv) : "this card's notes",
         und = U === 1 ? "undecided note" : "undecided notes",
         t = "";
-      if (!U || (!A && !Rs)) return;
+      /* v371: a tipping point needs both sides present; with no resistance among these notes there is nothing to tip toward */
+      if (!U || !A || !Rs) return;
       var j = Math.max(0, Math.floor((Rs + U - A) / 2) + 1);
       if (Rs > A) {
         var j2 = Rs - A + 1;
@@ -2635,7 +2636,7 @@ window.gsmWhose = function (yours, project, person) {
     /* TIME CHECK: only when the goal states a time */
     (function () {
       var g = String(C.goal || ""),
-        gm = /\b(by|before|within|until)\s+((?:the\s+)?(?:next\s+|this\s+|end of\s+)?(?:spring|summer|fall|autumn|winter|year|month|season|january|february|march|april|may|june|july|august|september|october|november|december|\d{4}|\d+\s+(?:days|weeks|months|years))\b(?:\s+\d{4})?)/i.exec(g);
+        gm = /\b(by|before|within|until|in|over(?:\s+the\s+course\s+of)?|during)\s+((?:the\s+)?(?:next\s+|this\s+|coming\s+|end of\s+)?(?:spring|summer|fall|autumn|winter|year|month|season|january|february|march|april|may|june|july|august|september|october|november|december|\d{4}|(?:\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|eighteen|twenty-four)\s+(?:days?|weeks?|months?|years?))\b(?:\s+\d{4})?)/i.exec(g);
       if (!gm) return;
       var all = C.m.concat((C.p && C.p.m) || []).map(function (r) {
           return String(r[3] || "").toLowerCase();
@@ -2657,8 +2658,9 @@ window.gsmWhose = function (yours, project, person) {
       strat && (2 === mr || 4 === mr)
         ? (t += " Moves out of " + E[mr] + " take longest, so start this one before the programs.")
         : !strat && (t += " This one can follow once the strategies are under way.");
+      /* v371: its own line, so a way's WHAT TO WATCH FOR never lands under it */
       var w = sp.querySelector(":scope > .tawatch");
-      w ? (w.innerHTML += ' <span class="tatime"><span class="tsl">TIME CHECK</span> ' + t + "</span>") : ins("tawatch", "TIME CHECK", t);
+      ins("tatime", "TIME CHECK", t, w ? w.nextSibling : null);
     })();
     /* LOOKING AHEAD */
     var L = [];
@@ -2865,6 +2867,7 @@ window.gsmWhose = function (yours, project, person) {
   /* v284: what a note says, as a short clause in its own words (who does what, to what), not a bare noun:
      "Sending supporters of the transformation to conferences where like ideas are discussed." -> "sending
      supporters of the transformation to conferences". Rejected when it says no more than the goal does. */
+  var GSM_TA_VERB0 = /^(has|have|had|is|are|was|were|do|does|did|don['\u2019]?t|doesn['\u2019]?t|not|can|can['\u2019]?t|cannot|will|won['\u2019]?t|would|should|could|may|might|must|believes?|thinks?|feels?|wants?|knows?|says?|said|sees?|saw|cited|cites|waiting|ready|plainly|seems?|wishes|hopes?|worries|fears?)\b/i;
   function gsmTAClause(t) {
     var d = window.gsmData ? window.gsmData() : { goal: "" },
       G = {};
@@ -3285,6 +3288,8 @@ window.gsmWhose = function (yours, project, person) {
       for (var i = 0; i < ns.length; i++) {
         var r = (D.m || [])[+ns[i] - 1],
           g = r ? gsmTAClause(r[3]) : "";
+        /* v371: a clause that starts on its verb has lost its subject ("has heard many stories"); name what the note is about instead */
+        g && GSM_TA_VERB0.test(g) && (g = gsmFsThe(gsmFsKey(r[3])) || "");
         /* one note names one card: a card asked again keeps the note it got the first time */
         if (g && G.indexOf(" " + g.toLowerCase() + " ") < 0 && (c._tanid === ns[i] || (!c._tanid && !GSM_TA_USED["n|" + ns[i]]))) {
           GSM_TA_USED["n|" + ns[i]] = 1;
@@ -3309,6 +3314,11 @@ window.gsmWhose = function (yours, project, person) {
         ? "\u201c" + src0.replace(/[.!?]+$/, "") + "\u201d"
         : gsmTASent(src0)).replace(/^\u201c|\u201d$/g, "");
     var ph = gsmPlainQ(p0);
+    /* v371: a phrase that starts on its verb has lost its subject ("the has heard many stories"); name what it is about */
+    if (GSM_TA_VERB0.test(String(ph).replace(/^(the|a|an)\s+/i, "").replace(/^\u201c/, ""))) {
+      var kv = gsmFsKey(src0 || sent || p0);
+      kv && !GSM_TA_VERB0.test(kv) ? (ph = gsmFsThe(kv)) : !GSM_TA_VERB0.test(t) && (ph = gsmPlainQ(t));
+    }
     /* v358: a whole sentence is not a title; name it by what it is about */
     if (/^\u201c/.test(ph)) {
       var kp = gsmFsKey(p0);
@@ -18736,7 +18746,10 @@ window.gsmWhose = function (yours, project, person) {
             if (opp.length >= 2) {
               var tO = TEST(opp, 1),
                 nO = (D.oppN || []).filter(function (w) { return !gsmTAFrag(w); }).slice(0, 3),
-                mO = [(nO.length ? "Scale what already exists: " + Gt(gsmMeanList(nO)) + "." : "Scale the support already standing (" + opp.slice(0, 3).map(NB).join(", ") + (opp.length > 3 ? ", and " + (opp.length - 3) + " more" : "") + ")."), "Ask the people doing it what they need to keep going, and to grow."];
+                oS = String(opp[0].txt || "").replace(/\s+/g, " ").trim(),
+                oF = oS.split(/(?<=[.!?])\s+/)[0],
+                oQ = oF.split(" ").length > 18 ? oF.split(" ").slice(0, 18).join(" ").replace(/[,;:]$/, "") + "\u2026" : oF,
+                mO = [(nO.length ? "Scale what already exists: " + Gt(gsmMeanList(nO)) + "." : oQ ? "Scale the support already standing." : "Scale the support already standing (" + opp.slice(0, 3).map(NB).join(", ") + (opp.length > 3 ? ", and " + (opp.length - 3) + " more" : "") + ").") + (oQ ? " Begin with the note that shows it (" + NB(opp[0]) + "): \u201c" + Gt(oQ) + "\u201d" : ""), "Ask the people doing it what they need to keep going, and to grow."];
               mO.push(tO.not.length ? "Add " + LS(tO.not, 3) + " to Q.7, so what you would reinforce builds on " + (1 === tO.not.length ? "it" : "them") + "." : "Set who does what and when, and repeat it.");
               mO.push("Check back that the acceptance holds: it doesn’t keep on its own.");
               var sO = MIX(opp);
@@ -23334,7 +23347,8 @@ window.gsmWhose = function (yours, project, person) {
         }).length,
         n = C.m.concat(C.p.m),
         o = n.filter(function (t) {
-          return (t[3] || "").trim();
+          /* v371: a dot on the place map with an emotion and no words is still a note ("18 notes · 83 with emotion") */
+          return (t[3] || "").trim() || null != t[5];
         }).length,
         r = n.filter(function (t) {
           return null != t[5];
@@ -25255,7 +25269,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v370");
+        t && (t.textContent = "v371");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -29683,8 +29697,8 @@ window.gsmWhose = function (yours, project, person) {
           .replace(/\s+/g, " ")
           .trim()
           .replace(/[.\s]+$/, "");
-      goal.length > 170 && (goal = goal.slice(0, 160).replace(/\s+\S*$/, "") + "…");
-      goal = goal.replace(/^To /, "to ");
+      goal.length > 320 && (goal = goal.slice(0, 300).replace(/\s+\S*$/, "") + "…");
+      goal = goal.replace(/^to /, "To ");
       /* one way only: the card's own first move and cost stay, and the way adds to them */
       var one = 1 === ROUTES.length;
       fm && (fm.style.display = R && !one ? "none" : "");
@@ -29797,10 +29811,26 @@ window.gsmWhose = function (yours, project, person) {
       var rk = (st.rocks || []).filter(function (r) {
         return null != r.a && null != r.b && r.a !== r.b;
       });
+      /* v371: a way that climbs bare rock is not "no crossing needed" */
+      var ncr = rk.length && one && cs && !csMap && /No crossing needed|needs no crossing/.test(cs.textContent);
+      rk.length && (tk = tk.replace(/No crossing needed;?\s*/, "Most of it needs no crossing. ").replace(/\s+$/, ""));
+      /* text nodes only, so the buttons inside keep their listeners; the program's reason says the same of the emotions */
+      /* each way starts again from the card's own words, so another way without rock gets them back */
+      for (var twk = document.createTreeWalker(sp, NodeFilter.SHOW_TEXT), tn; (tn = twk.nextNode()); ) {
+        null == tn._o && /No crossing needed|nothing here asks it to cross/.test(tn.nodeValue) && (tn._o = tn.nodeValue);
+        if (null == tn._o) continue;
+        tn.nodeValue = !rk.length
+          ? tn._o
+          : tn._o
+              .replace(/(Low effort\.\s*)?No crossing needed(?:;\s*(\w)|\.)?/, function (m0, le, nx) {
+                return ncr ? (le ? "Most of it is low effort and needs no crossing." : "Most of it needs no crossing.") + (nx ? " " + nx.toUpperCase() : "") : m0;
+              })
+              .replace(/ and nothing here asks it to cross,/, " and most of it needs no crossing,");
+      }
       rk.length &&
         (tk +=
-          " It climbs bare rock " +
-          (1 === rk.length ? "once" : rk.length + " times") +
+          (ncr || /needs no crossing/.test(tk) ? " But it" : " It") + " climbs bare rock " +
+          (1 === rk.length ? "once" : 2 === rk.length ? "twice" : (GSM_NUMW[rk.length] || rk.length) + " times") +
           ", where the " + WEN[rk[0].ea] + " at " + NP + rk[0].a + " meets the " + WEN[rk[0].eb] + " at " + NP + rk[0].b +
           " with no ridge between them: a big move takes energy either way.");
       if (one && cs && !csMap) {
@@ -29811,10 +29841,20 @@ window.gsmWhose = function (yours, project, person) {
       } else add("", "WHAT IT WILL TAKE", esc(tk), cs || wt || gr);
       /* what to watch for on this way */
       var w = [];
+      /* v371: say what holds the low ground it passes through, not just that it is there */
+      var pe = [];
+      (st.pits || []).forEach(function (k) {
+        var pk = "undefined" !== typeof terr && terr && terr.pits && terr.pits[k];
+        pk && (pk.ks || []).forEach(function (x) {
+          var e = E(x);
+          null != e && [0, 2, 4].indexOf(e) >= 0 && pe.indexOf(e) < 0 && pe.push(e);
+        });
+      });
+      pe.sort(function (a, b) { return [2, 0, 4].indexOf(a) - [2, 0, 4].indexOf(b); });
       (st.pits || []).length &&
-        w.push("It passes through " + (1 === st.pits.length ? "a place" : st.pits.length + " places") + " where it is easy to get stuck.");
+        w.push("It passes through " + (1 === st.pits.length ? "low ground" : GSM_NUMW[st.pits.length] + " stretches of low ground") + (pe.length ? " held by the " + list(pe.map(function (e) { return WEN[e]; })) : "") + ", where it is easy to get stuck.");
       (st.boom || []).length &&
-        w.push("Where it first enters the low ground (" + ids(st.boom, 3) + "), expect resistance: that is where it can stall.");
+        w.push((st.pits || []).length ? "Expect resistance where it first enters that ground: that is where it can stall." : "Where it first enters the low ground (" + ids(st.boom, 3) + "), expect resistance: that is where it can stall.");
       skipped.length &&
         w.push(
           "It goes around " + ids(skipped, 3) + (1 === skipped.length ? ", which stays as it is and may need a way of its own." : ", which stay as they are and may need a way of their own."),
@@ -29823,9 +29863,9 @@ window.gsmWhose = function (yours, project, person) {
         if (wt) {
           var sx = document.createElement("span");
           sx.className = "taw";
-          sx.textContent = (one ? " On this way: " : " On way " + R.key + ": ") + w.join(" ");
+          sx.textContent = (one ? " On this way, " : " On way " + R.key + ", ") + w.join(" ").replace(/^[A-Z]/, function (x) { return x.toLowerCase(); });
           wt.appendChild(sx);
-        } else add("", "WHAT TO WATCH FOR", esc(w.join(" ")), gr);
+        } else add("", "WHAT TO WATCH FOR", esc(w.join(" ")), sp.querySelector(":scope > .tatime") || sp.querySelector(":scope > .tala") || gr);
       /* IDEAL OUTCOME: where this way ends if it works */
       var hard = byEmo(st.hard || []),
         left = byEmo(
@@ -29854,8 +29894,8 @@ window.gsmWhose = function (yours, project, person) {
         io +
         ", and the goal is reached" +
         (st.raised >= 0.5 ? " on ground that holds" : "") +
-        (goal ? ": " + goal : "") +
-        (/\u2026$/.test(goal) ? "" : ".");
+        "." +
+        (goal ? " The goal: " + goal + (/\u2026$/.test(goal) ? "" : ".") : "");
       prog && (io += " Decide now what finished looks like, and who says so.");
       add("taideal", "IDEAL OUTCOME", esc(io), gr);
     }
