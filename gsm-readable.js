@@ -2623,7 +2623,7 @@ window.gsmWhose = function (yours, project, person) {
       var j = Math.max(0, Math.floor((Rs + U - A) / 2) + 1);
       if (Rs > A) {
         var j2 = Rs - A + 1;
-        j2 <= U && (t = "Among " + who + ", resistance already outweighs acceptance. If " + gsmLANum(j2) + " of their " + gsmLANum(U) + " " + und + (1 === j2 ? " reaches" : " reach") + " acceptance, it tips the other way.");
+        j2 <= U && (t = "Among " + who + ", resistance already outweighs acceptance. If " + (j2 === U ? (1 === U ? "their one " : "all " + gsmLANum(U) + " of their ") : gsmLANum(j2) + " of their " + gsmLANum(U) + " ") + und + (1 === j2 ? " reaches" : " reach") + " acceptance, it tips the other way.");
       } else {
         var k = A - Rs + 1;
         k <= U && j > 0 && j <= U &&
@@ -2717,8 +2717,8 @@ window.gsmWhose = function (yours, project, person) {
     (function () {
       var t;
       if (mr >= 0)
-        t = "On your next re-map, it is working if the " + E[mr] + " moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as " + E[mr] + (cnt(R, 4) ? ", or the defiance spreads past the notes that hold it now." : ".");
-      else if (cnt(R, 1)) t = "On your next re-map, it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.";
+        t = gsmWhose("On your next re-map", "On the project’s next re-map", "On the next re-map") + ", it is working if the " + E[mr] + " moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as " + E[mr] + (cnt(R, 4) ? ", or the defiance spreads past the notes that hold it now." : ".");
+      else if (cnt(R, 1)) t = gsmWhose("On your next re-map", "On the project’s next re-map", "On the next re-map") + ", it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.";
       t && L.push(["HOW YOU’LL KNOW", t]);
     })();
     if (!L.length) return;
@@ -25269,7 +25269,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v371");
+        t && (t.textContent = "v372");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -40357,6 +40357,16 @@ var qrcode = function() {
           kind: call ? txt(call) : "",
           cost: pick(".tacost"),
           watch: pick(".tawatch"),
+          /* v372: the card's look-ahead (v369) comes into the report: TIPPING POINT, TIME CHECK, and LOOKING AHEAD row by row */
+          tip: pick(".tatip"),
+          time: pick(".tatime"),
+          la: [].slice.call(c.querySelectorAll(".tala .tala-r")).map(function (r) {
+            var l = r.querySelector(".tsl"),
+              lt = l ? clean(l.textContent).toLowerCase() : "";
+            return { lab: lt.charAt(0).toUpperCase() + lt.slice(1), t: txt(r) };
+          }).filter(function (x) {
+            return x.lab && x.t;
+          }),
           steps: [],
           img: null,
         };
@@ -40747,7 +40757,17 @@ var qrcode = function() {
         field("Why it helps the goal", k.why);
         field(/STRAT/i.test(k.mode) ? "Why a strategy" : "Why a program", k.kind.replace(/^(A|An) (strategy|program),? because /i, "Because "));
         field("What it will take", k.cost);
+        field("Tipping point", k.tip);
         field("What to watch for", k.watch);
+        field("Time check", k.time);
+        if (k.la.length) {
+          room(70);
+          y += 6;
+          kicker("Looking ahead", { col: ACC, size: 8, after: 16 });
+          k.la.forEach(function (r) {
+            field(r.lab, r.t);
+          });
+        }
         if (k.steps.length) {
           room(40);
           kicker(/STRAT/i.test(k.mode) ? "First moves" : "The sequence", { after: 10 });
