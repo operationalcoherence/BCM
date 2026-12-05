@@ -274,7 +274,7 @@ Which notes
 WHAT ALREADY MOVES
 The alternative that already exists PARTLY An alternative to the present way already exists, among the supporters. Some people already accept the change, and others are not against it and could still be won. The supporters are already there; what they lack is something to build with. Nothing proposed builds on it yet. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
 Which notes
-What already helps PARTLY Some of the landscape already helps the goal, inside what keeps it from taking root and in the conditions it needs. It gathers around organizational transformation, organizational design, and new ways of working. Some people already accept the change, and others are not against it and could still be won. That some of it sits inside what keeps it from taking root matters: the resistance is not of one piece, and the people here can carry the change from the inside. Nothing proposed builds on it yet. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
+What already helps PARTLY Some of the landscape already helps the goal, inside what keeps it from taking root and in the conditions it needs. It gathers around organizational transformation, organizational design, and new ways of working. Here too, some accept the change and others could still be won. That some of it sits inside what keeps it from taking root matters: the resistance is not of one piece, and the people here can carry the change from the inside. Nothing proposed builds on this either, so it can slip the same way.
 Which notes
 WHERE IT CAN SHIFT
 PARTLY The likeliest place for things to shift is the ridge of indifference: people not yet for or against the change. Some are indifferent toward the design. It runs inside what keeps it from taking root and among the supporters, around organizational transformation. Most moves toward the goal pass through it, and so do moves away from it. What you would design reaches only a little of it, so the rest can settle where it is, or be pulled back toward the resistance.
@@ -379,8 +379,6 @@ Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE WAY THROUGH IT
 Why this action, in full
-IN SERVICE OF THE GOAL
-Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 DOES WHAT YOU WOULD DESIGN MEET IT? PARTLY
 The proposed actions reach five notes. Two notes already help the goal, but nothing proposed uses them yet, so they can slip.
 THE WAY ACROSS
@@ -388,7 +386,6 @@ Already on the high ground: no crossing, so the cost is low. Four notes, at its 
 WHERE THE READING SPLITS
 PLACED ONE WAY, TIED THE OTHER A note here that carries acceptance looks like help but is tied to aggression: check it before this course of action leans on it.
 THE SEQUENCE
-Scale the support already standing. Begin with the note that shows it: “Allowing and even enabling free and structured discussion about transforming the organization.”
 Ask the people doing it what they need to keep going, and to grow.
 Add two notes to Q.7, so what you would reinforce builds on them.
 Check back that the acceptance holds: it doesn’t keep on its own.
@@ -400,7 +397,7 @@ Drop
 WHAT YOU DID
 Log it
 Build on what already helps, starting with organizational transformation announced as a concept
-What is already helping · grown from WHAT IS ALREADY HELPING (Landscape Analysis)
+· grown from WHAT IS ALREADY HELPING (Landscape Analysis)
 PROGRAM
 FIRST MOVE Build on what already helps rather than starting over.
 WHY THIS HELPS THE GOAL Part of the landscape already helps the goal, and part of what has to be true is already true. Building on it takes the least energy.

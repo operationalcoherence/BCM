@@ -59,7 +59,7 @@ Force here means how much of what was written carries each emotion. Forty notes 
 WHY IT BEHAVES THIS WAY
 −
 THE OPPORTUNITY
-Support for the goal already exists, around policy outreach, funding referral, and referral policy, and what you would reinforce already feeds it. But it is fed where it already stands, and here support tends to answer resistance in kind: each side hardens the other. The work is to let support reach across the line, not just grow stronger on its own side.
+Support for the goal already exists, around policy outreach, data training, and funding referral, and what you would reinforce already feeds it. But it is fed where it already stands, and here support tends to answer resistance in kind: each side hardens the other. The work is to let support reach across the line, not just grow stronger on its own side.
 The notes behind it
 RISK AFTER THE GOAL
 
@@ -235,19 +235,19 @@ Taking Action
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
 Prompts, not findings: talk them through with the people involved, and change or drop any that do not fit. If they keep pointing past the goal, the goal itself may need rewriting: return to Mapping Context, revise it, and read the landscape again.
 THE CHEAPEST FIRST MOVE
-Start with the program “Scale the alternative that already exists: policy outreach, funding referral, and referral policy”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps training equity, access housing, and funding lease staffing in place”, crossing where it is cheapest, through the ridge.
+Start with the program “Scale the alternative that already exists: policy outreach, data training, and funding referral”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps transport access, training equity, and access housing in place”, crossing where it is cheapest, through the ridge.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
 WHAT HOLDS IT
 What holds the situation in place NOT YET It is largely aggression: the change is pushed back against as a threat rather than weighed as a proposal. Beside it is indifference, among people not engaged with the change either way. Underneath runs distrust, so whatever is proposed is first weighed for who is behind it. Nothing proposed yet reaches most of this, so it keeps holding the situation where it is. The opening is the indifference: it sits between the resistance and acceptance, and most moves toward the goal pass through it, so it is the cheapest place to start.
 Which notes
 WHAT ALREADY MOVES
-The alternative that already exists PARTLY An alternative to the present way already exists, among the supporters. It gathers around intake funding, training staffing, and transport outreach intake. People here are not against the change, and could still be won. The supporters are already there; what they lack is something to build with. Nothing proposed builds on it yet. Left alone, indifference can settle into a resting place, or drift the other way.
+The alternative that already exists PARTLY An alternative to the present way already exists, among the supporters. It gathers around intake funding, transport outreach intake, and transport access outreach. People here are not against the change, and could still be won. The supporters are already there; what they lack is something to build with. Nothing proposed builds on it yet. Left alone, indifference can settle into a resting place, or drift the other way.
 Which notes
-What already helps NOT YET Some of the landscape already helps the goal, inside what keeps it from taking root and among the opposition. It gathers around referral outreach, transport referral, and outreach transport. Some people already accept the change, and others are not against it and could still be won. That some of it sits inside what keeps it from taking root matters: the resistance is not of one piece, and the people here can carry the change from the inside. Nothing proposed builds on it yet. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
+What already helps NOT YET Some of the landscape already helps the goal, inside what keeps it from taking root and among the opposition. It gathers around referral outreach, transport referral, and outreach transport. Some people already accept the change, and others are not against it and could still be won. That some of it sits inside what keeps it from taking root matters: the resistance is not of one piece, and the people here can carry the change from the inside. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
 Which notes
 WHERE IT CAN SHIFT
-NOT YET The likeliest place for things to shift is the ridge of indifference: people not yet for or against the change. It runs in what you would reinforce and among the opposition, around transport data and training staffing. Most moves toward the goal pass through it, and so do moves away from it. Nothing proposed reaches it yet, so it can settle where it is, or be pulled back toward the resistance.
+NOT YET The likeliest place for things to shift is the ridge of indifference: people not yet for or against the change. It runs in what you would reinforce and among the opposition, around transport data and transport shuttle. Most moves toward the goal pass through it, and so do moves away from it. Nothing proposed reaches it yet, so it can settle where it is, or be pulled back toward the resistance.
 Which notes
 AFTER THE GOAL
 NOT YET Close to the goal, on the side that hinders, there is still distrust and aggression, around funding transport and referral training. This is where the change could be counted as done and still come undone: the new way is announced while the old one carries on. Nothing proposed reaches it yet. Count the goal reached by how people work, not by what is announced.
@@ -262,8 +262,8 @@ STRATEGIES
 For what holds the goal back and where it has to cross: ground that is not settled.
 Why a strategy?
 On every card: YOUR DECISION is listed in WHAT YOU DECIDED AND WHY, at the end of the page. WHAT YOU DID is saved with the date, and the card’s notes are flagged on Mapping Landscape to map again.
-Change what keeps training equity, access housing, and funding lease staffing in place
-What holds the situation in place: training equity, access housing, and funding lease staffing · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
+Change what keeps transport access, training equity, and access housing in place
+What holds the situation in place: transport access, training equity, and access housing · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
 STRATEGY
 FIRST MOVE Don’t argue with it; change a condition that keeps it in place. Start with the note most tied to the others: “outreach policy outreach staffing referral shuttle data lease housing data shuttle funding policy referral training outreach staffing housing.”
 WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them.
@@ -332,10 +332,10 @@ MORE STRATEGIES, FROM THE WORDS YOU USE
 PROGRAMS
 For what already moves toward the goal: ground settled enough to set a sequence.
 Why a program?
-Scale the alternative that already exists: policy outreach, funding referral, and referral policy
-The opportunity: policy outreach, funding referral, and referral policy · grown from THE OPPORTUNITY (Landscape Analysis)
+Scale the alternative that already exists: policy outreach, data training, and funding referral
+The opportunity: policy outreach, data training, and funding referral · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
-FIRST MOVE Scale what already exists: policy outreach, funding referral, and referral policy. Begin with the note that shows it: “referral access lease intake training staffing policy policy staffing lease housing equity training policy transport transport.”
+FIRST MOVE Scale what already exists: policy outreach, data training, and funding referral. Begin with the note that shows it: “referral access lease intake training staffing policy policy staffing lease housing equity training policy transport transport.”
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands on the high ground and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed; win over the indifference at its edge before it tips.
@@ -347,8 +347,6 @@ Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE WAY THROUGH IT
 Why this action, in full
-IN SERVICE OF THE GOAL
-Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 DOES WHAT YOU WOULD DESIGN MEET IT? PARTLY
 The proposed actions reach 10 notes. Three notes already help the goal, but nothing proposed uses them yet, so they can slip.
 THE WAY ACROSS
@@ -357,7 +355,6 @@ WHERE THE READING SPLITS
 THE HIDDEN CHANNELS What you would design meets the policy staffing intake with aggression where the context you described meets it with indifference. Reword what the actions ask of people, so the work doesn’t stir resistance the context doesn’t hold.
 THE HIDDEN CHANNELS What you would design meets the policy equity shuttle with aggression where the context you described still meets it with defiance. Try it small on the ground it will land on before you scale it.
 THE SEQUENCE
-Scale what already exists: policy outreach, funding referral, and referral policy. Begin with the note that shows it: “referral access lease intake training staffing policy policy staffing lease housing equity training policy transport transport.”
 Ask the people doing it what they need to keep going, and to grow.
 Add three notes to Q.7, so what you would reinforce builds on them.
 Check back that the acceptance holds: it doesn’t keep on its own.
@@ -369,7 +366,7 @@ Drop
 WHAT YOU DID
 Log it
 Build on what already helps: referral outreach, transport referral, and outreach transport
-What is already helping: referral outreach, transport referral, and outreach transport · grown from WHAT IS ALREADY HELPING (Landscape Analysis)
+· grown from WHAT IS ALREADY HELPING (Landscape Analysis)
 PROGRAM
 FIRST MOVE Build on what already helps rather than starting over.
 WHY THIS HELPS THE GOAL Part of the landscape already helps the goal, and part of what has to be true is already true. Building on it takes the least energy.

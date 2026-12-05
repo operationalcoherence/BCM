@@ -1770,6 +1770,7 @@ window.gsmWhose = function (yours, project, person) {
   }
   /* WHAT IT RESTS ON */
   function gsmFsRests(sec) {
+    var gsmFsVoiceSaid = 0;
     var S = [],
       ps = [].slice.call(sec.querySelectorAll("li, p, .mean > div")),
       get = function (k) {
@@ -1843,12 +1844,12 @@ window.gsmWhose = function (yours, project, person) {
       var G = {};
       k[2].replace(/\.$/, "").split(/;\s*/).forEach(function (x) {
         var z = /^(.*) leans (\w+)/.exec(x.replace(/\([^)]*\)/g, "").trim());
-        z && (G[z[2]] = (G[z[2]] || []).concat(z[1]));
+        z && (G[z[2]] = (G[z[2]] || []).concat(gsmVoiceShow([z[1]])[0])); /* v374: "School board", never "Other: school board" */
       });
       var L = Object.keys(G).map(function (e, i) {
         return "for " + gsmMeanList(G[e]) + (i ? " toward " : " it leans toward ") + e;
       });
-      L.length > 1 && (S.push(gsmFsCap(gsmFsThe(n)) + " reads differently by voice: " + gsmMeanList(L) + ". The same thing is not the same thing to everyone, so test what it means with each group."), dv++);
+      L.length > 1 && (S.push(gsmFsCap(gsmFsThe(n)) + " reads differently by voice: " + gsmMeanList(L) + "." + (gsmFsVoiceSaid++ ? "" : " The same thing is not the same thing to everyone, so test what it means with each group.")), dv++); /* v374: the advice once */
     });
     return S;
   }
@@ -2086,6 +2087,7 @@ window.gsmWhose = function (yours, project, person) {
       );
     }
     /* two people, two sides */
+    var twoSaid = 0; /* v374: the advice once, not after each */
     by("TWO PEOPLE, TWO SIDES").slice(0, 2).forEach(function (sp) {
       var k = sp.k || {},
         t = thing((sp.names || [])[0]);
@@ -2096,7 +2098,7 @@ window.gsmWhose = function (yours, project, person) {
             (k.vi && k.vi.length ? "in the notes from " + gsmMeanList(gsmVoiceShow(k.vi)) + " it helps the goal" : "some read it as helping the goal") +
             ", " +
             (k.va && k.va.length ? "in the notes from " + gsmMeanList(gsmVoiceShow(k.va)) + " it holds it back" : "others as holding it back") +
-            ". Each group will need its own way in, and the wording should be tried with both before it is used at scale.",
+            "." + (twoSaid++ ? "" : " Each group will need its own way in, and the wording should be tried with both before it is used at scale."),
         );
     });
     /* one idea under two names */
@@ -2388,6 +2390,12 @@ window.gsmWhose = function (yours, project, person) {
     c.querySelectorAll(".hd .tactx").forEach(function (el) {
       el.innerHTML = el.innerHTML.replace(/\s*\((?:N|P)\d+[^)]*\)/g, "").replace(/(?:\s*·)?\s*\b(?:N|P)\d+(?:,\s*(?:N|P)\d+)*\s*$/g, "");
       el.classList.contains("gids") && (el.style.display = "none");
+      /* v374: the old name, if it is a cut piece of a sentence ("work keeps"), goes; the person's own sentence stays */
+      var bb = el.querySelector(":scope > b"),
+        px = el.querySelector(":scope > .phctx");
+      bb &&
+        (gsmTAFrag(bb.textContent) || 1 === gsmTACut(bb.textContent, "")) &&
+        (px ? (bb.parentNode.removeChild(bb), (px.innerHTML = px.innerHTML.replace(/^\s*:\s*/, ""))) : (el.style.display = "none"));
     });
   }
   function gsmTALayer(c, open) {
@@ -2943,7 +2951,7 @@ window.gsmWhose = function (yours, project, person) {
   }
   /* v340: does a phrase read as a thing, or as a cut piece of a sentence? */
   var GSM_FRAG_A = /^(already|still|just|also|not|never|always|don'?t|doesn'?t|didn'?t|can'?t|won'?t|isn'?t|aren'?t|up|down|here|there|very|really|so|too|even|only|glad|angry|furious|happy|sad|afraid|worried)$/i,
-    GSM_FRAG_Z = /^(up|down|here|there|in|out|on|off|of|to|for|with|at|by|from|already|too|again|now|keeps|is|are|was|were|be|been|has|have|had|does|do|did|gets|goes|runs|makes|takes|works|needs|feels|looks|seems|might|could|would|should|will|can|must|the|a|an|and|or|but)$/i;
+    GSM_FRAG_Z = /^(where|when|what|who|whom|which|why|how|whether|if|that|up|down|here|there|in|out|on|off|of|to|for|with|at|by|from|near|into|onto|over|under|through|across|around|toward|towards|against|between|like|than|as|about|after|before|behind|below|above|beside|within|without|already|too|again|now|keeps|is|are|was|were|be|been|has|have|had|does|do|did|gets|goes|runs|makes|takes|works|needs|feels|looks|seems|might|could|would|should|will|can|must|the|a|an|and|or|but)$/i;
   function gsmTAFrag(p) {
     var w = String(p || "").replace(/[\u201c\u201d"]/g, "").trim().split(/\s+/).filter(Boolean);
     if (w.length < 2) return false;
@@ -4374,6 +4382,124 @@ window.gsmWhose = function (yours, project, person) {
       next && /\s$/.test(w) && /^[.,;:](?:\s|$)/.test(next.nodeValue) && !quoted(lead + w) && (w = w.replace(/\s+$/, ""));
       w !== v && (node.nodeValue = w);
     });
+    try {
+      gsmProof(root || pat);
+    } catch (e) {}
+  }
+  /* v374: the proofreading pass (Gregory's yes, 5 Dec 2026), the safety net under the fixes made where the words are
+     written. Before a section or card shows it: says a sentence once (the second time it comes up in the same section,
+     card, or paragraph it is dropped, and a line left with nothing but its label goes too), and puts "is" and "are"
+     right where the subject is plain ("They is", "It are"). Vague titles and cut pieces of sentences are kept out where
+     the words are chosen (gsmStThemes, ABOUT, gsmTAQ); tests/proofread.py flags all four in every test workbook. */
+  var GSM_PF_SC = ".secb,.coa,.glance,.tatst,.gterr,.fstory,.tsstory,.pkstory",
+    GSM_PF_SKIP = GSM_TIDY_SKIP + ",summary,h1,h2,h3,h4,h5,.csl,.rl,.plab,.taact,.mode,.lnk";
+  function gsmProof(root) {
+    if (!root || !root.querySelectorAll) return;
+    var scs = [].slice.call(root.querySelectorAll(GSM_PF_SC)),
+      up = root.closest ? root.closest(GSM_PF_SC) : null;
+    while (up && up.parentNode && up.parentNode.closest && up.parentNode.closest(GSM_PF_SC)) up = up.parentNode.closest(GSM_PF_SC);
+    up && scs.unshift(up);
+    scs
+      .filter(function (s, i) {
+        return scs.indexOf(s) === i && !scs.some(function (o) { return o !== s && o.contains(s); });
+      })
+      .forEach(gsmProofOne);
+  }
+  /* shown another way (a way the user has not picked): not part of what is read now */
+  function gsmPfAlt(el, sc) {
+    for (var e = el; e && e !== sc; e = e.parentNode) if (e.hidden || (e.style && "none" === e.style.display)) return !0;
+    return !1;
+  }
+  function gsmProofOne(sc) {
+    var sig = sc.textContent.length;
+    if (sc._pf === sig) return;
+    var tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, null),
+      runs = [],
+      run = null,
+      n;
+    /* the text of each paragraph, piece by piece; a piece inside a button, a heading, a note number, or a way not
+       picked is read but never cut */
+    while ((n = tw.nextNode())) {
+      if (!n.nodeValue) continue;
+      var pe = n.parentNode,
+        ok = !(pe.closest && pe.closest(GSM_PF_SKIP)) && !gsmPfAlt(pe, sc),
+        bk = pe.closest ? pe.closest("p,li,div,td,dd") : null;
+      if (ok) {
+        var v0 = n.nodeValue,
+          v1 = v0.replace(/(^|[.!?]\s+)(They|These|Those|People|We) is\b/g, "$1$2 are").replace(/(^|[.!?]\s+)(It|This) are\b/g, "$1$2 is");
+        v1 !== v0 && (n.nodeValue = v1);
+      }
+      (!run || run.b !== bk) && runs.push((run = { b: bk, s: [], t: "" }));
+      run.s.push({ n: n, a: run.t.length, ok: ok });
+      run.t += n.nodeValue;
+    }
+    var seen = {},
+      cuts = [],
+      hit = [];
+    runs.forEach(function (r) {
+      var t = r.t,
+        re = /[.!?…]+["”)]?(\s+|$)/g,
+        pos = 0,
+        m,
+        ps = [];
+      while ((m = re.exec(t))) {
+        ps.push([pos, m.index + m[0].length, 1]);
+        pos = m.index + m[0].length;
+        if (!m[0].length) re.lastIndex++;
+      }
+      pos < t.length && ps.push([pos, t.length, 0]);
+      ps.forEach(function (p) {
+        if (!p[2]) return;
+        var a = p[0],
+          raw = t.slice(a, p[1]),
+          lab = /^\s*[A-Z][A-Z’'\-]*(?:[ ,]+[A-Z][A-Z’'\-?]*)*\s+(?=[A-Z][a-z])/.exec(raw);
+        lab && lab[0].replace(/[^A-Z]/g, "").length >= 3 && ((a += lab[0].length), (raw = raw.slice(lab[0].length)));
+        var k = raw.replace(/\s+/g, " ").trim().toLowerCase(),
+          before = t.slice(0, a);
+        if (/^“/.test(k) || k.split(" ").length < 5) return;
+        if ((before.match(/“/g) || []).length > (before.match(/”/g) || []).length) return;
+        if (!seen[k]) return void (seen[k] = 1);
+        /* said already: cut it, if every piece it runs through can be cut */
+        var segs = r.s.filter(function (g) {
+          return g.a < p[1] && g.a + g.n.nodeValue.length > a;
+        });
+        if (
+          !segs.every(function (g) {
+            return g.ok;
+          })
+        )
+          return;
+        segs.forEach(function (g) {
+          cuts.push({ n: g.n, x: Math.max(0, a - g.a), y: Math.min(g.n.nodeValue.length, p[1] - g.a) });
+        });
+        r.b && hit.indexOf(r.b) < 0 && hit.push(r.b);
+      });
+    });
+    /* cut from the end of each piece backward, so the places stay true */
+    cuts
+      .sort(function (p, q) {
+        return p.n === q.n ? q.x - p.x : 0;
+      })
+      .forEach(function (c) {
+        var v = c.n.nodeValue;
+        c.n.nodeValue = v.slice(0, c.x) + v.slice(c.y);
+      });
+    hit.forEach(function (b) {
+      var t = b.textContent.replace(/\s+/g, " ").trim();
+      /* a line left with nothing, or nothing but its label, goes too */
+      if (!t || /^[A-Z][A-Z’'\-]*(?:[ ,]+[A-Z][A-Z’'\-?]*)*\s*$/.test(t)) {
+        b.style.display = "none";
+        b.setAttribute("data-pf", "1");
+        var pv = b.previousElementSibling;
+        pv && /\b(csl|rl)\b/.test(pv.className) && !b.nextElementSibling && (pv.style.display = "none");
+      } else {
+        /* tidy the seam: no space before a full stop, no run of spaces */
+        var w2 = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null),
+          z;
+        while ((z = w2.nextNode())) /  {2,}/.test(z.nodeValue) && (z.nodeValue = z.nodeValue.replace(/ {2,}/g, " "));
+      }
+    });
+    sc._pf = sc.textContent.length;
   }
   var GSMGLSKIP = "a,button,textarea,input,select,option,label,summary,svg,script,style,h1,h2,h3,h4,.gsg,.glance,.csl,.plab,.rl,.wh,.cqm,.mode,.stage,.grel,.grleg,.legbox,.bar,.gtrb,.tip,.part,.lnk,.morebtn,[data-ref],[data-hid]";
   function gsmGloss() {
@@ -5139,6 +5265,8 @@ window.gsmWhose = function (yours, project, person) {
       .forEach(function (x) {
         /* the goal's own words say nothing new about what holds it or what helps */
         if (gsmStIn(x, goal)) return;
+        /* v374: never a cut piece of a sentence ("already doing", "up here", "line runs") or a time ("last year") */
+        if (gsmTAFrag(x) || GSM_TIME.test(x)) return;
         if (
           out.some(function (o) {
             return gsmStIn(x, o.p);
@@ -18171,6 +18299,7 @@ window.gsmWhose = function (yours, project, person) {
                           continue;
                         var key = SK(g.join(" "));
                         if (seen[key] || goal.indexOf(key) >= 0 || /\b(\w+)\b.*\b\1\b/.test(key.trim())) continue;
+                        if (gsmTAFrag(g.join(" ")) || GSM_TIME.test(g.join(" "))) continue; /* v374: "work keeps", "last year" */
                         if (
                           !rest.some(function (t) {
                             return t.indexOf(key) >= 0;
@@ -18200,6 +18329,7 @@ window.gsmWhose = function (yours, project, person) {
                 return shown[key];
               });
             }
+            var PSAID = {}; /* v374: what PSTORY has already said on this page, so the next row does not say it again */
             function PSTORY(xs, kind) {
               var gs = GRP(xs),
                 acc = gs.filter(function (g) {
@@ -18237,12 +18367,16 @@ window.gsmWhose = function (yours, project, person) {
                   ".",
               );
               top.length && S.push("It gathers around " + phList(top) + ".");
+              var said = function (t, again) {
+                S.push(PSAID[t] ? again : t);
+                PSAID[t] = 1;
+              };
               acc && ind
-                ? S.push("Some people already accept the change" + AIM(acc, ", including ") + ", and others are not against it and could still be won" + AIM(ind, ", including on ") + ".")
+                ? said("Some people already accept the change" + AIM(acc, ", including ") + ", and others are not against it and could still be won" + AIM(ind, ", including on ") + ".", "Here too, some accept the change and others could still be won.")
                 : acc
-                  ? S.push("People already accept the change here" + AIM(acc, ", including ") + ".")
+                  ? said("People already accept the change here" + AIM(acc, ", including ") + ".", "Acceptance is here as well.")
                   : ind
-                    ? S.push("People here are not against the change" + AIM(ind, ", including on ") + ", and could still be won.")
+                    ? said("People here are not against the change" + AIM(ind, ", including on ") + ", and could still be won.", "Here too, people are not against the change.")
                     : 0;
               /* what its place means */
               wh.indexOf(1) >= 0 || wh.indexOf(2) >= 0
@@ -18260,11 +18394,12 @@ window.gsmWhose = function (yours, project, person) {
                         }) && acc
                       ? S.push("Part of what you plan already has acceptance behind it.")
                       : 0;
-              S.push(
+              said(
                 "Nothing proposed builds on it yet. " +
                   (acc
                     ? "Left unused, acceptance can slip back toward indifference, and the work would have to win it again."
                     : "Left alone, indifference can settle into a resting place, or drift the other way."),
+                "Nothing proposed builds on this either, so it can slip the same way.",
               );
               return S.join(" ");
             }
@@ -25282,7 +25417,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v373");
+        t && (t.textContent = "v374");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
