@@ -25417,7 +25417,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v374");
+        t && (t.textContent = "v375");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -31358,7 +31358,7 @@ window.gsmWhose = function (yours, project, person) {
 
       row(
         '<svg width="30" height="14"><rect x="1" y="2" width="28" height="10" rx="2" fill="rgb(116,122,74)" stroke="#bbb"/></svg>',
-        "The hinterlands: plain ground with no color. No notes are near, so there is no information here",
+        "The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land",
       );
       row(
         '<svg width="30" height="14"><text x="15" y="10" font-size="6.5" text-anchor="middle" font-family="sans-serif">PRESENT</text></svg>',
@@ -32688,7 +32688,7 @@ window.gsmWhose = function (yours, project, person) {
         var intro = document.createElement("div");
         intro.className = "bri";
         intro.textContent =
-          gsmWhose("Your landscape", "The landscape", "{who}’s landscape") + " with the notes and questions removed: only the emotions from the notes " + gsmWhose("you", "everyone", "they") + " provided earlier. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.";
+          gsmWhose("Your", "The", "{who}’s") + " questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes " + gsmWhose("you", "everyone", "they") + " wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.";
         host.insertBefore(intro, host.firstChild);
         var out = document.createElement("div");
         out.innerHTML =
@@ -32771,8 +32771,8 @@ window.gsmWhose = function (yours, project, person) {
                 return a.d - b.d;
               });
           if (!near.length || near[0].d > 1.2 * sg) {
-            panel("THE HINTERLANDS", [], ["No notes are near: nothing was written about this part of the landscape, so the map has no information about it."]);
-            return { head: "The hinterlands", body: "No notes are near, so there is no information here." };
+            panel("THE HINTERLANDS", [], ["No notes are near: nothing in the data set speaks to this part of the landscape, so the map leaves it plain."]);
+            return { head: "The hinterlands", body: "No notes are near, so the data set says nothing about this land." };
           }
           var k = near[0].n.e,
             h = y < 118,
