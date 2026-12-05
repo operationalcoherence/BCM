@@ -1,9 +1,21 @@
 # BCM_TASK_QUEUE.md
-Rev 33 · 2026-11-25 (v282) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 34 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
+
+## Added 12-04 21:01 · CONTENT: 20-second landing video (bear-canyon-method landing page; not filmed)
+For www.operationalcoherence.com/bear-canyon-method, with the settled value statement above WHAT YOU GET.
+Full record (value statement, script, shot list): claude/bcm_value_statement_2026-12-04.md in the Claude project.
+- Voice: Heart (Kokoro af_heart, speed 1.0); 21 s of voice, and 21 s is fine (his call).
+- Script: "The Bear Canyon Method starts with a goal, seven questions, and key notes, each coded by voice, emotion, and source. / They become a landscape of the emotions around that goal. / Then it reads what holds the situation in place, what already moves toward the goal, and where it can shift, at what cost. / And where to start in the process of making change."
+- Shots (agreed 12-04; something moving the whole time, no static slides):
+  1. 0-5 s: goal step, questions, a note being coded; land on the LINE MAP of the 11-20 workbook (all its colored dots).
+  2. 5-9 s: SPATIAL MAP of Broadview (tests/wb_broadview_spatial.json) dissolving into its 3D bare landscape, rotating slowly; from the north, ~30 deg, a little closer.
+  3. 9-16 s: rotating 3D tour of Landscape Analysis on the 11-20 WORKBOOK (his pick), via BCM's own "Video of the tour" download, legend in frame.
+  4. 16-21 s: push-in on the 11-20 3D to the starting place, cut to Taking Action; title in Questrial, short dip to white.
+- Captions burnt in + .vtt. Film in the same cloud-browser session as the Start Here video, once he says the program is settled.
 
 ## Added 11-25 14:42 · CONTENT/UI: a video that previews the method, start to finish (Start Here; not started)
 His ask: "somewhere on the f8 version of start here (or this version, too) I want a video that previews the method from start to finish."
