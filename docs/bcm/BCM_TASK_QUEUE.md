@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 35 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 36 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -27,6 +27,14 @@ Landscape Analysis
 - [ ] Recognize the same thing said in different words: learn which words travel together in this workbook (no AI, no cost).
 - [ ] Find what stays the same across chapters (his 11-24 invariants direction).
 - [ ] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words.
+
+More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 6, then 5.
+- [ ] 1. Read how strongly something is said ("furious", "makes my blood boil" against "not sure about it"); strength sets how deep a note's emotion sits, sharpening costs and tipping points. Builds on gsmNoteStrength.
+- [ ] 2. Tell apart what an emotion is aimed at: distrust of the people doing the work needs trust built; distrust of the idea needs it shown working (his paper makes this distinction). Read it from the note's words (agencies, crews, "they" versus the work itself) and pick the move to match.
+- [ ] 3. Use who sits next to whom: emotions close together on the map tend to spread to each other, so neighbors tell IF NOTHING CHANGES which way the undecided are likely to drift.
+- [ ] 4. Notice who is missing or thin: a group with few notes, or speaking on one side of the line only, gets findings stated more carefully; the same for a group the goal depends on that doesn't appear at all.
+- [ ] 5. Read change between saves: compare earlier saves to show what is moving and how fast, the real test of whether an action worked.
+- [ ] 6. Let confidence choose the words: an internal score per finding (people counted, firsthand notes, holding up with one person left out) decides "will", "likely", or "may".
 
 ## Added 12-04 21:01 · CONTENT: 20-second landing video (bear-canyon-method landing page; not filmed)
 For www.operationalcoherence.com/bear-canyon-method, with the settled value statement above WHAT YOU GET.
