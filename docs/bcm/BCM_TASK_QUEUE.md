@@ -1,9 +1,24 @@
 # BCM_TASK_QUEUE.md
-Rev 38 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 39 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
+
+## Added 12-04 22:09 · ARCH/ENG: the foundation track, four big changes (his yes, 12-04 22:09)
+Most of the 12-04 under-the-hood items are parts of these; each is listed under the one it belongs to. Order: F1, then F2, then F3, then F4, each standing on the one before. Each is several days, not an evening. Build tomorrow's LOOKING AHEAD so it can later read from F3 instead of being thrown away.
+
+**F1. One shared set of findings behind every page.** The engine works out findings once, as structured data; every page reads them (Landscape Analysis, Taking Action, the PDF report, the project leader, admin). Ends the late text-rewriting pass (gsmStoryText turned "Start with N34" into "one note"). Pages agree by design; proofreading and steady results become easy.
+- Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
+
+**F2. A model of who feels what about what.** People and groups × the things they talk about (same thing in different words counted as one) × the emotion each holds toward each thing. Findings become about people and what they care about, not notes linked by shared words.
+- Belongs here: count people, not notes · trust firsthand notes more · recognize the same thing said in different words · tell apart what an emotion is aimed at (2) · strength (1) · certainty in the words (9) · who is missing or thin (4) · find the bridges (7) · support resting on one person (8) · only state findings that hold up (leave one person out) · what stays the same across chapters · merge cards that rest on the same notes · catch contradictions between cards.
+
+**F3. A simulator built from his paper (Vigneaux, 2026).** The landscape moves by the paper's rules: most change passes through indifference; distant moves (distrust to acceptance and back) take more energy; acceptance decays without care; neighbors spread to each other. The engine runs the future: do nothing, do card A, do A then B. BCM goes from describing the situation to forecasting it, the decision-support system the paper describes. Rules must stay consistent with the paper; no water imagery in anything it draws.
+- Belongs here: IF NOTHING CHANGES · TIPPING POINT · WHAT THIS OPENS / order cards by what they unlock · neighbors (3) · test each card before showing it (10) · HOW YOU'LL KNOW.
+
+**F4. Learning from each re-map.** Compare what F3 predicted with what moved between saves, and adjust its rules for that workbook. With consent, the same data across projects supports the follow-up paper (admin capture).
+- Belongs here: read change between saves (5) · SINCE YOU ACTED.
 
 ## Added 12-04 22:02 · ENG/TA/PA/GLB: make Taking Action and Landscape Analysis stronger (NEXT, starting 12-05)
 His call 12-04 21:57: "Lets wait until tomorrow to deploy." Full plan and code notes: claude/handoff_2026-12-04_2200_lookahead_mockup.md in the Claude project.
