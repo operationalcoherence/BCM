@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 40 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 41 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -70,6 +70,13 @@ More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
 - [ ] 9. Read certainty in the words ("never", "period", "always", "will not"): the certainty his paper ties to the severe emotions sits deeper and costs more to move than the same emotion said with doubt.
 - [ ] 10. Test each card before showing it: play the first move forward (shift the card's notes one step, mostly through indifference), re-read the landscape; a card that barely changes the hold is dropped or ranked lower.
 - [ ] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read.
+
+More (his add, 12-04 22:13: "Add all of them and ill select later"). Claude's pick: 12 and 16.
+- [ ] 12. Score the engine against the answer key (tests/fuel_break_20_key.json; workbooks/fuel-break-test-answer-key.md): grade which notes it groups as the same thing after every change, so "does it read right" is a number. Makes F2 safer.
+- [ ] 13. Do the heavy work in the background (a web worker), so big workbooks and F8 projects don't freeze the page.
+- [ ] 14. Never lose work: a few quiet backup copies of each workbook in the browser, so a bad save or a crash can be undone.
+- [ ] 15. Emotion colors safe for color blindness: check the five stay apart; adjust slightly if two blur, without changing the approved look.
+- [ ] 16. Watch real people use it: three to five people on their own situations; shows what matters, and first evidence for the follow-up paper. (Not code.)
 
 ## Added 12-04 21:01 · CONTENT: 20-second landing video (bear-canyon-method landing page; not filmed)
 For www.operationalcoherence.com/bear-canyon-method, with the settled value statement above WHAT YOU GET.
