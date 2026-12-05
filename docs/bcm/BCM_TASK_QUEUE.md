@@ -49,7 +49,7 @@ Both pages
 - [x] ✔v374 (docs/v374_update.md) A proofreading pass before anything shows: repeated sentences, "is" versus "are", vague titles, leftover fragments, in every workbook.
 
 Taking Action
-- [ ] Count people, not notes: one person with ten notes must not outweigh five people with two each; weigh costs, splits, and first moves by person.
+- [x] ✔v377 (docs/v377_update.md) Count people, not notes: one person with ten notes must not outweigh five people with two each; weigh costs, splits, and first moves by person. Still by notes: the cards' WHAT TO WATCH FOR picks.
 - [ ] Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample).
 - [ ] The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
 - [ ] Order cards by what they unlock: the card that makes the others cheaper comes first.

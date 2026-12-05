@@ -2599,9 +2599,9 @@ window.gsmWhose = function (yours, project, person) {
         return GSM_LA_RES.indexOf(+r[5]) >= 0;
       }),
       cnt = function (rs, e) {
-        return rs.filter(function (r) {
+        return gsmPS(rs, function (r) {
           return +r[5] === e;
-        }).length;
+        });
       },
       hasV = R.some(function (r) {
         return gsmLAVoice(r[7]);
@@ -2622,7 +2622,20 @@ window.gsmWhose = function (yours, project, person) {
       n > mrn && ((mrn = n), (mr = e));
     });
     /* the voice most present in the card's resistance (or the card's own notes when there are no voices) */
-    var pv = hasV ? gsmLATop(res.map(function (r) { return gsmLAVoice(r[7]); })).k : "";
+    var pvs = {},
+      pv = hasV
+        ? gsmLATop(
+            res
+              .filter(function (r, i) {
+                /* v377: each person once per voice */
+                var w = gsmPplOn() ? (gsmWho(r) || "#" + i) + "|" + r[7] : i;
+                return !pvs[w] && (pvs[w] = 1);
+              })
+              .map(function (r) {
+                return gsmLAVoice(r[7]);
+              }),
+          ).k
+        : "";
     /* TIPPING POINT */
     (function () {
       var pool = pv
@@ -2635,9 +2648,26 @@ window.gsmWhose = function (yours, project, person) {
         Rs = pool.filter(function (r) {
           return GSM_LA_RES.indexOf(+r[5]) >= 0;
         }).length,
-        who = pv ? "the " + Gt(pv) : "this card's notes",
-        und = U === 1 ? "undecided note" : "undecided notes",
+        PP = gsmPplOn(),
+        who = pv ? "the " + Gt(pv) : PP ? "the people behind this card's notes" : "this card's notes",
+        und = "",
         t = "";
+      /* v377: with several people, each counts once, by where most of their notes here sit (an even split is undecided) */
+      if (PP) {
+        var PS = {};
+        pool.forEach(function (r, i) {
+          var w = gsmWho(r) || "#" + i,
+            e = +r[5],
+            s = 1 === e ? "a" : 3 === e ? "u" : GSM_LA_RES.indexOf(e) >= 0 ? "r" : "";
+          s && ((PS[w] = PS[w] || { a: 0, u: 0, r: 0 })[s]++);
+        });
+        A = U = Rs = 0;
+        Object.keys(PS).forEach(function (w) {
+          var p = PS[w];
+          p.a > p.r && p.a >= p.u ? A++ : p.r > p.a && p.r >= p.u ? Rs++ : U++;
+        });
+      }
+      und = PP ? (U === 1 ? "undecided person" : "undecided people") : U === 1 ? "undecided note" : "undecided notes";
       /* v371: a tipping point needs both sides present; with no resistance among these notes there is nothing to tip toward */
       if (!U || !A || !Rs) return;
       var j = Math.max(0, Math.floor((Rs + U - A) / 2) + 1);
@@ -4787,6 +4817,61 @@ window.gsmWhose = function (yours, project, person) {
     });
     return new RegExp("\\b" + p.join("\\W+") + "(?:s|es)?\\b", "i");
   }
+  /* v377: count people, not notes (his list, 4 Dec 2026). Active only when the notes come from two or more people
+     (a combined workbook or a project); one person working alone keeps every count a count of notes. */
+  var GSMPCNT; /* set on first use: some readings run before this line does */
+  function gsmPplOn() {
+    var M = (C && C.m) || [],
+      P = (C && C.p && C.p.m) || [];
+    if (GSMPCNT && GSMPCNT.m === M && GSMPCNT.l === M.length && GSMPCNT.p === P.length) return GSMPCNT.on;
+    var o = {},
+      n = 0;
+    M.concat(P).forEach(function (r) {
+      var w = r && String(r[9] || "").trim();
+      w && !o[w] && ((o[w] = 1), n++);
+    });
+    GSMPCNT = { m: M, l: M.length, p: P.length, on: n >= 2 ? 1 : 0 };
+    return GSMPCNT.on;
+  }
+  function gsmWho(x) {
+    if (!x) return "";
+    if (Array.isArray(x)) return String(x[9] || "").trim();
+    if (null != x.who) return String(x.who).trim();
+    var r = x.line || x.place;
+    return r ? String(r[9] || "").trim() : "";
+  }
+  /* how many hold it: people when several people wrote the notes, notes otherwise (a note with no author is a person of its own) */
+  function gsmPN(list) {
+    if (!gsmPplOn()) return list.length;
+    var o = {},
+      n = 0;
+    list.forEach(function (x, i) {
+      var w = gsmWho(x) || "\u0000" + i;
+      o[w] || ((o[w] = 1), n++);
+    });
+    return n;
+  }
+  /* how much of a set leans one way: each person carries the same weight in all (their notes in the set share it),
+     so one person's ten notes weigh what another person's two do; with one person, a plain count of notes */
+  function gsmPS(list, test) {
+    if (!gsmPplOn())
+      return list.filter(function (x) {
+        return test(x);
+      }).length;
+    var tot = {},
+      hit = {};
+    list.forEach(function (x, i) {
+      var w = gsmWho(x) || "\\u0000" + i;
+      tot[w] = (tot[w] || 0) + 1;
+      test(x) && (hit[w] = (hit[w] || 0) + 1);
+    });
+    var z = 0;
+    for (var w in hit) z += hit[w] / tot[w];
+    return z;
+  }
+  window.gsmPN = gsmPN;
+  window.gsmPS = gsmPS;
+  window.gsmPplOn = gsmPplOn;
   function gsmMeanSrc() {
     var out = [],
       A = (C && C.a) || [];
@@ -4804,6 +4889,7 @@ window.gsmWhose = function (yours, project, person) {
           k: t[0],
           em: "number" == typeof t[5] ? t[5] : null,
           side: null != t[2] ? (t[2] < 118 ? 1 : t[2] > 118 ? -1 : 0) : 0,
+          who: String(t[9] || ""),
         });
     });
     ((C.p && C.p.m) || []).forEach(function (t, i) {
@@ -4816,6 +4902,7 @@ window.gsmWhose = function (yours, project, person) {
           k: t[0],
           em: "number" == typeof t[5] ? t[5] : null,
           side: 2 === t[0] ? -1 : 3 === t[0] || 7 === t[0] ? 1 : 0,
+          who: String(t[9] || ""),
         });
     });
     return out;
@@ -5223,13 +5310,16 @@ window.gsmWhose = function (yours, project, person) {
   function gsmStThemes(list, k) {
     k = k || 3;
     var goal = String(C.goal || ""),
+      PON = gsmPplOn(),
+      ppl = {},
       cnt = {},
       shown = {},
       out = [],
       same = {};
     list.forEach(function (n) {
       var seen = {},
-        tk = gsmStKey(n.txt);
+        tk = gsmStKey(n.txt),
+        pw = gsmWho(n) || "#" + tk;
       if (same[tk]) return;
       same[tk] = 1;
       String(n.txt || "")
@@ -5251,16 +5341,17 @@ window.gsmWhose = function (yours, project, person) {
               if (seen[key] || /\b(\w+) \1\b/.test(key)) continue;
               seen[key] = 1;
               cnt[key] = (cnt[key] || 0) + 1;
+              (ppl[key] = ppl[key] || {})[pw] = 1;
               shown[key] || (shown[key] = g.join(" "));
             }
         });
     });
     Object.keys(cnt)
       .filter(function (x) {
-        return cnt[x] >= 2;
+        return cnt[x] >= 2 && (!PON || Object.keys(ppl[x]).length >= 2);
       })
       .sort(function (a, b) {
-        return cnt[b] - cnt[a] || b.split(" ").length - a.split(" ").length;
+        return PON ? Object.keys(ppl[b]).length - Object.keys(ppl[a]).length || b.split(" ").length - a.split(" ").length : cnt[b] - cnt[a] || b.split(" ").length - a.split(" ").length;
       })
       .forEach(function (x) {
         /* the goal's own words say nothing new about what holds it or what helps */
@@ -5328,6 +5419,12 @@ window.gsmWhose = function (yours, project, person) {
     list.forEach(function (n) {
       null != n.em && n.em >= 0 && n.em < 5 && c[n.em]++;
     });
+    gsmPplOn() &&
+      (c = c.map(function (z, em) {
+        return gsmPS(list, function (n) {
+          return n.em === em;
+        });
+      }));
     var o = [0, 1, 2, 3, 4]
       .filter(function (i) {
         return c[i] > 0;
@@ -7499,7 +7596,7 @@ window.gsmWhose = function (yours, project, person) {
       });
       comp = comp
         .map(function (i) {
-          return { n: hind[i], d: adj[i].length + (CAUSE.test(hind[i].txt) ? 100 : 0) - (hind[i].name.split(" ").length > 4 ? 50 : 0) };
+          return { n: hind[i], d: gsmPN(adj[i]) + (CAUSE.test(hind[i].txt) ? 100 : 0) - (hind[i].name.split(" ").length > 4 ? 50 : 0) };
         })
         .sort(function (a, b) {
           return b.d - a.d;
@@ -12677,10 +12774,12 @@ window.gsmWhose = function (yours, project, person) {
           s[e] && h.push({ id: "Q." + (e + 1), t: t, q: e, raw: Q()[e] });
         }),
         a.forEach(function (t) {
-          t.txt.trim() && h.push({ id: t.id, t: t.t, nk: t.k, raw: t.txt, ys: t.line ? t.line[2] : null });
+          t.txt.trim() && h.push({ id: t.id, t: t.t, nk: t.k, raw: t.txt, ys: t.line ? t.line[2] : null, who: gsmWho(t) });
         }));
       var g = {},
         p = {},
+        gW = {},
+        pW = {},
         v = {};
       if (
         (h.forEach(function (t) {
@@ -12691,6 +12790,9 @@ window.gsmWhose = function (yours, project, person) {
           if (!e || !v[e]) {
             for (var n in ((v[e] = 1), t.t.k)) g[n] = (g[n] || 0) + 1;
             for (var o in t.t.b) p[o] = (p[o] || 0) + 1;
+            var tw = t.who || t.id;
+            for (n in t.t.k) (gW[n] = gW[n] || {})[tw] = 1;
+            for (o in t.t.b) (pW[o] = pW[o] || {})[tw] = 1;
           }
         }),
         (function () {
@@ -16146,7 +16248,7 @@ window.gsmWhose = function (yours, project, person) {
               .filter(Boolean);
           })(),
           de = it.slice().sort(function (t, e) {
-            return Oo(e) - Oo(t) || (e.indexOf(" ") > 0) - (t.indexOf(" ") > 0);
+            return Ow(e) - Ow(t) || Oo(e) - Oo(t) || (e.indexOf(" ") > 0) - (t.indexOf(" ") > 0);
           }),
           ge = {};
         de.forEach(function (t) {
@@ -16425,19 +16527,19 @@ window.gsmWhose = function (yours, project, person) {
           var tn = de
               .filter(function (t) {
                 var e = ge[t];
-                return Oo(t) >= 3 && (e.dn || "contested" === e.c || e.neg || e.goal);
+                return Oo(t) >= 3 && Ow(t) >= 2 && (e.dn || "contested" === e.c || e.neg || e.goal);
               })
               .sort(function (t, e) {
                 var n = ge[t],
                   o = ge[e],
                   r =
-                    Oo(t) +
+                    Ow(t) +
                     (n.dn ? 2 : 0) +
                     ("contested" === n.c ? 2 : 0) +
                     (n.neg ? 2 : 0) +
                     (n.goal ? 1 : 0);
                 return (
-                  Oo(e) +
+                  Ow(e) +
                   (o.dn ? 2 : 0) +
                   ("contested" === o.c ? 2 : 0) +
                   (o.neg ? 2 : 0) +
@@ -18180,7 +18282,11 @@ window.gsmWhose = function (yours, project, person) {
                   return B[k];
                 })
                 .sort(function (a, b) {
-                  return b.xs.length - a.xs.length || b.t.length - a.t.length;
+                  return gsmPS(xs, function (x) {
+                    return b.xs.indexOf(x) >= 0;
+                  }) - gsmPS(xs, function (x) {
+                    return a.xs.indexOf(x) >= 0;
+                  }) || b.xs.length - a.xs.length || b.t.length - a.t.length;
                 });
             }
             function AIM(g, pre) {
@@ -18192,7 +18298,11 @@ window.gsmWhose = function (yours, project, person) {
                 S = [];
               if (!gs.length) return "Nothing proposed yet reaches what holds the situation in place, so it stays where it is.";
               var g0 = gs[0],
-                most = g0.xs.length * 2 > n,
+                most = gsmPS(xs, function (x) {
+                  return g0.xs.indexOf(x) >= 0;
+                }) * 2 > gsmPS(xs, function () {
+                  return 1;
+                }),
                 SIDE = ["Beside it is ", "Underneath runs "];
               function said(g, first, j) {
                 var e = g.e,
@@ -18280,8 +18390,11 @@ window.gsmWhose = function (yours, project, person) {
                   return t && !mine[t];
                 })
                 .concat((C.a || []).map(SK));
-              xs.forEach(function (x) {
-                var seen = {};
+              var PON = gsmPplOn(),
+                ppl = {};
+              xs.forEach(function (x, xi) {
+                var seen = {},
+                  pw = gsmWho(x) || "#" + xi;
                 String(x.txt || "")
                   .replace(/\([^)]*\)/g, " ")
                   .split(/[.,;:!?()\[\]"“”—–\n]+/)
@@ -18308,12 +18421,13 @@ window.gsmWhose = function (yours, project, person) {
                           continue;
                         seen[key] = 1;
                         cnt[key] = (cnt[key] || 0) + 1;
+                        (ppl[key] = ppl[key] || {})[pw] = 1;
                         shown[key] || (shown[key] = gsmStLow(g.join(" ")));
                       }
                   });
               });
               var ks = Object.keys(cnt).sort(function (p, q) {
-                  return cnt[q] - cnt[p] || q.length - p.length;
+                  return PON ? Object.keys(ppl[q]).length - Object.keys(ppl[p]).length || q.length - p.length : cnt[q] - cnt[p] || q.length - p.length;
                 }),
                 out = [];
               ks.forEach(function (key) {
@@ -18670,6 +18784,12 @@ window.gsmWhose = function (yours, project, person) {
                 var e = EO(x);
                 null != e && LOW(x) && c[e]++;
               });
+              gsmPplOn() &&
+                (c = c.map(function (z, em) {
+                  return gsmPS(xs.filter(LOW), function (x) {
+                    return EO(x) === em;
+                  });
+                }));
               var m = Math.max.apply(null, c);
               return m > 0 ? c.indexOf(m) : null;
             }
@@ -22067,6 +22187,12 @@ window.gsmWhose = function (yours, project, person) {
     function Oo(t) {
       return t in g ? g[t] : p[t] || 0;
     }
+    /* v377: how many people raise it (with one person, how many places) */
+    function Ow(t) {
+      if (!gsmPplOn()) return Oo(t);
+      var o = t in g ? gW[t] : pW[t];
+      return o ? Object.keys(o).length : 0;
+    }
   }
   n = ["not already", "opposition", "support", "conditions", "design", "redesign", "reinforce"];
   var Yt = /\b(may|might|could|possibl[ey]|perhaps|likely|probably|maybe|seems?|would)\b/gi;
@@ -25417,7 +25543,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v376");
+        t && (t.textContent = "v377");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
