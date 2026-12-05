@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 37 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 38 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -40,6 +40,13 @@ More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 
 - [ ] 4. Notice who is missing or thin: a group with few notes, or speaking on one side of the line only, gets findings stated more carefully; the same for a group the goal depends on that doesn't appear at all.
 - [ ] 5. Read change between saves: compare earlier saves to show what is moving and how fast, the real test of whether an action worked.
 - [ ] 6. Let confidence choose the words: an internal score per finding (people counted, firsthand notes, holding up with one person left out) decides "will", "likely", or "may".
+
+More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
+- [ ] 7. Find the bridges: people who hold acceptance and share words, places, or groups with those who resist; first moves go through them.
+- [ ] 8. Spot support that rests on one person: count the people behind each piece of support; a program built on one respondent is flagged as a risk.
+- [ ] 9. Read certainty in the words ("never", "period", "always", "will not"): the certainty his paper ties to the severe emotions sits deeper and costs more to move than the same emotion said with doubt.
+- [ ] 10. Test each card before showing it: play the first move forward (shift the card's notes one step, mostly through indifference), re-read the landscape; a card that barely changes the hold is dropped or ranked lower.
+- [ ] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read.
 
 ## Added 12-04 21:01 · CONTENT: 20-second landing video (bear-canyon-method landing page; not filmed)
 For www.operationalcoherence.com/bear-canyon-method, with the settled value statement above WHAT YOU GET.
