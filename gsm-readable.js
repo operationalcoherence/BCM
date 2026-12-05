@@ -1329,7 +1329,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tala{border-top:1px solid #ddd;margin-top:8px;padding-top:6px}#gsm .tala-h{display:block;font-size:11.5px;color:#111;margin-bottom:2px}#gsm .tala-r{margin:3px 0}#gsm .tatip,#gsm .tatime{display:block}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
     document.head.appendChild(st);
   }
   /* v358 (Gregory, 1 Dec 2026: "I don't want any of these fragmented things in my app. I want stories"): the folded
@@ -1990,7 +1990,21 @@ window.gsmWhose = function (yours, project, person) {
         }
         return t;
       })
+      .filter(function (t, i, all) {
+        /* v369: never the same sentence twice */
+        var k = function (x) {
+          return String(x).replace(/<span class="stn">[^<]*<\/span>/g, "").replace(/<[^>]+>/g, "").trim();
+        };
+        return !all.slice(0, i).some(function (y) {
+          return k(y) === k(t);
+        });
+      })
       .join(" ");
+  }
+  /* v369: "The crew members are read", "The last year is read" */
+  function gsmIsAre(t) {
+    var w = String(t || "").replace(/<[^>]+>/g, "").replace(/[\u201c\u201d"]/g, "").trim().split(/\s+/).pop().toLowerCase();
+    return /[^su]s$/.test(w) || /^(people|staff|police|children|men|women)$/.test(w) ? " are" : " is";
   }
   function gsmSplitCap(t) {
     t = String(t || "");
@@ -2069,7 +2083,7 @@ window.gsmWhose = function (yours, project, person) {
       t &&
         S.push(
           gsmSplitCap(t) +
-            " is read two ways: " +
+            gsmIsAre(t) + " read two ways: " +
             (k.vi && k.vi.length ? "in the notes from " + gsmMeanList(k.vi) + " it helps the goal" : "some read it as helping the goal") +
             ", " +
             (k.va && k.va.length ? "in the notes from " + gsmMeanList(k.va) + " it holds it back" : "others as holding it back") +
@@ -2141,7 +2155,7 @@ window.gsmWhose = function (yours, project, person) {
     if ("TWO PEOPLE, TWO SIDES" === s.lab)
       return (
         gsmSplitCap(q(w[0])) +
-        " is read two ways: in the notes from " +
+        gsmIsAre(q(w[0])) + " read two ways: in the notes from " +
         Gt(gsmMeanList(k.vi || [])) +
         " it sits where things help, in the notes from " +
         Gt(gsmMeanList(k.va || [])) +
@@ -2325,7 +2339,7 @@ window.gsmWhose = function (yours, project, person) {
       .replace(new RegExp("(\\u201d)\\s+" + LIST, "g"), "$1");
     /* short quoted phrases in plain words; long or cut quotes stay only as whole sentences */
     h = h.replace(/“([^“”]{1,80})”/g, function (m, q) {
-      return /…/.test(q) || q.split(/\s+/).length > 7 ? m : q.replace(/[.,;:]+$/, "");
+      return /…/.test(q) || q.split(/\s+/).length > 7 || /^[A-Z].*[.!?]$/.test(q) ? m : q.replace(/[.,;:]+$/, "");
     });
     /* bare lists of notes, said as a count */
     h = h.replace(new RegExp("\\b(?:in |from |at |of )?" + "(?:N\\d+|P\\d+)(?:(?:,\\s*|,?\\s+and\\s+)(?:N\\d+|P\\d+|\\d+ more(?: notes?)?))*", "g"), function (m) {
@@ -2510,6 +2524,210 @@ window.gsmWhose = function (yours, project, person) {
       });
       w.parentNode.insertBefore(e, w.nextSibling);
     }
+  }
+  /* v369 (Gregory, 4 Dec 2026, on the one-card mockup: "All of it is worth keeping"): every card looks ahead.
+     TIPPING POINT under WHAT IT WILL TAKE, TIME CHECK in WHAT TO WATCH FOR (only when the goal states a time), and
+     LOOKING AHEAD: WHO PUSHES BACK, IF NOTHING CHANGES, WHAT THIS OPENS, HOW YOU'LL KNOW. Read from the card's own
+     notes and the workbook; each part stays off when the data cannot carry it. Dynamics from Vigneaux (2026). */
+  function gsmLARows(c) {
+    var o = gsmTAIds(c),
+      PM = (C.p && C.p.m) || [],
+      out = [];
+    Object.keys(o).forEach(function (k) {
+      var m = /^note (\d+)$/.exec(k),
+        p = /^P(\d+)$/.exec(k),
+        r = m ? C.m[+m[1] - 1] : p ? PM[+p[1] - 1] : null;
+      r && null != r[5] && r[5] >= 0 && out.push(r);
+    });
+    return out;
+  }
+  /* a voice names a group only when the workbook holds two or more ("Mine" alone is one person working solo) */
+  function gsmLAVoice(v) {
+    var o = {};
+    C.m.concat((C.p && C.p.m) || []).forEach(function (r) {
+      var x = String((r && r[7]) || "").trim();
+      x && !/^(mine|me|my own|yours?)$/i.test(x) && (o[x] = 1);
+    });
+    v = String(v || "").trim();
+    return Object.keys(o).length < 2 || !o[v] ? "" : v.replace(/^Other:\s*/i, "").trim();
+  }
+  function gsmLANum(n) {
+    return n <= 10 ? GSM_NUMW[n] : String(n);
+  }
+  function gsmLATop(a) {
+    var c = {},
+      b = "",
+      n = 0;
+    a.forEach(function (x) {
+      x && (c[x] = (c[x] || 0) + 1);
+    });
+    Object.keys(c)
+      .sort()
+      .forEach(function (k) {
+        c[k] > n && ((n = c[k]), (b = k));
+      });
+    return { k: b, n: n };
+  }
+  var GSM_LA_RES = [0, 2, 4];
+  function gsmLookAhead(c, cards) {
+    var sp = c.querySelector(".bd > .tastrip");
+    if (!sp || sp.querySelector(".tala")) return;
+    var R = gsmLARows(c);
+    if (R.length < 3) return;
+    var E = GSMEMO,
+      res = R.filter(function (r) {
+        return GSM_LA_RES.indexOf(+r[5]) >= 0;
+      }),
+      cnt = function (rs, e) {
+        return rs.filter(function (r) {
+          return +r[5] === e;
+        }).length;
+      },
+      hasV = R.some(function (r) {
+        return gsmLAVoice(r[7]);
+      }),
+      strat = /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || ""),
+      ins = function (cls, lab, txt, before) {
+        var d = document.createElement("div");
+        d.className = cls;
+        d.innerHTML = '<span class="tsl">' + lab + "</span> " + txt;
+        sp.insertBefore(d, before || sp.querySelector(":scope > .tagoalr"));
+        return d;
+      };
+    /* the main resistant emotion on the card */
+    var mr = -1,
+      mrn = 0;
+    GSM_LA_RES.forEach(function (e) {
+      var n = cnt(R, e);
+      n > mrn && ((mrn = n), (mr = e));
+    });
+    /* the voice most present in the card's resistance (or the card's own notes when there are no voices) */
+    var pv = hasV ? gsmLATop(res.map(function (r) { return gsmLAVoice(r[7]); })).k : "";
+    /* TIPPING POINT */
+    (function () {
+      var pool = pv
+          ? C.m.concat((C.p && C.p.m) || []).filter(function (r) {
+              return gsmLAVoice(r[7]) === pv && null != r[5] && r[5] >= 0;
+            })
+          : R,
+        A = cnt(pool, 1),
+        U = cnt(pool, 3),
+        Rs = pool.filter(function (r) {
+          return GSM_LA_RES.indexOf(+r[5]) >= 0;
+        }).length,
+        who = pv ? "the " + Gt(pv) : "this card's notes",
+        und = U === 1 ? "undecided note" : "undecided notes",
+        t = "";
+      if (!U || (!A && !Rs)) return;
+      var j = Math.max(0, Math.floor((Rs + U - A) / 2) + 1);
+      if (Rs > A) {
+        var j2 = Rs - A + 1;
+        j2 <= U && (t = "Among " + who + ", resistance already outweighs acceptance. If " + gsmLANum(j2) + " of their " + gsmLANum(U) + " " + und + (1 === j2 ? " reaches" : " reach") + " acceptance, it tips the other way.");
+      } else {
+        var k = A - Rs + 1;
+        k <= U && j > 0 && j <= U &&
+          (t = "Among " + who + ", " + gsmLANum(U) + " " + und + (1 === U ? " decides" : " decide") + " it. If " + gsmLANum(k) + (1 === k ? " settles" : " settle") + " into resistance, resistance outweighs acceptance; if " + gsmLANum(j) + (1 === j ? " reaches" : " reach") + " acceptance first, it holds even if the rest turn.");
+      }
+      if (!t) return;
+      var cs = sp.querySelector(":scope > .tacost");
+      ins("tatip", "TIPPING POINT", t, cs ? cs.nextSibling : null);
+    })();
+    /* TIME CHECK: only when the goal states a time */
+    (function () {
+      var g = String(C.goal || ""),
+        gm = /\b(by|before|within|until)\s+((?:the\s+)?(?:next\s+|this\s+|end of\s+)?(?:spring|summer|fall|autumn|winter|year|month|season|january|february|march|april|may|june|july|august|september|october|november|december|\d{4}|\d+\s+(?:days|weeks|months|years))\b(?:\s+\d{4})?)/i.exec(g);
+      if (!gm) return;
+      var all = C.m.concat((C.p && C.p.m) || []).map(function (r) {
+          return String(r[3] || "").toLowerCase();
+        }),
+        K = [
+          ["the seasons", /\b(spring|summer|fall|autumn|winter|season|fire season|snow|monsoon)\b/],
+          ["money running out", /\b(grant|funding|budget|money|funds|runs? out|fiscal)\b/],
+          ["elections", /\b(election|elected|vote|ballot|campaign)\b/],
+          ["the calendar", /\b(school year|semester|deadline|calendar|by (?:next|this) \w+|weeks?|months?)\b/],
+        ],
+        f = K.filter(function (k) {
+          return all.filter(function (t) {
+            return k[1].test(t);
+          }).length >= 2;
+        }).map(function (k) {
+          return k[0];
+        }),
+        t = "The goal sets its own clock (" + Gt(gm[0]) + ")" + (f.length ? ", and the notes set others: " + gsmMeanList(f) + "." : ".");
+      strat && (2 === mr || 4 === mr)
+        ? (t += " Moves out of " + E[mr] + " take longest, so start this one before the programs.")
+        : !strat && (t += " This one can follow once the strategies are under way.");
+      var w = sp.querySelector(":scope > .tawatch");
+      w ? (w.innerHTML += ' <span class="tatime"><span class="tsl">TIME CHECK</span> ' + t + "</span>") : ins("tawatch", "TIME CHECK", t);
+    })();
+    /* LOOKING AHEAD */
+    var L = [];
+    /* WHO PUSHES BACK */
+    (function () {
+      var ag = R.filter(function (r) {
+          return 0 === +r[5];
+        }),
+        base = ag.length ? ag : res,
+        v = hasV ? gsmLATop(base.map(function (r) { return gsmLAVoice(r[7]); })) : null,
+        df = cnt(R, 4),
+        t = "";
+      if (!base.length) return;
+      var em = ag.length ? "aggression" : E[mr];
+      t = v && v.k
+        ? "The " + Gt(v.k) + " push back hardest: " + (v.n === base.length ? "all" : "most") + " of the " + em + " on this card is theirs."
+        : "The push-back here is mostly " + em + ".";
+      df && (t += " The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).");
+      L.push(["WHO PUSHES BACK", t]);
+    })();
+    /* IF NOTHING CHANGES */
+    (function () {
+      var s = [];
+      cnt(R, 2) && s.push("The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance.");
+      var u = cnt(R, 3);
+      if (u) {
+        var nb = -1,
+          nn = 0;
+        [1, 0, 2, 4].forEach(function (e) {
+          var n = cnt(R, e);
+          n > nn && ((nn = n), (nb = e));
+        });
+        nb >= 0 && s.push("The undecided tip toward whatever reaches them first; here the nearest is the " + E[nb] + (1 === nb ? "." : ", so they are more likely to drift away from the goal than toward it."));
+      }
+      cnt(R, 1) && s.push("The acceptance doesn't hold on its own: left without care, it slips back toward indifference.");
+      s.length && L.push(["IF NOTHING CHANGES", s.slice(0, 3).join(" ").replace(/\.$/, " (Vigneaux, 2026).")]);
+    })();
+    /* WHAT THIS OPENS: another card where the voice resisting here already holds acceptance */
+    (function () {
+      if (!pv) return;
+      var best = null,
+        bn = 0;
+      (cards || []).forEach(function (o) {
+        if (o === c) return;
+        var a = gsmLARows(o).filter(function (r) {
+          return gsmLAVoice(r[7]) === pv && 1 === +r[5];
+        }).length;
+        a > bn && ((bn = a), (best = o));
+      });
+      var tt = best && ((best.querySelector(".hd .taact") || best.querySelector(".hd b") || {}).textContent || "").trim();
+      bn >= 2 && tt && L.push(["WHAT THIS OPENS", "Once this moves, the " + Gt(pv) + " are more likely to come to “" + Gt(tt) + "”, where they already hold acceptance. Take this one first, and that one gets cheaper."]);
+    })();
+    /* HOW YOU'LL KNOW */
+    (function () {
+      var t;
+      if (mr >= 0)
+        t = "On your next re-map, it is working if the " + E[mr] + " moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as " + E[mr] + (cnt(R, 4) ? ", or the defiance spreads past the notes that hold it now." : ".");
+      else if (cnt(R, 1)) t = "On your next re-map, it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.";
+      t && L.push(["HOW YOU’LL KNOW", t]);
+    })();
+    if (!L.length) return;
+    var d = document.createElement("div");
+    d.className = "tala";
+    d.innerHTML =
+      '<div class="tsl tala-h">LOOKING AHEAD</div>' +
+      L.map(function (x) {
+        return '<div class="tala-r"><span class="tsl">' + x[0] + "</span> " + x[1] + "</div>";
+      }).join("");
+    sp.insertBefore(d, sp.querySelector(":scope > .tagoalr"));
   }
   /* v284: a card's title as an action, from what the card is (its seed, its ground, or why it is a program or a
      strategy). The old title stays beside it, in small gray. Null when nothing accurate can be said. */
@@ -2983,6 +3201,26 @@ window.gsmWhose = function (yours, project, person) {
       c._tagist = gl.slice(1);
       /* v357: named by what the notes are about, not by a quoted piece of one note and a count */
       var about = gsmSeedAbout(sids);
+      /* v369: "Build on what already helps, inside what keeps…" names a place, not a thing; name who does it */
+      if (!/^, (around|starting with) /.test(about)) {
+        var vr = gsmLARows(c)
+            .map(function (r) {
+              return gsmLAVoice(r[7]);
+            })
+            .filter(Boolean),
+          vt = gsmLATop(vr);
+        var v2 = gsmLATop(vr.filter(function (x) {
+          return x !== vt.k;
+        }));
+        if (vt.k && vt.n >= 2) {
+          var vn = "the " + vt.k + (vt.n * 2 < vr.length && v2.k ? " and the " + v2.k : "");
+          return {
+            opp: "Scale the support " + vn + " already show",
+            help: "Build on the help " + vn + " already give",
+            snr: "Back the support from " + vn + " that no one has reinforced yet",
+          }[seed];
+        }
+      }
       return {
         opp: "Scale the support that already exists" + about,
         help: "Build on what already helps" + about,
@@ -3442,6 +3680,9 @@ window.gsmWhose = function (yours, project, person) {
       o && opened++;
       gsmTALayer(c, o);
       gsmStoryCard(c);
+    });
+    cards.forEach(function (c) {
+      gsmLookAhead(c, cards);
     });
     if (fe) {
       var fm = fe.querySelector(".tafm");
@@ -18380,7 +18621,7 @@ window.gsmWhose = function (yours, project, person) {
                 wS = WAY(tS.not.concat(tS.met)),
                 dS = DOM(sys),
                 mS = [
-                  "Don’t argue with it; change a condition that keeps it in place. Start with " + (NM0(sys[0]) ? Gt(NM0(sys[0])) + " (" + NB(sys[0]) + ")" : NB(sys[0])) + ", the part most tied to the others.",
+                  NM0(sys[0]) ? "Don’t argue with it; change a condition that keeps it in place. Start with " + Gt(NM0(sys[0])) + " (" + NB(sys[0]) + "), the part most tied to the others." : "Don’t argue with it; change a condition that keeps it in place. Start with the note most tied to the others (" + NB(sys[0]) + "): “" + Gt(String(sys[0].txt).trim().split(/\s+/).length > 25 ? String(sys[0].txt).trim().split(/\s+/).slice(0, 25).join(" ") + "…" : String(sys[0].txt).trim()) + "”",
                 ];
               wS && mS.push("Cross where it is cheapest first: " + Gt(E[wS.e0]) + (wS.rg ? (wS.pl ? ", through the indifference at " : ", through the ridge at ") + wS.rg.id : "") + ". THE WAY ACROSS gives the order.");
               null != dS && mS.push((wS && wS.pl ? "Where people hold " + E[dS] + ", bring the behavior before its label: something people can do that fits the " : "In the low ground, bring the behavior before its label: something people can do that fits the ") + E[dS] + " already there.");
@@ -25014,7 +25255,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v366");
+        t && (t.textContent = "v369");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -37456,7 +37697,7 @@ var qrcode = function() {
         v && W.voices.indexOf(v) < 0 && W.voices.push(v);
       });
     });
-    W.a = A.map(function (L) { return L.join("\n\n"); });
+    W.a = A.map(function (L) { /* v369: the same answer word for word is said once */ return L.filter(function (x, i) { var k = String(x || "").replace(/\s+/g, " ").trim().toLowerCase(); return k && L.findIndex(function (y) { return String(y || "").replace(/\s+/g, " ").trim().toLowerCase() === k; }) === i; }).join("\n\n"); });
     W.view = W.p.loc && W.p.m.length && !W.m.length ? "place" : "line";
     return W;
   }
@@ -38271,7 +38512,7 @@ var qrcode = function() {
       !W.p.loc && w.p && w.p.loc && ((W.p.loc = w.p.loc), (W.p.c = w.p.c), (W.p.name = w.p.name));
       r.voice && W.voices.indexOf(r.voice) < 0 && W.voices.push(r.voice);
     });
-    W.a = A.map(function (L) { return L.join("\n\n"); });
+    W.a = A.map(function (L) { /* v369: the same answer word for word is said once */ return L.filter(function (x, i) { var k = String(x || "").replace(/\s+/g, " ").trim().toLowerCase(); return k && L.findIndex(function (y) { return String(y || "").replace(/\s+/g, " ").trim().toLowerCase() === k; }) === i; }).join("\n\n"); });
     W.view = W.p.loc && W.p.m.length && !W.m.length ? "place" : "line";
     return W;
   }

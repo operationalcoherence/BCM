@@ -1,7 +1,7 @@
 # BCM — The Bear Canyon Method web workbook
 
 Operational Coherence. The workbook lives on
-[operationalcoherence.com/gsmlive](https://operationalcoherence.com/gsmlive).
+[operationalcoherence.com/bcm](https://operationalcoherence.com/bcm).
 
 ## What is in here
 
@@ -61,4 +61,4 @@ Project memory (architecture, current state, task queue, concept registry) is in
 
 `docs/` holds the design and audit documents that go with the code. The
 per-version notes (`groundsmith_web_vNN_update.md`) and the handoffs live in
-the Claude project "Wildfire Design Industry".
+the Claude project "Bear Canyon Method".
