@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 36 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 37 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -9,6 +9,11 @@ Source: repo operationalcoherence/BCM (attached 2026-11-17).
 His call 12-04 21:57: "Lets wait until tomorrow to deploy." Full plan and code notes: claude/handoff_2026-12-04_2200_lookahead_mockup.md in the Claude project.
 
 **First: LOOKING AHEAD on every Taking Action card** (mockup approved 12-04 21:56, "All of it is worth keeping"; mockups/ta_lookahead_mockup.png). FIRST MOVE names its starting note in the user's words; TIPPING POINT under WHAT IT WILL TAKE; TIME CHECK in WHAT TO WATCH FOR (only when the goal states a time); a visible LOOKING AHEAD block with four stories: WHO PUSHES BACK, IF NOTHING CHANGES, WHAT THIS OPENS, HOW YOU'LL KNOW. Each part stays off when the workbook can't support it. Fix in the same version (seen on fuel_break_20): the sys card's FIRST MOVE says "one note"; the second strategy repeats its watch-for line; "Build on what already helps…" is a vague title; "The crew members is read" (agreement).
+
+**Also with tomorrow's version (his yes, 12-04 22:05):**
+- [ ] A wording safety net: save every page's text for six test workbooks (fuel_break_20, a solo line map, the clinic, a place map, both maps, 200 notes) and flag anything that changes after each build. Run it before every push.
+- [ ] Check that combining workbooks removes identical answers: in fuel_break_20 each Q.1 to Q.7 answer is the same sentence 5 or 6 times. Find out whether the sample was built that way or the combine step repeats them; fix if it's the combine step.
+- [ ] README: replace the /gsmlive link with www.operationalcoherence.com/bcm and the old "Wildfire Design Industry" project name with "Bear Canyon Method".
 
 **Then, under the hood (his list, 12-04 22:02). Claude's order: proofreading pass and counting people first, then leaving one person out.**
 
