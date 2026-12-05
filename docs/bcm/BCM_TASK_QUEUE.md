@@ -56,7 +56,7 @@ Taking Action
 - [ ] Catch contradictions between cards (e.g. one presses the defiance, another leaves it for last).
 
 Landscape Analysis
-- [ ] Only state findings that hold up: rerun each finding with one person left out at a time; keep only what survives.
+- [x] Only state findings that hold up: rerun each finding with one person left out at a time; keep only what survives. (v378)
 - [ ] Recognize the same thing said in different words: learn which words travel together in this workbook (no AI, no cost).
 - [ ] Find what stays the same across chapters (his 11-24 invariants direction).
 - [ ] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words.

@@ -4872,6 +4872,181 @@ window.gsmWhose = function (yours, project, person) {
   window.gsmPN = gsmPN;
   window.gsmPS = gsmPS;
   window.gsmPplOn = gsmPplOn;
+  /* v378: only state findings that hold up (his list, Landscape Analysis). With notes from three or more people,
+     each finding is found again with one person's notes left out at a time; a finding gone in any of those runs is
+     not stated. One or two people: nothing changes. The runs are kept until the notes change. */
+  var GSMSV = null /* {sig, runs: [keys found with one person left out], th: [tallies], ok, n, k, ms} */,
+    GSMSVCOL = null /* while a run is being found: the keys it finds */,
+    GSMSVCAP = 12; /* at most this many people are left out, those with the most notes first */
+  function gsmSurvPpl() {
+    var c = {},
+      o = [];
+    ((C && C.m) || []).concat((C && C.p && C.p.m) || []).forEach(function (r) {
+      var w = r && String(r[9] || "").trim();
+      w && (c[w] ? c[w]++ : ((c[w] = 1), o.push(w)));
+    });
+    if (o.length < 3) return null;
+    return o
+      .map(function (w, i) {
+        return { w: w, n: c[w], i: i };
+      })
+      .sort(function (a, b) {
+        return b.n - a.n || a.i - b.i;
+      })
+      .map(function (x) {
+        return x.w;
+      });
+  }
+  function gsmSurvSig() {
+    try {
+      return JSON.stringify([C.goal, C.a, C.m, C.p && C.p.m, C.links]);
+    } catch (e) {
+      return "x" + Math.random();
+    }
+  }
+  /* what a finding says, without its counts and note numbers: the same finding found again matches */
+  var GSMSVNUM = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|once|twice|times?)$/;
+  function gsmSurvBag(lab, s, sub) {
+    var o = {},
+      B = [];
+    s = String(s || "");
+    /* a finding that names its subjects (in bold) is the same finding when it names the same subjects */
+    sub &&
+      s.replace(/<b>([\s\S]*?)<\/b>/g, function (m, x) {
+        B.push(x);
+      });
+    (B.length ? B.join(" ") : s)
+      .replace(/<span class="srnb">[\s\S]*?<\/span>/g, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/“[^”]*”|"[^"]*"|\([^)]*\)/g, " ")
+      .toLowerCase()
+      .replace(/\b(place )?notes? \d+\b|\b[np]\d+\b/g, " ")
+      .split(/[^a-z0-9.’']+/)
+      .forEach(function (w) {
+        w = w.replace(/^[.’']+|[.’']+$/g, "");
+        if (w.length < 3 || /^\d/.test(w) || GSMSVNUM.test(w)) return;
+        w.length > 3 && (w = w.replace(/s$/, ""));
+        o[w] = 1;
+      });
+    return lab + "|" + Object.keys(o).sort().join(" ");
+  }
+  /* while a run is found: note the key. Otherwise: does the finding hold up in every run? */
+  function gsmSurvK(k) {
+    if (GSMSVCOL) return (GSMSVCOL[k] = 1);
+    if (!GSMSV || !GSMSV.ok || window.gsmSurvOff) return 1;
+    for (var i = 0; i < GSMSV.runs.length; i++) if (!gsmSurvIn(GSMSV.runs[i], k)) return 0;
+    return 1;
+  }
+  /* found again: the same kind of finding, naming at least everything it named (a run may name more) */
+  function gsmSurvIn(run, k) {
+    if (run[k]) return 1;
+    var j = k.lastIndexOf("|"),
+      pre = k.slice(0, j + 1),
+      ws = k.slice(j + 1).split(" ").filter(Boolean);
+    if (!ws.length) return 0;
+    for (var q in run)
+      if (0 === q.indexOf(pre) && q.lastIndexOf("|") === j) {
+        var o = {};
+        q.slice(j + 1)
+          .split(" ")
+          .forEach(function (w) {
+            o[w] = 1;
+          });
+        if (
+          ws.every(function (w) {
+            return o[w];
+          })
+        )
+          return 1;
+      }
+    return 0;
+  }
+  function gsmSurvList(L, kind, f) {
+    var no = L.no,
+      o = L.filter(function (x) {
+        return gsmSurvK(gsmSurvBag(kind, f(x)));
+      });
+    no && (o.no = no);
+    return o;
+  }
+  /* the Patterns pass (Ut) runs once per person left out, then once with everyone */
+  function gsmSurvBegin() {
+    var ppl = gsmSurvPpl();
+    if (!ppl) return ((GSMSV = null), null);
+    var sig = gsmSurvSig();
+    if (GSMSV && GSMSV.sig === sig) return null;
+    var Q = { run: 1, i: 0, sig: sig, n: ppl.length, ppl: ppl.slice(0, GSMSVCAP), m: C.m, pm: C.p.m, t0: performance.now(), runs: [], th: [], ok: 1, win: {} };
+    Q.sv = [Mt, NmK, NmD].map(function (o) {
+      return JSON.stringify(o);
+    });
+    for (var k in window) 0 === k.indexOf("gsm") && (Q.win[k] = window[k]);
+    GSMSV = null;
+    gsmSurvSwap(Q);
+    return Q;
+  }
+  function gsmSurvSwap(Q) {
+    var w = Q.ppl[Q.i],
+      out = function (r) {
+        return gsmWho(r) !== w;
+      };
+    C.m = Q.m.filter(out);
+    C.p.m = Q.pm.filter(out);
+    GSMUSED = {};
+    GSMTHC = null;
+    GSMSVCOL = {};
+  }
+  function gsmSurvTake(Q, b, th) {
+    b.forEach(function (t) {
+      t[2] || gsmSurvK(gsmSurvBag("stand|" + t[0], t[1], 1));
+    });
+    try {
+      phKeep(gsmStructBuild);
+    } catch (e) {
+      console.error("v378 leave-one-out (cards):", e);
+      Q.ok = 0;
+    }
+    Q.runs.push(GSMSVCOL);
+    Q.th.push(th);
+    gsmSurvNext(Q);
+  }
+  function gsmSurvNext(Q) {
+    GSMSVCOL = null;
+    if (++Q.i < Q.ppl.length) return gsmSurvSwap(Q);
+    gsmSurvEnd(Q);
+  }
+  /* put everything back exactly as it was */
+  function gsmSurvEnd(Q) {
+    if (!Q.run) return;
+    GSMSVCOL = null;
+    C.m = Q.m;
+    C.p.m = Q.pm;
+    GSMUSED = {};
+    GSMTHC = null;
+    GSMPCNT = null;
+    PhDF = null;
+    [Mt, NmK, NmD].forEach(function (o, i) {
+      for (var k in o) delete o[k];
+      var v = JSON.parse(Q.sv[i]);
+      for (k in v) o[k] = v[k];
+    });
+    var add = [];
+    for (var k in window) 0 === k.indexOf("gsm") && !(k in Q.win) && add.push(k);
+    add.forEach(function (k) {
+      try {
+        delete window[k];
+      } catch (e) {}
+    });
+    for (k in Q.win) window[k] !== Q.win[k] && (window[k] = Q.win[k]);
+    Q.run = 0;
+    GSMSV = { sig: Q.sig, runs: Q.runs, th: Q.th, ok: Q.ok && Q.runs.length === Q.ppl.length, n: Q.n, k: Q.ppl.length, ms: Math.round(performance.now() - Q.t0) };
+  }
+  /* WHAT STANDS OUT: drop the findings that did not hold up */
+  function gsmSurvCut(b) {
+    for (var i = b.length - 1; i >= 0; i--) b[i][2] || gsmSurvK(gsmSurvBag("stand|" + b[i][0], b[i][1], 1)) || b.splice(i, 1);
+  }
+  window.gsmSurvInfo = function () {
+    return GSMSV ? { people: GSMSV.n, leftOut: GSMSV.k, ok: GSMSV.ok, ms: GSMSV.ms } : null;
+  };
   function gsmMeanSrc() {
     var out = [],
       A = (C && C.a) || [];
@@ -7550,7 +7725,28 @@ window.gsmWhose = function (yours, project, person) {
     var SDEF = {
       "THE LOOP": "A loop, in this method, is a reinforcing cycle: each turn of it makes the next turn more likely. Systems thinking calls this positive feedback, where positive means self-amplifying, not good. It is not a balancing loop that settles back on its own.",
     };
+    /* v378: a card that does not hold up with one person left out is not stated, and what it feeds (the story,
+       Taking Action) is cleared with it. Groups, loops, and targets are checked one by one before their card. */
+    var SVDROP = {
+      "WHAT HOLDS THE SITUATION IN PLACE": ["sys", "sysOn", "low", "D.sys"],
+      "THE KEY TENSION": ["tension", "D.ten"],
+      "THE LOOP": ["loop", "D.loop"],
+      "THE OPPORTUNITY": ["opp", "D.opp", "D.oppN"],
+      "WHERE IT CAN CROSS": ["cross"],
+      "TWO WAYS OF RUNNING": ["modes"],
+      "RISK AFTER THE GOAL": ["after"],
+    };
+    function svOK(lab) {
+      if (!SVDROP[lab]) return 1;
+      var sub = "THE KEY TENSION" === lab && SS.D.ten ? SS.D.ten.gc : "THE LOOP" === lab && SS.D.loop ? SS.D.loop.k : "";
+      if (gsmSurvK("card|" + lab + "|" + sub)) return 1;
+      SVDROP[lab].forEach(function (f) {
+        0 === f.indexOf("D.") ? delete SS.D[f.slice(2)] : delete SS[f];
+      });
+      return 0;
+    }
     function card(lab, html, ev) {
+      if (!svOK(lab)) return;
       if ("WHERE IT CAN CROSS" === lab) return; /* v275: the ground and the story say it */
       R.push(
         '<div class="sread"><div class="srl">' +
@@ -8014,6 +8210,9 @@ window.gsmWhose = function (yours, project, person) {
       LPskip = {};
     try {
       LP = gsmLoops(src);
+      LP = gsmSurvList(LP, "loop", function (l) {
+        return l.say;
+      });
       SS.loops = LP;
       LP.forEach(function (l) {
         [l.a, l.b].forEach(function (g) {
@@ -8026,7 +8225,9 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
     /* v276: WHO STANDS WHERE (groups across ground) */
     try {
-      var GR = gsmGroups(src, LPskip);
+      var GR = gsmSurvList(gsmGroups(src, LPskip), "group", function (g) {
+        return g.say;
+      });
       SS.groups = GR;
       GR.length &&
         card(
@@ -8088,7 +8289,9 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
     /* v279: ONE EMOTION, SEVERAL TARGETS */
     try {
-      var TG = gsmTargets(src);
+      var TG = gsmSurvList(gsmTargets(src), "target", function (t) {
+        return t.say;
+      });
       SS.targets = TG;
       TG.length &&
         card(
@@ -8113,6 +8316,7 @@ window.gsmWhose = function (yours, project, person) {
   }
   window.gsmSaveP = P;
   function P() {
+    GSMTHC = null;
     (B(), gsmEHrec(), gsmLSrec(), setTimeout(gsmSince, 0), clearTimeout(j), (j = setTimeout(D, 400)), C.links && C.links.length && (C.links = y()));
     try {
       localStorage.setItem(S, JSON.stringify(C));
@@ -12168,22 +12372,29 @@ window.gsmWhose = function (yours, project, person) {
   var GSM_CONTR = /\b(dont|doesnt|didnt|isnt|arent|wasnt|werent|cant|couldnt|wont|wouldnt|shouldnt|havent|hasnt|hadnt|aint)\b/;
   /* v288: a single word that reads as a thing, said with its context */
   var GSM_DET = /^(a|an|the|this|that|these|those|their|our|its|his|her|my|your|each|every|no|any)$/i;
+  var GSMTHC = null; /* v378: what gsmThing found, until the notes change */
   function gsmThing(stem) {
     stem = String(stem || "").toLowerCase().replace(/[^a-z]/g, "");
+    var M = (C && C.m) || [],
+      PM = (C && C.p && C.p.m) || [];
+    (GSMTHC && GSMTHC.m === M && GSMTHC.l === M.length && GSMTHC.pm === PM && GSMTHC.pl === PM.length && GSMTHC.g === C.goal && GSMTHC.a === (C.a || []).join("\u0001")) ||
+      (GSMTHC = { m: M, l: M.length, pm: PM, pl: PM.length, g: C.goal, a: (C.a || []).join("\u0001"), o: {} });
+    if (stem in GSMTHC.o) return GSMTHC.o[stem];
+    return (GSMTHC.o[stem] = gsmThing0(stem));
+  }
+  function gsmThing0(stem) {
     if (stem.length < 3 || /^(thing|way|part|idea|kind|sort|lot|number|fact|case|point|area|level|form|type|side|time|end)/.test(stem)) return null;
     if (GSM_EMOW.test(stem)) return { ctx: "", lab: "" };
-    var src = gsmMeanSrc(),
-      where = {},
+    var where = {},
       det = !1,
       best = null,
       hit = function (w) {
         w = w.toLowerCase().replace(/[^a-z]/g, "");
         return w.length >= 4 && 0 === w.indexOf(stem) && w.length - stem.length <= 3;
       };
-    src.forEach(function (o) {
-      String(o.txt)
-        .replace(/\s+/g, " ")
-        .split(/(?<=[.!?;])\s+|\n+/)
+    gsmThingSe(stem).forEach(function (S) {
+      var o = S.o;
+      [S.se]
         .forEach(function (se) {
           var w = se.split(" "),
             any = !1;
@@ -12223,6 +12434,45 @@ window.gsmWhose = function (yours, project, person) {
       tw = (a ? ["…"] : []).concat(tw.slice(a, a + 14), a + 14 < tw.length ? ["…"] : []);
     }
     return { ctx: tw.join(" ").replace(/^… /, "…").replace(/ …$/, "…"), lab: best.lab };
+  }
+  /* v378: the sentences that hold a word starting with the stem, in the order gsmThing read them (it read them all) */
+  function gsmThingSe(stem) {
+    var X = GSMTHC.ix || (GSMTHC.ix = gsmThingIx()),
+      on = {};
+    X.keys.forEach(function (k) {
+      k.length >= 4 &&
+        0 === k.indexOf(stem) &&
+        k.length - stem.length <= 3 &&
+        X.map[k].forEach(function (i) {
+          on[i] = 1;
+        });
+    });
+    return Object.keys(on)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .map(function (i) {
+        return X.se[i];
+      });
+  }
+  function gsmThingIx() {
+    var se = [],
+      map = {};
+    gsmMeanSrc().forEach(function (o) {
+      String(o.txt)
+        .replace(/\s+/g, " ")
+        .split(/(?<=[.!?;])\s+|\n+/)
+        .forEach(function (s) {
+          var i = se.length;
+          se.push({ o: o, se: s });
+          s.split(" ").forEach(function (x) {
+            var k = x.toLowerCase().replace(/[^a-z]/g, "");
+            k && (map[k] || (map[k] = []), map[k][map[k].length - 1] !== i && map[k].push(i));
+          });
+        });
+    });
+    return { se: se, map: map, keys: Object.keys(map) };
   }
   /* v291: a word may be stated alone only as a phrase, an emotion, or a thing (his rule, 25 Nov) */
   function gsmOkW(t) {
@@ -12751,6 +13001,10 @@ window.gsmWhose = function (yours, project, person) {
       })(),
       !0 !== t)
     ) {
+      /* v378: leave one person out at a time, then everyone */
+      var SVQ = gsmSurvBegin();
+      for (;;) {
+      try {
       var r = Ht(C.goal),
         i = Q().map(function (t) {
           return Ht(t);
@@ -12813,7 +13067,7 @@ window.gsmWhose = function (yours, project, person) {
             g[w] = 1;
           });
           window.gsmMED = MED;
-          window.gsmDerive();
+          SVQ && SVQ.run ? ((PhDF = null), (PhUsed = {}), (PhTi = {}), (PhNm = {})) : window.gsmDerive();
         })(),
         h.length < 2 && !C.m.length && !C.p.m.length)
       )
@@ -14461,6 +14715,11 @@ window.gsmWhose = function (yours, project, person) {
                 9,
               ]));
         }
+        if (SVQ && SVQ.run) {
+          gsmSurvTake(SVQ, b, { h: h, g: g, p: p, gW: gW, pW: pW, a: a });
+          continue;
+        }
+        gsmSurvCut(b);
         var X = (function (L) {
             window.gsmTLR = [];
             if (L.length < 2) return L;
@@ -16524,10 +16783,11 @@ window.gsmWhose = function (yours, project, person) {
                   (window.gsmPlaceFold ? window.gsmPlaceFold() : ""))
               : ee(de.slice(0, qe), ge, Eo, de)),
             (ye += lt));
-          var tn = de
+          var SVD = [],
+            tn = de
               .filter(function (t) {
                 var e = ge[t];
-                return Oo(t) >= 3 && Ow(t) >= 2 && (e.dn || "contested" === e.c || e.neg || e.goal);
+                return Oo(t) >= 3 && Ow(t) >= 2 && (e.dn || "contested" === e.c || e.neg || e.goal) && (gsmSurvTh(t) || (SVD.push(t), !1));
               })
               .sort(function (t, e) {
                 var n = ge[t],
@@ -16552,6 +16812,7 @@ window.gsmWhose = function (yours, project, person) {
               .filter(function (t) {
                 return (
                   tn.indexOf(t) < 0 &&
+                  SVD.indexOf(t) < 0 &&
                   Oo(t) <= 3 &&
                   ("unanswered" === ge[t].c || "condition" === ge[t].c || "plan" === ge[t].c)
                 );
@@ -21919,6 +22180,22 @@ window.gsmWhose = function (yours, project, person) {
               }));
           }));
       }
+      if (SVQ && SVQ.run) {
+        SVQ.ok = 0;
+        gsmSurvNext(SVQ);
+        continue;
+      }
+      } catch (SVE) {
+        if (SVQ && SVQ.run) {
+          console.error("v378 leave-one-out:", SVE);
+          SVQ.ok = 0;
+          gsmSurvEnd(SVQ);
+          continue;
+        }
+        throw SVE;
+      }
+      break;
+      }
     }
     function lf(t) {
       return t.slice().sort(function (t, e) {
@@ -22186,6 +22463,36 @@ window.gsmWhose = function (yours, project, person) {
     }
     function Oo(t) {
       return t in g ? g[t] : p[t] || 0;
+    }
+    /* v378: does a theme still grow a strategy with each person left out in turn? */
+    function gsmSurvTh(t) {
+      var R = GSMSV;
+      if (!R || !R.ok || !R.th.length || window.gsmSurvOff) return 1;
+      var sv = [h, g, p, gW, pW, a],
+        ok = 1;
+      try {
+        for (var i = 0; ok && i < R.th.length; i++) {
+          var s = R.th[i];
+          ((h = s.h), (g = s.g), (p = s.p), (gW = s.gW), (pW = s.pW), (a = s.a));
+          var e = Eo(t),
+            n = wo(t),
+            o = To(t);
+          ok =
+            Oo(t) >= 3 &&
+            Ow(t) >= 2 &&
+            (e.some(function (x) {
+              return ko(x) < 0;
+            }) ||
+              "contested" === bo(t) ||
+              Object.keys(o).some(function (k) {
+                return _t[k];
+              }) ||
+              !!n.goal);
+        }
+      } finally {
+        ((h = sv[0]), (g = sv[1]), (p = sv[2]), (gW = sv[3]), (pW = sv[4]), (a = sv[5]));
+      }
+      return ok;
     }
     /* v377: how many people raise it (with one person, how many places) */
     function Ow(t) {
@@ -25543,7 +25850,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v377");
+        t && (t.textContent = "v378");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
