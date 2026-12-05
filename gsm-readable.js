@@ -2006,6 +2006,13 @@ window.gsmWhose = function (yours, project, person) {
     var w = String(t || "").replace(/<[^>]+>/g, "").replace(/[\u201c\u201d"]/g, "").trim().split(/\s+/).pop().toLowerCase();
     return /[^su]s$/.test(w) || /^(people|staff|police|children|men|women)$/.test(w) ? " are" : " is";
   }
+  /* v373: a write-in group reads as written ("School board"), never "Other: school board" */
+  function gsmVoiceShow(a) {
+    return (a || []).map(function (v) {
+      v = String(v || "").trim().replace(/^Other:\s*/i, "");
+      return v.charAt(0).toUpperCase() + v.slice(1);
+    });
+  }
   function gsmSplitCap(t) {
     t = String(t || "");
     return t.charAt(0).toUpperCase() + t.slice(1);
@@ -2016,6 +2023,8 @@ window.gsmWhose = function (yours, project, person) {
       thing = function (w) {
         w = String(w || "").trim();
         if (w && gsmGoalCtx(w) !== w) return gsmGoalCtx(w);
+        /* v373: a cut piece of a sentence ("work keeps") is not a thing to name */
+        if (gsmTAFrag(w)) return "";
         return w && !StEmo.test(w) && !/^(the|a|an)\s/i.test(w) ? "the " + w : w && !StEmo.test(w) ? w : "";
       },
       uniq = function (a) {
@@ -2084,9 +2093,9 @@ window.gsmWhose = function (yours, project, person) {
         S.push(
           gsmSplitCap(t) +
             gsmIsAre(t) + " read two ways: " +
-            (k.vi && k.vi.length ? "in the notes from " + gsmMeanList(k.vi) + " it helps the goal" : "some read it as helping the goal") +
+            (k.vi && k.vi.length ? "in the notes from " + gsmMeanList(gsmVoiceShow(k.vi)) + " it helps the goal" : "some read it as helping the goal") +
             ", " +
-            (k.va && k.va.length ? "in the notes from " + gsmMeanList(k.va) + " it holds it back" : "others as holding it back") +
+            (k.va && k.va.length ? "in the notes from " + gsmMeanList(gsmVoiceShow(k.va)) + " it holds it back" : "others as holding it back") +
             ". Each group will need its own way in, and the wording should be tried with both before it is used at scale.",
         );
     });
@@ -2094,7 +2103,7 @@ window.gsmWhose = function (yours, project, person) {
     by("ONE IDEA UNDER TWO NAMES").slice(0, 2).forEach(function (sp) {
       var a = thing((sp.names || [])[0]),
         b = thing((sp.names || [])[1]);
-      a && b && S.push(gsmSplitCap(a) + " and " + b + " never part in your workbook, so they work as one idea: a move on one moves the other.");
+      a && b && S.push(gsmSplitCap(a) + " and " + b + " never part in " + gsmWhose("your workbook", "the project", "the workbook") + ", so they work as one idea: a move on one moves the other.");
     });
     /* placed one way, tied the other */
     var pl = by("PLACED ONE WAY, TIED THE OTHER"),
@@ -2152,13 +2161,16 @@ window.gsmWhose = function (yours, project, person) {
         return Gt(!x || StEmo.test(x) || /^(the|a|an)\s/i.test(x) ? x : "the " + x);
       },
       TR = [3, 0, 2, 1, 4];
+    /* v373: name the first thing that reads as a thing, never a cut piece of a sentence ("The work keeps are") */
+    var w0 = w.filter(function (x) { return x && !gsmTAFrag(x); })[0],
+      sub = w0 ? q(w0) : (k.vi || []).length && (k.va || []).length ? "What " + gsmMeanList(gsmVoiceShow(k.vi.concat(k.va))) + (k.vi.concat(k.va).length > 2 ? " all write about" : " both write about") : "One thing these notes name";
     if ("TWO PEOPLE, TWO SIDES" === s.lab)
       return (
-        gsmSplitCap(q(w[0])) +
-        gsmIsAre(q(w[0])) + " read two ways: in the notes from " +
-        Gt(gsmMeanList(k.vi || [])) +
+        gsmSplitCap(sub) +
+        (w0 ? gsmIsAre(sub) : " is") + " read two ways: in the notes from " +
+        Gt(gsmMeanList(gsmVoiceShow(k.vi))) +
         " it sits where things help, in the notes from " +
-        Gt(gsmMeanList(k.va || [])) +
+        Gt(gsmMeanList(gsmVoiceShow(k.va))) +
         " where things hinder. Plan a way in for each group, and test the wording with both before you act on it at scale." +
         (null != k.eu && null != k.ed && k.eu >= 0 && k.ed >= 0
           ? k.eu === k.ed
@@ -2180,7 +2192,7 @@ window.gsmWhose = function (yours, project, person) {
         gsmSplitCap(q(w[0])) +
         " and " +
         q(w[1] || "") +
-        " never part in your workbook: act on them as one, since a move on one moves the other." +
+        " never part in " + gsmWhose("your workbook", "the project", "the workbook") + ": act on them as one, since a move on one moves the other." +
         (s.su && s.sd
           ? " Both sides claim them: lead with them, ground the two sides already share."
           : s.sd
@@ -17667,7 +17679,8 @@ window.gsmWhose = function (yours, project, person) {
                         d.push(
                           /* v357: no list of notes in the first move; Evidence names them */
                           "Start from the support already there" +
-                            (r.indexOf(2) >= 0 ? ", in what the supporters want" + (h.length ? " and in your notes" : "") : h.length ? ", in your notes" : "") +
+                            /* v373: the leader's copy says "the notes" */
+                            (r.indexOf(2) >= 0 ? ", in what the supporters want" + (h.length ? " and in " + gsmWhose("your", "the", "the") + " notes" : "") : h.length ? ", in " + gsmWhose("your", "the", "the") + " notes" : "") +
                             ".",
                         ),
                       r.indexOf(5) >= 0)
@@ -25269,7 +25282,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v372");
+        t && (t.textContent = "v373");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {

@@ -30,7 +30,8 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 
 ## Added 12-05 · open from v369
 - [x] ✔v372 (docs/v372_update.md) LOOKING AHEAD in the PDF report and the project leader's Taking Action. The PDF carries TIPPING POINT, TIME CHECK, and LOOKING AHEAD row by row. The leader's Taking Action already ran the look-ahead (same code); its wording now says "the project's next re-map".
-- [ ] Leader Taking Action copy, seen in the v372 leader walk (fuel_break_20 sample): FIRST MOVE says "in your notes" (should be "the"); WHERE THE READING SPLITS names "Other: school board" with its "Other:" prefix; "The work keeps are read two ways" is a fragment.
+- [x] ✔v373 (docs/v373_update.md) Leader Taking Action copy, seen in the v372 leader walk (fuel_break_20 sample): FIRST MOVE says "in your notes" (should be "the"); WHERE THE READING SPLITS names "Other: school board" with its "Other:" prefix; "The work keeps are read two ways" is a fragment.
+- [ ] Seen in the v373 leader walk: the ridge line on Taking Action (PARTLY …) says "around bus routes and work keeps"; "work keeps" is a fragment there too.
 
 ## Added 12-04 22:02 · ENG/TA/PA/GLB: make Taking Action and Landscape Analysis stronger (NEXT, starting 12-05)
 His call 12-04 21:57: "Lets wait until tomorrow to deploy." Full plan and code notes: claude/handoff_2026-12-04_2200_lookahead_mockup.md in the Claude project.
