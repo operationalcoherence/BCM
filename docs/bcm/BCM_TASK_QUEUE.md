@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 42 · 2026-12-05 (v369) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 43 · 2026-12-05 (v370) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
