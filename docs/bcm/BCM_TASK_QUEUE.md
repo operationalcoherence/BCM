@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 39 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 40 · 2026-12-04 (v368) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -7,6 +7,14 @@ Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-04 22:09 · ARCH/ENG: the foundation track, four big changes (his yes, 12-04 22:09)
 Most of the 12-04 under-the-hood items are parts of these; each is listed under the one it belongs to. Order: F1, then F2, then F3, then F4, each standing on the one before. Each is several days, not an evening. Build tomorrow's LOOKING AHEAD so it can later read from F3 instead of being thrown away.
+
+**Estimates (Claude, 12-04 22:11; about 3 to 4 weeks of steady work in all):**
+- F1: 4 to 6 days. ~40,000-line engine; move one page at a time, wording safety net first, so nothing breaks.
+- F2: 4 to 6 days. Grouping the same thing said in different words is the hard part; test on several kinds of workbooks, not only wildfire.
+- F3: 3 to 5 days. Core is quick; most of the time is checking its rules against the paper and that forecasts read sensibly on real workbooks. Gregory reviews the rules.
+- F4: 2 to 3 days to build; useful only once people act and re-map, so its value arrives over weeks of use.
+- What can stretch it: his review time at each change; surprises in the old code (say so at once when one changes the estimate).
+- Option for value sooner: a light F3 on today's engine in about 2 days, rebuilt on F1 and F2 later. Not decided.
 
 **F1. One shared set of findings behind every page.** The engine works out findings once, as structured data; every page reads them (Landscape Analysis, Taking Action, the PDF report, the project leader, admin). Ends the late text-rewriting pass (gsmStoryText turned "Start with N34" into "one note"). Pages agree by design; proofreading and steady results become easy.
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
