@@ -6,14 +6,14 @@ Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR 
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
-Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, waiting on his eye).
+Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, moved to F1). ✔v388 Start Here box in his 14:26 wording.
 - [x] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
 - [x] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
 - [x] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
 - [x] L4 The last mile on place maps (only when the goal has a place)
 - [x] L5 Emotion colors safe for color blindness: check only (item 15); a change to the look goes to him first
 - [x] L6 Weigh by person and source what still counts notes: WHAT IT RESTS ON hearsay count, WATCH FOR picks
-- [ ] L7 Each course of action says which condition it changes (amendment 1), one line on the card — built in v387 behind window.GSM_COND, off until he approves the wording
+- [x] L7 Each course of action says which condition it changes (amendment 1) — built in v387, left off; moved to F1 (Conditions, read once), his call 12-06 14:26
 - [x] L8 Catch contradictions between cards: the wb_1120 strategy/program pair on the same notes (say both, what each costs; never merge)
 - [x] L9 Housekeeping: place-map story re-check, wordnet copies, answer-key score script run after each change (item 12)
 
@@ -30,6 +30,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 
 **F1. One shared set of findings behind every page.** **Core build starts Tuesday 8 Dec 2026** (his call, 6 Dec 09:57). Open F1 items to fold in: keep results steady (11), let confidence choose the words (6); done: proofreading pass (v374), two pages agree (v381), wording safety net (v369). The engine works out findings once, as structured data; every page reads them (Landscape Analysis, Taking Action, the PDF report, the project leader, admin). Ends the late text-rewriting pass (gsmStoryText turned "Start with N34" into "one note"). Pages agree by design; proofreading and steady results become easy.
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
+- **Conditions, read once (L7 moves here; his yes 12-06 14:26).** What a deeper version would do: read the conditions once for the whole workbook, from what the resistant notes are about, what the story says the system protects, and the loops between groups. Then each card would say which of those it changes. That's the F1 work you're starting Tuesday (one shared set of findings behind every page), so I'd leave L7 switched off and build it there properly, rather than patch the word-matching version now. (v387's gsmTACond stays off behind window.GSM_COND.)
 
 **F2. A model of who feels what about what.** People and groups × the things they talk about (same thing in different words counted as one) × the emotion each holds toward each thing. Findings become about people and what they care about, not notes linked by shared words.
 - Belongs here: count people, not notes · trust firsthand notes more · recognize the same thing said in different words · tell apart what an emotion is aimed at (2) · strength (1) · certainty in the words (9) · who is missing or thin (4) · find the bridges (7) · support resting on one person (8) · only state findings that hold up (leave one person out) · what stays the same across chapters · merge cards that rest on the same notes · catch contradictions between cards.
