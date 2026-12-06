@@ -5886,6 +5886,89 @@ window.gsmWhose = function (yours, project, person) {
         String(a[1] || "").split(/(?<=[.!?;])\s+|\n+/),
       );
   }
+  /* v380: what stays the same across chapters (his 11-24 invariants direction). Something counts only if every
+     chapter shows it: the same kind of reason in its own notes (and in two or more places in the workbook),
+     acceptance of the present inside it, or the same low emotion leading it. In order: the reasons, in the user's
+     own words, most places first; then acceptance (legitimacy); then defiance (identity); then distrust or
+     aggression (the order of control). */
+  function gsmInvCands(Y, HD) {
+    var ST = Y.low.slice(0, 3);
+    if (!ST.length) return null;
+    var HAS = function (k) {
+        return (HD[k] || 0) >= 2;
+      },
+      every = null;
+    ST.forEach(function (g) {
+      var HG = gsmHolds(
+          g.n
+            .filter(function (p) {
+              return [0, 2, 4].indexOf(p.e) >= 0 || p.side < 0;
+            })
+            .map(function (p) {
+              return p.txt;
+            }),
+        ),
+        o = gsmStEm(
+          g.n.filter(function (p) {
+            return [0, 2, 4].indexOf(p.e) >= 0;
+          }),
+        ).o,
+        c = gsmStEm(g.n).c,
+        lead = [o[0]].concat(o.length > 1 && c[o[1]] * 2 >= c[o[0]] ? [o[1]] : []),
+        has = {};
+      ["trad", "liv", "fear", "expect"].forEach(function (k) {
+        (HG[k] || 0) >= 1 && HAS(k) && (has[k] = 1);
+      });
+      g.n.some(function (p) {
+        return 1 === p.e;
+      }) && (has.legit = 1);
+      lead.indexOf(4) >= 0 && (has.ident = 1);
+      (lead.indexOf(2) >= 0 || lead.indexOf(0) >= 0) && (has.order = 1);
+      every = every
+        ? every.filter(function (k) {
+            return has[k];
+          })
+        : Object.keys(has);
+    });
+    var R = { trad: 0, liv: 0, fear: 0, expect: 0, legit: 1, ident: 2, order: 3 };
+    return every.sort(function (a, b) {
+      return R[a] - R[b] || (R[a] ? 0 : (HD[b] || 0) - (HD[a] || 0));
+    });
+  }
+  var GSMINVC = null;
+  /* the same, with each person's notes left out in turn (three or more people); a candidate has to hold in every run */
+  function gsmInvHold(cands) {
+    if (!cands || !cands.length || window.gsmSurvOff) return cands;
+    var ppl = gsmSurvPpl();
+    if (!ppl) return cands;
+    var sig = gsmSurvSig() + "|" + cands.join(" ");
+    if (GSMINVC && GSMINVC.sig === sig) return GSMINVC.res;
+    var M = C.m,
+      PM = C.p && C.p.m,
+      out = cands.slice(),
+      t0 = performance.now();
+    try {
+      ppl.slice(0, GSMSVCAP).forEach(function (w) {
+        if (!out.length) return;
+        var keep = function (r) {
+          return gsmWho(r) !== w;
+        };
+        C.m = (M || []).filter(keep);
+        C.p && PM && (C.p.m = PM.filter(keep));
+        var Y2 = gsmSystems();
+        if (!Y2.low.length) return;
+        var c2 = gsmInvCands(Y2, gsmHolds(gsmHoldTexts())) || [];
+        out = out.filter(function (k) {
+          return c2.indexOf(k) >= 0;
+        });
+      });
+    } finally {
+      C.m = M;
+      C.p && PM && (C.p.m = PM);
+    }
+    GSMINVC = { sig: sig, res: out, ms: Math.round(performance.now() - t0) };
+    return out;
+  }
   function gsmStories(mt) {
     if (!mt || mt.querySelector(".stories")) return;
     var HD = gsmHolds(gsmHoldTexts()),
@@ -6215,13 +6298,9 @@ window.gsmWhose = function (yours, project, person) {
           2 >=
         CH.length,
       wideMid = ind.length >= Math.max(4, 0.15 * Y.pts.length),
-      K = anyAcc
-        ? "legit"
-        : allDef
-          ? "ident"
-          : ["trad", "liv", "fear", "expect"].sort(function (a, b) {
-              return (HD[b] || 0) - (HD[a] || 0);
-            }).filter(HAS)[0] || "order",
+      INVC = gsmInvCands(Y, HD) || [],
+      INVH = gsmInvHold(INVC) || [],
+      K = INVH[0] || null,
       forms = gsmMeanList(
         CH.map(function (c) {
           return SHORT[c.key];
@@ -6240,7 +6319,7 @@ window.gsmWhose = function (yours, project, person) {
       window.gsmStoryMeta = {
         map: "line",
         hollows: Y.low.length,
-        protects: K,
+        protects: K || "none",
         loop: HAS("loop"),
         answeredInKind: !!helpAgg,
         stories: ST.map(function (g, k) {
@@ -6339,6 +6418,22 @@ window.gsmWhose = function (yours, project, person) {
       fear: "safety from blame: no one wants to answer for the one time things go wrong",
       expect: "what the public and those in power expect to see, and the standing of those who deliver it",
     }[K];
+    window.gsmInvInfo = { found: INVC.slice(), held: INVH.slice(), K: K };
+    /* v380: when no one thing runs through every chapter, say what each part protects instead */
+    var WHO = { start: "at the start", mid: "partway to the goal", goal: "close to the goal" };
+    K ||
+      EP.push(
+        "Underneath, no one thing is protected from beginning to end. Each part of the resistance protects something of its own: " +
+          (function (L) {
+            return L.length > 1 ? L.slice(0, -1).join("; ") + "; and " + L[L.length - 1] : L[0];
+          })(
+            CH.map(function (c) {
+              return (c.second ? "at the start, a second time" : WHO[c.wh]) + ", " + ((c.d && c.d.obj) || SHORT[c.key]);
+            }),
+          ) +
+          ". So no single answer reaches all of it: each part has to be met where it forms, with what it protects provided another way there.",
+      );
+    K &&
     EP.push(
       "Underneath, one thing stays the same. From beginning to end the system protects " +
         INV +
@@ -6376,15 +6471,15 @@ window.gsmWhose = function (yours, project, person) {
     lever(MK.expect, /media|public|messag|campaign|communit|narrativ|frame/, "changing what the public expects to see", "what the public and those in power will expect instead");
     lever(helpAgg, /oppos|across|bridge|dialog|discussion|conversation|engag|participat|includ|listen|perspective/, "engaging those who resist rather than only those who already agree", "how support reaches across the line instead of answering resistance in kind");
     EP.push(
-      "Change succeeds here not when the resistance is overcome but when what it protects is provided another way: " +
-        ({
+      (K ? "Change succeeds here not when the resistance is overcome but when what it protects is provided another way: " : "Change succeeds here not when the resistance is overcome but when what each part protects is provided another way.") +
+        (K ? ({
           legit: "a new arrangement people can hold as legitimately as the old one.",
           ident: "a new way of working people can recognize themselves in.",
           trad: "a new way people can come to take for granted just as they took the old one.",
           liv: "a way forward that keeps people's work and standing.",
           fear: "a way to take the risk that does not leave people to carry the blame alone.",
           expect: "results people can see and come to expect instead.",
-        }[K] || "a new order as predictable as the old one.") +
+        }[K] || "a new order as predictable as the old one.") : "") +
         (LV.length ? gsmWhose(" Your", " Their", " Their") + " own answers already reach part of this: " + gsmMeanList(LV) + "." : "") +
         (NO.length ? " Nothing " + gsmWhose("you", "they", "they") + " would design yet answers " + gsmMeanList(NO) + "." : "") +
         " Pressing or outlasting the resistance only teaches it new forms.",
@@ -6409,7 +6504,13 @@ window.gsmWhose = function (yours, project, person) {
         i && "start" === c.wh && "start" === CH[i - 1].wh ? (FP[FP.length - 1] += " and " + FS[i]) : FP.push(FS[i]);
       });
       var
-        gist =
+        gist = !K
+          ? "The system isn\u2019t resisting the change itself, and it isn\u2019t protecting one thing throughout." +
+            (FP.length >= 2
+              ? " As the change advances, what it protects moves from " + (2 === FP.length ? FP.join(" to ") : FP.join(", to ")) + "."
+              : " It protects several things at once: " + gsmMeanList(FS) + ".") +
+            " Each part gives way only where what it protects is provided another way."
+          :
           "The system isn\u2019t resisting the change itself. It is protecting " +
           GI +
           "." +
@@ -16198,10 +16299,11 @@ window.gsmWhose = function (yours, project, person) {
           (it = it.filter(function (t) {
             return !(at[t] || "GOAL" === t);
           })));
-        var st = {};
+        var st = {},
+          SVLM = { unanswered: 1, contested: 1, unused: 1, plan: 1 }; /* v380: the lists the line map states */
         (it.forEach(function (t) {
           var e = bo(t);
-          (st[e] = st[e] || []).push(t);
+          (SVLM[e] && !gsmSurvLm(t, e)) || (st[e] = st[e] || []).push(t);
         }),
           (window.gsmFR = { it: st, emo: null, emoN: 0 }));
         var lt = "";
@@ -17006,29 +17108,53 @@ window.gsmWhose = function (yours, project, person) {
                       );
                 }
               }));
-            var hn = {};
-            Jt.forEach(function (t) {
-              var e = $t(t);
-              null != e &&
-                te(t).forEach(function (n) {
-                  Object.keys(t.t.k).forEach(function (o) {
-                    var r = (hn[o] = hn[o] || {}),
-                      i = (r[n] = r[n] || { c: {}, ids: [] });
-                    ((i.c[e] = (i.c[e] || 0) + 1), i.ids.push(t.id));
+            /* v380: what each voice leans toward, word by word; kept only where it still differs with each person left out */
+            function gsmVoiceHN(L) {
+              var hn = {};
+              L.forEach(function (t) {
+                var e = $t(t);
+                null != e &&
+                  te(t).forEach(function (n) {
+                    Object.keys(t.t.k).forEach(function (o) {
+                      var r = (hn[o] = hn[o] || {}),
+                        i = (r[n] = r[n] || { c: {}, ids: [] });
+                      ((i.c[e] = (i.c[e] || 0) + 1), i.ids.push(t.id));
+                    });
                   });
-                });
-            });
+              });
+              return hn;
+            }
+            function gsmVoiceDiff(hn, t) {
+              var e = Object.keys(hn[t] || {});
+              if (e.length < 2) return null;
+              var n = e.map(function (e) {
+                return Lo(hn[t][e].c);
+              });
+              return n.every(function (t) {
+                return t === n[0];
+              })
+                ? null
+                : [t, e, n];
+            }
+            var hn = gsmVoiceHN(Jt),
+              SVV = window.gsmSurvOff ? null : gsmSurvPpl(),
+              SVH = SVV
+                ? SVV.slice(0, GSMSVCAP).map(function (w) {
+                    return gsmVoiceHN(
+                      Jt.filter(function (x) {
+                        return gsmWho(x) !== w;
+                      }),
+                    );
+                  })
+                : [];
             var fn = [];
             (Object.keys(hn).forEach(function (t) {
-              var e = Object.keys(hn[t]);
-              if (!(e.length < 2)) {
-                var n = e.map(function (e) {
-                  return Lo(hn[t][e].c);
-                });
-                n.every(function (t) {
-                  return t === n[0];
-                }) || fn.push([t, e, n]);
-              }
+              var d = gsmVoiceDiff(hn, t);
+              d &&
+                SVH.every(function (H) {
+                  return gsmVoiceDiff(H, t);
+                }) &&
+                fn.push(d);
             }),
               fn.sort(function (t, e) {
                 return e[1].length - t[1].length;
@@ -22564,6 +22690,23 @@ window.gsmWhose = function (yours, project, person) {
       }
       return ok;
     }
+    /* v380: does a line map list item still repeat, in the same list, with each person left out in turn? */
+    function gsmSurvLm(t, cat) {
+      var R = GSMSV;
+      if (!R || !R.ok || !R.th.length || window.gsmSurvOff) return 1;
+      var sv = [h, g, p, gW, pW, a],
+        ok = 1;
+      try {
+        for (var i = 0; ok && i < R.th.length; i++) {
+          var s = R.th[i];
+          ((h = s.h), (g = s.g), (p = s.p), (gW = s.gW), (pW = s.pW), (a = s.a));
+          ok = Oo(t) > 1 && bo(t) === cat;
+        }
+      } finally {
+        ((h = sv[0]), (g = sv[1]), (p = sv[2]), (gW = sv[3]), (pW = sv[4]), (a = sv[5]));
+      }
+      return ok;
+    }
     /* v377: how many people raise it (with one person, how many places) */
     function Ow(t) {
       if (!gsmPplOn()) return Oo(t);
@@ -25920,7 +26063,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v379");
+        t && (t.textContent = "v380");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33069,10 +33212,67 @@ window.gsmWhose = function (yours, project, person) {
             return by[b[0]].hinder - by[a[0]].hinder;
           }),
           R = [];
+        /* v380: the verdicts drawn from these numbers, found again with each person left out; one that comes out
+           differently is not said (the numbers stay: they measure everyone's notes) */
+        function bVerd(L) {
+          var B = {};
+          ORD.forEach(function (k) {
+            var Z = L.filter(function (r) {
+              return r[5] === k;
+            });
+            B[k] = { n: Z.length, help: Z.filter(up).length };
+            B[k].hinder = B[k].n - B[k].help;
+          });
+          var T = L.length,
+            w = L.filter(up).length,
+            lo = pc(B[bT].n + B[bG].n + B[bF].n, T),
+            hp = [bA, bT, bF].sort(function (a, b) {
+              return B[b].hinder - B[a].hinder;
+            }),
+            c = L.filter(grasp),
+            d = L.filter(function (r) {
+              return !grasp(r);
+            }),
+            ud = "";
+          if (c.length && d.length) {
+            var l1 = lowOf(c),
+              l2 = lowOf(d);
+            ud = Math.abs(l1 - l2) >= 8 ? (l2 > l1 ? "lo" : "hi") : "same";
+          }
+          return {
+            hi: lo > 55 ? "low" : lo < 45 ? "high" : "",
+            bal: Math.abs(w - (T - w)) <= T * 0.15 ? "even" : w > T - w ? "goal" : "now",
+            hp: B[hp[0]].hinder ? hp[0] : -1,
+            ag: B[bG].help ? (B[bG].help >= B[bG].hinder ? "much" : "some") : "",
+            ud: ud,
+          };
+        }
+        var bUns = {};
+        (function () {
+          if (window.gsmSurvOff) return;
+          var who = {},
+            W = [];
+          EN.forEach(function (r) {
+            var w = String(r[9] || "").trim();
+            w && !who[w] && ((who[w] = 1), W.push(w));
+          });
+          if (W.length < 3) return;
+          var V = bVerd(EN);
+          W.forEach(function (w) {
+            var L = EN.filter(function (r) {
+              return String(r[9] || "").trim() !== w;
+            });
+            if (!L.length) return;
+            var U = bVerd(L);
+            for (var k in V) U[k] !== V[k] && (bUns[k] = 1);
+          });
+        })();
         R.push(
           '<p class="ld">' +
             (TOT < 6 ? "This rests on only " + TOT + (1 === TOT ? " note" : " notes") + " with an emotion, so read it lightly. " : "") +
-            (low > 55
+            (bUns.hi
+              ? ""
+              : low > 55
               ? "Most of the force on this landscape is low (" + low + "% on distrust, aggression, or defiance). "
               : low < 45
                 ? "Most of the force on this landscape is high (" + (100 - low) + "% on acceptance or indifference). "
@@ -33087,7 +33287,9 @@ window.gsmWhose = function (yours, project, person) {
             "% leans toward the goal and " +
             pc(ag, TOT) +
             "% against it" +
-            (Math.abs(tw - ag) <= TOT * 0.15
+            (bUns.bal
+              ? "."
+              : Math.abs(tw - ag) <= TOT * 0.15
               ? ": close to even, so neither side is likely to give way on its own."
               : tw > ag
                 ? ": the landscape already favors the goal."
@@ -33098,13 +33300,17 @@ window.gsmWhose = function (yours, project, person) {
           R.push(
             "<p><b>What holds it in place.</b> " +
               pc(hold, TOT) +
-              "% of the force sits on the hindering side as acceptance, distrust, or defiance. The largest part of that is " +
-              HP[0][1] +
-              " (" +
-              pc(by[HP[0][0]].hinder, TOT) +
-              "%): " +
-              HP[0][2] +
-              ".</p>",
+              "% of the force sits on the hindering side as acceptance, distrust, or defiance." +
+              (bUns.hp
+                ? ""
+                : " The largest part of that is " +
+                  HP[0][1] +
+                  " (" +
+                  pc(by[HP[0][0]].hinder, TOT) +
+                  "%): " +
+                  HP[0][2] +
+                  ".") +
+              "</p>",
           );
         R.push(
           "<p><b>What can move now.</b> " +
@@ -33128,9 +33334,8 @@ window.gsmWhose = function (yours, project, person) {
                 ? by[bG].help
                   ? " " +
                     pc(by[bG].help, by[bG].n) +
-                    "% of the aggression is pointed at what hinders the goal, so " +
-                    (by[bG].help >= by[bG].hinder ? "much" : "some") +
-                    " of that energy is already working for it."
+                    "% of the aggression is pointed at what hinders the goal" +
+                    (bUns.ag ? "." : ", so " + (by[bG].help >= by[bG].hinder ? "much" : "some") + " of that energy is already working for it.")
                   : " All of the aggression is pointed against the goal."
                 : "") +
               "</p>",
@@ -33149,7 +33354,10 @@ window.gsmWhose = function (yours, project, person) {
               pc(cT.filter(up).length, cT.length) +
               "% of the force leans toward the goal; in what " + gsmWhose("you", "they", "they") + " would design (Q.5–Q.7), " +
               pc(aT.filter(up).length, aT.length) +
-              "%. " +
+              "%." +
+              (bUns.ud
+                ? ""
+                : " " +
               (Math.abs(lc - la) >= 8
                 ? (gsmPlaceOnly() ? "What " + gsmWhose("you", "they", "they") + " would design carries " + (la > lc ? "more" : "less") + " resistance than the context does (" : "What " + gsmWhose("you", "they", "they") + " would design sits on " + (la > lc ? "lower" : "higher") + " ground than the context does (") +
                   la +
@@ -33157,7 +33365,7 @@ window.gsmWhose = function (yours, project, person) {
                   lc +
                   "% on distrust, aggression, or defiance), so expect " +
                   (la > lc ? "friction where the actions begin." : "the actions to meet less resistance than the context holds.")
-                : "What you would design stands on much the same ground as the context, so it will meet the emotions already there.") +
+                : "What you would design stands on much the same ground as the context, so it will meet the emotions already there.")) +
               "</p>",
           );
         }

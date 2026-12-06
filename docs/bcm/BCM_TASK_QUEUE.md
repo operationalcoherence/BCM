@@ -59,7 +59,8 @@ Landscape Analysis
 - [x] Only state findings that hold up: rerun each finding with one person left out at a time; keep only what survives. (v378)
   - [x] WHAT STANDS OUT keeps the subjects that hold up, and says why when most fall away. (v379)
 - [x] Recognize the same thing said in different words: tested 12-06, nothing shipped (his call 12-06: "fix slip, move on"). Workbook-only word pairs found no real matches on fuel_break_20; a free word list (Open English WordNet) gave +1 match and +2 wrong ones; "meaning" matches (13 of 48 in the answer key) need a language model. The stemmer fix in gsmClusters measured worse on the key (27/48 against 28/48; the match sits on a knife edge at 0.34), so it was dropped too. Findings: claude/same_words_findings_2026-12-06.md in the Claude project.
-- [ ] Find what stays the same across chapters (his 11-24 invariants direction).
+- [x] Find what stays the same across chapters (his 11-24 invariants direction). (v380: must appear in every chapter and hold with each person left out; otherwise the story says each part protects its own)
+  - [x] The v378 not-rechecked list: line map lists, WHAT IT RESTS ON voices, force-percentage verdicts, AT A GLANCE. (v380)
 - [ ] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words.
 
 More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 6, then 5.
