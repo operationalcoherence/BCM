@@ -1888,15 +1888,12 @@ window.gsmWhose = function (yours, project, person) {
     sec.querySelectorAll(".need > div").forEach(function (d) {
       var t = gsmFsTxt(d),
         m;
-      if ((m = /all rest on each other's notes\. They may be one argument under (\d+) names/.exec(t)))
-        S.push(gsmFsN(+m[1], 1) + " of your cards rest on each other's notes, so they may be one argument under " + gsmFsN(+m[1]) + " names rather than " + gsmFsN(+m[1]) + " courses of action. Decide them together.");
-      else if (/is set out as a program, and it rests on a note it shares with/.test(t)) prog++;
-      else if ((m = /rest on the same (\d+) notes/.exec(t))) S.push("Two of your cards rest on the same " + gsmFsN(+m[1]) + " notes, so they may be one course of action under two names.");
+      /is set out as a program, and it rests on (a note|\d+ notes) it shares with/.test(t) && prog++; /* v383: group and same-notes lines gone */
     });
     prog &&
       S.push(
         (1 === prog ? "One card is set out as a program but rests on a note it shares" : gsmFsN(prog, 1) + " cards are set out as programs but rest on notes they share") +
-          " with a card that needs a strategy. The ground under " + (1 === prog ? "it" : "them") + " may be less settled than the card suggests, so treat " + (1 === prog ? "it" : "them") + " as part of that strategy until it settles.",
+          " with a card that needs a strategy. The ground under " + (1 === prog ? "it" : "them") + " may be less settled than the card suggests. A program and a strategy stay separate courses of action; weigh what each costs.",
       );
     return S;
   }
@@ -2808,14 +2805,17 @@ window.gsmWhose = function (yours, project, person) {
       if (!pv) return;
       var best = null,
         bn = 0;
+      c._unl = 0;
       (cards || []).forEach(function (o) {
         if (o === c) return;
         var a = gsmLARows(o).filter(function (r) {
           return gsmLAVoice(r[7]) === pv && 1 === +r[5];
         }).length;
+        a >= 2 && c._unl++; /* v383: how many other cards this one makes cheaper */
         a > bn && ((bn = a), (best = o));
       });
       var tt = best && ((best.querySelector(".hd .taact") || best.querySelector(".hd b") || {}).textContent || "").trim();
+      bn >= 2 && tt && (c._opens = best); /* v383: the page order follows it (gsmTAOrder) */
       bn >= 2 && tt && L.push(["WHAT THIS OPENS", "Once this moves, the " + Gt(pv) + " are more likely to come to “" + Gt(tt) + "”, where they already hold acceptance. Take this one first, and that one gets cheaper."]);
     })();
     /* HOW YOU'LL KNOW */
@@ -2874,6 +2874,109 @@ window.gsmWhose = function (yours, project, person) {
   }
   /* v284: before cards are grouped, a card titled by a fragment of another card's phrase goes (the fuller one
      stays), and cards that read the same off the ground (same emotion among acceptance) become one card */
+  /* v383: the same idea as two cards of one kind shows once. Same idea: one title holds the other whole, or both quote
+     the same sentence and one card's own phrase is in the other's title. Kept: a card the user decided or logged (or
+     the cheapest first move), then the one with the most notes, then the first. */
+  function gsmTAOnce(cards, isS, held) {
+    var tx = function (el) {
+        return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+      },
+      nm = function (x) {
+        return " " + String(x || "").toLowerCase().replace(/[\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+      },
+      I = cards.map(function (c, i) {
+        var q = /\u201c([^\u201d]+)\u201d/.exec(tx(c.querySelector(".hd .phctx"))),
+          b = c.querySelector(".hd .hdt b");
+        return {
+          c: c,
+          i: i,
+          s: isS(c),
+          t: nm(tx(c.querySelector(".hd .taact"))),
+          q: q ? nm(q[1]) : "",
+          p: b ? nm(tx(b)) : "",
+          n: Object.keys(gsmTAIds(c)).length,
+          h: held(c) ? 1 : 0,
+          top: c.closest("details.tamore") ? 0 : 1,
+        };
+      }),
+      same = function (a, b) {
+        if (a.s !== b.s || a.t.length < 4 || b.t.length < 4) return !1;
+        if (a.t.indexOf(b.t) >= 0 || b.t.indexOf(a.t) >= 0) return !0;
+        return !!a.q && a.q === b.q && ((a.p.length > 2 && b.t.indexOf(a.p) >= 0) || (b.p.length > 2 && a.t.indexOf(b.p) >= 0));
+      },
+      better = function (a, b) {
+        return a.h - b.h || a.n - b.n || a.top - b.top || b.i - a.i;
+      },
+      gone = [];
+    I.forEach(function (a) {
+      I.forEach(function (b) {
+        a !== b && gone.indexOf(a) < 0 && gone.indexOf(b) < 0 && same(a, b) && gone.push(better(a, b) > 0 ? b : a);
+      });
+    });
+    gone.forEach(function (x) {
+      var p = x.c.parentNode;
+      p && p.removeChild(x.c);
+      p && p.matches && p.matches("details.tamore") && !p.querySelector(".coa") && p.parentNode && p.parentNode.removeChild(p);
+    });
+    return I.filter(function (x) {
+      return gone.indexOf(x) < 0;
+    }).map(function (x) {
+      return x.c;
+    });
+  }
+  /* v383: order by what a card unlocks: within each list of one kind, the card whose push-back voice already holds
+     acceptance on the most other cards comes first, and a card whose WHAT THIS OPENS names another card in the same
+     list comes ahead of it. Strategies stay before programs. */
+  function gsmTAOrder(cards) {
+    var P = [];
+    cards.forEach(function (c) {
+      c.parentNode && P.indexOf(c.parentNode) < 0 && P.push(c.parentNode);
+    });
+    P.forEach(function (par) {
+      var L = cards.filter(function (c) {
+        return c.parentNode === par;
+      });
+      var kind = function (c) {
+        return /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || "");
+      };
+      [!0, !1].forEach(function (k) {
+        var Lk = L.filter(function (c) {
+            return kind(c) === k;
+          }),
+          out = [],
+          place = function (c, seen) {
+            if (out.indexOf(c) >= 0 || seen.indexOf(c) >= 0) return;
+            seen.push(c);
+            /* whatever opens this card (in this list, same kind) goes first */
+            Lk.forEach(function (o) {
+              o !== c && o._opens === c && place(o, seen);
+            });
+            out.indexOf(c) < 0 && out.push(c);
+          };
+        if (Lk.length < 2) return;
+        /* the card that makes the most others cheaper first (ties keep their order) */
+        Lk.map(function (c, i) {
+          return { c: c, i: i, u: c._unl || 0 };
+        })
+          .sort(function (x, y) {
+            return y.u - x.u || x.i - y.i;
+          })
+          .forEach(function (x) {
+            place(x.c, []);
+          });
+        /* the same slots on the page, refilled in the new order */
+        var marks = Lk.map(function (c) {
+          var m = document.createComment("o");
+          par.insertBefore(m, c);
+          return m;
+        });
+        marks.forEach(function (m, j) {
+          par.insertBefore(out[j], m);
+          par.removeChild(m);
+        });
+      });
+    });
+  }
   function gsmTATidy(cards) {
     var tx = function (el) {
         return el ? el.textContent.replace(/\s+/g, " ").trim() : "";
@@ -3796,9 +3899,19 @@ window.gsmWhose = function (yours, project, person) {
       gsmTALayer(c, o);
       gsmStoryCard(c);
     });
+    /* v383: a repeated card shows once (same kind, same idea), keeping the one with the most notes */
+    cards = gsmTAOnce(cards, isS, function (c) {
+      var k = ae(c),
+        d = ie()[k];
+      return (d && null != d.d) || (C.acts || []).some(function (x) {
+        return x && x.k === k;
+      }) || (!!ft && ft === tl(c));
+    });
     cards.forEach(function (c) {
       gsmLookAhead(c, cards);
     });
+    /* v383: a card that makes another cheaper (WHAT THIS OPENS) comes before it */
+    gsmTAOrder(cards);
     if (fe) {
       var fm = fe.querySelector(".tafm");
       fm &&
@@ -20059,52 +20172,12 @@ window.gsmWhose = function (yours, project, person) {
                 o = [],
                 r = {},
                 i = {};
-              (t.forEach(function (a) {
-                var s = t.filter(function (t) {
-                  return t === a || e(a, t).length >= 2;
-                });
-                if (!(s.length < 3)) {
-                  var l = s
-                    .map(function (t) {
-                      return t.w;
-                    })
-                    .sort()
-                    .join("|");
-                  i[l] ||
-                    ((i[l] = 1),
-                    s.forEach(function (t) {
-                      s.forEach(function (e) {
-                        t !== e && (r["pair:" + t.w + "|" + e.w] = 1);
-                      });
-                    }),
-                    (function () {
-                      /* v287: "complex adaptive" and "complex adaptive system" are one name */
-                      var nm = s.map(n),
-                        f = function (x) {
-                          return " " + String(x).replace(/<[^>]*>/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
-                        },
-                        kp = nm.filter(function (x, i) {
-                          return !nm.some(function (y, j) {
-                            return j !== i && f(y).length > f(x).length && f(y).indexOf(f(x)) >= 0;
-                          });
-                        });
-                      kp.length >= 2 &&
-                        o.push(
-                          kp.join(", ") +
-                            " all rest on each other's notes. They may be one argument under " +
-                            kp.length +
-                            " names rather than " +
-                            kp.length +
-                            " courses of action.",
-                        );
-                    })());
-                }
-              }),
-                t.forEach(function (i, a) {
+              /* v383: the "one argument under N names" group warning is gone: it chained cards that share no notes. Same-kind "rest on the same notes" is gone too (merging dropped, 6 Dec). Only the program-beside-strategy check stays. */
+              (t.forEach(function (i, a) {
                   t.slice(a + 1).forEach(function (t) {
                     var a = e(i, t),
                       s = i.st !== t.st;
-                    if (!(a.length < (s ? 1 : 2) || r["pair:" + i.w + "|" + t.w])) {
+                    if (s && !(a.length < 1 || r["pair:" + i.w + "|" + t.w])) {
                       var l = s ? (i.st ? t.w : i.w) : null;
                       if (l) {
                         if (r["prog:" + l]) return;
@@ -20117,16 +20190,7 @@ window.gsmWhose = function (yours, project, person) {
                           " it shares with " +
                           (i.st ? n(i) : n(t)) +
                           ", which needs a strategy. The ground under it may be less settled than the card suggests."
-                        : n(i) +
-                          " and " +
-                          n(t) +
-                          " rest on the same " +
-                          a.length +
-                          ' notes (<span class="wh">' +
-                          a.slice(0, 3).join(", ") +
-                          "</span>" +
-                          (a.length > 3 ? ", and " + (a.length - 3) + " more" : "") +
-                          "). They may be one course of action rather than two.";
+                        : "";
                       r[c] || ((r[c] = 1), (r["pair:" + i.w + "|" + t.w] = 1), o.push(c));
                     }
                   });
@@ -26216,7 +26280,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v382");
+        t && (t.textContent = "v383");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
