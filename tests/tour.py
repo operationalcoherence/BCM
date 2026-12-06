@@ -1,4 +1,5 @@
-"""v208/v210: the guided tour on Pattern Synthesis. With the 3D loaded, presses Play the tour, records each caption
+"""v208/v210, moved v384: the guided tour, now on YOUR LANDSCAPE, ONE QUESTION AT A TIME (Landscape Analysis;
+THE LAY OF THE LAND was retired). With the 3D loaded, presses Play the tour, records each caption
 as it changes, screenshots three moments, then checks that a click stops it and the view returns.
 Usage: python3 -I tour.py WORKBOOK.json [OUTPREFIX] [slow]  (slow: the tour runs 8x slower, for settled screenshots)"""
 import json, sys, time
@@ -22,15 +23,16 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
     pg.goto('http://t.local/'); pg.wait_for_selector('#gsm', timeout=25000)
     pg.evaluate("window.gsmTab(2)"); pg.wait_for_timeout(1500)
-    pg.evaluate("()=>window.gsmSynHost.scrollIntoView({block:'center'})"); pg.wait_for_timeout(1500)
+    HOST = "[...document.querySelectorAll('.plab')].filter(x=>/ONE QUESTION AT A TIME/.test(x.textContent)).map(x=>x.nextElementSibling)[0]"
+    pg.evaluate("()=>{var h=%s;h&&h.scrollIntoView({block:'center'})}" % HOST); pg.wait_for_timeout(1500)
     btn = None
     for _ in range(30):
-        bs = [x for x in pg.query_selector_all('.grel .bt') if x.inner_text() == 'Play the tour' and x.is_visible() and x.evaluate('e=>!e.closest(".gtan")')]
+        bs = [x for x in pg.query_selector_all('.grel .bt') if x.inner_text() == 'Play the tour' and x.is_visible() and x.evaluate('(e,h)=>{h=%s;return !!h&&h.contains(e)}' % HOST)]
         if bs: btn = bs[0]; break
         pg.mouse.wheel(0, 500); pg.wait_for_timeout(500)
     if not btn: print('NO PLAY BUTTON', errs); sys.exit()
     btn.scroll_into_view_if_needed(); pg.wait_for_timeout(800)
-    stage = pg.evaluate_handle("()=>[...document.querySelectorAll('.grel .bt')].find(x=>x.textContent==='Play the tour'&&!x.closest('.gtan')).closest('.grel')")
+    stage = pg.evaluate_handle("e=>e.closest('.grel')", btn)
     pg.evaluate("e=>{window.__caps=[];var c=e.querySelector('.tourcap');new MutationObserver(function(){var t=c.querySelector('.tt');t&&window.__caps[window.__caps.length-1]!==t.textContent&&window.__caps.push(t.textContent)}).observe(c,{childList:true,subtree:true})}", stage)
     btn.click(); t0 = time.time(); caps = []; shots = 0
     fs_on = None
@@ -39,7 +41,7 @@ with sync_playwright() as p:
         c = pg.evaluate("e=>{var c=e.querySelector('.tourcap');return c&&c.style.display!=='none'?c.innerText.replace(/\\n+/g,' | '):''}", stage)
         if c and (not caps or caps[-1][1] != c): caps.append((round(time.time() - t0, 1), c))
         if shots < 3 and time.time() - t0 > ([12, 90, 300] if SLOW else [3, 14, 40])[shots]:
-            stage.as_element().screenshot(path='%s%d.png' % (OUT, shots)); shots += 1
+            pg.screenshot(path='%s%d.png' % (OUT, shots)); shots += 1  # v384: the stage moves while the tour plays, so shoot the page
         if pg.evaluate("e=>[...e.querySelectorAll('.bt')].some(x=>x.textContent==='Play the tour')", stage) and time.time() - t0 > 2: break
         pg.wait_for_timeout(150)
     print('tour ended after %.1fs' % (time.time() - t0)); print('Play opened full screen:', fs_on, '| full screen closed at the end:', not pg.evaluate("e=>e.classList.contains('fs')", stage))

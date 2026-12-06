@@ -599,8 +599,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const figTitle = () => { if (D.title) return D.title; const hx = h => { const k = h.cloneNode(true); k.querySelectorAll('span,button,i,a,.psum,.chev').forEach(x => x.remove()); return k.textContent.replace(/[+\u2212\u25BE\u25B8]\s*$/, '').replace(/\s+/g, ' ').trim(); };
     const sb = host.closest && host.closest('.secb'), ph = sb && sb.previousElementSibling; if (ph && /plab/.test(ph.className) && hx(ph)) return hx(ph);
     const cd = host.closest && host.closest('.coa'), cb = cd && cd.querySelector('.hd b'); if (cb && cb.textContent.trim()) return cb.textContent.trim(); let e = host;
-    for (let k = 0; k < 30 && e; k++) { let p = e.previousElementSibling; while (p) { const hs = p.matches && p.matches('.plab,.gsec,h2,h3') ? [p] : p.querySelectorAll ? [].slice.call(p.querySelectorAll('.plab,h2,h3')) : []; const h = hs[hs.length - 1];
-      if (h) { const t = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent).replace(/[+−▾▸]\s*$/, '').trim(); if (t) return t; } p = p.previousElementSibling; } e = e.parentElement; } return 'The landscape'; };
+    for (let k = 0; k < 30 && e; k++) { let p = e.previousElementSibling; while (p) { const hs = p.matches && p.matches('.plab,.gsec,h2,h3') ? [p] : p.querySelectorAll ? [].slice.call(p.querySelectorAll('.plab,h2,h3')) : []; const vis = x => !(x.style && x.style.display === 'none') && getComputedStyle(x).display !== 'none', h = hs.filter(vis)[hs.filter(vis).length - 1]; /* v384: never a hidden heading */
+      if (h) { const k = h.cloneNode(true); k.querySelectorAll('.psum,.chev,button').forEach(x => x.remove()); const t = k.textContent.replace(/[+\u2212\u25BE\u25B8]\s*$/, '').replace(/\s+/g, ' ').trim(); if (t) return t; } /* v384: without the fold's summary ("figure") */ p = p.previousElementSibling; } e = e.parentElement; } return 'The landscape'; };
   const legRows = () => [].slice.call(leg.querySelectorAll('.r')).map(r => { const i = r.querySelector('i'), t = r.textContent.replace(/\s+/g, ' ').trim(); if (!t || /^Drag to turn/.test(t)) return null;
     let c = null; if (i) { const cs = getComputedStyle(i); c = { bg: cs.backgroundColor, img: cs.backgroundImage, br: cs.borderTopColor, bw: parseFloat(cs.borderTopWidth) || 0, round: parseFloat(cs.borderTopLeftRadius) > 4, h: Math.min(12, i.offsetHeight || 12) }; } return { c, t }; }).filter(Boolean);
   function wrapTxt(c, t, mw) { const w = String(t).split(/\s+/), L = []; let l = ''; w.forEach(x => { const q = l ? l + ' ' + x : x; if (c.measureText(q).width > mw && l) { L.push(l); l = x; } else l = q; }); if (l) L.push(l); return L; }
@@ -619,7 +619,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     if (draw) { c.fillStyle = '#222'; c.font = `bold ${11 * s}px Helvetica,Arial,sans-serif`; c.textBaseline = 'top'; c.fillText('LEGEND', pad, 10 * s); c.fillStyle = '#666'; c.font = `${11 * s}px Helvetica,Arial,sans-serif`; CL.forEach((l, j) => c.fillText(l, pad, y + j * 15 * s)); }
     return y + CL.length * 15 * s + 14 * s; }
   /* the map as it is on screen, with its labels and leader lines, the caption if a tour is running, and the method's name over it */
-  function scene2d(c, s, ox, oy, vw, h, withCap) { const gl = renderer.domElement; c.drawImage(gl, ox, oy, vw * s, h * s); const r0 = lbs.getBoundingClientRect();
+  function scene2d(c, s, ox, oy, vw, h, withCap, noMark) { const gl = renderer.domElement; c.drawImage(gl, ox, oy, vw * s, h * s); const r0 = lbs.getBoundingClientRect();
     c.save(); c.beginPath(); c.rect(ox, oy, vw * s, h * s); c.clip();
     [].slice.call(lbs.children).forEach(el => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return;
       if (el.classList.contains('ldr')) { const m = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*rotate\(([-\d.]+)rad\)/.exec(el.style.transform || ''); if (!m) return; const x = +m[1], y = +m[2], a = +m[3], L = parseFloat(el.style.width) || 0;
@@ -636,20 +636,38 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       const bh = px * 2 + L1.length * 22 * s + L2.length * 20 * s + (L1.length && L2.length ? 6 * s : 0), bx = ox + 12 * s, by = oy + 14 * s;
       c.fillStyle = 'rgba(255,255,255,.96)'; c.fillRect(bx, by, mw, bh); c.strokeStyle = '#222'; c.lineWidth = s; c.strokeRect(bx, by, mw, bh); c.fillStyle = '#111'; c.textBaseline = 'top';
       let yy = by + px; c.font = `bold ${17 * s}px Helvetica,Arial,sans-serif`; L1.forEach(l => { c.fillText(l, bx + px, yy); yy += 22 * s; }); if (L1.length) yy += 6 * s; c.font = `${15 * s}px Helvetica,Arial,sans-serif`; c.fillStyle = '#333'; L2.forEach(l => { c.fillText(l, bx + px, yy); yy += 20 * s; }); }
-    /* the watermark */
-    const wm = 'THE BEAR CANYON METHOD · BY OPERATIONAL COHERENCE'; c.font = `bold ${12 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = 1.4 * s + 'px'; } catch (e) {} const ww = c.measureText(wm).width;
-    c.fillStyle = 'rgba(255,255,255,.78)'; c.fillRect(ox + vw * s - ww - 26 * s, oy + 8 * s, ww + 16 * s, 22 * s); c.fillStyle = '#222'; c.textBaseline = 'middle'; c.fillText(wm, ox + vw * s - ww - 18 * s, oy + 19 * s); try { c.letterSpacing = '0px'; } catch (e) {}
-    c.save(); c.globalAlpha = 0.09; c.translate(ox + vw * s / 2, oy + h * s / 2); c.rotate(-0.32); c.font = `bold ${Math.max(28, vw / 17) * s}px Helvetica,Arial,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('THE BEAR CANYON METHOD', 0, 0); c.restore();
+    if (!noMark) mark(c, s, ox, oy, vw, h);
     c.restore(); }
-  function head(c, s, Wd, title) { c.fillStyle = '#111'; c.font = `bold ${15 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = 1.6 * s + 'px'; } catch (e) {} c.textBaseline = 'middle'; c.fillText(title.toUpperCase(), 18 * s, 24 * s); try { c.letterSpacing = '0px'; } catch (e) {}
+  /* the watermark. v384: on a narrow picture (a phone) it goes on two centered lines; it is never cut */
+  function markFits(c, s, vw) { c.save(); c.font = `bold ${12 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = '0px'; } catch (e) {} const w = c.measureText('THE BEAR CANYON METHOD · BY OPERATIONAL COHERENCE').width + 48 * 1.4 * s; c.restore(); return w <= vw * s - 36 * s; }
+  function mark(c, s, ox, oy, vw, h) { c.save();
+    const wm = 'THE BEAR CANYON METHOD · BY OPERATIONAL COHERENCE'; c.font = `bold ${12 * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = 1.4 * s + 'px'; } catch (e) {} const ww = c.measureText(wm).width;
+    if (markFits(c, s, vw)) { c.fillStyle = 'rgba(255,255,255,.78)'; c.fillRect(ox + vw * s - ww - 26 * s, oy + 8 * s, ww + 16 * s, 22 * s); c.fillStyle = '#222'; c.textBaseline = 'middle'; c.fillText(wm, ox + vw * s - ww - 18 * s, oy + 19 * s); }
+    else { const L = ['THE BEAR CANYON METHOD', 'BY OPERATIONAL COHERENCE'], w2 = Math.max.apply(null, L.map(t => c.measureText(t).width)), cx = ox + vw * s / 2;
+      c.fillStyle = 'rgba(255,255,255,.78)'; c.fillRect(cx - w2 / 2 - 8 * s, oy + 8 * s, w2 + 16 * s, 38 * s); c.fillStyle = '#222'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      L.forEach((t, k) => c.fillText(t, cx + 0.7 * s, oy + (19 + 16 * k) * s)); c.textAlign = 'left'; }
+    try { c.letterSpacing = '0px'; } catch (e) {}
+    if (!h) { c.restore(); return; } c.globalAlpha = 0.09; c.translate(ox + vw * s / 2, oy + h * s / 2); c.rotate(-0.32); c.font = `bold ${Math.max(28, vw / 17) * s}px Helvetica,Arial,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('THE BEAR CANYON METHOD', 0, 0); c.restore(); }
+  function head(c, s, Wd, title) { c.fillStyle = '#111'; let fz = 15; /* v384: a long title on a phone gets smaller, never cut */
+    const T = title.toUpperCase(); for (; fz > 9; fz -= 0.5) { c.font = `bold ${fz * s}px Helvetica,Arial,sans-serif`; try { c.letterSpacing = '0px'; } catch (e) {} if (c.measureText(T).width + T.length * 1.6 * s * fz / 15 <= Wd - 36 * s) break; }
+    try { c.letterSpacing = 1.6 * s * fz / 15 + 'px'; } catch (e) {} c.textBaseline = 'middle'; c.fillText(title.toUpperCase(), 18 * s, 24 * s); try { c.letterSpacing = '0px'; } catch (e) {}
     c.strokeStyle = '#222'; c.lineWidth = s; c.beginPath(); c.moveTo(18 * s, 44 * s); c.lineTo(Wd - 18 * s, 44 * s); c.stroke(); }
   const fname = (ext) => 'bcm-' + figTitle().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) + '-' + new Date().toISOString().slice(0, 10) + '.' + ext;
   function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   function dlPng() { const pr = renderer.getPixelRatio(), up = Math.max(2, pr); renderer.setPixelRatio(up); size(); draw(); place();
     const gl = renderer.domElement, vw = gl.clientWidth, h = gl.clientHeight, s = gl.width / vw, title = figTitle();
     const c0 = document.createElement('canvas').getContext('2d'); const bh = band(c0, s, vw * s, false), TOP = 52 * s;
-    const cv = document.createElement('canvas'); cv.width = Math.round(vw * s); cv.height = Math.round(TOP + h * s + bh); const c = cv.getContext('2d');
-    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); head(c, s, cv.width, title); scene2d(c, s, 0, TOP, vw, h, true); c.save(); c.translate(0, TOP + h * s); band(c, s, cv.width, true); c.restore();
+    /* v384: the picture is cropped to the model and its labels, so a phone's tall view has no empty bands */
+    const sc = document.createElement('canvas'); sc.width = Math.round(vw * s); sc.height = Math.round(h * s); const scx = sc.getContext('2d');
+    scx.fillStyle = '#fff'; scx.fillRect(0, 0, sc.width, sc.height); scene2d(scx, s, 0, 0, vw, h, true, true);
+    let y0 = 0, y1 = sc.height; try { const px = scx.getImageData(0, 0, sc.width, sc.height).data, W4 = sc.width * 4, ink = y => { for (let i = y * W4; i < y * W4 + W4; i += 4) if (px[i] < 238 || px[i + 1] < 238 || px[i + 2] < 238) return true; return false; };
+      while (y0 < sc.height && !ink(y0)) y0++; while (y1 > y0 && !ink(y1 - 1)) y1--; if (y1 <= y0) { y0 = 0; y1 = sc.height; } } catch (e) {}
+    const fits = markFits(c0, s, vw), MS = fits ? 0 : 44 * s; /* on a phone the two-line mark gets its own strip, over nothing */
+    const padY = 14 * s; y0 = Math.max(0, y0 - padY - (fits ? 34 * s : 0)); y1 = Math.min(sc.height, y1 + padY); const ch = y1 - y0, hc = ch / s;
+    const cv = document.createElement('canvas'); cv.width = Math.round(vw * s); cv.height = Math.round(TOP + MS + ch + bh); const c = cv.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); head(c, s, cv.width, title); c.drawImage(sc, 0, y0, sc.width, ch, 0, TOP + MS, sc.width, ch);
+    if (fits) mark(c, s, 0, TOP, vw, hc); else { mark(c, s, 0, TOP - 4 * s, vw, 0); c.save(); c.globalAlpha = 0.09; c.translate(vw * s / 2, TOP + MS + ch / 2); c.rotate(-0.32); c.font = `bold ${Math.max(28, vw / 17) * s}px Helvetica,Arial,sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('THE BEAR CANYON METHOD', 0, 0); c.restore(); }
+    c.save(); c.translate(0, TOP + MS + ch); band(c, s, cv.width, true); c.restore();
     renderer.setPixelRatio(pr); size(); dirty = true;
     try { cv.toBlob(b => { if (b) save(b, fname('png')); }, 'image/png'); } catch (e) { alert('This picture could not be saved: the map imagery would not allow it.'); } }
   /* a video of the tour: the tour plays (full screen, as always) and every frame is drawn, with the legend, into the file */
