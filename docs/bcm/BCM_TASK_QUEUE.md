@@ -52,7 +52,7 @@ Taking Action
 - [x] ✔v377 (docs/v377_update.md) Count people, not notes: one person with ten notes must not outweigh five people with two each; weigh costs, splits, and first moves by person. Still by notes: the cards' WHAT TO WATCH FOR picks.
 - [x] ✔v382 (docs/v382_update.md) Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample). Told or assumed weighs half; CHECK FIRST on a card that leans on them more than the workbook does.
 - [x] DROPPED 12-06 (his call: strategies and programs are never merged; same-kind merging measured near-useless). Replaced by removing the wrong WHERE THE CARDS MEET warning and showing a repeated card once (claude/kickoff_2026-12-06_cards_order.md). Was: The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
-- [ ] Order cards by what they unlock: the card that makes the others cheaper comes first.
+- [x] v383 12-06: Order cards by what they unlock: the card that makes the others cheaper comes first (gsmTAOrder; within each list of one kind; no change on the samples, where every WHAT THIS OPENS already runs strategy to program in order). Also in v383: WHERE THE CARDS MEET chained warning and same-notes line removed; a repeated card shows once (gsmTAOnce).
 - [ ] Catch contradictions between cards (e.g. one presses the defiance, another leaves it for last).
 
 Landscape Analysis
