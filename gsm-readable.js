@@ -1660,6 +1660,16 @@ window.gsmWhose = function (yours, project, person) {
         (1 === anon ? "One more idea runs" : gsmFsN(anon, 1) + " more ideas run") +
           " through your answers and notes the same way, as one piece, so a change to any part of " + (1 === anon ? "it" : "them") + " moves the rest.",
       );
+    /* v379: when more fell away than stayed, say why */
+    var cut = GSMSVCUT,
+      who = window.gsmRead ? "respondent" : "person";
+    cut &&
+      cut.gone > S.length &&
+      S.push(
+        (1 === cut.gone
+          ? "One more pattern turned up, but it rests on one " + who + "’s notes and falls away without them, so it is"
+          : "Other patterns turned up too, but each rests on one " + who + "’s notes and falls away without them, so they are") + " left out.",
+      );
     return S;
   }
   /* WHERE THESE MEET: the places several findings point at */
@@ -5041,8 +5051,68 @@ window.gsmWhose = function (yours, project, person) {
     GSMSV = { sig: Q.sig, runs: Q.runs, th: Q.th, ok: Q.ok && Q.runs.length === Q.ppl.length, n: Q.n, k: Q.ppl.length, ms: Math.round(performance.now() - Q.t0) };
   }
   /* WHAT STANDS OUT: drop the findings that did not hold up */
+  /* v379: a finding naming several things keeps the ones that hold up on their own; it drops only when none do */
+  var GSMSVCUT = null /* {kept, gone} on the last full run */,
+    GSMSVSG = { " are conditions": " is a condition", " are": " is", " show up": " shows up", " run": " runs", " come": " comes" };
   function gsmSurvCut(b) {
-    for (var i = b.length - 1; i >= 0; i--) b[i][2] || gsmSurvK(gsmSurvBag("stand|" + b[i][0], b[i][1], 1)) || b.splice(i, 1);
+    var kept = 0,
+      gone = 0;
+    for (var i = b.length - 1; i >= 0; i--) {
+      if (b[i][2]) continue;
+      if (gsmSurvK(gsmSurvBag("stand|" + b[i][0], b[i][1], 1))) {
+        kept++;
+        continue;
+      }
+      var h = gsmSurvTrim(b[i][0], b[i][1]);
+      h ? ((b[i][1] = h), kept++) : (b.splice(i, 1), gone++);
+    }
+    GSMSVCUT = GSMSV && GSMSV.ok && !window.gsmSurvOff ? { kept: kept, gone: gone } : null;
+  }
+  /* the list of things a finding opens with: <b>x</b>, <b>y</b> (a single word may carry its context) */
+  function gsmSurvLead(h) {
+    var it = [],
+      sep = "",
+      pos = 0,
+      R = /^<b>[\s\S]*?<\/b>(?:: “[^”]*” \([^)]*\))?/;
+    for (;;) {
+      var m = R.exec(h.slice(pos));
+      if (!m) break;
+      it.push(m[0]);
+      pos += m[0].length;
+      var s = /^(, and |, |; and |; | and )(?=<b>)/.exec(h.slice(pos));
+      if (!s) break;
+      sep = sep || s[1].replace(/ and $/, " ");
+      pos += s[1].length;
+    }
+    return { it: it, sep: sep || ", ", and: / and $/.test(h.slice(0, pos)) || / and <b>/.test(h.slice(0, pos)), rest: h.slice(pos) };
+  }
+  function gsmSurvTrim(lab, h) {
+    var L = gsmSurvLead(h);
+    if (L.it.length < 2) return "";
+    var keep = L.it.filter(function (x) {
+      return gsmSurvK(gsmSurvBag("stand|" + lab, x, 1));
+    });
+    if (!keep.length || keep.length === L.it.length) return "";
+    var gone = L.it.filter(function (x) {
+        return keep.indexOf(x) < 0;
+      }),
+      rest = L.rest;
+    /* a sentence about a thing that fell away goes with it */
+    gone.forEach(function (x) {
+      var bx = /<b>[\s\S]*?<\/b>/.exec(x)[0];
+      rest = rest.replace(/(\.\s)([^.]*?)(<b>[\s\S]*?<\/b>)([^.]*\.)/g, function (m, a, pre, bb, post) {
+        return bb === bx ? "." : m;
+      });
+    });
+    rest = rest.replace(/\.\.+/g, ".");
+    if (1 === keep.length)
+      for (var pl in GSMSVSG)
+        if (0 === rest.indexOf(pl) && !/^[a-z]/.test(rest.charAt(pl.length))) {
+          rest = GSMSVSG[pl] + rest.slice(pl.length);
+          break;
+        }
+    var j = keep.length < 2 ? keep[0] : L.and ? keep.slice(0, -1).join(L.sep) + (keep.length > 2 ? L.sep.trim() + " and " : " and ") + keep[keep.length - 1] : keep.join(L.sep);
+    return j + rest;
   }
   window.gsmSurvInfo = function () {
     return GSMSV ? { people: GSMSV.n, leftOut: GSMSV.k, ok: GSMSV.ok, ms: GSMSV.ms } : null;
@@ -25850,7 +25920,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v378");
+        t && (t.textContent = "v379");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
