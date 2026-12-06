@@ -16,7 +16,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - What can stretch it: his review time at each change; surprises in the old code (say so at once when one changes the estimate).
 - Option for value sooner: a light F3 on today's engine in about 2 days, rebuilt on F1 and F2 later. Not decided.
 
-**F1. One shared set of findings behind every page.** The engine works out findings once, as structured data; every page reads them (Landscape Analysis, Taking Action, the PDF report, the project leader, admin). Ends the late text-rewriting pass (gsmStoryText turned "Start with N34" into "one note"). Pages agree by design; proofreading and steady results become easy.
+**F1. One shared set of findings behind every page.** **Core build starts Tuesday 8 Dec 2026** (his call, 6 Dec 09:57). Open F1 items to fold in: keep results steady (11), let confidence choose the words (6); done: proofreading pass (v374), two pages agree (v381), wording safety net (v369). The engine works out findings once, as structured data; every page reads them (Landscape Analysis, Taking Action, the PDF report, the project leader, admin). Ends the late text-rewriting pass (gsmStoryText turned "Start with N34" into "one note"). Pages agree by design; proofreading and steady results become easy.
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
 
 **F2. A model of who feels what about what.** People and groups × the things they talk about (same thing in different words counted as one) × the emotion each holds toward each thing. Findings become about people and what they care about, not notes linked by shared words.
@@ -51,7 +51,7 @@ Both pages
 Taking Action
 - [x] ✔v377 (docs/v377_update.md) Count people, not notes: one person with ten notes must not outweigh five people with two each; weigh costs, splits, and first moves by person. Still by notes: the cards' WHAT TO WATCH FOR picks.
 - [x] ✔v382 (docs/v382_update.md) Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample). Told or assumed weighs half; CHECK FIRST on a card that leans on them more than the workbook does.
-- [ ] The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
+- [x] DROPPED 12-06 (his call: strategies and programs are never merged; same-kind merging measured near-useless). Replaced by removing the wrong WHERE THE CARDS MEET warning and showing a repeated card once (claude/kickoff_2026-12-06_cards_order.md). Was: The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
 - [ ] Order cards by what they unlock: the card that makes the others cheaper comes first.
 - [ ] Catch contradictions between cards (e.g. one presses the defiance, another leaves it for last).
 
