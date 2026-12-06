@@ -6,7 +6,7 @@ Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR 
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
-Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1).
+Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced).
 - [ ] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
 - [ ] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
 - [ ] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
