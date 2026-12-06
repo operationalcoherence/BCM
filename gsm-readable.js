@@ -1989,6 +1989,37 @@ window.gsmWhose = function (yours, project, person) {
      told as one short story: what splits, what that does to acting on it, and what to do. No note numbers, no quotes,
      no card titles (those were fragments); the numbers sit in the Which notes fold. */
   /* v361: two watch lines that both open "What you would design ..." read as one: the second opens "It also ..." */
+  /* v385 (B4, his ask 6 Dec): the goal in the hinterlands. On the line map, no note with an emotion lies near the goal
+     (305, 118), by the same rule the relief uses for hinterlands: nearest note farther than 1.2 sigma, sigma from the
+     notes' spacing as in buildTerrain. Notes after the goal (x > 305) are data near it, so it stays quiet. Place maps:
+     quiet for now. */
+  function gsmLastMile() {
+    var D = window.gsmData ? window.gsmData() : C,
+      P = ((D && D.m) || [])
+        .filter(function (r) {
+          return r && null != r[5] && r[5] >= 0 && isFinite(r[1]) && isFinite(r[2]);
+        })
+        .map(function (r) {
+          return [+r[1], +r[2]];
+        });
+    if (!P.length || P.some(function (p) { return p[0] > 305; })) return !1;
+    var sg = 22;
+    if (P.length > 1) {
+      var nn = P.map(function (p) {
+        var m = 1e9;
+        P.forEach(function (q) {
+          q !== p && (m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])));
+        });
+        return m;
+      }).sort(function (a, b) {
+        return a - b;
+      });
+      sg = Math.max(13, Math.min(30, nn[Math.floor(nn.length / 2)] * 0.9));
+    }
+    var d = Math.min.apply(null, P.map(function (p) { return Math.hypot(p[0] - 305, p[1] - 118); }));
+    return d > 1.2 * sg;
+  }
+  window.gsmLastMile = gsmLastMile;
   function gsmWatchJoin(a) {
     var seen = 0,
       noteSeen = 0;
@@ -19896,6 +19927,13 @@ window.gsmWhose = function (yours, project, person) {
               (hold ? row("What holds it", hold) : "") +
               (move ? row("What already moves", move) : "") +
               row("Where it can shift", shift) +
+              (gsmLastMile()
+                ? row(
+                    "The last mile",
+                    "<div>" + VL({ v: "not yet" }) +
+                      " No notes sit near the goal: the landscape just before it is hinterlands, so the data set says nothing about the last stretch. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it, before relying on them.</div>",
+                  )
+                : "") +
               (function () {
                 /* v277: RISK AFTER THE GOAL, tested like the rest */
                 var AX = IT(SS.after);
@@ -26324,7 +26362,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v384");
+        t && (t.textContent = "v385");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33727,6 +33765,9 @@ window.gsmWhose = function (yours, project, person) {
         intro.className = "bri";
         intro.textContent =
           gsmWhose("Your", "The", "{who}’s") + " questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes " + gsmWhose("you", "everyone", "they") + " wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.";
+        /* v385: the goal in the hinterlands, said once here */
+        !PLACE && window.gsmLastMile && window.gsmLastMile() &&
+          (intro.textContent += " The goal itself sits in the hinterlands: no notes are near it, so the last stretch to it has no data.");
         host.insertBefore(intro, host.firstChild);
         var out = document.createElement("div");
         out.innerHTML =
