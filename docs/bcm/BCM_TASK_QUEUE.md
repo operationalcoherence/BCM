@@ -1,9 +1,21 @@
 # BCM_TASK_QUEUE.md
-Rev 43 · 2026-12-05 (v370) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 44 · 2026-12-06 (v385) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
+
+## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
+Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1).
+- [ ] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
+- [ ] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
+- [ ] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
+- [ ] L4 The last mile on place maps (only when the goal has a place)
+- [ ] L5 Emotion colors safe for color blindness: check only (item 15); a change to the look goes to him first
+- [ ] L6 Weigh by person and source what still counts notes: WHAT IT RESTS ON hearsay count, WATCH FOR picks
+- [ ] L7 Each course of action says which condition it changes (amendment 1), one line on the card
+- [ ] L8 Catch contradictions between cards: the wb_1120 strategy/program pair on the same notes (say both, what each costs; never merge)
+- [ ] L9 Housekeeping: place-map story re-check, wordnet copies, answer-key score script run after each change (item 12)
 
 ## Added 12-04 22:09 · ARCH/ENG: the foundation track, four big changes (his yes, 12-04 22:09)
 Most of the 12-04 under-the-hood items are parts of these; each is listed under the one it belongs to. Order: F1, then F2, then F3, then F4, each standing on the one before. Each is several days, not an evening. Build tomorrow's LOOKING AHEAD so it can later read from F3 instead of being thrown away.
@@ -81,7 +93,7 @@ More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
 More (his add, 12-04 22:13: "Add all of them and ill select later"). Claude's pick: 12 and 16.
 - [ ] 12. Score the engine against the answer key (tests/fuel_break_20_key.json; workbooks/fuel-break-test-answer-key.md): grade which notes it groups as the same thing after every change, so "does it read right" is a number. Makes F2 safer.
 - [ ] 13. Do the heavy work in the background (a web worker), so big workbooks and F8 projects don't freeze the page.
-- [ ] 14. Never lose work: a few quiet backup copies of each workbook in the browser, so a bad save or a crash can be undone.
+- [x] ✔v384 14. Never lose work: a few quiet backup copies of each workbook in the browser, so a bad save or a crash can be undone.
 - [ ] 15. Emotion colors safe for color blindness: check the five stay apart; adjust slightly if two blur, without changing the approved look.
 - [ ] 16. Watch real people use it: three to five people on their own situations; shows what matters, and first evidence for the follow-up paper. (Not code.)
 
