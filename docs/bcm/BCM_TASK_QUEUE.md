@@ -6,16 +6,16 @@ Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR 
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
-Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced).
-- [ ] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
-- [ ] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
-- [ ] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
-- [ ] L4 The last mile on place maps (only when the goal has a place)
-- [ ] L5 Emotion colors safe for color blindness: check only (item 15); a change to the look goes to him first
-- [ ] L6 Weigh by person and source what still counts notes: WHAT IT RESTS ON hearsay count, WATCH FOR picks
-- [ ] L7 Each course of action says which condition it changes (amendment 1), one line on the card
-- [ ] L8 Catch contradictions between cards: the wb_1120 strategy/program pair on the same notes (say both, what each costs; never merge)
-- [ ] L9 Housekeeping: place-map story re-check, wordnet copies, answer-key score script run after each change (item 12)
+Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, waiting on his eye).
+- [x] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
+- [x] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
+- [x] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
+- [x] L4 The last mile on place maps (only when the goal has a place)
+- [x] L5 Emotion colors safe for color blindness: check only (item 15); a change to the look goes to him first
+- [x] L6 Weigh by person and source what still counts notes: WHAT IT RESTS ON hearsay count, WATCH FOR picks
+- [ ] L7 Each course of action says which condition it changes (amendment 1), one line on the card — built in v387 behind window.GSM_COND, off until he approves the wording
+- [x] L8 Catch contradictions between cards: the wb_1120 strategy/program pair on the same notes (say both, what each costs; never merge)
+- [x] L9 Housekeeping: place-map story re-check, wordnet copies, answer-key score script run after each change (item 12)
 
 ## Added 12-04 22:09 · ARCH/ENG: the foundation track, four big changes (his yes, 12-04 22:09)
 Most of the 12-04 under-the-hood items are parts of these; each is listed under the one it belongs to. Order: F1, then F2, then F3, then F4, each standing on the one before. Each is several days, not an evening. Build tomorrow's LOOKING AHEAD so it can later read from F3 instead of being thrown away.

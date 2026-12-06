@@ -1819,7 +1819,34 @@ window.gsmWhose = function (yours, project, person) {
         un && L.push(un + (1 === un ? " does" : " do") + " not say yet");
         S.push(
           "Of your " + N + " notes, " + gsmMeanList(L) + "." +
-            (tl + as > N / 2 ? " More than half rests on what was told or assumed, so check it before you lean on it." : fh >= N / 2 ? " Most of it was seen firsthand." : ""),
+            (function () {
+              /* v387 (L6): with several people, each person weighs the same, so one person's many told notes don't decide it */
+              if (gsmPplOn()) {
+                var pp = {};
+                C.m.concat((C.p && C.p.m) || []).forEach(function (r, i) {
+                  if (!r || !String(r[3] || "").trim()) return;
+                  var w = gsmWho(r) || "\u0000" + i,
+                    o = pp[w] || (pp[w] = [0, 0, 0]);
+                  o[0]++;
+                  (1 === r[6] || 3 === r[6]) && o[1]++;
+                  0 === r[6] && o[2]++;
+                });
+                var ks = Object.keys(pp),
+                  hs = 0,
+                  fs = 0;
+                ks.forEach(function (k) {
+                  hs += pp[k][1] / pp[k][0];
+                  fs += pp[k][2] / pp[k][0];
+                });
+                if (ks.length > 1)
+                  return hs > ks.length / 2
+                    ? " Counted by person, more than half rests on what was told or assumed, so check it before you lean on it."
+                    : fs >= ks.length / 2
+                      ? " Counted by person, most of it was seen firsthand."
+                      : "";
+              }
+              return tl + as > N / 2 ? " More than half rests on what was told or assumed, so check it before you lean on it." : fh >= N / 2 ? " Most of it was seen firsthand." : "";
+            })(),
         );
       }
     }
@@ -2002,7 +2029,20 @@ window.gsmWhose = function (yours, project, person) {
         .map(function (r) {
           return [+r[1], +r[2]];
         });
-    if (!P.length || P.some(function (p) { return p[0] > 305; })) return !1;
+    /* v387 (L4): on a place map only when the goal has a point (the place's location), in the place view's own units;
+       no "after the goal" there; drawn areas count as data like notes */
+    var PG = D && D.place,
+      G = [305, 118];
+    if (PG) {
+      var LC = C.p && C.p.loc;
+      if (!LC || !isFinite(+LC.lat) || !isFinite(+LC.lng) || !PG.goal) return !1;
+      G = PG.goal;
+      (PG.areas || []).forEach(function (a) {
+        null != a.e && a.e >= 0 && (a.pts || []).forEach(function (q) { P.push([+q[0], +q[1]]); });
+      });
+    }
+    window.gsmLastMileG = G;
+    if (!P.length || (!PG && P.some(function (p) { return p[0] > 305; }))) return !1;
     var sg = 22;
     if (P.length > 1) {
       var nn = P.map(function (p) {
@@ -2016,7 +2056,7 @@ window.gsmWhose = function (yours, project, person) {
       });
       sg = Math.max(13, Math.min(30, nn[Math.floor(nn.length / 2)] * 0.9));
     }
-    var d = Math.min.apply(null, P.map(function (p) { return Math.hypot(p[0] - 305, p[1] - 118); }));
+    var d = Math.min.apply(null, P.map(function (p) { return Math.hypot(p[0] - G[0], p[1] - G[1]); }));
     return d > 1.2 * sg;
   }
   window.gsmLastMile = gsmLastMile;
@@ -2393,7 +2433,9 @@ window.gsmWhose = function (yours, project, person) {
       /* a reference right after a quoted phrase */
       .replace(new RegExp("(\\u201d)\\s+" + LIST, "g"), "$1");
     /* short quoted phrases in plain words; long or cut quotes stay only as whole sentences */
-    h = h.replace(/“([^“”]{1,80})”/g, function (m, q) {
+    h = h.replace(/“([^“”]{1,80})”/g, function (m, q, at, all) {
+      /* v387 (L1): a sentence offered as the person's own words ("as in “…”", "what is said in “…”") keeps its marks */
+      if (/\b(?:as|said) in\s*$/.test(all.slice(Math.max(0, at - 12), at))) return m;
       return /…/.test(q) || q.split(/\s+/).length > 7 || /^[A-Z].*[.!?]$/.test(q) ? m : q.replace(/[.,;:]+$/, "");
     });
     /* bare lists of notes, said as a count */
@@ -2630,6 +2672,94 @@ window.gsmWhose = function (yours, project, person) {
     return { k: b, n: n };
   }
   var GSM_LA_RES = [0, 2, 4];
+  /* v387 (L8): a strategy and a program that rest on mostly the same notes are never merged; the strategy says the
+     same notes can be worked either way, and what each costs */
+  function gsmTAPair(cards) {
+    var isS = function (c) {
+        return /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || "");
+      },
+      ttl = function (c) {
+        var t = c.querySelector(".hd .taact");
+        return t ? t.textContent.trim().replace(/[\u201c\u201d"]/g, "") : "";
+      },
+      ids = function (c) {
+        return Object.keys(gsmTAIds(c)).filter(function (k) {
+          return /^(note \d+|P\d+)$/.test(k);
+        });
+      };
+    cards.filter(isS).forEach(function (s) {
+      var cl = s.querySelector(".coacall");
+      if (!cl || cl.querySelector(".tapair")) return;
+      var A = ids(s),
+        best = null;
+      cards.forEach(function (p) {
+        if (p === s || isS(p)) return;
+        var B = ids(p),
+          sh = A.filter(function (k) { return B.indexOf(k) >= 0; }).length,
+          lo = Math.min(A.length, B.length);
+        sh >= 3 && sh >= 0.6 * lo && 2 * sh >= A.length && (!best || sh > best.sh) && (best = { p: p, sh: sh });
+      });
+      if (!best || !ttl(best.p)) return;
+      var sp = document.createElement("span");
+      sp.className = "tapair";
+      sp.textContent =
+        (function (x) { return x.charAt(0).toUpperCase() + x.slice(1); })(String(GSM_NUMW[best.sh] || best.sh)) + " of its " + (GSM_NUMW[A.length] || A.length) + " notes are also under the program \u201c" + ttl(best.p) +
+        "\u201d: the same notes can be worked either way. As a program they cost less and follow a set sequence on the ground that already holds; as a strategy they cost more, because the course changes as people respond, but it can meet the resistance among them. ";
+      var bt = cl.querySelector("button, .lnk, a");
+      bt ? cl.insertBefore(sp, bt) : cl.appendChild(sp);
+    });
+  }
+  /* v387 (L7, epistemology amendment 1): each card says which condition it changes, read from what its own notes say
+     holds the situation; no question to the user. Off until he approves the wording (window.GSM_COND). */
+  function gsmTACond(c) {
+    if (!window.GSM_COND) return;
+    var sp = c.querySelector(".bd > .tastrip");
+    if (!sp || sp.querySelector(".tacond")) return;
+    var R = gsmLARows(c),
+      res = R.filter(function (r) {
+        return GSM_LA_RES.indexOf(+r[5]) >= 0;
+      }),
+      hb = c.querySelector(".hd .tactx b"),
+      subj = hb ? hb.textContent.trim() : "",
+      held0 = /^What holds the situation in place:\s*(.+)$/.exec(subj),
+      held = held0,
+      t = "";
+    /* a cut piece of a sentence ("residents drive") or a time phrase is never named as the condition */
+    held || ((subj = subj.replace(/^the opportunity:?\s*/i, "").trim()), (gsmTAFrag(subj) || 1 === gsmTACut(subj, "") || GSM_TIME.test(subj) || subj.split(" ").length > 6 || /^(including|regarding|about|with|among|where)\b/i.test(subj) || GSM_VB.test(subj.split(" ").pop()) || GSM_VS.test(subj.split(" ").pop()) || (res.length && GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(subj.split(" ").pop()); }))) && (subj = ""));
+    if (held) t = held[1] + ", which together hold the situation where it is.";
+    else if (res.length) {
+      var T = {};
+      res.forEach(function (r) {
+        var g = gsmTarget({ em: +r[5], txt: String(r[3] || "") });
+        if (!g || !g.show) return;
+        /* the condition is never the people (amendment 1): a target that is people is skipped */
+        if (/^(those|people|anyone|others) who/.test(g.show) || g.key.some(function (w) {
+          return GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(w); });
+        })) return;
+        var k = g.show.toLowerCase();
+        (T[k] = T[k] || { g: g, r: [], e: {} }).r.push(r);
+        T[k].e[+r[5]] = (T[k].e[+r[5]] || 0) + 1;
+      });
+      var best = Object.keys(T).sort(function (x, y) {
+        return gsmPN(T[y].r) - gsmPN(T[x].r);
+      })[0];
+      if (best) {
+        var em = Object.keys(T[best].e).sort(function (x, y) { return T[best].e[y] - T[best].e[x]; })[0];
+        t = Gt(T[best].g.full || T[best].g.show) + ", which the " + GSMEMO[em] + " on this card is aimed at.";
+      } else {
+        var me = gsmLATop(res.map(function (r) { return GSMEMO[+r[5]]; })).k;
+        t = subj
+          ? "what keeps the " + me + " around the " + Gt(subj.replace(/^the\s+/i, "")) + " in place, as the notes on this card describe it."
+          : "what keeps the " + me + " in this card's notes in place; the notes don't name it plainly yet, so find it before you act.";
+      }
+    } else t = subj ? "the support for the " + Gt(subj.replace(/^the\s+/i, "")) + ", which nothing yet builds on, so it can slip back toward indifference." : "the support in this card's notes, which nothing yet builds on, so it can slip back toward indifference.";
+    if (!t) return;
+    var d = document.createElement("div"),
+      fm = sp.querySelector(":scope > .tafmr");
+    d.className = "tacond";
+    d.innerHTML = '<span class="tsl">THE CONDITION THIS CHANGES</span> ' + t.charAt(0).toUpperCase() + t.slice(1);
+    sp.insertBefore(d, fm ? fm.nextSibling : sp.firstChild);
+  }
   function gsmLookAhead(c, cards) {
     var sp = c.querySelector(".bd > .tastrip");
     if (!sp || sp.querySelector(".tala")) return;
@@ -2806,14 +2936,43 @@ window.gsmWhose = function (yours, project, person) {
           return 0 === +r[5];
         }),
         base = ag.length ? ag : res,
-        v = hasV ? gsmLATop(base.map(function (r) { return gsmLAVoice(r[7]); })) : null,
+        /* v387 (L3): the aggressor, not the reporter. A group word opening the note holds it; a note aimed at the
+           voice's own group (its group word later in the note, or "us") is not that voice's push-back */
+        at = [],
+        lab = function (r) {
+          var vv = gsmLAVoice(r[7]);
+          if (!ag.length) return vv;
+          var t = String(r[3] || "").replace(/\s+/g, " ").trim(),
+            w = t.split(" "),
+            gx = function (x) {
+              x = String(x || "").toLowerCase().replace(/[^a-z'-]/g, "");
+              return x && GSMGRP.filter(function (G) { return new RegExp("^(?:" + G[0] + ")$").test(x); })[0];
+            },
+            own = vv.split(/\s+/).map(gx).filter(Boolean),
+            isOwn = function (x) { var g = gx(x); return g && own.indexOf(g) >= 0; },
+            i = 0,
+            sub = [];
+          while (i < w.length && /^(some|a|an|the|many|most|several|our|their|local|older|younger|new)$/i.test(w[i])) i++;
+          for (; i < w.length && sub.length < 3 && gx(w[i]); i++) sub.push(w[i].replace(/[^A-Za-z'-]/g, ""));
+          if (sub.length && !sub.some(isOwn)) {
+            var nm = sub.join(" ").toLowerCase();
+            /^(a|an|one)$/i.test(w[0]) && !/s$/.test(nm) && (nm += "s");
+            return nm;
+          }
+          if (!sub.length && (/\bus\b/i.test(t) || w.slice(1).some(isOwn))) return vv && (at.push(vv), "");
+          return vv;
+        },
+        v = hasV ? gsmLATop(base.map(lab)) : null,
         df = cnt(R, 4),
         t = "";
       if (!base.length) return;
-      var em = ag.length ? "aggression" : E[mr];
+      var em = ag.length ? "aggression" : E[mr],
+        tl = gsmLATop(at);
       t = v && v.k
-        ? "The " + Gt(v.k) + " push back hardest: " + (v.n === base.length ? "all" : "most") + " of the " + em + " on this card is theirs."
-        : "The push-back here is mostly " + em + ".";
+        ? "The " + Gt(v.k) + " push back hardest: " + (v.n === base.length ? "all" : 2 * v.n > base.length ? "most" : 2 * v.n === base.length ? "half" : "much") + " of the " + em + " on this card " + (ag.length ? "comes from them." : "is theirs.")
+        : tl.k
+          ? "Much of the " + em + " on this card is aimed at the " + Gt(tl.k) + ", not held by them."
+          : "The push-back here is mostly " + em + ".";
       df && (t += " The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).");
       L.push(["WHO PUSHES BACK", t]);
     })();
@@ -3769,16 +3928,30 @@ window.gsmWhose = function (yours, project, person) {
       var ids = gsmTAIds(c),
         tt = tl(c).toLowerCase();
       SP.forEach(function (sp, si) {
-        var n = sp.ids.filter(function (x) {
+        var hitI = sp.ids.filter(function (x) {
             return ids[gsmTANorm(x)];
-          }).length,
+          }),
+          n = hitI.length,
+          /* v387 (L6): which splits a card watches for is picked by how many people they rest on, not how many notes */
+          np = gsmPplOn()
+            ? gsmPN(
+                hitI
+                  .map(function (x) {
+                    var k = gsmTANorm(x),
+                      a = /^note (\d+)$/.exec(k),
+                      b = /^P(\d+)$/.exec(k);
+                    return a ? C.m[+a[1] - 1] : b ? ((C.p && C.p.m) || [])[+b[1] - 1] : null;
+                  })
+                  .filter(Boolean),
+              )
+            : n,
           tw = (sp.names || []).some(function (w) {
             w = String(w || "").toLowerCase();
             return w.length > 3 && tt.indexOf(w.slice(0, Math.min(6, w.length))) >= 0;
           }),
           need = "PLACED ONE WAY, TIED THE OTHER" === sp.lab ? 1 : 2,
-          sc = n + (tw ? 3 : 0);
-        sc >= need && trip.push({ c: ci, s: si, sc: sc });
+          sc = np + (tw ? 3 : 0);
+        n + (tw ? 3 : 0) >= need && trip.push({ c: ci, s: si, sc: sc });
       });
     });
     trip.sort(function (x, y) {
@@ -3943,7 +4116,13 @@ window.gsmWhose = function (yours, project, person) {
     });
     cards.forEach(function (c) {
       gsmLookAhead(c, cards);
+      try {
+        gsmTACond(c);
+      } catch (e) {}
     });
+    try {
+      gsmTAPair(cards);
+    } catch (e) {}
     /* v383: a card that makes another cheaper (WHAT THIS OPENS) comes before it */
     gsmTAOrder(cards);
     if (fe) {
@@ -4008,6 +4187,22 @@ window.gsmWhose = function (yours, project, person) {
         ? " Underneath, they protect " + T.prot.split(":")[0].replace(/^its /, "the system\u2019s ") + ", and change succeeds here when " + T.succ.replace(/^what it protects/, "what they protect") + "."
         : " Each part of it protects something of its own, so each part has to be met where it forms, with what it protects provided another way there.";
       w.appendChild(sp);
+    }
+    /* v387 (L2): THE CHEAPEST FIRST MOVE names the tension it works on, the one the story names */
+    var fm = Rt.querySelector(".tafirst .tafm");
+    if (fm && !fm.querySelector(".tafmten")) {
+      var ten = T.K ? "underneath, the system protects " + T.prot.split(":")[0] : "each part of the resistance protects something of its own",
+        ct = c && c.querySelector(".hd .taact"),
+        ctt = ct ? ct.textContent.trim().replace(/[\u201c\u201d"]/g, "") : "",
+        inF = ctt && fm.textContent.replace(/[\u2018\u2019\u201c\u201d"]/g, "").indexOf(ctt) >= 0,
+        fs = document.createElement("span");
+      fs.className = "tafmten";
+      fs.textContent = c
+        ? inF
+          ? " The strategy works on the tension the story names: " + ten + "."
+          : " The tension the story names, that " + ten + ", is worked on later, by \u201c" + ctt + "\u201d."
+        : " Nothing here works on the tension the story names yet: " + ten + ".";
+      ctt || !c ? fm.appendChild(fs) : 0;
     }
     if (tst.querySelector(".tatens")) return;
     var cap = function (x) {
@@ -19931,7 +20126,7 @@ window.gsmWhose = function (yours, project, person) {
                 ? row(
                     "The last mile",
                     "<div>" + VL({ v: "not yet" }) +
-                      " No notes sit near the goal: the landscape just before it is hinterlands, so the data set says nothing about the last stretch. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it, before relying on them.</div>",
+                      " No notes sit near the goal: the landscape just before it is hinterlands, so the data set says nothing about the last stretch. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. " + (gsmPlaceOnly() ? "Map what lies around the goal before relying on them." : "Map what lies just before the goal, and what comes after it, before relying on them.") + "</div>",
                   )
                 : "") +
               (function () {
@@ -20167,7 +20362,10 @@ window.gsmWhose = function (yours, project, person) {
                     (h ? "strategy" : "program") +
                     (null != OVd
                       ? "</b>, because you set it as one."
-                      : "</b>, because what it names is " + (h ? "not concrete enough to plan yet" : "concrete enough to plan") + ".") +
+                      : /* v387 (L8): the reason says why it is a strategy, so it never contradicts the Why line */
+                      h && !c && d.length
+                        ? "</b>: what it names is concrete enough to plan, but its notes sit in " + gsmMeanList(d.map(function (x) { return o[$t(x)][0].toLowerCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; })) + ", where the course has to change as people respond."
+                        : "</b>, because what it names is " + (h ? "not concrete enough to plan yet" : "concrete enough to plan") + ".") +
                     gsmModeBtn(r, h) +
                     "</div>" +
                     Un(
@@ -26362,7 +26560,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v386");
+        t && (t.textContent = "v387");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33769,7 +33967,7 @@ window.gsmWhose = function (yours, project, person) {
         /* v385: emotions as constraints (Maturana & Poerksen, 2011; his amendment 1 to the epistemology, 6 Dec) */
         intro.textContent += " Each emotion is a constraint: acceptance permits change toward the goal, indifference neither permits nor prohibits it, and distrust, aggression, and defiance prohibit it. Aimed at what hinders the goal, they work the other way. They change only when the conditions that give rise to them change (Poerksen, 2004; Maturana & Poerksen, 2011).";
         /* v385: the goal in the hinterlands, said once here, in bold so it is seen; tapping the goal says more */
-        if (!PLACE && window.gsmLastMile && window.gsmLastMile()) {
+        if (window.gsmLastMile && window.gsmLastMile()) {
           var lmB = document.createElement("b");
           lmB.className = "brlm";
           lmB.textContent = " The goal itself sits in the hinterlands: no notes are near it, so the last stretch to it has no data. Tap the goal to read more.";
@@ -33856,7 +34054,7 @@ window.gsmWhose = function (yours, project, person) {
               .sort(function (a, b) {
                 return a.d - b.d;
               });
-          if (!PLACE && Math.hypot(x - 305, y - 118) < 1.2 * sg && window.gsmLastMile && window.gsmLastMile()) {
+          if (window.gsmLastMile && window.gsmLastMile() && Math.hypot(x - window.gsmLastMileG[0], y - window.gsmLastMileG[1]) < 1.2 * sg) {
             var LM = "The goal sits in the hinterlands: no notes are near it, so the data set says nothing about the last stretch to it. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it.";
             panel("THE LAST MILE", [], [LM]);
             return { head: "The last mile", body: LM };

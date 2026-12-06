@@ -21,7 +21,8 @@ One thing you name as standing in the way has nothing designed, redesigned, or r
 THE BARE LANDSCAPE
 figure
 −
-Your landscape with the notes and questions removed: only the emotions from the notes you provided earlier. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.
+Your questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes you wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows. Each emotion is a constraint: acceptance permits change toward the goal, indifference neither permits nor prohibits it, and distrust, aggression, and defiance prohibit it. Aimed at what hinders the goal, they work the other way. They change only when the conditions that give rise to them change (Poerksen, 2004; Maturana & Poerksen, 2011).
+The goal itself sits in the hinterlands: no notes are near it, so the last stretch to it has no data. Tap the goal to read more.
 Legend
 LEGEND
 Acceptance: the highest ground
@@ -30,7 +31,7 @@ Distrust: low ground
 Aggression: lower ground
 Defiance: lowest ground
 Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.
-The hinterlands: plain ground with no color. No notes are near, so there is no information here
+The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land
 PRESENT
 Present on the left; the future runs to the goal
 Goal (hover for the full goal)
@@ -84,7 +85,7 @@ Distrust: low ground
 Aggression: lower ground
 Defiance: lowest ground
 Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.
-The hinterlands: plain ground with no color. No notes are near, so there is no information here
+The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land
 PRESENT
 Present on the left; the future runs to the goal
 Goal (hover for the full goal)
@@ -178,11 +179,14 @@ THE CHEAPEST FIRST MOVE
 Start with the program “Scale the support that already exists, among the supporters”: it stands on high ground and asks for no crossing.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
+Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana & Poerksen, 2011).
 WHAT ALREADY MOVES
 The alternative that already exists NOT YET An alternative to the present way already exists, among the supporters. It gathers around Ember Trust. People already accept the change here. The supporters are already there; what they lack is something to build with. Nothing proposed builds on it yet. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
 Which notes
 WHERE IT CAN SHIFT
 NOT YET No one is mapped as not yet for or against, so there is no ridge of indifference: every shift is a climb over bare rock. Ask who is not yet for or against.
+THE LAST MILE
+NOT YET No notes sit near the goal: the landscape just before it is hinterlands, so the data set says nothing about the last stretch. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it, before relying on them.
 WHERE THE READING SPLITS
 Landscape Analysis found nothing that splits the reading of these cards.
 WHAT EACH PART OF A CARD DOES
@@ -226,7 +230,7 @@ MORE PROGRAMS, FROM THE WORDS YOU USE
 WHERE THE CARDS MEET
 +
 
-One card is set out as a program but rests on a note it shares with a card that needs a strategy. The ground under it may be less settled than the card suggests, so treat it as part of that strategy until it settles.
+One card is set out as a program but rests on a note it shares with a card that needs a strategy. The ground under it may be less settled than the card suggests. A program and a strategy stay separate courses of action; weigh what each costs.
 
 Which cards
 MORE INFORMATION NEEDED

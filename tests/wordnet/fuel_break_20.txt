@@ -16,11 +16,12 @@ Read the goal again in the light of what follows: the landscape may show that a 
 LANDSCAPE ANALYSIS: INSTRUCTION
 AT A GLANCE
 WHAT THE SYSTEM IS DOING
-The system isn’t resisting the change itself. It is protecting safety from blame: no one wants to answer for the one time things go wrong. As the change advances, the protection moves from a hold on the routines to a defense of each person's place. It gives way only where taking the risk no longer leaves one person to carry the blame.
+The system isn’t resisting the change itself. It is protecting the present order of control: knowing who decides, what counts as good work, and who is safe. As the change advances, the protection moves from a hold on the routines to a defense of each person's place. It gives way only where it is still clear who decides, what counts as good work, and who is safe.
 THE BARE LANDSCAPE
 figure
 −
-Your landscape with the notes and questions removed: only the emotions from the notes you provided earlier. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows.
+Your questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes you wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows. Each emotion is a constraint: acceptance permits change toward the goal, indifference neither permits nor prohibits it, and distrust, aggression, and defiance prohibit it. Aimed at what hinders the goal, they work the other way. They change only when the conditions that give rise to them change (Poerksen, 2004; Maturana & Poerksen, 2011).
+The goal itself sits in the hinterlands: no notes are near it, so the last stretch to it has no data. Tap the goal to read more.
 Legend
 LEGEND
 Acceptance: the highest ground
@@ -29,7 +30,7 @@ Distrust: low ground
 Aggression: lower ground
 Defiance: lowest ground
 Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.
-The hinterlands: plain ground with no color. No notes are near, so there is no information here
+The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land
 PRESENT
 Present on the left; the future runs to the goal
 Goal (hover for the full goal)
@@ -66,8 +67,6 @@ Part of the alternative already exists: 35 notes of support. The work is scaling
 The notes behind it
 WHO STANDS WHERE
 
-Aggression runs both ways around the board: it is aimed at it and rises among it. Each side's emotion becomes the other side's evidence, so the loop feeds itself.
-
 Crew is not one block: they help in some notes and hinder in others. Reach the part that hinders through the part that helps, rather than treating crew as one.
 
 Neighbours is not one block: they help in some notes and hinder in others. Reach the part that hinders through the part that helps, rather than treating neighbours as one.
@@ -89,9 +88,9 @@ With each step the change takes, the resistance moves closer to each person and 
 
 What keeps it going is that the rewards people can count on are tied to the places they hold now and fear of what happens when something goes wrong, and of who will be blamed, makes holding back the safer choice. Each of these keeps recreating the same response, because the response keeps the system able to act in the way it already knows.
 
-Underneath, one thing stays the same. From beginning to end the system protects safety from blame: no one wants to answer for the one time things go wrong. That is not unreasonable. Without it, each person would carry the risk of every failure alone. For the people inside it the stakes are also material: their places, skills, and livelihoods rest on the arrangement as it stands.
+Underneath, one thing stays the same. From beginning to end the system protects the present order of control: knowing who decides, what counts as good work, and who is safe. That is not unreasonable. Without it, the system cannot coordinate under pressure. For the people inside it the stakes are also material: their places, skills, and livelihoods rest on the arrangement as it stands.
 
-Change succeeds here not when the resistance is overcome but when what it protects is provided another way: a way to take the risk that does not leave people to carry the blame alone. Your own answers already reach part of this: changing what people are expected and rewarded for and lowering the risk people carry when they try it. Pressing or outlasting the resistance only teaches it new forms.
+Change succeeds here not when the resistance is overcome but when what it protects is provided another way: a new order as predictable as the old one. Your own answers already reach part of this: keeping the order people rely on available when conditions call for it, changing what people are expected and rewarded for, and lowering the risk people carry when they try it. Pressing or outlasting the resistance only teaches it new forms.
 
 Your story in greater detail
 The whole workbook read as one story
@@ -115,7 +114,7 @@ Distrust: low ground
 Aggression: lower ground
 Defiance: lowest ground
 Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.
-The hinterlands: plain ground with no color. No notes are near, so there is no information here
+The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land
 PRESENT
 Present on the left; the future runs to the goal
 Goal (hover for the full goal)
@@ -131,17 +130,13 @@ WHAT STANDS OUT
 
 The houses sit on both sides of the line: helping in one place and hindering in another, so where you act decides which, and the real question is who they help and who they hurt. Twenty notes sit on the other side of the line from where their questions usually do.
 
-The fire runs from why the goal has not taken root, through the conditions it needs, to what you would design, so it holds the workbook together.
-
-Last spring's plan runs through your answers and notes as one idea, so a change there moves all of them at once. That makes it your strongest lever. It sits only where things hinder, and nothing on the help side answers it yet.
+The high school science club is already helping the goal, and nothing you would design builds on it, so it is the cheapest place to start. Acceptance does not hold on its own, so leaving it alone is a risk too.
 
 The fire crew and the shaded fuel break are conditions the goal needs that also turn up where things hinder it, so setting them up may first mean dealing with what holds people back there.
 
-The high school science club and the fire are already helping the goal, and nothing you would design builds on them, so they are the cheapest place to start. Acceptance does not hold on its own, so leaving them alone is a risk too.
+Other patterns turned up too, but each rests on one person’s notes and falls away without them, so they are left out.
 
-The fire crews run through your answers and notes as one idea, so a change there moves all of them at once. That makes them your strongest lever. They sit where things help: something to build on.
-
-Several of these findings keep pointing at the same few places. Five of them touch a note on why the goal has not taken root that carries indifference, and four touch a note on the support that carries indifference. That may be where your thinking is most connected, so it is a good place to start.
+Several of these findings keep pointing at the same few places. Three of them touch a note on the support that carries indifference. That may be where your thinking is most connected, so it is a good place to start.
 
 Which notes
 WHAT SHAPE THE LINE MAP MAKES
@@ -187,17 +182,17 @@ N32
 N81
 “Who decides where the line runs? Not us, it seems.” May be answered by N62 (shares decides, line).
 
-Not in Q.5–Q.7 yet (7): evacuation route (N34, N43, and N71); line runs (N62, N81, and N121); parcel: “Easement records for the upper parcels are a mess” (N24); outside agencies (N3 and N123); and 3 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
+Not in Q.5–Q.7 yet (5): evacuation route (N34, N43, and N71); line runs (N62, N81, and N121); parcel: “Easement records for the upper parcels are a mess” (N24); fall: “Hunters ignore the closures every fall” (N170); and 1 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
 
-For and against (25): work: “The crews already doing the work are the best part of this” (N12); canyon road (N11, N19, and N73); shaded fuel break (N17, N35, and N41); thinning near (N42, N64, and N78); and 21 more. They are both resisted and supported. This may be where the work is decided; it could start from the support.
+For and against (15): work: “The crews already doing the work are the best part of this” (N12); canyon road (N11, N19, and N73); thinning near (N42, N64, and N78); houses: “Glad the line would shield the houses up above the canyon road” (N11); and 11 more. They are both resisted and supported. This may be where the work is decided; it could start from the support.
 
-Unused support (18): canyon road (N11, N84, and N130); evacuation route (N43, N73, and N84); slope: “Worth it for our neighbours up the slope” (N2); meetings: “The volunteer fire department breakfast is the best meeting in town” (N6); and 14 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
+Unused support (7): last spring's plan (N4, N8, and N22); slope: “Worth it for our neighbours up the slope” (N2); meetings: “The volunteer fire department breakfast is the best meeting in town” (N6); week: “Some people park across the hydrant every weekend” (N15); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
 
 View details (3 more)
 WHAT IT RESTS ON
 +
 
-Of your 200 notes, 44 were seen firsthand, 71 were told, 42 come from a document or record, and 43 are assumed. More than half rests on what was told or assumed, so check it before you lean on it.
+Of your 200 notes, 44 were seen firsthand, 71 were told, 42 come from a document or record, and 43 are assumed. Counted by person, more than half rests on what was told or assumed, so check it before you lean on it.
 
 Four voices are heard about equally: Residents, Fire crews, Land managers, and Other: school board.
 
@@ -240,11 +235,13 @@ Taking Action
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
 Prompts, not findings: talk them through with the people involved, and change or drop any that do not fit. If they keep pointing past the goal, the goal itself may need rewriting: return to Mapping Context, revise it, and read the landscape again.
 THE CHEAPEST FIRST MOVE
-Start with the program “Scale the support the Fire crews and the school board already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge.
+Start with the program “Scale the support the Fire crews and the school board already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge. The strategy works on the tension the story names: underneath, the system protects the present order of control.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
+Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana & Poerksen, 2011).
 WHAT HOLDS IT
-What holds the situation in place PARTLY It is largely indifference: many are not engaged with the change either way. Beside it is aggression toward the crews doing the thinning and after-hours duties, which treats the change as something to push back against. Underneath runs distrust, so whatever is proposed is first weighed for who is behind it. Nothing proposed yet reaches most of this, so it keeps holding the situation where it is. The opening is the indifference: it sits between the resistance and acceptance, and most moves toward the goal pass through it, so it is the cheapest place to start.
+What the system protects PARTLY Underneath, the system protects the present order of control: knowing who decides, what counts as good work, and who is safe. Change succeeds here when what it protects is provided another way: a new order as predictable as the old one. What you would design already reaches part of this: keeping the order people rely on available when conditions call for it, changing what people are expected and rewarded for, and lowering the risk people carry when they try it.
+What holds the situation in place PARTLY It is largely indifference: many are not engaged with the change either way. Beside it is distrust, so whatever is proposed is first weighed for who is behind it. Underneath runs aggression toward the crews doing the thinning and after-hours duties, which treats the change as something to push back against. Nothing proposed yet reaches most of this, so it keeps holding the situation where it is. The opening is the indifference: it sits between the resistance and acceptance, and most moves toward the goal pass through it, so it is the cheapest place to start.
 Which notes
 WHAT ALREADY MOVES
 The alternative that already exists PARTLY An alternative to the present way already exists, among the supporters. It gathers around crew members, upper road, and smoky days. People already accept the change here. The supporters are already there; what they lack is something to build with. Nothing proposed builds on it yet. Left unused, acceptance can slip back toward indifference, and the work would have to win it again.
@@ -254,11 +251,13 @@ Which notes
 WHERE IT CAN SHIFT
 PARTLY The likeliest place for things to shift is the ridge of indifference: people not yet for or against the change. It runs among the supporters and in the conditions it needs, around board members and upper road. Most moves toward the goal pass through it, and so do moves away from it. What you would design reaches only a little of it, so the rest can settle where it is, or be pulled back toward the resistance.
 Which notes
+THE LAST MILE
+NOT YET No notes sit near the goal: the landscape just before it is hinterlands, so the data set says nothing about the last stretch. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it, before relying on them.
 WHERE THE READING SPLITS
 TWO PEOPLE, TWO SIDES The same thing is read as helping the goal by some people and as hindering it by others.
 THE HIDDEN CHANNELS The same thing carries one emotion where the situation is described (Q.1 to Q.4) and another in what you would design (Q.5 to Q.7), so the design may meet more, or less, resistance than it expects.
 PLACED ONE WAY, TIED THE OTHER A note placed on one side of the help and hinder line is tied, by its words or its links, to notes on the other side. Check which is right before acting on it.
-What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the upper canyon road and the board members with aggression and indifference, while what you would design carries them as acceptance. What you would design expects an easier road than the ground it will land on, so try it small there before you scale it. The other way round, what you would design carries more resistance toward the last year than the context does. Reword what it asks of people, so the work does not stir a resistance that is not there yet. The crew members are read two ways: in the notes from Land managers it helps the goal, in the notes from Residents it holds it back. Each group will need its own way in, and the wording should be tried with both before it is used at scale. The last year is read two ways: in the notes from School board it helps the goal, in the notes from Residents it holds it back. Eight notes placed in the low ground speak the language of the high ground: they may be footholds for the crossing rather than part of what holds the situation back. Three notes placed where things help are tied to distrust and aggression, so they may give way under pressure: check before a course of action leans on them. Thirteen other notes sit on one side of the line while their ties say the other; settle which is right before acting on them. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
+What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the upper canyon road and the board members with aggression and indifference, while what you would design carries them as acceptance. What you would design expects an easier road than the ground it will land on, so try it small there before you scale it. The crew members are read two ways: in the notes from Land managers it helps the goal, in the notes from Residents it holds it back. Each group will need its own way in, and the wording should be tried with both before it is used at scale. Eight notes placed in the low ground speak the language of the high ground: they may be footholds for the crossing rather than part of what holds the situation back. Three notes placed where things help are tied to distrust and aggression, so they may give way under pressure: check before a course of action leans on them. Thirteen other notes sit on one side of the line while their ties say the other; settle which is right before acting on them. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
 Which notes
 WHAT EACH PART OF A CARD DOES
 NOTHING YOU WOULD DO ANSWERS THESE YET
@@ -270,16 +269,15 @@ Change what keeps last spring's plan, evacuation route, and outside agencies in 
 What holds the situation in place: last spring's plan, evacuation route, and outside agencies · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
 STRATEGY
 FIRST MOVE Don’t argue with it; change a condition that keeps it in place. Start with the note most tied to the others: “Bus routes might shift while the road work is going on.”
-WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them.
+WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Underneath, they protect the present order of control, and change succeeds here when what they protect is provided another way: a new order as predictable as the old one.
 A strategy, because it works in the low ground, mostly distrust, where every crossing is uncertain and the course has to change as people respond. Make it a program
 WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
-TIPPING POINT Among the Residents, resistance already outweighs acceptance. If eight of their nine undecided notes reach acceptance, it tips the other way.
-WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest.
+WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest. Two groups read the same thing two ways, as in “Furious about the thinning near the houses”.
 TIME CHECK The goal sets its own clock (by next fall), and the notes set others: the seasons, money running out, and the calendar. Moves out of distrust take longest, so start this one before the programs.
 LOOKING AHEAD
-WHO PUSHES BACK The Residents push back hardest: most of the aggression on this card is theirs. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
+WHO PUSHES BACK The Residents push back hardest: much of the aggression on this card comes from them. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
 IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the distrust, so they are more likely to drift away from the goal than toward it. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-WHAT THIS OPENS Once this moves, the Residents are more likely to come to “Scale the support the Fire crews and the school board already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
+WHAT THIS OPENS Once this moves, the Fire crews are more likely to come to “Scale the support the Fire crews and the school board already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
 HOW YOU’LL KNOW On your next re-map, it is working if the distrust moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as distrust, or the defiance spreads past the notes that hold it now.
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
@@ -298,11 +296,10 @@ FIRST MOVE Start from the support already there, in what the supporters want and
 WHY THIS HELPS THE GOAL What you would redesign already speaks to it. In the context you’ve grasped, it helps in three notes and holds the goal back in three notes.
 A strategy, because it is pulled both ways, and 1 other thing points the same way. Make it a program
 WHAT IT WILL TAKE The way to the goal switches between helping and hindering 5 times and is 2.9 times as long as a straight line.
-TIPPING POINT Among the school board, 12 undecided notes decide it. If seven settle into resistance, resistance outweighs acceptance; if four reach acceptance first, it holds even if the rest turn.
-WHAT TO WATCH FOR A note here that carries indifference may not be where it seems.
+WHAT TO WATCH FOR A note here that carries indifference may not be where it seems. Another note here that carries indifference may not be where it seems.
 TIME CHECK The goal sets its own clock (by next fall), and the notes set others: the seasons, money running out, and the calendar.
 LOOKING AHEAD
-WHO PUSHES BACK The school board push back hardest: all of the aggression on this card is theirs.
+WHO PUSHES BACK The parents push back hardest: all of the aggression on this card comes from them.
 IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
 WHAT THIS OPENS Once this moves, the school board are more likely to come to “Scale the support the Fire crews and the school board already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
 HOW YOU’LL KNOW On your next re-map, it is working if the aggression moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as aggression.
@@ -380,7 +377,7 @@ MORE PROGRAMS, FROM THE WORDS YOU USE
 WHERE THE CARDS MEET
 +
 
-Three of your cards rest on each other's notes, so they may be one argument under three names rather than three courses of action. Decide them together.
+One card is set out as a program but rests on a note it shares with a card that needs a strategy. The ground under it may be less settled than the card suggests. A program and a strategy stay separate courses of action; weigh what each costs.
 
 Which cards
 MORE INFORMATION NEEDED
