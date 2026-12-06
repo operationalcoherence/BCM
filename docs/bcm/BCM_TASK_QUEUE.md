@@ -58,7 +58,7 @@ Taking Action
 Landscape Analysis
 - [x] Only state findings that hold up: rerun each finding with one person left out at a time; keep only what survives. (v378)
   - [x] WHAT STANDS OUT keeps the subjects that hold up, and says why when most fall away. (v379)
-- [ ] Recognize the same thing said in different words: learn which words travel together in this workbook (no AI, no cost).
+- [x] Recognize the same thing said in different words: tested 12-06, nothing shipped (his call 12-06: "fix slip, move on"). Workbook-only word pairs found no real matches on fuel_break_20; a free word list (Open English WordNet) gave +1 match and +2 wrong ones; "meaning" matches (13 of 48 in the answer key) need a language model. The stemmer fix in gsmClusters measured worse on the key (27/48 against 28/48; the match sits on a knife edge at 0.34), so it was dropped too. Findings: claude/same_words_findings_2026-12-06.md in the Claude project.
 - [ ] Find what stays the same across chapters (his 11-24 invariants direction).
 - [ ] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words.
 
