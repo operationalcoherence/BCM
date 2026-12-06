@@ -61,7 +61,7 @@ Landscape Analysis
 - [x] Recognize the same thing said in different words: tested 12-06, nothing shipped (his call 12-06: "fix slip, move on"). Workbook-only word pairs found no real matches on fuel_break_20; a free word list (Open English WordNet) gave +1 match and +2 wrong ones; "meaning" matches (13 of 48 in the answer key) need a language model. The stemmer fix in gsmClusters measured worse on the key (27/48 against 28/48; the match sits on a knife edge at 0.34), so it was dropped too. Findings: claude/same_words_findings_2026-12-06.md in the Claude project.
 - [x] Find what stays the same across chapters (his 11-24 invariants direction). (v380: must appear in every chapter and hold with each person left out; otherwise the story says each part protects its own)
   - [x] The v378 not-rechecked list: line map lists, WHAT IT RESTS ON voices, force-percentage verdicts, AT A GLANCE. (v380)
-- [ ] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words.
+- [x] Make the two pages agree: the tension a story names is the one Taking Action acts on, in the same words. (v381: THE TEST gets "What the system protects" in the story's words; the hold card names it)
 
 More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 6, then 5.
 - [ ] 1. Read how strongly something is said ("furious", "makes my blood boil" against "not sure about it"); strength sets how deep a note's emotion sits, sharpening costs and tipping points. Builds on gsmNoteStrength.
