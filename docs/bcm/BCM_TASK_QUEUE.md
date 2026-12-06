@@ -6,7 +6,7 @@ Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR 
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
-Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, moved to F1). ✔v388 Start Here box in his 14:26 wording.
+Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, moved to F1). ✔v388 Start Here box in his 14:26 wording. ✔v389 qualification back in the box (14:31).
 - [x] L1 Quote marks lost on one WHAT TO WATCH FOR line (fuel_break_20 "as in Furious about …")
 - [x] L2 THE CHEAPEST FIRST MOVE names the tension (v382 open)
 - [x] L3 WHO PUSHES BACK names the aggressor, not the reporter (light slice of item 2)
