@@ -2653,8 +2653,12 @@ window.gsmWhose = function (yours, project, person) {
               return gsmLAVoice(r[7]) === pv && null != r[5] && r[5] >= 0;
             })
           : R,
-        A = cnt(pool, 1),
-        U = cnt(pool, 3),
+        A = pool.filter(function (r) {
+          return 1 === +r[5];
+        }).length,
+        U = pool.filter(function (r) {
+          return 3 === +r[5];
+        }).length,
         Rs = pool.filter(function (r) {
           return GSM_LA_RES.indexOf(+r[5]) >= 0;
         }).length,
@@ -2669,7 +2673,7 @@ window.gsmWhose = function (yours, project, person) {
           var w = gsmWho(r) || "#" + i,
             e = +r[5],
             s = 1 === e ? "a" : 3 === e ? "u" : GSM_LA_RES.indexOf(e) >= 0 ? "r" : "";
-          s && ((PS[w] = PS[w] || { a: 0, u: 0, r: 0 })[s]++);
+          s && ((PS[w] = PS[w] || { a: 0, u: 0, r: 0 })[s] += gsmTW(r));
         });
         A = U = Rs = 0;
         Object.keys(PS).forEach(function (w) {
@@ -2692,6 +2696,47 @@ window.gsmWhose = function (yours, project, person) {
       if (!t) return;
       var cs = sp.querySelector(":scope > .tacost");
       ins("tatip", "TIPPING POINT", t, cs ? cs.nextSibling : null);
+    })();
+    /* v382 CHECK FIRST: most of the card's notes with a source were told or assumed (three or more with a source) */
+    (function () {
+      var ks = R.filter(function (r) {
+          return null != r[6] && r[6] >= 0 && r[6] <= 3;
+        }),
+        hs = ks.filter(function (r) {
+          return 1 === r[6] || 3 === r[6];
+        });
+      if (ks.length < 3 || hs.length * 2 <= ks.length) return;
+      /* said on a card only where it leans on hearsay more than the workbook as a whole (by a clear margin) or wholly, so it is not the same line on every card */
+      var all = C.m.concat((C.p && C.p.m) || []).filter(function (r) {
+          return r && null != r[6] && r[6] >= 0 && r[6] <= 3;
+        }),
+        wh = all.filter(function (r) {
+          return 1 === r[6] || 3 === r[6];
+        }).length;
+      if (hs.length < ks.length && hs.length / ks.length <= wh / Math.max(1, all.length) + 0.1) return;
+      var tl = hs.some(function (r) {
+          return 1 === r[6];
+        }),
+        as = hs.some(function (r) {
+          return 3 === r[6];
+        }),
+        how = tl && as ? "was heard from someone else or assumed" : tl ? "was heard from someone else" : "is assumed",
+        t =
+          (hs.length === ks.length
+            ? "Everything this card rests on " + how
+            : gsmLANum(hs.length).replace(/^./, function (c) {
+                return c.toUpperCase();
+              }) +
+              " of the " +
+              gsmLANum(ks.length) +
+              " notes behind this card " +
+              how.replace(/^was /, "were ").replace(/^is /, "are ")) +
+          (hs.length === ks.length ? ", so it weighs" : ", more than across the rest of the workbook, so they weigh") +
+          " less here. Before the first move, find someone who has seen " +
+          (hs.length === ks.length ? "it" : "them") +
+          " for themselves.",
+        fm = sp.querySelector(":scope > .tafmr");
+      ins("tachk", "CHECK FIRST", t, fm ? fm.nextSibling : null);
     })();
     /* TIME CHECK: only when the goal states a time */
     (function () {
@@ -4911,6 +4956,19 @@ window.gsmWhose = function (yours, project, person) {
     var r = x.line || x.place;
     return r ? String(r[9] || "").trim() : "";
   }
+  /* v382: trust firsthand notes more. Told (1) or assumed (3) weighs half of seen (0) or on record (2); no source, full. */
+  function gsmSrcOf(x) {
+    if (!x) return null;
+    if (Array.isArray(x)) return x[6];
+    if (null != x.src) return x.src;
+    var r = x.line || x.place || x.n;
+    return Array.isArray(r) ? r[6] : null;
+  }
+  function gsmTW(x) {
+    var s = gsmSrcOf(x);
+    return 1 === s || 3 === s ? 0.5 : 1;
+  }
+  window.gsmTW = gsmTW;
   /* how many hold it: people when several people wrote the notes, notes otherwise (a note with no author is a person of its own) */
   function gsmPN(list) {
     if (!gsmPplOn()) return list.length;
@@ -4925,16 +4983,20 @@ window.gsmWhose = function (yours, project, person) {
   /* how much of a set leans one way: each person carries the same weight in all (their notes in the set share it),
      so one person's ten notes weigh what another person's two do; with one person, a plain count of notes */
   function gsmPS(list, test) {
-    if (!gsmPplOn())
-      return list.filter(function (x) {
-        return test(x);
-      }).length;
+    /* v382: each note counts by how it is known (gsmTW); a person whose notes here are all told or assumed weighs half */
+    if (!gsmPplOn()) {
+      var s = 0;
+      list.forEach(function (x) {
+        test(x) && (s += gsmTW(x));
+      });
+      return s;
+    }
     var tot = {},
       hit = {};
     list.forEach(function (x, i) {
       var w = gsmWho(x) || "\\u0000" + i;
       tot[w] = (tot[w] || 0) + 1;
-      test(x) && (hit[w] = (hit[w] || 0) + 1);
+      test(x) && (hit[w] = (hit[w] || 0) + gsmTW(x));
     });
     var z = 0;
     for (var w in hit) z += hit[w] / tot[w];
@@ -5196,6 +5258,7 @@ window.gsmWhose = function (yours, project, person) {
           em: "number" == typeof t[5] ? t[5] : null,
           side: null != t[2] ? (t[2] < 118 ? 1 : t[2] > 118 ? -1 : 0) : 0,
           who: String(t[9] || ""),
+          src: t[6],
         });
     });
     ((C.p && C.p.m) || []).forEach(function (t, i) {
@@ -5209,6 +5272,7 @@ window.gsmWhose = function (yours, project, person) {
           em: "number" == typeof t[5] ? t[5] : null,
           side: 2 === t[0] ? -1 : 3 === t[0] || 7 === t[0] ? 1 : 0,
           who: String(t[9] || ""),
+          src: t[6],
         });
     });
     return out;
@@ -5725,8 +5789,7 @@ window.gsmWhose = function (yours, project, person) {
     list.forEach(function (n) {
       null != n.em && n.em >= 0 && n.em < 5 && c[n.em]++;
     });
-    gsmPplOn() &&
-      (c = c.map(function (z, em) {
+    (c = c.map(function (z, em) {
         return gsmPS(list, function (n) {
           return n.em === em;
         });
@@ -8054,7 +8117,7 @@ window.gsmWhose = function (yours, project, person) {
       });
       comp = comp
         .map(function (i) {
-          return { n: hind[i], d: gsmPN(adj[i]) + (CAUSE.test(hind[i].txt) ? 100 : 0) - (hind[i].name.split(" ").length > 4 ? 50 : 0) };
+          return { n: hind[i], d: gsmPN(adj[i]) + 0.5 * gsmTW(hind[i]) + (CAUSE.test(hind[i].txt) ? 100 : 0) - (hind[i].name.split(" ").length > 4 ? 50 : 0) };
         })
         .sort(function (a, b) {
           return b.d - a.d;
@@ -19332,8 +19395,7 @@ window.gsmWhose = function (yours, project, person) {
                 var e = EO(x);
                 null != e && LOW(x) && c[e]++;
               });
-              gsmPplOn() &&
-                (c = c.map(function (z, em) {
+              (c = c.map(function (z, em) {
                   return gsmPS(xs.filter(LOW), function (x) {
                     return EO(x) === em;
                   });
@@ -26154,7 +26216,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v381");
+        t && (t.textContent = "v382");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -41309,6 +41371,7 @@ var qrcode = function() {
           watch: pick(".tawatch"),
           /* v372: the card's look-ahead (v369) comes into the report: TIPPING POINT, TIME CHECK, and LOOKING AHEAD row by row */
           tip: pick(".tatip"),
+          chk: pick(".tachk"),
           time: pick(".tatime"),
           la: [].slice.call(c.querySelectorAll(".tala .tala-r")).map(function (r) {
             var l = r.querySelector(".tsl"),
@@ -41704,6 +41767,7 @@ var qrcode = function() {
         k.ctx && para(k.ctx, { size: 9, col: MUTE, after: 10 });
         k.img && picture(k.img, 250, null);
         field("First move", k.first, { size: 10.5 });
+        field("Check first", k.chk);
         field("Why it helps the goal", k.why);
         field(/STRAT/i.test(k.mode) ? "Why a strategy" : "Why a program", k.kind.replace(/^(A|An) (strategy|program),? because /i, "Because "));
         field("What it will take", k.cost);

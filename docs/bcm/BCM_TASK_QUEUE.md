@@ -50,7 +50,7 @@ Both pages
 
 Taking Action
 - [x] ✔v377 (docs/v377_update.md) Count people, not notes: one person with ten notes must not outweigh five people with two each; weigh costs, splits, and first moves by person. Still by notes: the cards' WHAT TO WATCH FOR picks.
-- [ ] Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample).
+- [x] ✔v382 (docs/v382_update.md) Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample). Told or assumed weighs half; CHECK FIRST on a card that leans on them more than the workbook does.
 - [ ] The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
 - [ ] Order cards by what they unlock: the card that makes the others cheaper comes first.
 - [ ] Catch contradictions between cards (e.g. one presses the defiance, another leaves it for last).
