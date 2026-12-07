@@ -26560,7 +26560,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v389");
+        t && (t.textContent = "v390");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -31850,7 +31850,7 @@ window.gsmWhose = function (yours, project, person) {
         ctx.fillStyle = "#1f6f66";
         ctx.fillText("\u2191 HELP", p[0], p[1]);
       })();
-      text("PRESENT", wx(START.x), zAt(START.x, START.y) + 23, wz(START.y), { size: 14 });
+      text("START", wx(START.x), zAt(START.x, START.y) + 23, wz(START.y), { size: 14 });
       text("GOAL", wx(GOAL.x), zAt(GOAL.x, GOAL.y) + 18, wz(GOAL.y), { size: 14 });
       text("FUTURE", wx(GOAL.x - 30), zAt(GOAL.x - 30, 138) + 6, wz(140), { size: 10 });
       terr.threads.forEach(function (th, ti) {
@@ -32570,8 +32570,8 @@ window.gsmWhose = function (yours, project, person) {
         "The hinterlands: trees, grass, and soil with no color. No notes are near, so the data set says nothing about this land",
       );
       row(
-        '<svg width="30" height="14"><text x="15" y="10" font-size="6.5" text-anchor="middle" font-family="sans-serif">PRESENT</text></svg>',
-        "Present on the left; the future runs to the goal",
+        '<svg width="30" height="14"><text x="15" y="10" font-size="6.5" text-anchor="middle" font-family="sans-serif">START</text></svg>',
+        "Start: where things stand now. The landscape runs from here, at the present, to the goal",
       );
       row(
         '<svg width="30" height="14"><polygon points="15,1 17.4,5.4 22,5.6 18.4,8.6 19.6,13 15,10.4 10.4,13 11.6,8.6 8,5.6 12.6,5.4" fill="#111"/></svg>',
