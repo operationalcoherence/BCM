@@ -3079,8 +3079,11 @@ window.gsmWhose = function (yours, project, person) {
     function about(T, k) {
       var x = T[k];
       if (x.ids.length < 2 || (PON && Object.keys(x.ppl).length < 2)) return;
-      var em = Object.keys(x.e).sort(function (p, q) { return x.e[q] - x.e[p] || p - q; })[0];
-      add({ name: x.name, from: "about", em: +em, ids: x.ids, emOf: x.emOf, g: "stated" });
+      /* S2: the emotion held most widely (people, then firsthand), not the one in the most notes */
+      var EW = {};
+      Object.keys(x.e).forEach(function (e) { EW[e] = gsmCW(x.ids, +e).w; });
+      var em = Object.keys(x.e).sort(function (p, q) { return EW[q] - EW[p] || x.e[q] - x.e[p] || p - q; })[0];
+      add({ name: x.name, from: "about", em: +em, ids: x.ids, emOf: x.emOf, g: "stated", held: gsmCW(x.ids) });
     }
     Object.keys(T).sort().forEach(function (k) { about(T, k); });
     /* v406: the subject two or more resistant notes share, as a whole phrase in their own words */
@@ -3211,6 +3214,29 @@ window.gsmWhose = function (yours, project, person) {
       return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w;
     }).join(" ");
   }
+  /* F2 S2: how widely a condition is held. Each person counts once, at full weight when any of their notes here is
+     firsthand (seen or on record) and at half when all are told or assumed (v382); with one person, each note so. */
+  function gsmCW(ids, em) {
+    var F = gsmFind();
+    if (!F.nb || F.nb.n !== F.ver) {
+      var B = {};
+      gsmMeanSrc().forEach(function (n) { n.note && (B[gsmTANorm(String(n.ref))] = n); });
+      F.nb = { n: F.ver, b: B };
+    }
+    var B = F.nb.b, P = {}, w = 0, nn = 0, PON = gsmPplOn();
+    (ids || []).forEach(function (i, k) {
+      var n = B[gsmTANorm(String(i))];
+      if (!n || (null != em && +n.em !== +em)) return;
+      nn++;
+      var t = gsmTW(n);
+      if (!PON) return (w += t);
+      var p = gsmWho(n) || "\u0000" + k;
+      P[p] = Math.max(P[p] || 0, t);
+    });
+    if (PON) Object.keys(P).forEach(function (p) { w += P[p]; });
+    return { w: w, ppl: PON ? Object.keys(P).length : nn, notes: nn, one: PON && 1 === Object.keys(P).length && nn > 1 };
+  }
+  window.gsmCW = gsmCW;
   function gsmFindWho() {
     var F = gsmFind(),
       S = F.structure && F.structure.v;
@@ -3274,7 +3300,19 @@ window.gsmWhose = function (yours, project, person) {
       ("stated" === g || ("placed" === g && "inferred" === x.g)) && (x.g = g);
     });
     var rows = Object.keys(R).sort().map(function (k) { return R[k]; });
-    gsmFindPut("who", { rows: rows, open: open.sort() }, "inferred");
+    /* S2: each condition once, with how widely it is held, by emotion */
+    var CD = {};
+    rows.forEach(function (r) {
+      var x = (CD[r.key] = CD[r.key] || { cond: r.cond, ids: [], em: {} });
+      x.ids = x.ids.concat(r.ids);
+      (x.em[r.em] = x.em[r.em] || []).push.apply(x.em[r.em], r.ids);
+    });
+    Object.keys(CD).forEach(function (k) {
+      var x = CD[k];
+      x.held = gsmCW(x.ids);
+      Object.keys(x.em).forEach(function (e) { x.em[e] = gsmCW(x.em[e], +e); });
+    });
+    gsmFindPut("who", { rows: rows, conds: CD, open: open.sort() }, "inferred");
     F.who && (F.who.st = !!S);
     return F.who ? F.who.v : { rows: rows, open: open };
   }
@@ -3305,8 +3343,12 @@ window.gsmWhose = function (yours, project, person) {
       hitE = function (x) {
         var e = {};
         x.ids.forEach(function (i) { ids[i] && null != x.emOf[i] && (e[x.emOf[i]] = (e[x.emOf[i]] || 0) + 1); });
-        var k = Object.keys(e).sort(function (p, q) { return e[q] - e[p] || p - q; })[0];
-        return k == null ? { n: 0 } : { n: e[k], em: +k };
+        var on = x.ids.filter(function (i) { return ids[i]; }),
+          W = {};
+        Object.keys(e).forEach(function (k) { W[k] = gsmCW(on, +k).w; });
+        /* S2: the emotion held most widely on the card, then by notes */
+        var k = Object.keys(e).sort(function (p, q) { return W[q] - W[p] || e[q] - e[p] || p - q; })[0];
+        return k == null ? { n: 0 } : { n: e[k], em: +k, cw: gsmCW(on, +k) };
       };
     /* v406: only the approved line ("about") is on; the holds, loop and protects lines wait (window.GSM_COND_ALL) */
     var ALL = false !== window.GSM_COND_ALL;
@@ -3320,13 +3362,23 @@ window.gsmWhose = function (yours, project, person) {
       var h = "about" === x.from && x.emOf ? hitE(x) : { n: hit(x) },
         n = h.n;
       if (n < 2) return;
-      if (!best || n > best.n || (n === best.n && (ORD[x.from] < ORD[best.c.from] || (ORD[x.from] === ORD[best.c.from] && x.name.split(" ").length > best.c.name.split(" ").length)))) best = { c: x, n: n, em: h.em };
+      /* S2: two notes or more still decide whether a condition is on the card; how widely held (people, firsthand)
+         decides which, then notes */
+      var w = h.cw ? h.cw.w : gsmCW(x.ids.filter(function (i) { return ids[i]; })).w;
+      if (best && w !== best.w) return w > best.w && (best = { c: x, n: n, em: h.em, w: w, cw: h.cw });
+      if (!best || n > best.n || (n === best.n && (ORD[x.from] < ORD[best.c.from] || (ORD[x.from] === ORD[best.c.from] && x.name.split(" ").length > best.c.name.split(" ").length)))) best = { c: x, n: n, em: h.em, w: w, cw: h.cw };
     });
     return best;
   }
   function gsmCondLine(B) {
     var x = B.c, n = GSM_NUMW[B.n] || B.n;
-    if ("about" === x.from) return Gt(x.name) + ": the " + GSMEMO[null != B.em ? B.em : x.em] + " in " + n + " of this card’s notes is aimed at it.";
+    if ("about" === x.from) {
+      var E = GSMEMO[null != B.em ? B.em : x.em], P = B.cw && gsmPplOn() ? B.cw.ppl : 0;
+      /* S2: one person's, or how many people hold it, when the notes come from several people */
+      if (1 === P) return Gt(x.name) + ": one person’s " + E + ", in " + n + " of this card’s notes, is aimed at it.";
+      if (P > 1) return Gt(x.name) + ": " + (GSM_NUMW[P] || P) + " people’s " + E + ", in " + n + " of this card’s notes, is aimed at it.";
+      return Gt(x.name) + ": the " + E + " in " + n + " of this card’s notes is aimed at it.";
+    }
     if ("holds" === x.from) return Gt(x.name) + ", which " + n + " of this card’s notes place among what holds the situation where it is.";
     if ("loop" === x.from) return Gt(x.name) + ": on the map, each group’s emotion is a condition for the other’s.";
     var i = x.full.indexOf(": ");
