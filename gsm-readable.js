@@ -1122,11 +1122,11 @@ window.gsmWhose = function (yours, project, person) {
     return { hy: 1 + 0.5 * Math.min(1, days / 180) + 0.25 * Math.min(2, back), since: since, back: back, days: days, e: cur };
   };
   function gsmCardQ14(card) {
-    var el = card.querySelector("[data-ids]"),
+    var fr = gsmFcRow(card),
+      el = fr ? null : card.querySelector("[data-ids]"),
       out = [];
-    if (!el) return out;
-    String(el.getAttribute("data-ids") || "")
-      .split(",")
+    if (!fr && !el) return out;
+    (fr ? fr.wayIds.map(String) : String(el.getAttribute("data-ids") || "").split(","))
       .forEach(function (x) {
         x = x.trim();
         var m = /^(?:note\s*|N)?(\d+)$/i.exec(x),
@@ -1285,16 +1285,13 @@ window.gsmWhose = function (yours, project, person) {
     return m ? "note " + m[1] : pm ? "P" + pm[1] : x;
   }
   function gsmTAIds(card) {
-    var o = {};
-    [].slice.call(card.querySelectorAll("[data-ids]")).concat([card]).forEach(function (el) {
-      String(el.getAttribute("data-ids") || "")
-        .split(",")
-        .concat(String(el.getAttribute("data-seedids") || "").split(","))
-        .forEach(function (x) {
-          x = gsmTANorm(x);
-          x && (o[x] = 1);
-        });
-    });
+    var o = {},
+      r = gsmFcRow(card);
+    r &&
+      r.wayIds.concat(r.seedIds).forEach(function (x) {
+        x = gsmTANorm(String(x));
+        x && (o[x] = 1);
+      });
     return o;
   }
   function gsmCardCons(card) {
@@ -2187,6 +2184,38 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
   }
   window.gsmFind = gsmFind;
+  /* F1 S3 (v399): each Taking Action card puts its row in gsmFind.cards where it is built; the card carries data-fc */
+  var GSMFC_CUR = null;
+  function gsmFcReset() {
+    GSMFC_CUR = null;
+    gsmFindPut("cards", [], "placed");
+  }
+  function gsmFcNew(r) {
+    r = r || {};
+    var o = { seed: r.seed || "", mode: r.mode || "", test: r.test || { v: null, s: "" }, way: r.way || "", seedIds: r.seedIds || [], wayIds: [] };
+    GSMFC_CUR = o;
+    try {
+      var F = gsmFind();
+      F.cards || (F.cards = { v: [], g: "placed" });
+      return F.cards.v.push(o) - 1;
+    } catch (e) {
+      return "";
+    }
+  }
+  function gsmFcWay(a) {
+    GSMFC_CUR && (GSMFC_CUR.wayIds = a.slice());
+    return a;
+  }
+  function gsmFcRow(card) {
+    var i = card && card.getAttribute && card.getAttribute("data-fc");
+    if (null == i || "" === i) return null;
+    try {
+      var c = gsmFind().cards;
+      return (c && c.v[+i]) || null;
+    } catch (e) {
+      return null;
+    }
+  }
   function gsmWatchJoin(a) {
     var seen = 0,
       noteSeen = 0;
@@ -2636,9 +2665,10 @@ window.gsmWhose = function (yours, project, person) {
         return 7 === x[0];
       })[0],
       li = fmS && fmS[1].querySelector("li"),
-      tv = c.getAttribute("data-tv"),
-      ts = c.getAttribute("data-ts"),
-      ws = c.getAttribute("data-ws"),
+      fcr = gsmFcRow(c),
+      tv = fcr ? fcr.test.v : null,
+      ts = fcr ? fcr.test.s : null,
+      ws = fcr ? fcr.way : null,
       h = "";
     /* v284: the card reads in 15 seconds: action title, FIRST MOVE, WHY, COST, SPLIT, then the map, then the folds */
     var txt = function (el) {
@@ -3704,7 +3734,8 @@ window.gsmWhose = function (yours, project, person) {
       q = function (x) {
         return "“" + x + "”";
       };
-    var sids = String(c.getAttribute("data-seedids") || "").split(","),
+    var fcr = gsmFcRow(c),
+      sids = fcr ? fcr.seedIds.slice() : [],
       gl = (!sub || gsmTAFragList(sub)) && /^(opp|help|snr|sys)$/.test(seed || "") ? gsmTAGists(sids, 4) : [];
     /* v299: what holds the situation is named by the part the first move starts with (v340: even when the heading
        names it, since the heading's names are often pieces of sentences) */
@@ -18715,14 +18746,15 @@ window.gsmWhose = function (yours, project, person) {
                     (t ? "STRATEGY" : "PROGRAM") +
                     '" data-ids="' +
                     Gt(
-                      e
-                        .filter(function (x) {
-                          return pl(x);
-                        })
-                        .map(function (x) {
-                          return x.id;
-                        })
-                        .join(","),
+                      gsmFcWay(
+                        e
+                          .filter(function (x) {
+                            return pl(x);
+                          })
+                          .map(function (x) {
+                            return x.id;
+                          }),
+                      ).join(","),
                     ) +
                     '" data-steps="' +
                     Gt(
@@ -18899,7 +18931,7 @@ window.gsmWhose = function (yours, project, person) {
               var e = $t(t);
               !t.txt.trim() || (1 !== t.k && 3 !== t.k && 7 !== t.k && 1 !== e) || Kn(t.txt, t.id);
             }));
-          var Jn = [];
+          var Jn = (gsmFcReset(), []);
           ($n.forEach(function (t) {
             var e = t.k.join(" ");
             Jn.length < 1 &&
@@ -19112,7 +19144,7 @@ window.gsmWhose = function (yours, project, person) {
                     );
                   var PT = gsmPhTitle(t);
                   return (
-                    '<div class="coa"><div class="hd">' +
+                    '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
                     gsmHdT(PT ? PT.ph : jt(t), PT ? (PT.ctx || {}).s || PT.sent : "", PT ? (PT.ctx || {}).src || PT.src : "") +
                     '<span class="mode' +
                     (a ? " s" : "") +
@@ -19163,7 +19195,7 @@ window.gsmWhose = function (yours, project, person) {
                     "Check back if circumstances change.",
                   ];
                 return (
-                  '<div class="coa"><div class="hd">' +
+                  '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
                   gsmHdT(e, CT ? CT.sent : "", t.src) +
                   '<span class="mode">PROGRAM</span></div><div class="bd">' +
                   gsmPurpose(t.key.split(" "), null, null, t.src, CT ? CT.cl : null) +
@@ -19238,7 +19270,7 @@ window.gsmWhose = function (yours, project, person) {
                         "Watch whether the acceptance around it holds.",
                       ];
                     return (
-                      '<div class="coa" data-ground="1"><div class="hd"><b>' +
+                      '<div class="coa" data-ground="1" data-fc="' + gsmFcNew() + '"><div class="hd"><b>' +
                       Gt(em.charAt(0).toUpperCase() + em.slice(1) + " among acceptance, where things help") +
                       '</b><span class="gids">' + Gt(phList(ids)) + "</span>" +
                       '<span class="mode' +
@@ -19983,7 +20015,17 @@ window.gsmWhose = function (yours, project, person) {
               obm && (o.moves = [obm].concat(o.moves || []));
               CARDS.push({ S: S, title: o.title, seed: o.seed, ids: its, ob: !!obm });
               HTML.push(
-                '<div class="coa" data-seed="' +
+                '<div class="coa" data-fc="' +
+                  gsmFcNew({
+                    seed: o.seed,
+                    mode: S ? "STRATEGY" : "PROGRAM",
+                    test: { v: String(o.test ? o.test.v : ""), s: String(o.test ? o.test.s : "") },
+                    way: String(o.way && o.way.s ? o.way.s : ""),
+                    seedIds: its.map(function (x) {
+                      return x.id;
+                    }),
+                  }) +
+                  '" data-seed="' +
                   o.seed +
                   '" data-tv="' +
                   (o.test ? o.test.v : "") +
@@ -20530,7 +20572,7 @@ window.gsmWhose = function (yours, project, person) {
                       " on the map.",
                   ),
                   (In +=
-                    '<div class="coa"><div class="hd">' +
+                    '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
                     gsmHdT(l, CT ? CT.sent : "", CT ? "Q." + (t + 1) : "") +
                     '<span class="mode' +
                     (h ? " s" : "") +
@@ -26753,7 +26795,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v398");
+        t && (t.textContent = "v399");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
