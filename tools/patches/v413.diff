@@ -1,0 +1,102 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 37d2df1..b6866d7 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -3104,6 +3104,9 @@ window.gsmWhose = function (yours, project, person) {
+     Tn && Tn.prot && add({ name: Tn.prot.split(":")[0], full: Tn.prot, from: "protects", ids: [], g: "inferred" });
+     gsmFindPut("conditions", L, "placed");
+     F.conditions && (F.conditions.tn = !!Tn);
++    try {
++      gsmFindWho();
++    } catch (e) {}
+     return L;
+   }
+   window.gsmFindCond = gsmFindCond;
+@@ -3195,6 +3198,87 @@ window.gsmWhose = function (yours, project, person) {
+     });
+     return T;
+   }
++  /* F2 S1: who feels what about what. One row per person (or group), condition, emotion, and side; the condition
++     (what the emotion is about, in the user's words) is the row's key. Where it comes from sets the grade: the note
++     names it after its emotion word ("distrust of the new system"): stated; a theme the map holds together: placed;
++     a phrase the note shares with other notes: inferred. A note with no readable condition is kept apart (open). */
++  var GSM_WK_DET = /^(the|a|an|our|my|their|its|his|her|your|this|that|these|those|any|all|some)$/;
++  function gsmWhoKey(t) {
++    return String(t || "").toLowerCase().replace(/[^a-z' -]/g, " ").split(/\s+/).filter(function (w) {
++      return w && !GSM_WK_DET.test(w);
++    }).map(function (w) {
++      w = w.replace(/'s?$/, "");
++      return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w;
++    }).join(" ");
++  }
++  function gsmFindWho() {
++    var F = gsmFind(),
++      S = F.structure && F.structure.v;
++    if (F.who && (F.who.st || !S)) return F.who.v;
++    var N = gsmMeanSrc().filter(function (n) { return n.note && null != n.em && GSMEMO[n.em]; }),
++      PON = gsmPplOn(),
++      SJ = gsmCondSubj(N),
++      HT = {},
++      SB = {};
++    /* a theme that holds the situation, by note */
++    ((S && S.holds) || []).forEach(function (h) {
++      (h.ids || []).length >= 2 && h.ids.forEach(function (id) {
++        id = gsmTANorm(String(id));
++        HT[id] || (HT[id] = h.name);
++      });
++    });
++    /* the widest shared phrase each note says (most notes, then the longer, then by text), never where this note
++       only places something there ("near the houses", "at the school") or a word that rates ("at best") */
++    var TX = {};
++    N.forEach(function (n) { TX[gsmTANorm(String(n.ref))] = String(n.txt || ""); });
++    function placed(id, name) {
++      var w = name.replace(/^the\s+/i, "").split(/\s+/)[0].replace(/[^A-Za-z'-]/g, "");
++      if (!w || /^(best|worst|least|most|first|last|next|same|whole|rest)$/i.test(w)) return true;
++      w = w.replace(/s$/i, "");
++      return new RegExp("\\b(?:near|around|along|by|behind|close to|next to|beside|across|above|below|under|on|from|through|into|onto|up|down|at|in|to)\\s+(?:(?:the|a|an|our|my|their|its|this|that|his|her)\\s+)?(?:[a-z-]+\\s+)?" + w + "s?\\b", "i").test(TX[id] || "");
++    }
++    Object.keys(SJ)
++      .sort(function (p, q) { return SJ[q].ids.length - SJ[p].ids.length || q.split(" ").length - p.split(" ").length || (p < q ? -1 : 1); })
++      .forEach(function (k) {
++        SJ[k].ids.forEach(function (id) {
++          id = gsmTANorm(String(id));
++          SB[id] || placed(id, SJ[k].name) || (SB[id] = SJ[k].name);
++        });
++      });
++    var R = {}, open = [];
++    N.forEach(function (n) {
++      var id = gsmTANorm(String(n.ref)),
++        tg = null,
++        c = "",
++        g = "";
++      try {
++        tg = gsmTarget(n);
++      } catch (e) {}
++      if (tg && tg.show) (c = tg.show), (g = "stated");
++      else if (HT[id]) (c = HT[id]), (g = "placed");
++      else if (SB[id]) (c = SB[id]), (g = "inferred");
++      if (!c) return open.push(id);
++      var hd = null;
++      try {
++        hd = gsmLoopHolder(n, tg);
++      } catch (e) {}
++      var who = PON ? gsmWho(n) : "",
++        grp = hd && hd.show ? hd.show : "",
++        key = gsmWhoKey(c),
++        k = [key, n.em, n.side, who, grp].join("|"),
++        src = GSM_SRCN[n.src] || "";
++      var x = (R[k] = R[k] || { who: who, grp: grp, cond: c, key: key, em: +n.em, emo: GSMEMO[n.em], side: n.side, ids: [], src: [], g: g });
++      x.ids.push(id);
++      x.src.push(src);
++      /* a row is as firm as its firmest note */
++      ("stated" === g || ("placed" === g && "inferred" === x.g)) && (x.g = g);
++    });
++    var rows = Object.keys(R).sort().map(function (k) { return R[k]; });
++    gsmFindPut("who", { rows: rows, open: open.sort() }, "inferred");
++    F.who && (F.who.st = !!S);
++    return F.who ? F.who.v : { rows: rows, open: open };
++  }
++  window.gsmFindWho = gsmFindWho;
+   /* v406: the card lines are drawn again once the story's tension is put */
+   function gsmCondRedraw() {
+     try {
