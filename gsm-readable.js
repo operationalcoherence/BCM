@@ -1827,31 +1827,19 @@ window.gsmWhose = function (yours, project, person) {
   /* WHAT IT RESTS ON */
   function gsmFsRests(sec) {
     var gsmFsVoiceSaid = 0;
+    /* S2b step 3 (v395): read from gsmFind.rests, made where the section's rows are made; no page text */
     var S = [],
-      ps = [].slice.call(sec.querySelectorAll("li, p, .mean > div")),
-      get = function (k) {
-        var x = ps.filter(function (p) {
-          return 0 === gsmFsTxt(p).indexOf(k);
-        })[0];
-        return x ? gsmFsTxt(x).slice(k.length).trim() : "";
-      },
-      src = get("Source."),
-      vo = get("Voices."),
-      m;
-    if (/^No note has a source/.test(src)) S.push("None of your notes says yet where it comes from, so it is not yet clear how much of the picture rests on what someone saw, was told, read in a record, or assumed.");
-    else if ((m = /^Of (\d+) written notes?: (.*)$/.exec(src))) {
-      var N = +m[1],
-        parts = m[2].replace(/\.$/, "").split(/[;,]\s*/),
-        fh = 0,
-        tl = 0,
-        rec = 0,
-        as = 0,
-        un = 0;
-      parts.forEach(function (x) {
-        var k = /^(\d+) (.*)$/.exec(x.trim());
-        if (!k) return;
-        /firsthand/.test(k[2]) ? (fh = +k[1]) : /^told/.test(k[2]) ? (tl = +k[1]) : /document|record/.test(k[2]) ? (rec = +k[1]) : /assumed/.test(k[2]) ? (as = +k[1]) : /not marked/.test(k[2]) && (un = +k[1]);
-      });
+      R = gsmFind().rests;
+    R = R && R.v;
+    if (!R) return S;
+    if (!R.marked) S.push("None of your notes says yet where it comes from, so it is not yet clear how much of the picture rests on what someone saw, was told, read in a record, or assumed.");
+    else {
+      var N = R.n,
+        fh = R.src[0],
+        tl = R.src[1],
+        rec = R.src[2],
+        as = R.src[3],
+        un = R.un;
       if (fh === N) S.push((N > 1 ? "All " + gsmFsN(N) + " of your notes were" : "Your note was") + " seen firsthand, so the picture rests on what was seen, not on what was told.");
       else {
         var L = [];
@@ -1896,14 +1884,12 @@ window.gsmWhose = function (yours, project, person) {
         );
       }
     }
-    if (/^No voice is marked/.test(vo)) S.push("No note says yet whose view it carries, so it is not clear whose view is missing.");
-    else if (vo) {
-      var nv = (/(\d+) notes? (?:has|have) no voice yet/.exec(vo) || [0, 0])[1] | 0,
-        V = [];
-      vo.replace(/;.*$/, "").replace(/\.\s*$/, "").split(/,\s*(?![^(]*\))/).forEach(function (x) {
-        var k = /^(.*?) \((\d+)\)$/.exec(x.trim());
-        k && V.push([k[1], +k[2]]);
-      });
+    if (!R.voices.length) S.push("No note says yet whose view it carries, so it is not clear whose view is missing.");
+    else {
+      var nv = R.nv,
+        V = R.voices.map(function (v) {
+          return [String(v[0]).replace(/\s+/g, " ").trim(), v[1]];
+        });
       if (V.length) {
         var own = function (v) {
             return "Mine" === v ? "your own" : v;
@@ -1918,16 +1904,14 @@ window.gsmWhose = function (yours, project, person) {
       }
     }
     var dv = 0;
-    ps.forEach(function (p) {
-      var t = gsmFsTxt(p),
-        k = /^(.+?) reads differently by voice: (.*)$/.exec(t);
-      if (!k || dv >= 2) return;
-      var n = gsmFsName(k[1]);
+    R.diffs.forEach(function (d) {
+      if (dv >= 2) return;
+      var n = gsmFsName(String(d.name).replace(/\s+/g, " ").trim());
       if (!n) return;
       var G = {};
-      k[2].replace(/\.$/, "").split(/;\s*/).forEach(function (x) {
-        var z = /^(.*) leans (\w+)/.exec(x.replace(/\([^)]*\)/g, "").trim());
-        z && (G[z[2]] = (G[z[2]] || []).concat(gsmVoiceShow([z[1]])[0])); /* v374: "School board", never "Other: school board" */
+      d.by.forEach(function (x) {
+        var e = (/^\w+/.exec(x[1]) || [""])[0];
+        e && (G[e] = (G[e] || []).concat(gsmVoiceShow([String(x[0]).replace(/\s+/g, " ").trim()])[0])); /* v374: "School board", never "Other: school board" */
       });
       var L = Object.keys(G).map(function (e, i) {
         return "for " + gsmMeanList(G[e]) + (i ? " toward " : " it leans toward ") + e;
@@ -1937,21 +1921,22 @@ window.gsmWhose = function (yours, project, person) {
     return S;
   }
   /* WHAT YOU LINKED */
+  /* S2b step 3 (v395): read from gsmFind.linked, made where the section's rows are made; no page text */
   function gsmFsLinked(sec) {
-    var S = [];
-    sec.querySelectorAll("ul.metal > li, .pdx li").forEach(function (li) {
-      var t = gsmFsTxt(li),
-        m;
-      if ((m = /^(\d+) notes? shares? no thread with anything the words can find/.exec(t))) {
-        var n = +m[1];
-        S.push(gsmFsN(n, 1) + (1 === n ? " note shares" : " notes share") + " no thread with anything the words can find. " + (1 === n ? "It may say" : "They may say") + " something new, or belong somewhere you can see and the words cannot, so link " + (1 === n ? "it" : "them") + " where you see a tie.");
-      } else if ((m = /^(\d+) links? you drew/.exec(t))) {
-        var lk = +m[1],
-          ns2 = +((/(\d+) joins? things that share no words/.exec(t) || [0, 0])[1]);
-        S.push("You drew " + gsmFsN(lk) + (1 === lk ? " link" : " links") + (ns2 ? ", and " + (ns2 === lk ? (1 === lk ? "it joins" : 2 === lk ? "both join" : "all of them join") : gsmFsN(ns2) + (1 === ns2 ? " joins" : " join")) + " things that share no words, so only your reading shows " + (1 === ns2 ? "that tie" : "those ties") : "") + ".");
-      }
-      else if ((m = /^(\d+) of (\d+) written notes have no link yet/.exec(t))) S.push(gsmFsCap(m[1]) + " of your " + m[2] + " notes have no link yet.");
-    });
+    var S = [],
+      K = gsmFind().linked;
+    K = K && K.v;
+    if (!K) return S;
+    if (K.links) {
+      var lk = K.links,
+        ns2 = K.noWords;
+      S.push("You drew " + gsmFsN(lk) + (1 === lk ? " link" : " links") + (ns2 ? ", and " + (ns2 === lk ? (1 === lk ? "it joins" : 2 === lk ? "both join" : "all of them join") : gsmFsN(ns2) + (1 === ns2 ? " joins" : " join")) + " things that share no words, so only your reading shows " + (1 === ns2 ? "that tie" : "those ties") : "") + ".");
+      K.noLink && S.push(gsmFsCap(String(K.noLink)) + " of your " + K.notes + " notes have no link yet.");
+    }
+    if (K.orphans) {
+      var n = K.orphans;
+      S.push(gsmFsN(n, 1) + (1 === n ? " note shares" : " notes share") + " no thread with anything the words can find. " + (1 === n ? "It may say" : "They may say") + " something new, or belong somewhere you can see and the words cannot, so link " + (1 === n ? "it" : "them") + " where you see a tie.");
+    }
     return S;
   }
   /* WHERE THE CARDS MEET (Taking Action) */
@@ -17830,6 +17815,31 @@ window.gsmWhose = function (yours, project, person) {
                   ),
                 Ie.length && (rn += (rn ? " · " : "") + Ie[0] + " thinnest")));
           }
+          /* S2b step 3 (v395): WHAT IT RESTS ON, as data, where its rows are made */
+          gsmFindPut(
+            "rests",
+            Jt.length >= 2
+              ? {
+                  n: Jt.length,
+                  marked: !!oe,
+                  src: an.slice(),
+                  un: ut | 0,
+                  voices: cn.map(function (t) {
+                    return [t, ln[t]];
+                  }),
+                  nv: cn.length ? un | 0 : 0,
+                  diffs: fn.slice(0, 3).map(function (t) {
+                    return {
+                      name: jt(t[0]),
+                      by: t[1].map(function (e, n) {
+                        return [e, o[t[2][n]][0].toLowerCase()];
+                      }),
+                    };
+                  }),
+                }
+              : null,
+            "stated",
+          );
           ((window.gsmGround = rn),
             on.length &&
               (ye +=
@@ -17970,6 +17980,8 @@ window.gsmWhose = function (yours, project, person) {
           var xn = bn.filter(function (t) {
             return !En[t.m[8]];
           });
+          /* S2b step 3 (v395): WHAT YOU LINKED, as data, where its rows are made */
+          gsmFindPut("linked", { links: ue.length, noWords: ue.length ? mn : 0, noLink: ue.length ? yn : 0, notes: Jt.length, orphans: bn.length }, "placed");
           (bn.length &&
             gn.push(
               "<b>" +
@@ -26695,7 +26707,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v394");
+        t && (t.textContent = "v395");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
