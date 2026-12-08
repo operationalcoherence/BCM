@@ -1888,7 +1888,7 @@ window.gsmWhose = function (yours, project, person) {
     else {
       var nv = R.nv,
         V = R.voices.map(function (v) {
-          return [String(v[0]).replace(/\s+/g, " ").trim(), v[1]];
+          return [gsmVoiceShow([String(v[0]).replace(/\s+/g, " ").trim()])[0], v[1]]; /* v395: "School board", never "Other: school board" (as the by-voice line, v374) */
         });
       if (V.length) {
         var own = function (v) {
@@ -26707,7 +26707,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v395");
+        t && (t.textContent = "v396");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
