@@ -2690,6 +2690,7 @@ window.gsmWhose = function (yours, project, person) {
      Evidence: note numbers and question numbers in brackets go, lists of quoted pieces go, short quoted phrases are
      said in plain words, and a bare list of note numbers is said as a count. */
   var GSM_NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  window.GSM_NUMW = GSM_NUMW; /* v409: the way text (another scope) reads it */
   function gsmStoryText(h) {
     var ID = "(?:N\\d+(?: \\((?:line|place)\\))?|P\\d+|Q\\.\\d(?:\\s*(?:\\u2013|-|to)\\s*Q\\.\\d)?|the goal)",
       LIST = ID + "(?:(?:,\\s*|,?\\s+and\\s+|,?\\s+or\\s+)(?:" + ID + "|\\d+ more(?: notes?)?))*";
@@ -2805,7 +2806,7 @@ window.gsmWhose = function (yours, project, person) {
       also = txt(bd.querySelector(".tagalso")),
       cost = ws || "",
       /* v284b: say the cost first, in words, then the order of the crossings */
-      cw = /\s*\u00b7\s*(\w+) cost/.exec(cost);
+      cw = /\s*\u00b7\s*(\w+) cost/.exec(cost),
       mcsn = mapSec && mapSec.querySelector(":scope > .gterr-card .csn, .csn");
     /* a card whose purpose only names its source gives its reason instead */
     (!why || /^It is (what you would|already working)/.test(why) || c.hasAttribute("data-ground")) && why2 && (why = why2.charAt(0).toUpperCase() + why2.slice(1));
@@ -27105,7 +27106,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v408");
+        t && (t.textContent = "v409");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -31732,7 +31733,7 @@ window.gsmWhose = function (yours, project, person) {
       rk.length &&
         (tk +=
           (ncr || /needs no crossing/.test(tk) ? " But it" : " It") + " climbs bare rock " +
-          (1 === rk.length ? "once" : 2 === rk.length ? "twice" : (GSM_NUMW[rk.length] || rk.length) + " times") +
+          (1 === rk.length ? "once" : 2 === rk.length ? "twice" : (window.GSM_NUMW[rk.length] || rk.length) + " times") +
           ", where the " + WEN[rk[0].ea] + " at " + NP + rk[0].a + " meets the " + WEN[rk[0].eb] + " at " + NP + rk[0].b +
           " with no ridge between them: a big move takes energy either way.");
       if (one && cs && !csMap) {
@@ -31754,7 +31755,7 @@ window.gsmWhose = function (yours, project, person) {
       });
       pe.sort(function (a, b) { return [2, 0, 4].indexOf(a) - [2, 0, 4].indexOf(b); });
       (st.pits || []).length &&
-        w.push("It passes through " + (1 === st.pits.length ? "low ground" : GSM_NUMW[st.pits.length] + " stretches of low ground") + (pe.length ? " held by the " + list(pe.map(function (e) { return WEN[e]; })) : "") + ", where it is easy to get stuck.");
+        w.push("It passes through " + (1 === st.pits.length ? "low ground" : window.GSM_NUMW[st.pits.length] + " stretches of low ground") + (pe.length ? " held by the " + list(pe.map(function (e) { return WEN[e]; })) : "") + ", where it is easy to get stuck.");
       (st.boom || []).length &&
         w.push((st.pits || []).length ? "Expect resistance where it first enters that ground: that is where it can stall." : "Where it first enters the low ground (" + ids(st.boom, 3) + "), expect resistance: that is where it can stall.");
       skipped.length &&
