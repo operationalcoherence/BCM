@@ -27105,7 +27105,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v407");
+        t && (t.textContent = "v408");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -35338,7 +35338,7 @@ window.gsmWhose = function (yours, project, person) {
                 w: "",
                 why: "",
                 mode: h.getAttribute("data-mode") === "PROGRAM" ? "PROGRAM" : "STRATEGY",
-                ids: ((gsmFcRow(h.closest(".coa")) || {}).wayIds || [])
+                ids: (((window.gsmFcRowOf && window.gsmFcRowOf(h.closest(".coa"))) || {}).wayIds || (h.getAttribute("data-ids") || "").split(","))
                   .map(String)
                   .map(function (x) {
                     x = x.trim();

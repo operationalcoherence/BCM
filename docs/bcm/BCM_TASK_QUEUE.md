@@ -46,6 +46,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v405 F1 S5 step 1: gsmFind.conditions read once (about, holds, loops, protects; never people); card line reads it; still off (GSM_COND) until Gregory approves the line (docs/v405_update.md)
 - ✔v406 F1 S5 step 2: tension reaches the conditions (rebuild + redraw); shared-subject conditions from each card's resistant notes; one-emotion count; approved line on, holds/loop/protects lines wait for his look (docs/v406_update.md)
 - ✔v407 F1 S5: holds/loop/protects condition lines on (his yes 12-08 10:31); protects line without the second colon (docs/v407_update.md)
+- ✔v408 fix: card terrain maps failed since v401 (gsmFcRow out of scope) and fell back to the old line chart; back on; tests/terrcards.py (docs/v408_update.md)
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
 - **Conditions, read once (L7 moves here; his yes 12-06 14:26).** What a deeper version would do: read the conditions once for the whole workbook, from what the resistant notes are about, what the story says the system protects, and the loops between groups. Then each card would say which of those it changes. That's the F1 work you're starting Tuesday (one shared set of findings behind every page), so I'd leave L7 switched off and build it there properly, rather than patch the word-matching version now. (v387's gsmTACond stays off behind window.GSM_COND.)
 
