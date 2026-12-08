@@ -2144,7 +2144,20 @@ window.gsmWhose = function (yours, project, person) {
     });
     return Object.keys(o).sort();
   }
-  var GSMFINDS = {}, GSMFINDQ = [];
+  var GSMFINDS = {}, GSMFINDQ = [], GSMSMETA = null;
+  /* F1 S4 (v402): the story is put into gsmFind.story where its box is made (intro, summary, and chapters as the
+     builder wrote them, plus the summary metadata); the PDF and the admin read it here, not off the page */
+  function gsmFindStory(box) {
+    var h = function (el) { return el ? el.innerHTML : ""; };
+    gsmFindPut("story", {
+      intro: h(box.querySelector(".stsn")),
+      summary: [].map.call(box.querySelectorAll(".evo > p"), h),
+      stories: [].map.call(box.querySelectorAll(".story1"), function (x) {
+        return { title: h(x.querySelector(".s1h")), text: [].map.call(x.querySelectorAll(".s1p > p"), h) };
+      }),
+      meta: GSMSMETA ? JSON.parse(JSON.stringify(GSMSMETA)) : null,
+    }, "inferred");
+  }
   function gsmFind() {
     var ver = gsmFindVer();
     if (!GSMFIND || GSMFIND.ver !== ver) GSMFIND = GSMFINDS[ver] || null;
@@ -6980,7 +6993,7 @@ window.gsmWhose = function (yours, project, person) {
         });
         return o;
       };
-      window.gsmStoryMeta = {
+      GSMSMETA = {
         map: "line",
         hollows: Y.low.length,
         protects: K || "none",
@@ -7254,6 +7267,7 @@ window.gsmWhose = function (yours, project, person) {
       '</div><details class="more evst"><summary>' + gsmWhose("Your story", "The story", "The story") + " in greater detail</summary>" +
       out.join("") +
       "</details>";
+    gsmFindStory(box);
     var rest = [].slice.call(mt.children).filter(function (c) {
         return !c.classList.contains("owm");
       }),
@@ -7372,7 +7386,7 @@ window.gsmWhose = function (yours, project, person) {
       GSMEMO.forEach(function (nm, i) {
         PE[nm] = PC[i];
       });
-      window.gsmStoryMeta = {
+      GSMSMETA = {
         map: "place",
         hollows: 1,
         protects: KEYS.join(" "),
@@ -7595,6 +7609,7 @@ window.gsmWhose = function (yours, project, person) {
         return "<div>" + gsmStRef(p) + " <i>" + E[p.em] + "</i>: " + gsmStQ(p).replace(/ \(<a[^)]*<\/a>\)$/, "") + "</div>";
       }).join("") +
       "</div></details></div></details>";
+    gsmFindStory(box);
     /* AT A GLANCE says what the system is doing */
     try {
       var groot = mt.closest("#gsm"),
@@ -26802,7 +26817,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v400");
+        t && (t.textContent = "v402");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -40405,23 +40420,24 @@ var qrcode = function() {
       try {
         d = fr.contentDocument;
       } catch (e) {}
-      var pat = d && d.getElementById("gsm-pat"), lead = pat && pat.querySelector(".storylead details"), box = lead && lead.querySelector(".stories");
-      if (!box && tries < 50) return;
-      clearInterval(ast.timer);
-      var M = null;
+      var SR = null;
       try {
-        M = box && fr.contentWindow.gsmStoryMeta ? JSON.parse(JSON.stringify(fr.contentWindow.gsmStoryMeta)) : null;
+        SR = d && fr.contentWindow.gsmFind ? fr.contentWindow.gsmFind().story : null;
+        SR = SR && SR.v ? JSON.parse(JSON.stringify(SR.v)) : null;
       } catch (e) {}
+      if (!SR && tries < 50) return;
+      clearInterval(ast.timer);
       var cut = { n: 0 }, out = null;
-      if (box) {
-        var tx = function (el) { return el ? el.textContent : ""; };
+      if (SR) {
+        /* F1 S4 (v402): from gsmFind.story; parsed inert, text only */
+        var tx = function (h) { var t = document.createElement("template"); t.innerHTML = h || ""; return t.content.textContent; };
         out = {
-          intro: astClean(tx(box.querySelector(".stsn")), G, cut),
-          summary: [].map.call(box.querySelectorAll(".evo p"), function (x) { return astClean(x.textContent, G, cut); }).filter(Boolean),
-          stories: [].map.call(box.querySelectorAll(".story1"), function (x) {
-            return { title: tx(x.querySelector(".s1h")).trim(), text: [].map.call(x.querySelectorAll(".s1p p"), function (q) { return astClean(q.textContent, G, cut); }).filter(Boolean) };
+          intro: astClean(tx(SR.intro), G, cut),
+          summary: SR.summary.map(function (x) { return astClean(tx(x), G, cut); }).filter(Boolean),
+          stories: SR.stories.map(function (x) {
+            return { title: tx(x.title).trim(), text: x.text.map(function (q) { return astClean(tx(q), G, cut); }).filter(Boolean) };
           }),
-          meta: M,
+          meta: SR.meta,
           left_out: cut.n,
         };
       }
@@ -41957,12 +41973,15 @@ var qrcode = function() {
     }).filter(function (f) {
       return f.k && f.ps.length;
     });
-    var ev = P.querySelector(".stories .evo");
-    R.story = ev ? paras(ev) : [];
-    R.storyLead = txt(P.querySelector(".stories .stsn"));
+    /* F1 S4 (v402): the story from gsmFind.story, not the page */
+    var SR = window.gsmFind && window.gsmFind().story,
+      hd = function (h) { var e = document.createElement("div"); e.innerHTML = h || ""; return e; };
+    SR = SR && SR.v;
+    R.story = SR ? SR.summary.map(hd).filter(function (e) { return !/^Which ways stay\?$|^Is the goal/.test(e.textContent.trim()); }).map(function (e) { return txt(e); }).filter(Boolean) : [];
+    R.storyLead = SR ? txt(hd(SR.intro)) : "";
     if (!R.story.length) R.story = [].slice.call(P.querySelectorAll(".onel > p")).map(txt).filter(Boolean);
-    R.stories = [].slice.call(P.querySelectorAll(".stories .story1")).map(function (s) {
-      return { k: txt(s.querySelector(".s1h")), t: txt(s.querySelector(".s1p")) };
+    R.stories = (SR ? SR.stories : []).map(function (s) {
+      return { k: txt(hd(s.title)), t: txt(hd("<p>" + s.text.join("</p><p>") + "</p>")) };
     }).filter(function (s) {
       return s.t;
     });
