@@ -3064,13 +3064,17 @@ window.gsmWhose = function (yours, project, person) {
       L.push(o);
     }
     /* what the resistant notes are about, in the user's own words (two notes or more; two people when people are on) */
-    var T = {};
+    var T = {}, TP = {};
     gsmMeanSrc().forEach(function (n) {
       if (!n.note || GSM_LA_RES.indexOf(+n.em) < 0) return;
       var g = gsmTarget(n);
-      if (!g || !g.show || gsmCondPpl(g)) return;
-      var k = g.key[g.key.length - 1];
-      var x = (T[k] = T[k] || { name: g.show, ids: [], ppl: {}, e: {}, emOf: {} });
+      if (!g || !g.show) return;
+      var k = g.key[g.key.length - 1],
+        /* S3: aimed at people, the condition is the relationship (what they are seen to do, how decisions are made) */
+        pp = gsmCondPpl(g),
+        D = pp ? TP : T;
+      if (pp && /^(those|people|anyone|others) who/i.test(g.show)) return;
+      var x = (D[k] = D[k] || { name: pp ? "the relationship with " + g.show : g.show, grp: pp ? g.show : "", ids: [], ppl: {}, e: {}, emOf: {} });
       x.ids.push(n.ref);
       x.ppl[gsmWho(n) || n.ref] = 1;
       x.e[+n.em] = (x.e[+n.em] || 0) + 1;
@@ -3083,9 +3087,10 @@ window.gsmWhose = function (yours, project, person) {
       var EW = {};
       Object.keys(x.e).forEach(function (e) { EW[e] = gsmCW(x.ids, +e).w; });
       var em = Object.keys(x.e).sort(function (p, q) { return EW[q] - EW[p] || x.e[q] - x.e[p] || p - q; })[0];
-      add({ name: x.name, from: "about", em: +em, ids: x.ids, emOf: x.emOf, g: "stated", held: gsmCW(x.ids) });
+      add({ name: x.name, from: x.grp ? "people" : "about", grp: x.grp, em: +em, ids: x.ids, emOf: x.emOf, g: "stated", held: gsmCW(x.ids) });
     }
     Object.keys(T).sort().forEach(function (k) { about(T, k); });
+    Object.keys(TP).sort().forEach(function (k) { about(TP, k); });
     /* v406: the subject two or more resistant notes share, as a whole phrase in their own words */
     var SJ = gsmCondSubj(gsmMeanSrc().filter(function (n) { return n.note && GSM_LA_RES.indexOf(+n.em) >= 0; }));
     Object.keys(SJ)
@@ -3293,7 +3298,10 @@ window.gsmWhose = function (yours, project, person) {
         key = gsmWhoKey(c),
         k = [key, n.em, n.side, who, grp].join("|"),
         src = GSM_SRCN[n.src] || "";
-      var x = (R[k] = R[k] || { who: who, grp: grp, cond: c, key: key, em: +n.em, emo: GSMEMO[n.em], side: n.side, ids: [], src: [], g: g });
+      /* S3: aimed at people or at an idea or a thing */
+      var lw = key.split(" ").pop(),
+        aim = (tg && tg.show === c && gsmCondPpl(tg)) || GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(lw); }) || GSM_CS_PPL.test(lw) ? "people" : "idea";
+      var x = (R[k] = R[k] || { who: who, grp: grp, cond: c, key: key, em: +n.em, emo: GSMEMO[n.em], side: n.side, aim: aim, ids: [], src: [], g: g });
       x.ids.push(id);
       x.src.push(src);
       /* a row is as firm as its firmest note */
@@ -3303,7 +3311,7 @@ window.gsmWhose = function (yours, project, person) {
     /* S2: each condition once, with how widely it is held, by emotion */
     var CD = {};
     rows.forEach(function (r) {
-      var x = (CD[r.key] = CD[r.key] || { cond: r.cond, ids: [], em: {} });
+      var x = (CD[r.key] = CD[r.key] || { cond: r.cond, aim: r.aim, ids: [], em: {} });
       x.ids = x.ids.concat(r.ids);
       (x.em[r.em] = x.em[r.em] || []).push.apply(x.em[r.em], r.ids);
     });
@@ -3356,10 +3364,10 @@ window.gsmWhose = function (yours, project, person) {
       var pr = L.filter(function (x) { return "protects" === x.from; })[0];
       if (pr) return { c: pr, n: 0 };
     }
-    var ORD = ALL ? { about: 0, holds: 1, loop: 2 } : { about: 0 }, best = null;
+    var ORD = ALL ? { about: 0, people: 0, holds: 1, loop: 2 } : { about: 0, people: 0 }, best = null;
     L.forEach(function (x) {
       if (!(x.from in ORD)) return;
-      var h = "about" === x.from && x.emOf ? hitE(x) : { n: hit(x) },
+      var h = ("about" === x.from || "people" === x.from) && x.emOf ? hitE(x) : { n: hit(x) },
         n = h.n;
       if (n < 2) return;
       /* S2: two notes or more still decide whether a condition is on the card; how widely held (people, firsthand)
@@ -3379,6 +3387,12 @@ window.gsmWhose = function (yours, project, person) {
       if (P > 1) return Gt(x.name) + ": " + (GSM_NUMW[P] || P) + " people’s " + E + ", in " + n + " of this card’s notes, is aimed at it.";
       return Gt(x.name) + ": the " + E + " in " + n + " of this card’s notes is aimed at it.";
     }
+ if ("people" === x.from) {
+      var E2 = GSMEMO[null != B.em ? B.em : x.em], P2 = B.cw && gsmPplOn() ? B.cw.ppl : 0, gr = Gt(x.grp), pr = gsmGrpPron(x.grp);
+      /* S3: aimed at people, the condition is the relationship, never the people */
+      return Gt(x.name) + ": " + (1 === P2 ? "one person’s " + E2 + ", in " + n + " of this card’s notes, is" : P2 > 1 ? (GSM_NUMW[P2] || P2) + " people’s " + E2 + ", in " + n + " of this card’s notes, is" : "the " + E2 + " in " + n + " of this card’s notes is") +
+        " aimed at " + gr + ", so what changes is what " + gr + " " + ("it" === pr ? "is" : "are") + " seen to do and how decisions are made with " + pr + ", not the people.";
+    }
     if ("holds" === x.from) return Gt(x.name) + ", which " + n + " of this card’s notes place among what holds the situation where it is.";
     if ("loop" === x.from) return Gt(x.name) + ": on the map, each group’s emotion is a condition for the other’s.";
     var i = x.full.indexOf(": ");
@@ -3397,7 +3411,30 @@ window.gsmWhose = function (yours, project, person) {
     d.className = "tacond";
     d.innerHTML = '<span class="tsl">THE CONDITION THIS CHANGES</span> ' + t.charAt(0).toUpperCase() + t.slice(1);
     sp.insertBefore(d, fm ? fm.nextSibling : sp.firstChild);
+    gsmPplMove(c, B);
   }
+  function gsmGrpPron(g) {
+    var w = String(g || "").toLowerCase().split(" ").pop(), r = "them";
+    GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(w) && ((r = G[1]), 1); });
+    return r;
+  }
+  /* S3: where a card's condition is people, its first move works on the relationship; a move that already names the
+     group is left as it is. Never aimed at the people themselves. */
+  function gsmPplMove(c, B) {
+    try {
+      B = B || gsmCondFor(c);
+      if (!B || "people" !== B.c.from) return;
+      var g = B.c.grp, pr = gsmGrpPron(g), rx = new RegExp("\\b" + g.split(" ").pop().replace(/s$/, "") + "s?\\b", "i");
+      c.querySelectorAll(".tafmr").forEach(function (f) {
+        if (f.querySelector(".tarel") || rx.test(f.textContent)) return;
+        var s = document.createElement("span");
+        s.className = "tarel";
+        s.textContent = " Begin with the relationship: what " + g + " " + ("it" === pr ? "is" : "are") + " seen to do, and how decisions are made with " + pr + ".";
+        f.appendChild(s);
+      });
+    } catch (e) {}
+  }
+  window.gsmPplMove = gsmPplMove;
   function gsmLookAhead(c, cards) {
     var sp = c.querySelector(".bd > .tastrip");
     if (!sp || sp.querySelector(".tala")) return;
@@ -31998,6 +32035,9 @@ window.gsmWhose = function (yours, project, person) {
       else mv = "Start at " + NP + f + ".";
       "sup" !== R.kind && o.length > 1 && (mv += " Then " + ids(o.slice(1), 4) + (o.length > 2 ? ", in that order." : "."));
       one || add("tafmr", "FIRST MOVE", esc(mv), wy || gr);
+      try {
+        gsmPplMove(card);
+      } catch (e) {}
       /* what the way is, and what it meets */
       var why =
           "land" === R.kind
