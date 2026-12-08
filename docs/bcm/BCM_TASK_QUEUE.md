@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 44 · 2026-12-06 (v385) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 45 · 2026-12-08 (v412) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -46,6 +46,10 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v405 F1 S5 step 1: gsmFind.conditions read once (about, holds, loops, protects; never people); card line reads it; still off (GSM_COND) until Gregory approves the line (docs/v405_update.md)
 - ✔v406 F1 S5 step 2: tension reaches the conditions (rebuild + redraw); shared-subject conditions from each card's resistant notes; one-emotion count; approved line on, holds/loop/protects lines wait for his look (docs/v406_update.md)
 - ✔v407 F1 S5: holds/loop/protects condition lines on (his yes 12-08 10:31); protects line without the second colon (docs/v407_update.md)
+- ✔v409 scope sweep (GSM_NUMW out of scope fixed; 0 caught errors on the six)
+- ✔v410 F1 S6 keep results steady (ties broken by text then id everywhere)
+- ✔v411 S6 leftovers: program cards' edge note steady under reorders; no phrase ends on a stray verb; Unused support quotes acceptance; wordnet lists card headings; vague_titles catches verb endings
+- ✔v412 F1 S7 let confidence choose the words (gsmSayG: inferred says "may"; "suggests" only in the opening note). **F1 done.**
 - ✔v408 fix: card terrain maps failed since v401 (gsmFcRow out of scope) and fell back to the old line chart; back on; tests/terrcards.py (docs/v408_update.md)
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
 - **Conditions, read once (L7 moves here; his yes 12-06 14:26).** What a deeper version would do: read the conditions once for the whole workbook, from what the resistant notes are about, what the story says the system protects, and the loops between groups. Then each card would say which of those it changes. That's the F1 work you're starting Tuesday (one shared set of findings behind every page), so I'd leave L7 switched off and build it there properly, rather than patch the word-matching version now. (v387's gsmTACond stays off behind window.GSM_COND.)
@@ -100,20 +104,20 @@ More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 
 - [ ] 3. Use who sits next to whom: emotions close together on the map tend to spread to each other, so neighbors tell IF NOTHING CHANGES which way the undecided are likely to drift.
 - [ ] 4. Notice who is missing or thin: a group with few notes, or speaking on one side of the line only, gets findings stated more carefully; the same for a group the goal depends on that doesn't appear at all.
 - [ ] 5. Read change between saves: compare earlier saves to show what is moving and how fast, the real test of whether an action worked.
-- [ ] 6. Let confidence choose the words: an internal score per finding (people counted, firsthand notes, holding up with one person left out) decides "will", "likely", or "may".
+- [x] ✔v412 6. Let confidence choose the words: an internal score per finding (people counted, firsthand notes, holding up with one person left out) decides "will", "likely", or "may".
 
 More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
 - [ ] 7. Find the bridges: people who hold acceptance and share words, places, or groups with those who resist; first moves go through them.
 - [ ] 8. Spot support that rests on one person: count the people behind each piece of support; a program built on one respondent is flagged as a risk.
 - [ ] 9. Read certainty in the words ("never", "period", "always", "will not"): the certainty his paper ties to the severe emotions sits deeper and costs more to move than the same emotion said with doubt.
 - [ ] 10. Test each card before showing it: play the first move forward (shift the card's notes one step, mostly through indifference), re-read the landscape; a card that barely changes the hold is dropped or ranked lower.
-- [x] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read. **Done v410 (F1 S6), 8 Dec.** Open: one card's note set (its seed list) can still swap one note under some reorders.
+- [x] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read. **Done v410 (F1 S6), 8 Dec;** the last note swap closed in v411.
 
 More (his add, 12-04 22:13: "Add all of them and ill select later"). Claude's pick: 12 and 16.
-- [ ] 12. Score the engine against the answer key (tests/fuel_break_20_key.json; workbooks/fuel-break-test-answer-key.md): grade which notes it groups as the same thing after every change, so "does it read right" is a number. Makes F2 safer.
+- [x] ✔v387 12. Score the engine against the answer key (tests/fuel_break_20_key.json; workbooks/fuel-break-test-answer-key.md): grade which notes it groups as the same thing after every change, so "does it read right" is a number. Makes F2 safer.
 - [ ] 13. Do the heavy work in the background (a web worker), so big workbooks and F8 projects don't freeze the page.
 - [x] ✔v384 14. Never lose work: a few quiet backup copies of each workbook in the browser, so a bad save or a crash can be undone.
-- [ ] 15. Emotion colors safe for color blindness: check the five stay apart; adjust slightly if two blur, without changing the approved look.
+- [x] ✔v387 (check only; any change to the look is his call) 15. Emotion colors safe for color blindness: check the five stay apart; adjust slightly if two blur, without changing the approved look.
 - [ ] 16. Watch real people use it: three to five people on their own situations; shows what matters, and first evidence for the follow-up paper. (Not code.)
 
 ## Added 12-04 21:01 · CONTENT: 20-second landing video (bear-canyon-method landing page; not filmed)
