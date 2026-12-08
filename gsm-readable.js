@@ -2212,6 +2212,7 @@ window.gsmWhose = function (yours, project, person) {
         };
       }) : [],
     }, "inferred");
+    P && [].forEach.call(P.querySelectorAll(".coa"), gsmFcSnap);
   }
   /* the whole workbook read as one story (the fold under the story), kept with the story */
   function gsmFindOne(fd) {
@@ -2303,6 +2304,32 @@ window.gsmWhose = function (yours, project, person) {
       return null;
     }
   }
+  /* F1 S4 step 3 (v404): the card's report fields go onto its row, after the page's text rules (gsmTidy) */
+  function gsmFcSnap(c) {
+    var r = gsmFcRow(c);
+    if (!r) return;
+    try {
+      gsmTidy(c);
+    } catch (e) {}
+    var o = function (sel) {
+        var e = c.querySelector(sel);
+        return e ? e.outerHTML : "";
+      },
+      st = [];
+    [].slice.call(c.querySelectorAll(".csec")).forEach(function (x) {
+      var l = x.querySelector(".csl");
+      l && /^(FIRST MOVES|THE SEQUENCE)/.test(l.textContent.trim()) && !st.length &&
+        (st = [].map.call(x.querySelectorAll("li"), function (li) { return li.outerHTML; }));
+    });
+    r.pdf = {
+      title: o(".taact"), ctx: o(".tactx b"), mode: o(".mode"), first: o(".tafmr"), why: o(".tawy"), kind: o(".coacall"),
+      cost: o(".tacost"), watch: o(".tawatch"), tip: o(".tatip"), chk: o(".tachk"), time: o(".tatime"),
+      la: [].map.call(c.querySelectorAll(".tala .tala-r"), function (x) { return x.outerHTML; }),
+      steps: st,
+    };
+  }
+  window.gsmFcSnap = gsmFcSnap;
+  window.gsmFcRowOf = gsmFcRow; /* the PDF is built in another scope */ /* the way strip is redrawn in another scope */
   function gsmTAS(card) {
     var r = gsmFcRow(card);
     return !!r && "STRATEGY" === r.mode;
@@ -31642,6 +31669,7 @@ window.gsmWhose = function (yours, project, person) {
                   n = window.gsmStoryText(o);
                 n !== o && (el.innerHTML = n);
               });
+            cd0 && window.gsmFcSnap && window.gsmFcSnap(cd0);
           } catch (e) {}
         } catch (e) {}
       if (host._rel) {
@@ -42122,38 +42150,38 @@ var qrcode = function() {
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
       say("Drawing course of action " + (i + 1) + " of " + cards.length + "…");
-      var pick = function (sel) {
-          return txt(c.querySelector(sel));
+      /* F1 S4 step 3 (v404): the card's fields come from its gsmFind.cards row */
+      var FR = (window.gsmFcRowOf && window.gsmFcRowOf(c)) || {},
+        FP = FR.pdf || { la: [], steps: [] },
+        pick = function (k) {
+          return txt(hd(FP[k]));
         },
-        call = c.querySelector(".coacall"),
         K = {
-          title: pick(".taact"),
-          ctx: pick(".tactx b"),
-          mode: pick(".mode"),
-          first: pick(".tafmr"),
-          why: pick(".tawy"),
-          kind: call ? txt(call) : "",
-          cost: pick(".tacost"),
-          watch: pick(".tawatch"),
+          title: pick("title"),
+          ctx: pick("ctx"),
+          mode: pick("mode"),
+          first: pick("first"),
+          why: pick("why"),
+          kind: pick("kind"),
+          cost: pick("cost"),
+          watch: pick("watch"),
           /* v372: the card's look-ahead (v369) comes into the report: TIPPING POINT, TIME CHECK, and LOOKING AHEAD row by row */
-          tip: pick(".tatip"),
-          chk: pick(".tachk"),
-          time: pick(".tatime"),
-          la: [].slice.call(c.querySelectorAll(".tala .tala-r")).map(function (r) {
-            var l = r.querySelector(".tsl"),
+          tip: pick("tip"),
+          chk: pick("chk"),
+          time: pick("time"),
+          la: (FP.la || []).map(function (h) {
+            var r = hd(h).firstElementChild,
+              l = r && r.querySelector(".tsl"),
               lt = l ? clean(l.textContent).toLowerCase() : "";
             return { lab: lt.charAt(0).toUpperCase() + lt.slice(1), t: txt(r) };
           }).filter(function (x) {
             return x.lab && x.t;
           }),
-          steps: [],
+          steps: (FP.steps || []).map(function (h) {
+            return txt(hd(h));
+          }).filter(Boolean),
           img: null,
         };
-      [].slice.call(c.querySelectorAll(".csec")).forEach(function (s) {
-        var l = s.querySelector(".csl");
-        l && /^(FIRST MOVES|THE SEQUENCE)/.test(l.textContent.trim()) && !K.steps.length &&
-          (K.steps = [].slice.call(s.querySelectorAll("li")).map(txt).filter(Boolean));
-      });
       var host = c.querySelector(".gterr-card");
       if (host) {
         host.scrollIntoView({ block: "center" });
