@@ -400,7 +400,7 @@ Change
 Drop
 WHAT YOU DID
 Log it
-Build on what already helps, starting with organizational transformation announced as a concept
+Build on what already helps, around the organizational transformation
 · grown from WHAT IS ALREADY HELPING (Landscape Analysis)
 PROGRAM
 FIRST MOVE Build on what already helps rather than starting over.
@@ -445,4 +445,17 @@ REFERENCES
 The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
 Intellectual property statement
 vNNN
+######## CARD HEADINGS
+Change what keeps command and control in placeWhat holds the situation in place: command and control · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)STRATEGY
+Start where people support the organizational transformation initiative, then reach those who read it the other wayorganizational transformation: “Uncertain about how they feel about the organizational transformation initiative.”STRATEGY
+Keep the aggression on the helping side from spreading into the acceptance around itAggression among acceptance, where things helpSTRATEGY
+Start where people support the highly succinct information, then reach those who read it the other way“Highly succinct information made possible about CAS and its potential to change organizing, management, leadership, strategies, tactics, and operations.” (Q.5)STRATEGY
+Design the educational program to inform: sketch two or three, test them smalleducational program to inform or simply engage with the opposition: “An educational program to inform or simply engage with the opposition, as CAS requires participation.” (Q.5)STRATEGY
+Redesign the leadership, management, and supervision with those who oppose itincluding leadershipSTRATEGY
+Keep the support for the organizational change going: ask those doing it what they needprocess unfolds: “Any support for the organizational change that already exists, and any that comes into existence as the process unfolds.” (Q.7)STRATEGY
+Scale the support that already exists, in what you would reinforceThe opportunity · grown from THE OPPORTUNITY (Landscape Analysis)PROGRAM
+Build on what already helps, around the organizational transformation · grown from WHAT IS ALREADY HELPING (Landscape Analysis)PROGRAM
+Create conditions for a higher volume of acceptanceorganizational membership: “Create conditions for a higher volume of acceptance by spreading the message of what the returns will be on organizational membership, what working, supervising, managing, and leading will be like within a complex adaptive system.”PROGRAM
+Set a sequence for the educational program to informCAS requires participation: “An educational program to inform or simply engage with the opposition, as CAS requires participation.” (Q.5)PROGRAM
+Reinforce the emergent situations in complex environmentsemergent situations in complex environments while also being subjected to and participating in new…: “The support comes from wanting to excel in emergent situations in complex environments while also being subjected to and participating in new ways of working that grant more autonomy under much looser constraints and provide room for adaptation, innovation, and creativity.” (Q.3)PROGRAM
 ######## ERRORS ['console:Failed to load resource: net::ERR_FAILED', 'console:Failed to load resource: net::ERR_FAILED']

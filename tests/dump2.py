@@ -23,5 +23,9 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelectorAll('.closed').forEach(e=>e.classList.remove('closed'))"); pg.wait_for_timeout(200)
         print("######## TAB %d"%tab)
         print(pg.evaluate("()=>document.querySelector('#gsm').innerText"))
+        if tab==4:
+            # v411: card titles in folded cards are hidden from innerText, so list every card heading too
+            print("######## CARD HEADINGS")
+            print(pg.evaluate("()=>[].map.call(document.querySelectorAll('#gsm .coa .hd'),h=>h.textContent.replace(/\\s+/g,' ').trim()).join('\\n')"))
     print("######## ERRORS", errs)
     b.close()

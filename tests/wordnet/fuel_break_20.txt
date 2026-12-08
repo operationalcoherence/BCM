@@ -186,7 +186,7 @@ Not in Q.5–Q.7 yet (5): evacuation route (N34, N84, and N111); line runs (N62,
 
 For and against (15): canyon road (N34, N84, and N147); work: “Bus routes might shift while the road work is going on” (N34); last year (N61, N102, and N179); houses: “Angry that thinning near the houses will strip our privacy” (N162); and 11 more. They are both resisted and supported. This may be where the work is decided; it could start from the support.
 
-Unused support (7): last spring's plan (N4, N8, and N131); smoky days (N50, N160, and N166); meetings: “Another plan from the spring meeting, another shrug” (N131); slope: “Fire behaviour modelling shows the break slows a run up the slope” (N93); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
+Unused support (7): last spring's plan (N4, N8, and N131); smoky days (N50, N160, and N166); meetings: “I can host a meeting in my barn” (N87); slope: “Fire behaviour modelling shows the break slows a run up the slope” (N93); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
 
 View details (3 more)
 WHAT IT RESTS ON
@@ -233,7 +233,7 @@ Taking Action
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
 Prompts, not findings: talk them through with the people involved, and change or drop any that do not fit. If they keep pointing past the goal, the goal itself may need rewriting: return to Mapping Context, revise it, and read the landscape again.
 THE CHEAPEST FIRST MOVE
-Start with the program “Scale the support the Fire crews and the school board already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge. The strategy works on the tension the story names: underneath, the system protects the present order of control.
+Start with the program “Scale the support the school board and the Fire crews already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge. The strategy works on the tension the story names: underneath, the system protects the present order of control.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
 Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana & Poerksen, 2011).
@@ -276,7 +276,7 @@ TIME CHECK The goal sets its own clock (by next fall), and the notes set others:
 LOOKING AHEAD
 WHO PUSHES BACK The Residents push back hardest: much of the aggression on this card comes from them. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
 IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the distrust, so they are more likely to drift away from the goal than toward it. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-WHAT THIS OPENS Once this moves, the Fire crews are more likely to come to “Scale the support the Fire crews and the school board already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
+WHAT THIS OPENS Once this moves, the Fire crews are more likely to come to “Scale the support the school board and the Fire crews already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
 HOW YOU’LL KNOW On your next re-map, it is working if the distrust moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as distrust, or the defiance spreads past the notes that hold it now.
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
@@ -300,7 +300,7 @@ TIME CHECK The goal sets its own clock (by next fall), and the notes set others:
 LOOKING AHEAD
 WHO PUSHES BACK The parents push back hardest: all of the aggression on this card comes from them.
 IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-WHAT THIS OPENS Once this moves, the school board are more likely to come to “Scale the support the Fire crews and the school board already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
+WHAT THIS OPENS Once this moves, the school board are more likely to come to “Scale the support the school board and the Fire crews already show”, where they already hold acceptance. Take this one first, and that one gets cheaper.
 HOW YOU’LL KNOW On your next re-map, it is working if the aggression moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as aggression.
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
@@ -316,7 +316,7 @@ MORE STRATEGIES, FROM THE WORDS YOU USE
 PROGRAMS
 For what already moves toward the goal: ground settled enough to set a sequence.
 Why a program?
-Scale the support the Fire crews and the school board already show
+Scale the support the school board and the Fire crews already show
 The opportunity · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
 FIRST MOVE Scale the support already standing. Begin with the note that shows it: “A family night could explain the project to parents.”
@@ -397,4 +397,14 @@ REFERENCES
 The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
 Intellectual property statement
 vNNN
+######## CARD HEADINGS
+Change what keeps last spring's plan, evacuation route, and outside agencies in placeWhat holds the situation in place: last spring's plan, evacuation route, and outside agencies · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)STRATEGY
+Start where people support the bus routes, then reach those who read it the other wayroad work: “Bus routes might shift while the road work is going on.”STRATEGY
+Start where people support the fire crews, then reach those who read it the other wayfire crews: “The fire crews and some landowners already support the break.” (Q.4)STRATEGY
+Start where people support the last year, then reach those who read it the other waylast year: “The power company trimmed my trees badly last year.”STRATEGY
+Scale the support the school board and the Fire crews already showThe opportunity · grown from THE OPPORTUNITY (Landscape Analysis)PROGRAM
+Build on the help the Fire crews and the Land managers already give · grown from WHAT IS ALREADY HELPING (Landscape Analysis)PROGRAM
+Reinforce the fire department breakfastsfire department: “The school, the fire department breakfasts, and neighbour-to-neighbour help.” (Q.7)PROGRAM
+Set a sequence for the volunteer fire departmentvolunteer fire: “The volunteer fire department breakfast is the best meeting in town.”PROGRAM
+Build on the chipper dayschipper daysPROGRAM
 ######## ERRORS ['console:Failed to load resource: net::ERR_FAILED', 'console:Failed to load resource: net::ERR_FAILED']

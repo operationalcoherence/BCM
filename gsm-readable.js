@@ -3840,7 +3840,7 @@ window.gsmWhose = function (yours, project, person) {
      ("resists funding", "splits referrals"), or follow "it" or "they" */
   var GSM_VS = /^(resists|opposes|splits|supports|blocks|says|works|needs|wants|makes|takes|keeps|runs|drives|drive|helps|hinders|refers|holds|fears|trusts|distrusts|rejects|accepts|ignores|slows|stops|pushes|leads|follows|seems|feels|looks|gets|goes|comes|lost|rose|fell|said|told|asked|thinks|knows|believes|expects|depends|relies|lacks)$/i,
     GSM_RUNON = /^(and|or|but|nor|is|are|was|were|be|been|the|a|an|of|to|in|on|for|with|at|by|from|that|which|who|as|so|than|because|if|when|while)$/i;
-  var GSM_VB = /^(would|could|should|will|can|may|might|must|has|have|had|does|did|do|is|are|was|were|create|creates|make|makes|cause|causes|lead|leads|mean|means|need|needs|want|wants|keep|keeps|help|helps|hinder|hinders|work|works|run|runs|take|takes|give|gives|get|gets|go|goes|come|comes|show|shows|stay|stays|remain|remains|cost|costs|matter|matters|depend|depends|affect|affects|block|blocks|support|supports|oppose|opposes|let|lets|seem|seems|feel|feels|become|becomes|start|starts|stop|stops|rose|fell|lost|grew|left|went|came|said|told|already|still|never|always|also|just|really|only)$/i;
+  var GSM_VB = /^(would|could|should|will|can|may|might|must|has|have|had|does|did|do|is|are|was|were|been|exist|exists|existed|made|happen|happens|happened|create|creates|make|makes|cause|causes|lead|leads|mean|means|need|needs|want|wants|keep|keeps|help|helps|hinder|hinders|work|works|run|runs|take|takes|give|gives|get|gets|go|goes|come|comes|show|shows|stay|stays|remain|remains|cost|costs|matter|matters|depend|depends|affect|affects|block|blocks|support|supports|oppose|opposes|let|lets|seem|seems|feel|feels|become|becomes|start|starts|stop|stops|rose|fell|lost|grew|left|went|came|said|told|already|still|never|always|also|just|really|only)$/i;
   /* 0: the words read as a thing; 1: they are cut from a clause, so use the sentence; a word: the name runs on, add it */
   function gsmTACut(p, s) {
     var w = String(p || "").replace(/[“”"]/g, "").trim().split(/\s+/);
@@ -13056,6 +13056,7 @@ window.gsmWhose = function (yours, project, person) {
     return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
   }
   // the phrase around the stems that the given texts use most: [{t, src}] -> {ph, sent, src} or null
+  var PhVEnd = /^(is|are|was|were|been|exists?|existed|made|makes|has|have|had|does|did|seems?|seemed|becomes|became|says|said|knew|took|taken|gave|given|wanted|happens?|happened|remains|remained|came|went|gone|can|could|will|would|should|must|might)$/i;
   function phBest(stems, items) {
     var S = phSet(stems),
       DF = phDF(),
@@ -13081,6 +13082,8 @@ window.gsmWhose = function (yours, project, person) {
           for (var x = a; x <= j; x++)
             for (var y = Math.max(j, x + 1); y <= b && y - x < 5; y++) {
               var ws = T.slice(x, y + 1);
+              /* v411: a phrase never ends on a verb it picked up past its key words ("the wildfire risk exists", "information made") */
+              if (y > j && !phHit(T[y], S) && PhVEnd.test(T[y].w)) continue;
               if (
                 !stems.every(function (k) {
                   return ws.some(function (o) {
@@ -13651,6 +13654,7 @@ window.gsmWhose = function (yours, project, person) {
     var where = {},
       det = !1,
       best = null,
+      bestA = null,
       hit = function (w) {
         w = w.toLowerCase().replace(/[^a-z]/g, "");
         return w.length >= 4 && 0 === w.indexOf(stem) && w.length - stem.length <= 3;
@@ -13685,19 +13689,26 @@ window.gsmWhose = function (yours, project, person) {
             sc = (o.note ? 0 : 20) + (n > 16 ? n : 0) + ("GOAL" === o.ref ? 40 : 0);
           /* v410 (S6): equal scores go to the first sentence a to z, not the first in the list */
           (!best || sc < best.sc || (sc === best.sc && se.trim().toLowerCase() < best.t.toLowerCase())) && (best = { sc: sc, t: se.trim(), lab: o.lab });
+          /* v411: the same pick among notes that carry acceptance, for lists that name support */
+          o.note && 1 === o.em && (!bestA || sc < bestA.sc || (sc === bestA.sc && se.trim().toLowerCase() < bestA.t.toLowerCase())) && (bestA = { sc: sc, t: se.trim(), lab: o.lab });
         });
     });
     if (!det || Object.keys(where).length < 2 || !best) return null;
-    var tw = best.t.replace(/[.;]+$/, "").split(" ");
-    if (tw.length > 14) {
-      var at = 0;
-      tw.forEach(function (x, i) {
-        hit(x) && !at && (at = i);
-      });
-      var a = Math.max(0, Math.min(at - 5, tw.length - 14));
-      tw = (a ? ["…"] : []).concat(tw.slice(a, a + 14), a + 14 < tw.length ? ["…"] : []);
-    }
-    return { ctx: tw.join(" ").replace(/^… /, "…").replace(/ …$/, "…"), lab: best.lab };
+    var cut = function (b) {
+      var tw = b.t.replace(/[.;]+$/, "").split(" ");
+      if (tw.length > 14) {
+        var at = 0;
+        tw.forEach(function (x, i) {
+          hit(x) && !at && (at = i);
+        });
+        var a = Math.max(0, Math.min(at - 5, tw.length - 14));
+        tw = (a ? ["…"] : []).concat(tw.slice(a, a + 14), a + 14 < tw.length ? ["…"] : []);
+      }
+      return tw.join(" ").replace(/^… /, "…").replace(/ …$/, "…");
+    };
+    var R = { ctx: cut(best), lab: best.lab };
+    bestA && ((R.ctxA = cut(bestA)), (R.labA = bestA.lab));
+    return R;
   }
   /* v378: the sentences that hold a word starting with the stem, in the order gsmThing read them (it read them all) */
   function gsmThingSe(stem) {
@@ -13743,8 +13754,10 @@ window.gsmWhose = function (yours, project, person) {
     t = String(t || "").trim();
     return t.indexOf(" ") > 0 || GSM_EMOW.test(t.toLowerCase()) || !!gsmThing(t);
   }
-  function gsmThingSay(stem, word) {
+  function gsmThingSay(stem, word, sup) {
     var t = gsmThing(stem);
+    /* v411: sup — a list of support quotes a note that carries acceptance when there is one */
+    if (t && sup && t.ctxA) return "<b>" + Gt(word || stem) + "</b>: “" + Gt(t.ctxA) + "” (" + Gt(t.labA) + ")";
     return t && t.ctx ? "<b>" + Gt(word || stem) + "</b>: “" + Gt(t.ctx) + "” (" + Gt(t.lab) + ")" : "";
   }
   function gsmPhOnce(keys, name) {
@@ -17454,7 +17467,7 @@ window.gsmWhose = function (yours, project, person) {
                     .slice(0, 4)
                     .map(function (k) {
                       var nm1 = gsmPhName(k, "unanswered" === t || "condition" === t).ph || jt(k);
-                      return (String(nm1).indexOf(" ") < 0 && gsmThingSay(k, nm1)) || gsmPhNameH(k, "unanswered" === t || "condition" === t);
+                      return (String(nm1).indexOf(" ") < 0 && gsmThingSay(k, nm1, "unused" === t)) || gsmPhNameH(k, "unanswered" === t || "condition" === t);
                     })
                     .join("; ") +
                   (e.length > 4 ? "; and " + (e.length - 4) + " more" : "") +
@@ -20371,7 +20384,16 @@ window.gsmWhose = function (yours, project, person) {
                       return DST(x, y) <= 60;
                     })
                   );
-                }),
+                })
+                  /* v411 (S6): nearest first, ties by note text then id, so a reorder of notes can't swap which edge note the card names */
+                  .map(function (y) {
+                    return { n: y, d: Math.min.apply(null, xs.map(function (x) { return DST(x, y); })) };
+                  })
+                  .sort(function (p, q) {
+                    var tp = String(p.n.txt), tq = String(q.n.txt), ip = String(p.n.id), iq = String(q.n.id);
+                    return p.d - q.d || (tp < tq ? -1 : tp > tq ? 1 : 0) || (ip < iq ? -1 : ip > iq ? 1 : 0);
+                  })
+                  .map(function (p) { return p.n; }),
                 le = edge.filter(LOW),
                 ie = edge.filter(function (y) {
                   return 3 === EO(y);

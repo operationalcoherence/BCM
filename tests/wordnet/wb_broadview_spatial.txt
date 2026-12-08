@@ -114,7 +114,7 @@ Phrase loop (when highlighted)
 WHAT STANDS OUT
 +
 
-The property and the wildfire risk exists are a reason for the goal and a reason against it, on the map as well as in your answers. People use the same words to pull the work two ways, so whoever settles what they mean will tip the work. Settle it with the people involved, not for them.
+The property and the wildfire risk are a reason for the goal and a reason against it, on the map as well as in your answers. People use the same words to pull the work two ways, so whoever settles what they mean will tip the work. Settle it with the people involved, not for them.
 
 The right education and the services run from why the goal has not taken root, through the conditions it needs, to what you would design, so they hold the workbook together.
 
@@ -122,7 +122,7 @@ The mitigation work runs through your answers and notes as one idea, so a change
 
 The training and education programs run through your answers and notes as one idea, so a change there moves all of them at once. That makes them your strongest lever.
 
-The wildfire risk exists are part of the opposition and already on your redesign list, which turns resistance into material to work with rather than a wall.
+The wildfire risk is part of the opposition and already on your redesign list, which turns resistance into material to work with rather than a wall.
 
 Something comes up both in what you would design and in what you would redesign: decide whether it is built new or rebuilt from what is there.
 
@@ -298,4 +298,13 @@ REFERENCES
 The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
 Intellectual property statement
 vNNN
+######## CARD HEADINGS
+Change perception of where wildfire risk exists in townwildfire risk: “Change perception of where wildfire risk exists in town.”STRATEGY
+Bring both sides of the mitigated risk toward the goalmitigated risk: “Has heard many stories of homes that mitigated risk that were lost anyways.”STRATEGY
+Scale the alternative that already exists: mitigation workThe opportunity: mitigation work · grown from THE OPPORTUNITY (Landscape Analysis)PROGRAM
+Reinforce the wildfire mitigation workwildfire mitigation work: “Wildfire mitigation work which is already taking place throughout the broader community.” (Q.7)PROGRAM
+Reinforce the right placeright place: “Education would also have to take place in the right form and at the right time and be delivered in the right place to effectively convey the urgency of the message.” (Q.4)PROGRAM
+Reinforce the pine needle removal and chipping days“Yes, but in other areas of town, pine needle removal and chipping days have been successful.” (Q.3)PROGRAM
+Set a sequence for the service providersservice providers: “Training and education programs for service providers.” (Q.5)PROGRAM
+Set a sequence for the egress routesegress routes: “Egress routes.” (Q.6)PROGRAM
 ######## ERRORS ['console:Failed to load resource: net::ERR_FAILED', 'console:Failed to load resource: net::ERR_FAILED', 'console:Failed to load resource: net::ERR_FAILED', 'console:Failed to load resource: net::ERR_FAILED']

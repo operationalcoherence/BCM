@@ -28,6 +28,11 @@ with sync_playwright() as p:
             q = re.findall(r'“([^”]+)”', t)
             why = ''
             if VAGUE.match(t): why = 'names nothing'
+            # v411: an object cut off on a verb ("support the highly succinct information made, then ...")
+            for seg in re.split(r',\s*then\b|:|\s+in place$', t):
+                lw = re.sub(r'[^a-z]', '', seg.strip().split(' ')[-1].lower()) if seg.strip() else ''
+                if re.match(r'^(is|are|was|were|been|exists?|existed|made|makes|has|have|had|does|did|seems?|seemed|happens?|happened|can|could|will|would|should|must)$', lw) and not re.search(r'\b(that|which|who)(\s+\w+)?\s+\w+$', seg.strip(), re.I):
+                    why = 'ends on a verb: ' + seg.strip()
             goal = ' ' + re.sub(r'[^a-z0-9 -]', ' ', str(wb.get('goal', '')).lower()) + ' '
             for x in q:
                 if ' ' not in x.strip() and not EMO.match(x): why = 'single word: ' + x
