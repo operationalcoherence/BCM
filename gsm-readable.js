@@ -3176,7 +3176,7 @@ window.gsmWhose = function (yours, project, person) {
         return k == null ? { n: 0 } : { n: e[k], em: +k };
       };
     /* v406: only the approved line ("about") is on; the holds, loop and protects lines wait (window.GSM_COND_ALL) */
-    var ALL = !!window.GSM_COND_ALL;
+    var ALL = false !== window.GSM_COND_ALL;
     if (ALL && held.length >= 2 && held.filter(function (x) { return hit(x) >= 2; }).length >= 2) {
       var pr = L.filter(function (x) { return "protects" === x.from; })[0];
       if (pr) return { c: pr, n: 0 };
@@ -3196,7 +3196,8 @@ window.gsmWhose = function (yours, project, person) {
     if ("about" === x.from) return Gt(x.name) + ": the " + GSMEMO[null != B.em ? B.em : x.em] + " in " + n + " of this card’s notes is aimed at it.";
     if ("holds" === x.from) return Gt(x.name) + ", which " + n + " of this card’s notes place among what holds the situation where it is.";
     if ("loop" === x.from) return Gt(x.name) + ": each group’s emotion is a condition for the other’s.";
-    return "What the story suggests the system protects: " + x.full + ".";
+    var i = x.full.indexOf(": ");
+    return "What the story suggests the system protects: " + (i > 0 ? x.full.slice(0, i) + " (" + x.full.slice(i + 2) + ")" : x.full) + ".";
   }
   function gsmTACond(c) {
     if (false === window.GSM_COND) return;
@@ -27104,7 +27105,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v406");
+        t && (t.textContent = "v407");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
