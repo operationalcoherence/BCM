@@ -1123,10 +1123,9 @@ window.gsmWhose = function (yours, project, person) {
   };
   function gsmCardQ14(card) {
     var fr = gsmFcRow(card),
-      el = fr ? null : card.querySelector("[data-ids]"),
       out = [];
-    if (!fr && !el) return out;
-    (fr ? fr.wayIds.map(String) : String(el.getAttribute("data-ids") || "").split(","))
+    if (!fr) return out;
+    fr.wayIds.map(String)
       .forEach(function (x) {
         x = x.trim();
         var m = /^(?:note\s*|N)?(\d+)$/i.exec(x),
@@ -2228,6 +2227,10 @@ window.gsmWhose = function (yours, project, person) {
       return null;
     }
   }
+  function gsmTAS(card) {
+    var r = gsmFcRow(card);
+    return !!r && "STRATEGY" === r.mode;
+  }
   function gsmWatchJoin(a) {
     var seen = 0,
       noteSeen = 0;
@@ -2845,7 +2848,7 @@ window.gsmWhose = function (yours, project, person) {
      same notes can be worked either way, and what each costs */
   function gsmTAPair(cards) {
     var isS = function (c) {
-        return /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || "");
+        return gsmTAS(c);
       },
       ttl = function (c) {
         var t = c.querySelector(".hd .taact");
@@ -2946,7 +2949,7 @@ window.gsmWhose = function (yours, project, person) {
       hasV = R.some(function (r) {
         return gsmLAVoice(r[7]);
       }),
-      strat = /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || ""),
+      strat = gsmTAS(c),
       ins = function (cls, lab, txt, before) {
         var d = document.createElement("div");
         d.className = cls;
@@ -3299,7 +3302,7 @@ window.gsmWhose = function (yours, project, person) {
         return c.parentNode === par;
       });
       var kind = function (c) {
-        return /STRATEGY/.test((c.querySelector(".hd .mode") || {}).textContent || "");
+        return gsmTAS(c);
       };
       [!0, !1].forEach(function (k) {
         var Lk = L.filter(function (c) {
@@ -3738,8 +3741,8 @@ window.gsmWhose = function (yours, project, person) {
       b = c.querySelector(".hd .hdt b") || c.querySelector(".hd b"),
       t = tx(b),
       sub = t.indexOf(": ") >= 0 ? t.slice(t.indexOf(": ") + 2) : "",
-      seed = c.getAttribute("data-seed"),
-      strat = /STRATEGY/.test(tx(c.querySelector(".hd .mode"))),
+      seed = (gsmFcRow(c) || {}).seed || null,
+      strat = gsmTAS(c),
       call = tx(bd.querySelector(":scope > .coacall")),
       why = tx(bd.querySelector(":scope > .why")),
       src = (/\((Q\.\d|N\d+|the goal)\)\s*$/.exec(tx(c.querySelector(".hd .phctx"))) || [])[1] || "",
@@ -4071,7 +4074,7 @@ window.gsmWhose = function (yours, project, person) {
       Rt.insertBefore(m, at || null);
     });
   }
-  function gsmTAPass(Rt, tries) {
+  function gsmTAPass(Rt) {
     if (!Rt) return;
     gsmTACss();
     var kids = [].slice.call(Rt.children),
@@ -4086,7 +4089,7 @@ window.gsmWhose = function (yours, project, person) {
       return c.classList.contains("coa");
     });
     if (!cards.length || Rt.querySelector(".tagrp")) return;
-    /* F1 S3 (v400): split readings come from gsmFind.splits; polling and window.gsmSplit stay only as a fallback */
+    /* F1 S3 (v401): split readings come from gsmFind.splits only (the record is there on the first pass) */
     var SP = null;
     try {
       var SF = gsmFind().splits;
@@ -4094,13 +4097,7 @@ window.gsmWhose = function (yours, project, person) {
         return { lab: r.lab, names: r.names, k: r.k, ids: r.raw || r.ids };
       }));
     } catch (e) {}
-    if (!SP && (tries || 0) < 8)
-      return void setTimeout(function () {
-        try {
-          gsmTAPass(Rt, (tries || 0) + 1);
-        } catch (e) {}
-      }, 150);
-    SP = SP || window.gsmSplit || [];
+    SP = SP || [];
     cards = gsmTATidy(cards);
     // split readings onto the cards they touch
     var trip = [],
@@ -4194,8 +4191,7 @@ window.gsmWhose = function (yours, project, person) {
         "</details>");
     // group strategies and programs
     var isS = function (c) {
-        var m = c.querySelector(".hd .mode");
-        return !!m && /STRATEGY/.test(m.textContent);
+        return gsmTAS(c);
       },
       ord = function (a) {
         return a
@@ -19168,7 +19164,7 @@ window.gsmWhose = function (yours, project, person) {
                     );
                   var PT = gsmPhTitle(t);
                   return (
-                    '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
+                    '<div class="coa" data-fc="' + gsmFcNew({ mode: a ? "STRATEGY" : "PROGRAM" }) + '"><div class="hd">' +
                     gsmHdT(PT ? PT.ph : jt(t), PT ? (PT.ctx || {}).s || PT.sent : "", PT ? (PT.ctx || {}).src || PT.src : "") +
                     '<span class="mode' +
                     (a ? " s" : "") +
@@ -19219,7 +19215,7 @@ window.gsmWhose = function (yours, project, person) {
                     "Check back if circumstances change.",
                   ];
                 return (
-                  '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
+                  '<div class="coa" data-fc="' + gsmFcNew({ mode: "PROGRAM" }) + '"><div class="hd">' +
                   gsmHdT(e, CT ? CT.sent : "", t.src) +
                   '<span class="mode">PROGRAM</span></div><div class="bd">' +
                   gsmPurpose(t.key.split(" "), null, null, t.src, CT ? CT.cl : null) +
@@ -19294,7 +19290,7 @@ window.gsmWhose = function (yours, project, person) {
                         "Watch whether the acceptance around it holds.",
                       ];
                     return (
-                      '<div class="coa" data-ground="1" data-fc="' + gsmFcNew() + '"><div class="hd"><b>' +
+                      '<div class="coa" data-ground="1" data-fc="' + gsmFcNew({ mode: S ? "STRATEGY" : "PROGRAM" }) + '"><div class="hd"><b>' +
                       Gt(em.charAt(0).toUpperCase() + em.slice(1) + " among acceptance, where things help") +
                       '</b><span class="gids">' + Gt(phList(ids)) + "</span>" +
                       '<span class="mode' +
@@ -20051,20 +20047,6 @@ window.gsmWhose = function (yours, project, person) {
                   }) +
                   '" data-seed="' +
                   o.seed +
-                  '" data-tv="' +
-                  (o.test ? o.test.v : "") +
-                  '" data-ts="' +
-                  Gt(o.test ? o.test.s : "") +
-                  '" data-ws="' +
-                  Gt(o.way && o.way.s ? o.way.s : "") +
-                  '" data-seedids="' +
-                  Gt(
-                    its
-                      .map(function (x) {
-                        return x.id;
-                      })
-                      .join(","),
-                  ) +
                   '"><div class="hd"><div class="hdt"><b>' +
                   Gt(o.title) +
                   '</b><span class="phctx"> · grown from ' +
@@ -20596,7 +20578,7 @@ window.gsmWhose = function (yours, project, person) {
                       " on the map.",
                   ),
                   (In +=
-                    '<div class="coa" data-fc="' + gsmFcNew() + '"><div class="hd">' +
+                    '<div class="coa" data-fc="' + gsmFcNew({ mode: h ? "STRATEGY" : "PROGRAM" }) + '"><div class="hd">' +
                     gsmHdT(l, CT ? CT.sent : "", CT ? "Q." + (t + 1) : "") +
                     '<span class="mode' +
                     (h ? " s" : "") +
@@ -22265,8 +22247,9 @@ window.gsmWhose = function (yours, project, person) {
                         },
                       );
                   }
+                  var GSP;
                   try {
-                    window.gsmSplit = R.filter(function (r) {
+                    GSP = R.filter(function (r) {
                       return /^(TWO PEOPLE, TWO SIDES|THE HIDDEN CHANNELS|ONE IDEA UNDER TWO NAMES|PLACED ONE WAY, TIED THE OTHER)$/.test(r.lab);
                     }).map(function (r) {
                       var ids = (r.k.notes || []).slice();
@@ -22297,13 +22280,13 @@ window.gsmWhose = function (yours, project, person) {
                         }),
                       };
                     });
-                    window.gsmSplit = gsmSplitPhrases(window.gsmSplit, N);
+                    GSP = gsmSplitPhrases(GSP, N);
                   } catch (e0) {
-                    window.gsmSplit = [];
+                    GSP = [];
                   }
                   gsmFindPut(
                     "splits",
-                    window.gsmSplit.map(function (r) {
+                    GSP.map(function (r) {
                       return { lab: r.lab, names: (r.names || []).slice(), up: r.su, down: r.sd, ids: gsmFindIds(r.ids), k: r.k, raw: (r.ids || []).slice() };
                     }),
                     "stated",
@@ -35048,8 +35031,8 @@ window.gsmWhose = function (yours, project, person) {
                 w: "",
                 why: "",
                 mode: h.getAttribute("data-mode") === "PROGRAM" ? "PROGRAM" : "STRATEGY",
-                ids: (h.getAttribute("data-ids") || "")
-                  .split(",")
+                ids: ((gsmFcRow(h.closest(".coa")) || {}).wayIds || [])
+                  .map(String)
                   .map(function (x) {
                     x = x.trim();
                     var m = /^(?:note\s*|N|P)(\d+)$/i.exec(x);
