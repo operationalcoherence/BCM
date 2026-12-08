@@ -2040,6 +2040,20 @@ window.gsmWhose = function (yours, project, person) {
       else if (/^No voice is marked on any note/.test(t)) S.push("No note says yet whose view it carries, so it is not clear whose view is missing.");
       else if (/^Nothing on the line map is placed near the goal/.test(t)) S.push("Nothing on the map sits near the goal, so it is not yet clear what happens closer to it.");
     });
+    /* S4: who is missing or thin */
+    try {
+      var GP = (gsmFindWho() || {}).groups || {}, MS = [], TS = [];
+      Object.keys(GP).forEach(function (k) {
+        var x = GP[k];
+        x.missing ? MS.push(gsmFsThe(x.name)) : x.oneSide ? TS.push([x.name, "only on the " + x.oneSide + " side of the line"]) : x.onePerson && TS.push([x.name, "only in one person’s notes"]);
+      });
+      var pl = MS.length > 1 || (1 === MS.length && "them" === window.gsmGrpPron(MS[0]));
+      MS.length && S.push("The goal names " + gsmMeanList(MS) + ", but no note does, so the landscape cannot say where " + (pl ? "they stand" : "it stands") + ". Ask " + (pl ? "them" : "it") + " before you build on what the notes say.");
+      TS.slice(0, 3).forEach(function (t) {
+        var th = "them" === window.gsmGrpPron(t[0]);
+        S.push(gsmFsCap(gsmFsThe(t[0])) + " come" + (/s$/.test(t[0]) ? "" : "s") + " up " + t[1] + ", so what the landscape says about " + (th ? "them" : "it") + " is one view. Find out how " + (th ? "they see" : "it sees") + " the change.");
+      });
+    } catch (e) {}
     var rest = onceN - once.length,
       many = onceN > 1;
     onceN &&
@@ -3320,7 +3334,40 @@ window.gsmWhose = function (yours, project, person) {
       x.held = gsmCW(x.ids);
       Object.keys(x.em).forEach(function (e) { x.em[e] = gsmCW(x.em[e], +e); });
     });
-    gsmFindPut("who", { rows: rows, conds: CD, open: open.sort() }, "inferred");
+    /* S4: a bridge is a condition that acceptance and resistance are both aimed at (acceptance read from the words or
+       the map, never only from a shared phrase): changing it reaches both */
+    rows.forEach(function (r) {
+      var x = CD[r.key];
+      1 === r.em && "inferred" !== r.g && (x.acc = (x.acc || []).concat(r.ids));
+      GSM_LA_RES.indexOf(r.em) >= 0 && (x.res = (x.res || []).concat(r.ids));
+    });
+    Object.keys(CD).forEach(function (k) {
+      var x = CD[k];
+      x.bridge = !!(x.acc && x.acc.length && x.res && x.res.length);
+    });
+    /* S4: who is thin or missing. A group the notes name only on one side of the line, or only in one person's notes,
+       is thin, and what is said about it is said more carefully; a group the goal names that no note names is missing. */
+    var GP = {}, goal = String((window.gsmData && window.gsmData().goal) || "");
+    GSMGRP.forEach(function (G) {
+      var rx = new RegExp("\\b(" + G[0] + ")\\b", "i"), x = null;
+      N.forEach(function (n) {
+        var m = rx.exec(String(n.txt || ""));
+        if (!m) return;
+        x = x || (GP[G[0]] = { name: m[1].toLowerCase(), ids: [], side: {}, ppl: {} });
+        x.ids.push(gsmTANorm(String(n.ref)));
+        x.side[(n.side || 0) > 0 ? 1 : (n.side || 0) < 0 ? -1 : 0] = 1;
+        x.ppl[gsmWho(n) || "\u0000"] = 1;
+      });
+      if (x) {
+        x.oneSide = x.ids.length >= 2 && 1 === Object.keys(x.side).length && !x.side[0] ? (x.side[1] ? "help" : "hinder") : "";
+        x.onePerson = PON && x.ids.length >= 2 && 1 === Object.keys(x.ppl).length;
+        x.thin = !!(x.oneSide || x.onePerson);
+      } else {
+        var mg = rx.exec(goal);
+        mg && (GP[G[0]] = { name: mg[1].toLowerCase(), ids: [], missing: 1 });
+      }
+    });
+    gsmFindPut("who", { rows: rows, conds: CD, open: open.sort(), groups: GP }, "inferred");
     F.who && (F.who.st = !!S);
     return F.who ? F.who.v : { rows: rows, open: open };
   }
@@ -3391,7 +3438,7 @@ window.gsmWhose = function (yours, project, person) {
       var E2 = GSMEMO[null != B.em ? B.em : x.em], P2 = B.cw && gsmPplOn() ? B.cw.ppl : 0, gr = Gt(x.grp), pr = gsmGrpPron(x.grp);
       /* S3: aimed at people, the condition is the relationship, never the people */
       return Gt(x.name) + ": " + (1 === P2 ? "one person’s " + E2 + ", in " + n + " of this card’s notes, is" : P2 > 1 ? (GSM_NUMW[P2] || P2) + " people’s " + E2 + ", in " + n + " of this card’s notes, is" : "the " + E2 + " in " + n + " of this card’s notes is") +
-        " aimed at " + gr + ", so what changes is what " + gr + " " + ("it" === pr ? "is" : "are") + " seen to do and how decisions are made with " + pr + ", not the people.";
+ " aimed at " + gr + ", so what " + (gsmGrpThin(x.grp) ? "may change" : "changes") + " is what " + gr + " " + ("it" === pr ? "is" : "are") + " seen to do and how decisions are made with " + pr + ", not the people.";
     }
     if ("holds" === x.from) return Gt(x.name) + ", which " + n + " of this card’s notes place among what holds the situation where it is.";
     if ("loop" === x.from) return Gt(x.name) + ": on the map, each group’s emotion is a condition for the other’s.";
@@ -3405,7 +3452,7 @@ window.gsmWhose = function (yours, project, person) {
     if (!sp || sp.querySelector(".tacond")) return;
     var B = gsmCondFor(c);
     if (!B) return;
-    var t = gsmCondLine(B),
+    var t = gsmCondLine(B) + ("about" === B.c.from || "people" === B.c.from ? gsmCondBridge(B) : ""),
       d = document.createElement("div"),
       fm = sp.querySelector(":scope > .tafmr");
     d.className = "tacond";
@@ -3413,6 +3460,46 @@ window.gsmWhose = function (yours, project, person) {
     sp.insertBefore(d, fm ? fm.nextSibling : sp.firstChild);
     gsmPplMove(c, B);
   }
+  /* S4: the group as the notes name it, or null */
+  function gsmGrpOf(g) {
+    try {
+      var w = String(g || "").toLowerCase().split(" ").pop(), GP = (gsmFindWho() || {}).groups || {}, r = null;
+      GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(w) && ((r = GP[G[0]] || null), 1); });
+      return r;
+    } catch (e) {
+      return null;
+    }
+  }
+  function gsmGrpThin(g) {
+    var x = gsmGrpOf(g);
+    return !!(x && x.thin);
+  }
+  /* S4: a bridge: acceptance is aimed at the card's condition too */
+  function gsmCondBridge(B) {
+    try {
+      var x = B.c, k = gsmWhoKey("people" === x.from ? x.grp : x.name), C = ((gsmFindWho() || {}).conds || {})[k];
+      if (!C || !C.bridge) return "";
+      var n = gsmCW(C.acc, 1).notes;
+      if (!n) return "";
+      return " It is a bridge: acceptance is aimed at " + ("people" === x.from ? Gt(x.grp) : "it") + " too, in " + (GSM_NUMW[n] || n) + (1 === n ? " note" : " notes") + ", so changing it reaches those who accept it as well as those who resist it.";
+    } catch (e) {
+      return "";
+    }
+  }
+  /* S4: support resting on one person: all of a card's acceptance in one person's notes (people on, two notes or more) */
+  function gsmTASupOne(c) {
+    if (!gsmPplOn() || c.querySelector(".tasup")) return;
+    var sp = c.querySelector(".bd > .tastrip");
+    if (!sp) return;
+    var ids = gsmTAIds(c), L = Object.keys(ids).filter(function (i) { return ids[i]; }), cw = gsmCW(L, 1);
+    if (cw.notes < 2 || !cw.one) return;
+    var d = document.createElement("div");
+    d.className = "tasup";
+    d.innerHTML = '<span class="tsl">THE SUPPORT IT RESTS ON</span> All of the acceptance this card builds on is in one person’s notes. If that person steps back, the support goes with them; a second voice would make it firmer.';
+    var at = sp.querySelector(":scope > .tacond") || sp.querySelector(":scope > .tafmr");
+    sp.insertBefore(d, at ? at.nextSibling : sp.firstChild);
+  }
+  window.gsmGrpPron = function (g) { return gsmGrpPron(g); };
   function gsmGrpPron(g) {
     var w = String(g || "").toLowerCase().split(" ").pop(), r = "them";
     GSMGRP.some(function (G) { return new RegExp("^(?:" + G[0] + ")$", "i").test(w) && ((r = G[1]), 1); });
@@ -4831,6 +4918,9 @@ window.gsmWhose = function (yours, project, person) {
       gsmLookAhead(c, cards);
       try {
         gsmTACond(c);
+      } catch (e) {}
+      try {
+        gsmTASupOne(c);
       } catch (e) {}
     });
     try {
