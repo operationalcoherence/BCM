@@ -2158,6 +2158,69 @@ window.gsmWhose = function (yours, project, person) {
       meta: GSMSMETA ? JSON.parse(JSON.stringify(GSMSMETA)) : null,
     }, "inferred");
   }
+  /* F1 S4 step 2 (v403): the other sections the PDF reports go into the record when the page finishes them. The
+     page's own text rules (gsmTidy) run on the section first, so the record says what the page says. */
+  function gsmFindSec(el) {
+    try {
+      el && gsmTidy(el);
+    } catch (e) {}
+    return el;
+  }
+  function gsmFindH(el) {
+    return el ? el.innerHTML : "";
+  }
+  /* Landscape Analysis: AT A GLANCE and WHY IT BEHAVES THIS WAY (called where they are built and where the story
+     changes them) */
+  function gsmFindLA() {
+    var P = document.getElementById("gsm-pat");
+    if (!P) return;
+    var g = gsmFindSec(P.querySelector(".glance"));
+    gsmFindPut("glance", g ? [].map.call(g.querySelectorAll(".gl"), function (x) {
+      return { k: gsmFindH(x.querySelector(".gk")), t: gsmFindH(x.querySelector(".gt")) };
+    }) : [], "inferred");
+    gsmFindPut("why", [].map.call(P.querySelectorAll(".sread"), function (x) {
+      gsmFindSec(x);
+      return { k: gsmFindH(x.querySelector(".srl")), m: gsmFindH(x.querySelector(".srm")) };
+    }), "inferred");
+  }
+  /* THE BARE LANDSCAPE: the force bar (name, share, color) and the paragraphs under it */
+  function gsmFindBare(out, bar) {
+    gsmFindSec(out);
+    gsmFindPut("bare", {
+      bar: bar,
+      land: [].map.call(out.querySelectorAll(".brr > p"), function (p) {
+        return { h: p.innerHTML, nt: p.classList.contains("nt"), ld: p.classList.contains("ld") };
+      }),
+    }, "inferred");
+  }
+  window.gsmFindBare = gsmFindBare; /* the bare landscape is drawn in another module */
+  /* Taking Action: THE CHEAPEST FIRST MOVE, THE TEST, and its rows (called when the tension pass finishes them) */
+  function gsmFindTA() {
+    var P = document.getElementById("gsm-pat"),
+      t = P && gsmFindSec(P.querySelector(".tatst"));
+    gsmFindPut("test", {
+      first: P ? gsmFindH(P.querySelector(".tafm")) : "",
+      test: P ? gsmFindH(P.querySelector(".tatqq")) : "",
+      rows: t ? [].map.call(t.querySelectorAll(".tatr"), function (x) {
+        return {
+          k: gsmFindH(x.querySelector(".tatl")),
+          items: [].filter.call(x.children, function (c) {
+            return !(c.classList.contains("tatl") || c.classList.contains("tskl") || c.tagName === "DETAILS");
+          }).map(function (c) {
+            return c.outerHTML;
+          }),
+        };
+      }) : [],
+    }, "inferred");
+  }
+  /* the whole workbook read as one story (the fold under the story), kept with the story */
+  function gsmFindOne(fd) {
+    try {
+      gsmFindSec(fd);
+      var S = gsmFind().story;
+      S && S.v && (S.v.one = [].filter.call(fd.children, function (c) { return c.tagName === "P"; }).map(gsmFindH));
+    } catch (e) {}
+  }
   function gsmFind() {
     var ver = gsmFindVer();
     if (!GSMFIND || GSMFIND.ver !== ver) GSMFIND = GSMFINDS[ver] || null;
@@ -4365,6 +4428,13 @@ window.gsmWhose = function (yours, project, person) {
   /* v381: Taking Action acts on the tension the story names, in the story's words (window.gsmTension) */
   function gsmTensApply() {
     window.gsmTensApply = gsmTensApply;
+    try {
+      gsmTensApply0();
+    } finally {
+      gsmFindTA();
+    }
+  }
+  function gsmTensApply0() {
     /* F1 S3 (v400): the tension's data comes from gsmFind.tension; Taking Action finds its own root */
     var T = null;
     try {
@@ -7279,6 +7349,8 @@ window.gsmWhose = function (yours, project, person) {
     });
     mt.prepend(fd);
     mt.prepend(box);
+    gsmFindOne(fd);
+    gsmFindLA();
   }
   /* v298: YOUR STORY SO FAR for a place map (his go-ahead, 25 Nov 2026 22:50: "In the engine first").
      The line-map story reads hollows in the emotion ground; on a place map the hills are real land, so
@@ -7654,6 +7726,8 @@ window.gsmWhose = function (yours, project, person) {
     });
     mt.prepend(fd);
     mt.prepend(box);
+    gsmFindOne(fd);
+    gsmFindLA();
   }
   function gsmDropSec(box) {
     /* the section body may already sit in its fold (.secb after a .plab.pfold) */
@@ -23042,6 +23116,7 @@ window.gsmWhose = function (yours, project, person) {
                       }));
                   }));
               }
+              gsmFindLA();
             }
             function f(t) {
               var e = null;
@@ -26817,7 +26892,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v402");
+        t && (t.textContent = "v403");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -34195,12 +34270,14 @@ window.gsmWhose = function (yours, project, person) {
             " A landscape that rests on a few notes rests on little.</p>",
         );
         var bar = "",
+          BR = [],
           lab = "",
           tb = "<tr><th>GROUND</th><th class=\"n\">FORCE</th><th class=\"n\">TOWARD THE GOAL</th><th>WHAT IT ALLOWS</th></tr>";
         ORD.forEach(function (k) {
           if (!by[k].n) return;
           bar += '<i data-k="' + k + '" style="width:' + (100 * by[k].n) / TOT + "%;background:" + CL[k] + '" title="' + NM[k] + ": " + pc(by[k].n, TOT) + '% of the force"></i>';
           lab += '<span><em style="background:' + CL[k] + '"></em>' + NM[k] + " " + pc(by[k].n, TOT) + "%</span>";
+          BR.push({ n: NM[k], v: pc(by[k].n, TOT), c: EMO[k][1].slice(0, 3) });
           tb +=
             '<tr data-k="' +
             k +
@@ -34242,6 +34319,7 @@ window.gsmWhose = function (yours, project, person) {
           R.join("") +
           "</div>";
         host.appendChild(out);
+        window.gsmFindBare && window.gsmFindBare(out, BR);
         var here = out.querySelector(".brh");
         function panel(head, tags, body) {
           here.innerHTML =
@@ -41951,35 +42029,34 @@ var qrcode = function() {
     }, 12000);
     await sleep(600);
     var P = document.getElementById("gsm-pat");
-    R.glance = [].slice.call(P.querySelectorAll(".glance .gl")).map(function (gl) {
-      var full = gl.nextElementSibling && gl.nextElementSibling.classList.contains("gx") ? gl.nextElementSibling.querySelector(".gfull") : null;
-      return { k: txt(gl.querySelector(".gk")), t: full ? txt(full) : txt(gl.querySelector(".gt")) };
+    /* F1 S4 (v402, v403): what the report says comes from gsmFind, not the page */
+    var FD = window.gsmFind ? window.gsmFind() : {},
+      FV = function (k, d) { return FD[k] && FD[k].v ? FD[k].v : d; },
+      hd = function (h) { var e = document.createElement("div"); e.innerHTML = h || ""; return e; },
+      BA = FV("bare", { bar: [], land: [] });
+    R.glance = FV("glance", []).map(function (g) {
+      return { k: txt(hd(g.k)), t: txt(hd(g.t)) };
     });
-    R.bar = [].slice.call(P.querySelectorAll(".gtbare .brl > span")).map(function (s, i) {
-      var m = /^(.*?)\s+(\d+)%/.exec(s.textContent.trim()),
-        sw = P.querySelectorAll(".gtbare .brb > i")[i],
-        col = sw ? getComputedStyle(sw).backgroundColor : "rgb(120,120,120)",
-        c = (col.match(/\d+/g) || [120, 120, 120]).slice(0, 3).map(Number);
-      return m ? { n: clean(m[1]), v: +m[2], c: c } : null;
-    }).filter(Boolean);
-    R.land = [].slice.call(P.querySelectorAll(".gtbare .brr > p")).map(function (p) {
-      var b = p.querySelector("b"),
+    R.bar = BA.bar.map(function (b) {
+      return { n: clean(b.n), v: b.v, c: b.c.map(Math.round) };
+    });
+    R.land = BA.land.map(function (x) {
+      var p = hd(x.h),
+        b = p.querySelector("b"),
         lead = b ? clean(b.textContent) : "",
         all = txt(p);
-      return { b: lead, t: lead && all.indexOf(lead) === 0 ? all.slice(lead.length).trim() : all, nt: p.classList.contains("nt"), ld: p.classList.contains("ld") };
+      return { b: lead, t: lead && all.indexOf(lead) === 0 ? all.slice(lead.length).trim() : all, nt: x.nt, ld: x.ld };
     });
-    R.finds = [].slice.call(P.querySelectorAll(".sread")).map(function (s) {
-      return { k: txt(s.querySelector(".srl")), ps: paras(s.querySelector(".srm")) };
+    R.finds = FV("why", []).map(function (f) {
+      return { k: txt(hd(f.k)), ps: paras(hd(f.m)) };
     }).filter(function (f) {
       return f.k && f.ps.length;
     });
-    /* F1 S4 (v402): the story from gsmFind.story, not the page */
-    var SR = window.gsmFind && window.gsmFind().story,
-      hd = function (h) { var e = document.createElement("div"); e.innerHTML = h || ""; return e; };
+    var SR = FD.story;
     SR = SR && SR.v;
     R.story = SR ? SR.summary.map(hd).filter(function (e) { return !/^Which ways stay\?$|^Is the goal/.test(e.textContent.trim()); }).map(function (e) { return txt(e); }).filter(Boolean) : [];
     R.storyLead = SR ? txt(hd(SR.intro)) : "";
-    if (!R.story.length) R.story = [].slice.call(P.querySelectorAll(".onel > p")).map(txt).filter(Boolean);
+    if (!R.story.length) R.story = ((SR && SR.one) || []).map(function (h) { return txt(hd(h)); }).filter(Boolean);
     R.stories = (SR ? SR.stories : []).map(function (s) {
       return { k: txt(hd(s.title)), t: txt(hd("<p>" + s.text.join("</p><p>") + "</p>")) };
     }).filter(function (s) {
@@ -42018,13 +42095,16 @@ var qrcode = function() {
       return document.querySelector("#gsm-pat .tatst") || document.querySelector("#gsm-pat .coa");
     }, 12000);
     await sleep(600);
-    R.first = txt(P.querySelector(".tafm"));
-    R.test = txt(P.querySelector(".tatqq"));
-    R.rows = [].slice.call(P.querySelectorAll(".tatst .tatr")).map(function (r) {
-      var k = txt(r.querySelector(".tatl")),
+    var TS = (window.gsmFind && window.gsmFind().test) || null;
+    TS = (TS && TS.v) || { first: "", test: "", rows: [] };
+    R.first = txt(hd(TS.first));
+    R.test = txt(hd(TS.test));
+    R.rows = TS.rows.map(function (r) {
+      var k = txt(hd(r.k)),
         items = [];
-      [].slice.call(r.children).forEach(function (c) {
-        if (c.classList.contains("tatl") || c.classList.contains("tskl") || c.tagName === "DETAILS") return;
+      r.items.forEach(function (h) {
+        var c = hd(h).firstElementChild;
+        if (!c) return;
         var v = c.querySelector(".tav"),
           lab = c.querySelector(":scope > i"),
           lt = lab ? clean(lab.textContent) : "",
