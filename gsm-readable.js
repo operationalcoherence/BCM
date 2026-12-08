@@ -2064,8 +2064,9 @@ window.gsmWhose = function (yours, project, person) {
      already computes; pages move onto it step by step (S2 Landscape Analysis, S3 Taking Action, S4 PDF,
      leader, admin). Each field: { v: value, ids: note ids, ppl: people, g: grade }; grade is
      "stated" (the person said it), "placed" (where they put it on the map), or "inferred" (the engine's reading).
-     Fields that pages still build while drawing (tension, systems, structure, splits) are picked up when
-     present and marked late:1 until S2 moves their builders in front of the pages. */
+     S2 (v392): systems is built here; structure, splits, and tension are put in (gsmFindPut) at the one place
+     each is made while a page draws. The WHAT STANDS OUT rows the gsmFs* stories read exist only as HTML, so
+     those readers still read the page; moving them is its own step. */
   var GSMFIND = null,
     GSM_SRCN = ["seen", "told", "documented", "assumed"];
   function gsmFindVer() {
@@ -2087,9 +2088,11 @@ window.gsmWhose = function (yours, project, person) {
     });
     return Object.keys(o).sort();
   }
+  var GSMFINDS = {}, GSMFINDQ = [];
   function gsmFind() {
     var ver = gsmFindVer();
-    if (!GSMFIND || GSMFIND.ver !== ver) {
+    if (!GSMFIND || GSMFIND.ver !== ver) GSMFIND = GSMFINDS[ver] || null;
+    if (!GSMFIND) {
       var D = window.gsmData ? window.gsmData() : C,
         M = (D && D.m) || [],
         P = (C && C.p && C.p.m) || [],
@@ -2111,26 +2114,19 @@ window.gsmWhose = function (yours, project, person) {
         people: { v: gsmPplOn() ? Object.keys(byP).length : 1, g: "stated" },
         sources: { v: { names: GSM_SRCN, notes: byN, people: byP }, g: "stated" },
         lastMile: { v: !!lm, g: "placed" },
+        systems: { v: gsmSystems(), g: "placed" },
       };
+      GSMFINDS[ver] = GSMFIND;
+      GSMFINDQ.push(ver);
+      GSMFINDQ.length > 4 && delete GSMFINDS[GSMFINDQ.shift()];
     }
-    var F = GSMFIND,
-      T = window.gsmTension,
-      SS = window.gsmStructSum,
-      Y = window.gsmSys,
-      SP = window.gsmSplit;
-    if (T && !F.tension) F.tension = { v: { K: T.K, prot: T.prot, parts: T.parts, succ: T.succ, lv: T.lv, no: T.no }, g: "inferred", late: 1 };
-    if (Y && !F.systems) F.systems = { v: Y, g: "placed", late: 1 };
-    if (SS && !F.structure)
-      F.structure = { v: { targets: SS.targets, loops: SS.loops, modes: SS.modes, groups: SS.groups, cross: SS.cross, opp: SS.opp }, g: "inferred", late: 1 };
-    if (SP && !F.splits)
-      F.splits = {
-        v: SP.map(function (r) {
-          return { lab: r.lab, names: (r.names || []).slice(), up: r.su, down: r.sd, ids: gsmFindIds(r.ids) };
-        }),
-        g: "stated",
-        late: 1,
-      };
-    return F;
+    return GSMFIND;
+  }
+  /* S2 (v392): a field made while a page draws (structure, splits, tension) is put into the record where it is made */
+  function gsmFindPut(k, v, g) {
+    try {
+      gsmFind()[k] = { v: v, g: g };
+    } catch (e) {}
   }
   window.gsmFind = gsmFind;
   function gsmWatchJoin(a) {
@@ -6220,7 +6216,10 @@ window.gsmWhose = function (yours, project, person) {
   }
   function gsmStruct() {
     try {
-      return phKeep(gsmStructBuild) || "";
+      var r = phKeep(gsmStructBuild) || "",
+        SS = window.gsmStructSum || {};
+      gsmFindPut("structure", { targets: SS.targets, loops: SS.loops, modes: SS.modes, groups: SS.groups, cross: SS.cross, opp: SS.opp }, "inferred");
+      return r;
     } catch (e) {
       return "";
     }
@@ -6512,12 +6511,13 @@ window.gsmWhose = function (yours, project, person) {
     if (!mt || mt.querySelector(".stories")) return;
     /* v381: the story's tension, read by Taking Action too; null until a story names one */
     window.gsmTension = null;
+    gsmFindPut("tension", null, "inferred");
     var HD = gsmHolds(gsmHoldTexts()),
       HAS = function (k) {
         return (HD[k] || 0) >= 2;
       },
       SHOW = HAS("show");
-    var Y = gsmSystems();
+    var Y = gsmFind().systems.v;
     window.gsmSys = Y;
     if (!Y.several) return gsmPlaceStory(mt);
     var E = GSMEMO,
@@ -7031,6 +7031,7 @@ window.gsmWhose = function (yours, project, person) {
       lv: LV.slice(),
       no: NO.slice(),
     };
+    gsmFindPut("tension", (function (T) { return { K: T.K, prot: T.prot, parts: T.parts, succ: T.succ, lv: T.lv.slice(), no: T.no.slice() }; })(window.gsmTension), "inferred");
     EP.push(
       (K ? "Change succeeds here not when the resistance is overcome but when what it protects is provided another way: " : "Change succeeds here not when the resistance is overcome but when what each part protects is provided another way.") +
         (K ? SUCC + "." : "") +
@@ -7384,6 +7385,7 @@ window.gsmWhose = function (yours, project, person) {
       lv: LV.slice(),
       no: NO.slice(),
     };
+    gsmFindPut("tension", (function (T) { return { K: T.K, prot: T.prot, parts: T.parts, succ: T.succ, lv: T.lv.slice(), no: T.no.slice() }; })(window.gsmTension), "inferred");
     EP.push(
       "Change succeeds here not when people are argued out of their reasons but when the work stops costing them what they protect: " +
         gsmMeanList(KEYS.slice(0, 3).map(function (k) { return GIVE[k]; })) +
@@ -22124,6 +22126,13 @@ window.gsmWhose = function (yours, project, person) {
                   } catch (e0) {
                     window.gsmSplit = [];
                   }
+                  gsmFindPut(
+                    "splits",
+                    window.gsmSplit.map(function (r) {
+                      return { lab: r.lab, names: (r.names || []).slice(), up: r.su, down: r.sd, ids: gsmFindIds(r.ids) };
+                    }),
+                    "stated",
+                  );
                   R.sort(function (t, e) {
                     return e.rare - t.rare;
                   });
@@ -26633,7 +26642,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v391");
+        t && (t.textContent = "v392");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
