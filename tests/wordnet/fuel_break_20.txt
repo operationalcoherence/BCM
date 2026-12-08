@@ -233,12 +233,12 @@ Taking Action
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
 Prompts, not findings: talk them through with the people involved, and change or drop any that do not fit. If they keep pointing past the goal, the goal itself may need rewriting: return to Mapping Context, revise it, and read the landscape again.
 THE CHEAPEST FIRST MOVE
-Start with the program “Scale the support the school board and the Fire crews already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge. The strategy works on the tension the story names: underneath, the system protects the present order of control.
+Start with the program “Scale the support the school board and the Fire crews already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge. The strategy works on the tension the story names: underneath, the system may protect the present order of control.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
 Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana & Poerksen, 2011).
 WHAT HOLDS IT
-What the system protects PARTLY Underneath, the system protects the present order of control: knowing who decides, what counts as good work, and who is safe. Change succeeds here when what it protects is provided another way: a new order as predictable as the old one. What you would design already reaches part of this: keeping the order people rely on available when conditions call for it, changing what people are expected and rewarded for, and lowering the risk people carry when they try it.
+What the system protects PARTLY Underneath, the system may protect the present order of control: knowing who decides, what counts as good work, and who is safe. Change succeeds here when what it protects is provided another way: a new order as predictable as the old one. What you would design already reaches part of this: keeping the order people rely on available when conditions call for it, changing what people are expected and rewarded for, and lowering the risk people carry when they try it.
 What holds the situation in place PARTLY It is largely indifference: many are not engaged with the change either way. Beside it is distrust, so whatever is proposed is first weighed for who is behind it. Underneath runs aggression toward the crews doing the thinning and after-hours duties, which treats the change as something to push back against. Nothing proposed yet reaches most of this, so it keeps holding the situation where it is. The opening is the indifference: it sits between the resistance and acceptance, and most moves toward the goal pass through it, so it is the cheapest place to start.
 Which notes
 WHAT ALREADY MOVES
@@ -267,11 +267,11 @@ Change what keeps last spring's plan, evacuation route, and outside agencies in 
 What holds the situation in place: last spring's plan, evacuation route, and outside agencies · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
 STRATEGY
 FIRST MOVE Don’t argue with it; change a condition that keeps it in place. Start with the note most tied to the others: “Bus routes might shift while the road work is going on.”
-THE CONDITION THIS CHANGES What the story suggests the system protects: the present order of control (knowing who decides, what counts as good work, and who is safe).
-WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Underneath, they protect the present order of control, and change succeeds here when what they protect is provided another way: a new order as predictable as the old one.
+THE CONDITION THIS CHANGES The shared words in the story point to what the system may protect: the present order of control (knowing who decides, what counts as good work, and who is safe).
+WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Underneath, they may protect the present order of control, and change succeeds here when what they protect is provided another way: a new order as predictable as the old one.
 A strategy, because it works in the low ground, mostly distrust, where every crossing is uncertain and the course has to change as people respond. Make it a program
 WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
-WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest. It also expects the outside agencies to go more smoothly than your notes on the context suggest.
+WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context say it will. It also expects the outside agencies to go more smoothly than your notes on the context say it will.
 TIME CHECK The goal sets its own clock (by next fall), and the notes set others: the seasons, money running out, and the calendar. Moves out of distrust take longest, so start this one before the programs.
 LOOKING AHEAD
 WHO PUSHES BACK The Residents push back hardest: much of the aggression on this card comes from them. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
@@ -323,7 +323,7 @@ FIRST MOVE Scale the support already standing. Begin with the note that shows it
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands on the high ground and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed; win over the indifference at its edge before it tips.
-WHAT TO WATCH FOR Two groups read the crew members two ways. What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest.
+WHAT TO WATCH FOR Two groups read the crew members two ways. What you would design expects the upper canyon road to go more smoothly than your notes on the context say it will.
 TIME CHECK The goal sets its own clock (by next fall), and the notes set others: the seasons, money running out, and the calendar. This one can follow once the strategies are under way.
 LOOKING AHEAD
 IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
@@ -376,7 +376,7 @@ MORE PROGRAMS, FROM THE WORDS YOU USE
 WHERE THE CARDS MEET
 +
 
-One card is set out as a program but rests on a note it shares with a card that needs a strategy. The ground under it may be less settled than the card suggests. A program and a strategy stay separate courses of action; weigh what each costs.
+One card is set out as a program but rests on a note it shares with a card that needs a strategy. The ground under it may be less settled than the card’s words make it look. A program and a strategy stay separate courses of action; weigh what each costs.
 
 Which cards
 MORE INFORMATION NEEDED

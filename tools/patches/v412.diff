@@ -1,0 +1,129 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index b8bba7b..37d2df1 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -2013,7 +2013,7 @@ window.gsmWhose = function (yours, project, person) {
+     prog &&
+       S.push(
+         (1 === prog ? "One card is set out as a program but rests on a note it shares" : gsmFsN(prog, 1) + " cards are set out as programs but rest on notes they share") +
+-          " with a card that needs a strategy. The ground under " + (1 === prog ? "it" : "them") + " may be less settled than the card suggests. A program and a strategy stay separate courses of action; weigh what each costs.",
++          " with a card that needs a strategy. The ground under " + (1 === prog ? "it" : "them") + " may be less settled than the card’s words make it look. A program and a strategy stay separate courses of action; weigh what each costs.",
+       );
+     return S;
+   }
+@@ -2300,6 +2300,16 @@ window.gsmWhose = function (yours, project, person) {
+     } catch (e) {}
+   }
+   window.gsmFind = gsmFind;
++  /* F1 S7 (v412): a finding's grade picks its words. stated and placed say it plainly (placed names the map as the
++     source where it says it); inferred, joined only by shared words, says "may". One hedge per sentence. */
++  function gsmSayG(k, firm, may) {
++    var g = "inferred";
++    try {
++      var f = gsmFind()[k];
++      f && f.g && (g = f.g);
++    } catch (e) {}
++    return "inferred" === g ? may : firm;
++  }
+   /* F1 S3 (v400): readers ask the record whether the goal has a last mile; returns the goal point or null */
+   function gsmFindLM() {
+     try {
+@@ -2629,7 +2639,7 @@ window.gsmWhose = function (yours, project, person) {
+       var hq = gsmTAQ(w[0]);
+       if (!hq.t) return "";
+       return TR[k.emo[1]] < TR[k.emo[0]]
+-        ? hq.s ? "What you would design expects what is said in " + hq.t + " to go more smoothly than your notes on the context suggest." : "What you would design expects " + hq.t + " to go more smoothly than your notes on the context suggest."
++        ? hq.s ? "What you would design expects what is said in " + hq.t + " to go more smoothly than your notes on the context say it will." : "What you would design expects " + hq.t + " to go more smoothly than your notes on the context say it will."
+         : hq.s ? "What you would design expects more resistance around what is said in " + hq.t + " than your notes on the context show." : "What you would design expects more resistance around " + hq.t + " than your notes on the context show.";
+     }
+     if ("ONE IDEA UNDER TWO NAMES" === s.lab) return q(w[0]) + " and " + q(w[1] || "") + " act as one idea.";
+@@ -3234,9 +3244,10 @@ window.gsmWhose = function (yours, project, person) {
+     var x = B.c, n = GSM_NUMW[B.n] || B.n;
+     if ("about" === x.from) return Gt(x.name) + ": the " + GSMEMO[null != B.em ? B.em : x.em] + " in " + n + " of this card’s notes is aimed at it.";
+     if ("holds" === x.from) return Gt(x.name) + ", which " + n + " of this card’s notes place among what holds the situation where it is.";
+-    if ("loop" === x.from) return Gt(x.name) + ": each group’s emotion is a condition for the other’s.";
++    if ("loop" === x.from) return Gt(x.name) + ": on the map, each group’s emotion is a condition for the other’s.";
+     var i = x.full.indexOf(": ");
+-    return "What the story suggests the system protects: " + (i > 0 ? x.full.slice(0, i) + " (" + x.full.slice(i + 2) + ")" : x.full) + ".";
++    /* S7: what the system protects is read from shared words (inferred) */
++    return "The shared words in the story point to what the system may protect: " + (i > 0 ? x.full.slice(0, i) + " (" + x.full.slice(i + 2) + ")" : x.full) + ".";
+   }
+   function gsmTACond(c) {
+     if (false === window.GSM_COND) return;
+@@ -4725,14 +4736,14 @@ window.gsmWhose = function (yours, project, person) {
+       var sp = document.createElement("span");
+       sp.className = "tawyten";
+       sp.textContent = T.K
+-        ? " Underneath, they protect " + T.prot.split(":")[0].replace(/^its /, "the system\u2019s ") + ", and change succeeds here when " + T.succ.replace(/^what it protects/, "what they protect") + "."
++        ? gsmSayG("tension", " Underneath, they protect ", " Underneath, they may protect ") + T.prot.split(":")[0].replace(/^its /, "the system\u2019s ") + ", and change succeeds here when " + T.succ.replace(/^what it protects/, "what they protect") + "."
+         : " Each part of it protects something of its own, so each part has to be met where it forms, with what it protects provided another way there.";
+       w.appendChild(sp);
+     }
+     /* v387 (L2): THE CHEAPEST FIRST MOVE names the tension it works on, the one the story names */
+     var fm = Rt.querySelector(".tafirst .tafm");
+     if (fm && !fm.querySelector(".tafmten")) {
+-      var ten = T.K ? "underneath, the system protects " + T.prot.split(":")[0] : "each part of the resistance protects something of its own",
++      var ten = T.K ? gsmSayG("tension", "underneath, the system protects ", "underneath, the system may protect ") + T.prot.split(":")[0] : "each part of the resistance protects something of its own",
+         ct = c && c.querySelector(".hd .taact"),
+         ctt = ct ? ct.textContent.trim().replace(/[\u201c\u201d"]/g, "") : "",
+         inF = ctt && fm.textContent.replace(/[\u2018\u2019\u201c\u201d"]/g, "").indexOf(ctt) >= 0,
+@@ -4752,7 +4763,7 @@ window.gsmWhose = function (yours, project, person) {
+       v = T.lv.length ? "partly" : T.no.length ? "not yet" : "",
+       body =
+         (T.K
+-          ? "Underneath, the system protects " + T.prot + ". Change succeeds here when " + T.succ + "."
++          ? gsmSayG("tension", "Underneath, the system protects ", "Underneath, the system may protect ") + T.prot + ". Change succeeds here when " + T.succ + "."
+           : "Underneath, no one thing is protected from beginning to end. Each part of the resistance protects something of its own: " +
+             T.parts +
+             ". Each part has to be met where it forms, with what it protects provided another way there.") +
+@@ -9231,11 +9242,12 @@ window.gsmWhose = function (yours, project, person) {
+                     : "";
+         card(
+           "THE KEY TENSION",
++          /* S7: the goal and the fear are joined by shared words, so this is inferred: "may", once */
+           "What the goal asks for more of, “" +
+             Gt(gc.replace(/^(to|and|whereas)\s+/i, "")) +
+-            "” (the goal), is what the other side has learned to fear: " +
++            "” (the goal), may be what the other side has learned to fear: " +
+             gsmStQ(f0, fs) +
+-            ". The force the work needs is the force people resist, so asking for more of it isn’t enough; the work has to change what people expect it to do." +
++            ". If so, the force the work needs is the force people resist, so asking for more of it isn’t enough; the work has to change what people expect it to do." +
+             gl,
+           fears
+             .slice(0, 4)
+@@ -19179,7 +19191,7 @@ window.gsmWhose = function (yours, project, person) {
+                       ? ""
+                       : t
+                       ? u < 1.25 && l <= 1
+-                        ? " It is marked a strategy, but the way through it is almost straight. It may be nearer a program than the words suggest."
++                        ? " It is marked a strategy, but the way through it is almost straight. It may be nearer a program than its words make it sound."
+                         : ""
+                       : u > 1.8 || l > 2
+                         ? " It is marked a program, but the way through it doubles back " +
+@@ -21120,7 +21132,7 @@ window.gsmWhose = function (yours, project, person) {
+                           (1 === a.length ? "a note" : a.length + " notes") +
+                           " it shares with " +
+                           (i.st ? n(i) : n(t)) +
+-                          ", which needs a strategy. The ground under it may be less settled than the card suggests."
++                          ", which needs a strategy. The ground under it may be less settled than the card’s words make it look."
+                         : "";
+                       r[c] || ((r[c] = 1), (r["pair:" + i.w + "|" + t.w] = 1), o.push(c));
+                     }
+@@ -22205,7 +22217,7 @@ window.gsmWhose = function (yours, project, person) {
+                         (y.length > 1 ? "They run" : "It runs") +
+                         " through answers and notes in Q.5–Q.7 too, so " +
+                         x(y, "they", "it") +
+-                        " may be reached more than the word counts suggest.",
++                        " may be reached more than the word counts show.",
+                     ),
+                     w.length &&
+                       T.push(
+@@ -33214,7 +33226,7 @@ window.gsmWhose = function (yours, project, person) {
+       f.textContent =
+         "The card itself is on Taking Action. " +
+         (cd.mode === "STRATEGY" && ROUTES.length > 1
+-          ? "The other lettered ways are ways forward the landscape suggests from the same card; they are sketches to try small, not instructions."
++          ? "The other lettered ways are ways forward the landscape opens from the same card; they are sketches to try small, not instructions."
+           : "");
+       box.appendChild(f);
+       el.appendChild(box);
