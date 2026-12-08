@@ -16,5 +16,5 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));"%json.dumps(json.dumps(wb)))
     pg.goto('http://t.local/'); pg.wait_for_selector('#gsm',timeout=20000); pg.wait_for_timeout(1000)
     pg.evaluate("window.gsmTab(%d)"%TAB); pg.wait_for_timeout(1500)
-    print(json.dumps(pg.evaluate(EXPR),indent=1)[:6000])
+    import os; o=json.dumps(pg.evaluate(EXPR),indent=1); print(o if os.environ.get("EV_FULL") else o[:6000])
     b.close()
