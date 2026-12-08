@@ -2128,7 +2128,9 @@ window.gsmWhose = function (yours, project, person) {
     var D = window.gsmData ? window.gsmData() : C,
       M = (D && D.m) || [],
       P = (C && C.p && C.p.m) || [],
-      h = 5381;
+      h = 5381,
+      PL = (D && D.place) || null;
+    M = M.concat([[JSON.stringify([C && C.p && C.p.loc, PL && PL.goal, ((PL && PL.areas) || []).map(function (a) { return [a.e, (a.pts || []).length]; })])]]);
     M.concat(P).forEach(function (r) {
       var t = r ? JSON.stringify(r.slice(0, 10)) : "";
       for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
@@ -2168,7 +2170,7 @@ window.gsmWhose = function (yours, project, person) {
         ver: ver,
         people: { v: gsmPplOn() ? Object.keys(byP).length : 1, g: "stated" },
         sources: { v: { names: GSM_SRCN, notes: byN, people: byP }, g: "stated" },
-        lastMile: { v: !!lm, g: "placed" },
+        lastMile: { v: !!lm, at: lm ? (window.gsmLastMileG || []).slice() : null, g: "placed" },
         systems: { v: gsmSystems(), g: "placed" },
       };
       GSMFINDS[ver] = GSMFIND;
@@ -2184,6 +2186,16 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
   }
   window.gsmFind = gsmFind;
+  /* F1 S3 (v400): readers ask the record whether the goal has a last mile; returns the goal point or null */
+  function gsmFindLM() {
+    try {
+      var f = gsmFind().lastMile;
+      return f && f.v ? f.at : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  window.gsmFindLM = gsmFindLM;
   /* F1 S3 (v399): each Taking Action card puts its row in gsmFind.cards where it is built; the card carries data-fc */
   var GSMFC_CUR = null;
   function gsmFcReset() {
@@ -4074,14 +4086,21 @@ window.gsmWhose = function (yours, project, person) {
       return c.classList.contains("coa");
     });
     if (!cards.length || Rt.querySelector(".tagrp")) return;
-    var SP = window.gsmSplit;
+    /* F1 S3 (v400): split readings come from gsmFind.splits; polling and window.gsmSplit stay only as a fallback */
+    var SP = null;
+    try {
+      var SF = gsmFind().splits;
+      SF && SF.v && (SP = SF.v.map(function (r) {
+        return { lab: r.lab, names: r.names, k: r.k, ids: r.raw || r.ids };
+      }));
+    } catch (e) {}
     if (!SP && (tries || 0) < 8)
       return void setTimeout(function () {
         try {
           gsmTAPass(Rt, (tries || 0) + 1);
         } catch (e) {}
       }, 150);
-    SP = SP || [];
+    SP = SP || window.gsmSplit || [];
     cards = gsmTATidy(cards);
     // split readings onto the cards they touch
     var trip = [],
@@ -4337,11 +4356,16 @@ window.gsmWhose = function (yours, project, person) {
   /* v381: Taking Action acts on the tension the story names, in the story's words (window.gsmTension) */
   function gsmTensApply() {
     window.gsmTensApply = gsmTensApply;
-    var T = window.gsmTension;
-    if (!T || !T.root || !document.contains(T.root)) return;
-    var tst = T.root.querySelector(".tatst");
+    /* F1 S3 (v400): the tension's data comes from gsmFind.tension; Taking Action finds its own root */
+    var T = null;
+    try {
+      T = gsmFind().tension;
+      T = T && T.v;
+    } catch (e) {}
+    var Rt = document.getElementById("gsm");
+    if (!T || !Rt) return;
+    var tst = Rt.querySelector(".tatst");
     if (!tst) return;
-    var Rt = T.root;
     /* the card that acts on what holds says what those parts protect */
     var c = Rt.querySelector('.coa[data-seed="sys"]'),
       w = c && c.querySelector(".tawy");
@@ -20346,7 +20370,7 @@ window.gsmWhose = function (yours, project, person) {
               (hold ? row("What holds it", hold) : "") +
               (move ? row("What already moves", move) : "") +
               row("Where it can shift", shift) +
-              (gsmLastMile()
+              (gsmFindLM()
                 ? row(
                     "The last mile",
                     "<div>" + VL({ v: "not yet" }) +
@@ -22280,7 +22304,7 @@ window.gsmWhose = function (yours, project, person) {
                   gsmFindPut(
                     "splits",
                     window.gsmSplit.map(function (r) {
-                      return { lab: r.lab, names: (r.names || []).slice(), up: r.su, down: r.sd, ids: gsmFindIds(r.ids) };
+                      return { lab: r.lab, names: (r.names || []).slice(), up: r.su, down: r.sd, ids: gsmFindIds(r.ids), k: r.k, raw: (r.ids || []).slice() };
                     }),
                     "stated",
                   );
@@ -26795,7 +26819,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v399");
+        t && (t.textContent = "v400");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -34202,7 +34226,7 @@ window.gsmWhose = function (yours, project, person) {
         /* v385: emotions as constraints (Maturana & Poerksen, 2011; his amendment 1 to the epistemology, 6 Dec) */
         intro.textContent += " Each emotion is a constraint: acceptance permits change toward the goal, indifference neither permits nor prohibits it, and distrust, aggression, and defiance prohibit it. Aimed at what hinders the goal, they work the other way. They change only when the conditions that give rise to them change (Poerksen, 2004; Maturana & Poerksen, 2011).";
         /* v385: the goal in the hinterlands, said once here, in bold so it is seen; tapping the goal says more */
-        if (window.gsmLastMile && window.gsmLastMile()) {
+        if (window.gsmFindLM && window.gsmFindLM()) {
           var lmB = document.createElement("b");
           lmB.className = "brlm";
           lmB.textContent = " The goal itself sits in the hinterlands: no notes are near it, so the last stretch to it has no data. Tap the goal to read more.";
@@ -34289,7 +34313,7 @@ window.gsmWhose = function (yours, project, person) {
               .sort(function (a, b) {
                 return a.d - b.d;
               });
-          if (window.gsmLastMile && window.gsmLastMile() && Math.hypot(x - window.gsmLastMileG[0], y - window.gsmLastMileG[1]) < 1.2 * sg) {
+          if ((function (G) { return G && Math.hypot(x - G[0], y - G[1]) < 1.2 * sg; })(window.gsmFindLM && window.gsmFindLM())) {
             var LM = "The goal sits in the hinterlands: no notes are near it, so the data set says nothing about the last stretch to it. The ways drawn there run straight in, which is unlikely to be how it goes, and plans for that stretch are likely too easy. Map what lies just before the goal, and what comes after it.";
             panel("THE LAST MILE", [], [LM]);
             return { head: "The last mile", body: LM };

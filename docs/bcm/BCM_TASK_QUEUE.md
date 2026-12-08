@@ -38,6 +38,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v397 F1 S2b step 4: IN THE WORDS, WHERE THESE MEET, IN YOUR ANSWERS read gsmFind (docs/v397_update.md)
 - ✔v398 F1 S2b step 5: WHERE THE CARDS MEET, MORE INFORMATION NEEDED read gsmFind; S2 done (docs/v398_update.md)
 - ✔v399 F1 S3 step 1: card note ids, test and way text onto gsmFind.cards; gsmTAIds reads the row (docs/v399_update.md)
+- ✔v400 F1 S3 step 2: split readings, tension, and last mile read from gsmFind; polling kept as fallback (docs/v400_update.md)
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
 - **Conditions, read once (L7 moves here; his yes 12-06 14:26).** What a deeper version would do: read the conditions once for the whole workbook, from what the resistant notes are about, what the story says the system protects, and the loops between groups. Then each card would say which of those it changes. That's the F1 work you're starting Tuesday (one shared set of findings behind every page), so I'd leave L7 switched off and build it there properly, rather than patch the word-matching version now. (v387's gsmTACond stays off behind window.GSM_COND.)
 
