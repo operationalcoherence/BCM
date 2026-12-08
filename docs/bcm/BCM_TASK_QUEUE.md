@@ -107,7 +107,7 @@ More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
 - [ ] 8. Spot support that rests on one person: count the people behind each piece of support; a program built on one respondent is flagged as a risk.
 - [ ] 9. Read certainty in the words ("never", "period", "always", "will not"): the certainty his paper ties to the severe emotions sits deeper and costs more to move than the same emotion said with doubt.
 - [ ] 10. Test each card before showing it: play the first move forward (shift the card's notes one step, mostly through indifference), re-read the landscape; a card that barely changes the hold is dropped or ranked lower.
-- [ ] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read.
+- [x] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read. **Done v410 (F1 S6), 8 Dec.** Open: one card's note set (its seed list) can still swap one note under some reorders.
 
 More (his add, 12-04 22:13: "Add all of them and ill select later"). Claude's pick: 12 and 16.
 - [ ] 12. Score the engine against the answer key (tests/fuel_break_20_key.json; workbooks/fuel-break-test-answer-key.md): grade which notes it groups as the same thing after every change, so "does it read right" is a number. Makes F2 safer.

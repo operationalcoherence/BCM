@@ -114,7 +114,7 @@ Phrase loop (when highlighted)
 WHAT STANDS OUT
 +
 
-The property and the wildfire risk are a reason for the goal and a reason against it, on the map as well as in your answers. People use the same words to pull the work two ways, so whoever settles what they mean will tip the work. Settle it with the people involved, not for them.
+The property and the wildfire risk exists are a reason for the goal and a reason against it, on the map as well as in your answers. People use the same words to pull the work two ways, so whoever settles what they mean will tip the work. Settle it with the people involved, not for them.
 
 The right education and the services run from why the goal has not taken root, through the conditions it needs, to what you would design, so they hold the workbook together.
 
@@ -122,13 +122,13 @@ The mitigation work runs through your answers and notes as one idea, so a change
 
 The training and education programs run through your answers and notes as one idea, so a change there moves all of them at once. That makes them your strongest lever.
 
-Something comes up both in what you would design and in what you would redesign: decide whether it is built new or rebuilt from what is there.
+The wildfire risk exists are part of the opposition and already on your redesign list, which turns resistance into material to work with rather than a wall.
 
-The wildfire risk is part of the opposition and already on your redesign list, which turns resistance into material to work with rather than a wall.
+Something comes up both in what you would design and in what you would redesign: decide whether it is built new or rebuilt from what is there.
 
 The mitigation work is both part of why the goal has not taken root and a condition it needs, so working on it works on the root.
 
-Several of these findings keep pointing at the same few places. Four of them touch your answer on why the goal has not taken root, and four touch your answer on the conditions the goal needs. That may be where your thinking is most connected, so it is a good place to start.
+Several of these findings keep pointing at the same few places. Five of them touch your answer on the conditions the goal needs, and four touch your answer on what you would design. That may be where your thinking is most connected, so it is a good place to start.
 
 Which notes
 IN THE WORDS
@@ -159,11 +159,11 @@ OPEN QUESTIONS
 One place is written as a question or marked as unclear or unknown: N15 (place). Where another place shares two or more of their words, it may answer them. Patterns matches words only, so it cannot tell whether a question is really answered.
 
 N15 (place)
-“Had a house in another location burn down from wildfire, but is…” May be answered by Q.1 (shares wildfire, mitigation, work).
+“Had a house in another location burn down from wildfire, but is…” May be answered by Q.4 (shares wildfire, mitigation, work).
 
-Not in Q.5–Q.7 yet (3): right time (Q.1 and Q.4); home landscape (Q.1 and Q.2); course: “…let the trees grow, and nature takes its course without intervening, which is "unnatural."” (place N18). You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
+Not in Q.5–Q.7 yet (3): course: “…let the trees grow, and nature takes its course without intervening, which is "unnatural."” (place N18); home landscape (Q.1 and Q.2); right time (Q.1 and Q.4). You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
 
-For and against (4): mitigation work (N3, N8, and N9); wildfire risk (N1, N6, and N15); home hardening mitigations (N3, N9, and N14); property: “…uninterested, believes wildfire risk is low and limited to areas not concerning their property” (place N1). They are both resisted and supported. This may be where the work is decided; it could start from the support.
+For and against (4): mitigation work (N3, N8, and N15); wildfire risk (N1, N6, and N15); home hardening mitigations (N3, N9, and N14); property: “…uninterested, believes wildfire risk is low and limited to areas not concerning their property” (place N1). They are both resisted and supported. This may be where the work is decided; it could start from the support.
 
 Unused support (1): house: “Had a house in another location burn down from wildfire, but is unsure that…” (place N15). It is support or work already happening that Q.5–Q.7 do not draw on yet.
 
@@ -243,7 +243,7 @@ Why a program?
 Scale the alternative that already exists: mitigation work
 The opportunity: mitigation work · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
-FIRST MOVE Scale what already exists: mitigation work. Begin with the note that shows it: “Reinforce work already taking place by inquiring what their needs are to continue it, and ask if they…”
+FIRST MOVE Scale what already exists: mitigation work. Begin with the note that shows it: “Do not feel their property is at risk, but are open to inexpensive measures if they do not…”
 CHECK FIRST Everything this card rests on is assumed, so it weighs less here. Before the first move, find someone who has seen it for themselves.
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands in acceptance and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy

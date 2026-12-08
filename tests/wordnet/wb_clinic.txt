@@ -149,7 +149,7 @@ HINDER ↓
 3
 ×3
 
-Not in Q.5–Q.7 yet (5): clinic: “Hospital board sees the satellite clinic as a threat to referrals” (N1); stable lease (N5 and N8); residents: “Residents distrust a clinic that may close again” (N2); primary care (Q.1); and 1 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
+Not in Q.5–Q.7 yet (5): clinic: “Hospital board sees the satellite clinic as a threat to referrals” (N1); stable lease (N5 and N8); residents: “Residents distrust a clinic that may close again” (N2); hospital board (N1); and 1 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
 
 Unused support (1): refers families (N3). It is support or work already happening that Q.5–Q.7 do not draw on yet.
 
@@ -199,7 +199,7 @@ Taking Action
 Suggested, area by area: a program where the ground is settled, a strategy where it is not.
 Prompts, not findings: talk them through with the people involved, and change or drop any that do not fit. If they keep pointing past the goal, the goal itself may need rewriting: return to Mapping Context, revise it, and read the landscape again.
 THE CHEAPEST FIRST MOVE
-Start with the program “Scale the support that already exists, among the supporters”: it stands on high ground and asks for no crossing.
+Start with the program “Scale the support that already exists, starting with pharmacy owner offers space”: it stands on high ground and asks for no crossing.
 THE TEST
 Does what you would design change the conditions and invite the transitions the goal needs?
 Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana & Poerksen, 2011).
@@ -225,10 +225,10 @@ MORE STRATEGIES, FROM THE WORDS YOU USE
 PROGRAMS
 For what already moves toward the goal: ground settled enough to set a sequence.
 Why a program?
-Scale the support that already exists, among the supporters
+Scale the support that already exists, starting with pharmacy owner offers space
 The opportunity · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
-FIRST MOVE Scale the support already standing. Begin with the note that shows it: “School nurse refers families already.”
+FIRST MOVE Scale the support already standing. Begin with the note that shows it: “Pharmacy owner offers space.”
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands on the high ground and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed.

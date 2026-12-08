@@ -5,6 +5,44 @@ window.gsmOwner = function () {
   var R = window.gsmRead;
   return R ? String((R.meta && R.meta.who) || "") : null;
 };
+/* v410 (S6): one fixed order for notes wherever a tie or a first-seen pick would otherwise follow list order */
+function gsmSteadyKey(r) {
+  return String((r && r[3]) || "").toLowerCase().replace(/\s+/g, " ").trim() + "\u0001" + String((r && r[8]) || "");
+}
+function gsmSteadyCmp(a, b) {
+  return a.o < b.o ? -1 : a.o > b.o ? 1 : 0;
+}
+/* keep k of a list by the fixed rule, shown in the list's own order (row(x) gives the note row) */
+function gsmSteadyPick(L, k, row) {
+  if (L.length <= k) return L.slice();
+  var o = L.map(function (x, i) {
+    return { x: x, i: i, o: gsmSteadyKey(row(x)) };
+  });
+  return o
+    .sort(gsmSteadyCmp)
+    .slice(0, k)
+    .sort(function (a, b) {
+      return a.i - b.i;
+    })
+    .map(function (z) {
+      return z.x;
+    });
+}
+window.gsmSteadyPick = gsmSteadyPick;
+/* voices on a tie: the order of the workbook's own voices list, then by name */
+function gsmVoiceCmp(a, b) {
+  var V = (window.gsmVoicesList && window.gsmVoicesList()) || [],
+    f = function (v) {
+      v = String(v || "").toLowerCase().replace(/^other:\s*/, "").trim();
+      for (var i = 0; i < V.length; i++) if (String(V[i]).toLowerCase().replace(/^other:\s*/, "").trim() === v) return i;
+      return 999;
+    },
+    x = f(a) - f(b);
+  return x || String(a).localeCompare(String(b), "en", { numeric: true }) || (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0);
+}
+window.gsmVoiceCmp = gsmVoiceCmp;
+window.gsmSteadyKey = gsmSteadyKey;
+window.gsmSteadyCmp = gsmSteadyCmp;
 window.gsmWhose = function (yours, project, person) {
   var o = window.gsmOwner();
   return o == null ? yours : o ? person.replace("{who}", o) : project;
@@ -3832,7 +3870,13 @@ window.gsmWhose = function (yours, project, person) {
      one before it, so the title says who */
   function gsmTAFind(p) {
     var D = window.gsmData ? window.gsmData() : { a: [], m: [] },
-      T = (D.a || []).concat((D.m || []).map(function (r) { return r && r[3]; })).concat(((D.p && D.p.m) || []).map(function (r) { return r && r[3]; })),
+      /* v410 (S6): answers first, then notes in the fixed order, not list order */
+      T = (D.a || []).concat(
+        (D.m || [])
+          .map(function (r) { return { r: r, o: gsmSteadyKey(r) }; })
+          .sort(gsmSteadyCmp)
+          .map(function (x) { return x.r && x.r[3]; })
+      ).concat(((D.p && D.p.m) || []).map(function (r) { return r && r[3]; })),
       re = new RegExp("\\b" + String(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
     for (var k = 0; k < T.length; k++) {
       var ss = String(T[k] || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+/);
@@ -4416,8 +4460,32 @@ window.gsmWhose = function (yours, project, person) {
         n + (tw ? 3 : 0) >= need && trip.push({ c: ci, s: si, sc: sc });
       });
     });
+    /* v410 (S6): ties go by card, then by what the split says, never by the order the splits were found */
+    var spM = (window.gsmData && window.gsmData().m) || [],
+      spK = function (i) {
+        var o = SP[i] || {};
+        return (
+          String(o.lab || "") +
+          "\u0001" +
+          (o.names || []).join("\u0001").toLowerCase() +
+          "\u0001" +
+          ((o.k && o.k.words) || []).join(" ").toLowerCase() +
+          "\u0001" +
+          (o.ids || [])
+            .map(function (x) {
+              var m = /^note (\d+)$/.exec(gsmTANorm(x));
+              return m && spM[+m[1] - 1] ? String(spM[+m[1] - 1][3] || "").toLowerCase() : String(x);
+            })
+            .sort()
+            .join("\u0001")
+        );
+      };
     trip.sort(function (x, y) {
-      return y.sc - x.sc;
+      var a = spK(x.s),
+        b = spK(y.s);
+      var ca = tl(cards[x.c]).toLowerCase(),
+        cb = tl(cards[y.c]).toLowerCase();
+      return y.sc - x.sc || (ca < cb ? -1 : ca > cb ? 1 : 0) || (a < b ? -1 : a > b ? 1 : 0) || x.c - y.c;
     });
     var perC = {},
       perS = {};
@@ -4979,6 +5047,9 @@ window.gsmWhose = function (yours, project, person) {
     },
     true,
   );
+  window.gsmVoicesList = function () {
+    return C.voices || []; /* v410 (S6): the voices list's own order breaks voice ties */
+  };
   window.gsmData = function () {
     var pv = gsmPlaceView();
     return { m: pv ? pv.m : C.m, a: Q(), goal: C.goal, place: pv ? pv.place : null, links: C.links || [] };
@@ -5839,7 +5910,8 @@ window.gsmWhose = function (yours, project, person) {
         return { w: w, n: c[w], i: i };
       })
       .sort(function (a, b) {
-        return b.n - a.n || a.i - b.i;
+        /* v410 (S6): equal counts go by name, not by who appears first */
+        return b.n - a.n || a.w.localeCompare(b.w, "en", { numeric: true }) || (a.w < b.w ? -1 : a.w > b.w ? 1 : 0);
       })
       .map(function (x) {
         return x.w;
@@ -8872,9 +8944,18 @@ window.gsmWhose = function (yours, project, person) {
     SS.D = {};
     var E = GSMEMO,
       src = gsmMeanSrc(),
-      notes = src.filter(function (n) {
-        return n.note;
-      }),
+      notes = src
+        .filter(function (n) {
+          return n.note;
+        })
+        /* v410 (S6): the cards read notes in a fixed order (what they say, then whose), never list order */
+        .map(function (n) {
+          return { n: n, o: String(n.txt || "").toLowerCase().replace(/\s+/g, " ").trim() + "\u0001" + n.who + "\u0001" + n.lab };
+        })
+        .sort(gsmSteadyCmp)
+        .map(function (x) {
+          return x.n;
+        }),
       K = function (t) {
         return Ht(t).k;
       };
@@ -13042,7 +13123,7 @@ window.gsmWhose = function (yours, project, person) {
     });
     for (var kk in ex) ex[kk].k = cnt[kk];
     var K = Object.keys(cnt).sort(function (p, q) {
-      return cnt[q] - cnt[p] || ex[q].g - ex[p].g || ex[q].df - ex[p].df || ex[p].n - ex[q].n;
+      return cnt[q] - cnt[p] || ex[q].g - ex[p].g || ex[q].df - ex[p].df || ex[p].n - ex[q].n || (p < q ? -1 : p > q ? 1 : 0); /* v410 (S6): last tie a to z */
     });
     return K.length
       ? ((ex[K[0]].alt = K.slice(1).map(function (k) {
@@ -13115,9 +13196,16 @@ window.gsmWhose = function (yours, project, person) {
     (D.a || []).forEach(function (x, i) {
       it.push({ t: x || "", src: "Q." + (i + 1), q: i + 1 });
     });
-    (D.m || []).forEach(function (r, i) {
-      it.push({ t: r[3] || "", src: "N" + (i + 1), q: r[0] });
-    });
+    /* v410 (S6): notes go in by what they say, then by id, never by list order, so a reorder finds the same phrases */
+    (D.m || [])
+      .map(function (r, i) {
+        return { t: r[3] || "", src: "N" + (i + 1), q: r[0], o: gsmSteadyKey(r) };
+      })
+      .sort(gsmSteadyCmp)
+      .forEach(function (x) {
+        delete x.o;
+        it.push(x);
+      });
     return it;
   }
   function phAttr(x) {
@@ -13595,7 +13683,8 @@ window.gsmWhose = function (yours, project, person) {
           where[o.lab] = 1;
           var n = w.length,
             sc = (o.note ? 0 : 20) + (n > 16 ? n : 0) + ("GOAL" === o.ref ? 40 : 0);
-          (!best || sc < best.sc) && (best = { sc: sc, t: se.trim(), lab: o.lab });
+          /* v410 (S6): equal scores go to the first sentence a to z, not the first in the list */
+          (!best || sc < best.sc || (sc === best.sc && se.trim().toLowerCase() < best.t.toLowerCase())) && (best = { sc: sc, t: se.trim(), lab: o.lab });
         });
     });
     if (!det || Object.keys(where).length < 2 || !best) return null;
@@ -13695,7 +13784,13 @@ window.gsmWhose = function (yours, project, person) {
           });
       });
     }
-    return Gt(m.ph) + (ids.length ? " (" + phList(ids.slice(0, 3)) + ")" : "");
+    /* v410 (S6): which three follows the fixed order; they are shown by number */
+    var i3 = ids.slice(0, 3).sort(function (a, b) {
+      var x = /^N(\d+)/.exec(a),
+        y = /^N(\d+)/.exec(b);
+      return x && y ? x[1] - y[1] : x ? 1 : y ? -1 : 0;
+    });
+    return Gt(m.ph) + (ids.length ? " (" + phList(i3) + ")" : "");
   }
   // the meanings of a saturated word, opened into phrases and sentences (ONE WORD, SEVERAL MEANINGS)
   function gsmSenses(w, subs) {
@@ -15429,7 +15524,14 @@ window.gsmWhose = function (yours, project, person) {
               (/\?/.test(x[1]) || MK.test(x[1])) && O.push(x);
             });
             if (!O.length) return;
-            var rows = O.slice(0, 4).map(function (x) {
+            /* v410 (S6): which four, and which answer on a tie, follow the fixed rule */
+            var rows = gsmSteadyPick(O, 4, function (x) {
+              return [0, 0, 0, x[1]];
+            })
+              .sort(function (x, y) {
+                return gsmSteadyCmp({ o: gsmSteadyKey([0, 0, 0, x[1]]) }, { o: gsmSteadyKey([0, 0, 0, y[1]]) });
+              })
+              .map(function (x) {
               var a = st(x[1]),
                 b = null;
               S.forEach(function (y) {
@@ -15439,8 +15541,9 @@ window.gsmWhose = function (yours, project, person) {
                     return c[k];
                   });
                 w.length >= 2 &&
-                  (!b || w.length > b.n) &&
+                  (!b || w.length > b.n || (w.length === b.n && (/^Q/.test(y[0]) ? "0" : "1") + String(y[1]).toLowerCase() < b.t)) &&
                   (b = {
+                    t: (/^Q/.test(y[0]) ? "0" : "1") + String(y[1]).toLowerCase(),
                     l: y[0],
                     n: w.length,
                     w: w.map(function (k) {
@@ -17297,7 +17400,13 @@ window.gsmWhose = function (yours, project, person) {
               Object.keys(g).filter(function (t) {
                 return g[t] > 1;
               }),
-            ),
+            )
+            /* v410 (S6): most-said first, then a to z, never the order the notes came in */
+            .sort(function (a, b) {
+              var na = a.indexOf(" ") > 0 ? p[a] : g[a],
+                nb = b.indexOf(" ") > 0 ? p[b] : g[b];
+              return nb - na || (a < b ? -1 : a > b ? 1 : 0);
+            }),
           at = {};
         (it.forEach(function (t) {
           if (t.indexOf(" ") > 0) {
@@ -18064,7 +18173,7 @@ window.gsmWhose = function (yours, project, person) {
               });
             });
             var cn = Object.keys(ln).sort(function (t, e) {
-              return ln[e] - ln[t];
+              return ln[e] - ln[t] || gsmVoiceCmp(t, e); /* v410 (S6) */
             });
             if (cn.length) {
               var un = Jt.filter(function (t) {
@@ -18136,7 +18245,7 @@ window.gsmWhose = function (yours, project, person) {
               return hn;
             }
             function gsmVoiceDiff(hn, t) {
-              var e = Object.keys(hn[t] || {});
+              var e = Object.keys(hn[t] || {}).sort(gsmVoiceCmp); /* v410 (S6) */
               if (e.length < 2) return null;
               var n = e.map(function (e) {
                 return Lo(hn[t][e].c);
@@ -18168,7 +18277,7 @@ window.gsmWhose = function (yours, project, person) {
                 fn.push(d);
             }),
               fn.sort(function (t, e) {
-                return e[1].length - t[1].length;
+                return e[1].length - t[1].length || (t[0] < e[0] ? -1 : t[0] > e[0] ? 1 : 0); /* v410 (S6) */
               }),
               fn.slice(0, 3).forEach(function (t) {
                 on.push(
@@ -19250,7 +19359,16 @@ window.gsmWhose = function (yours, project, person) {
           }
           (s[2] && Kn(Q()[2], "Q.3"),
             s[6] && Kn(Q()[6], "Q.7"),
-            a.forEach(function (t) {
+            /* v410 (S6): the first note that qualifies is first in the fixed order, not in the list */
+            a
+              .map(function (t) {
+                return { t: t, o: gsmSteadyKey(t.line || t.place || [0, 0, 0, t.txt]) };
+              })
+              .sort(gsmSteadyCmp)
+              .map(function (x) {
+                return x.t;
+              })
+              .forEach(function (t) {
               var e = $t(t);
               !t.txt.trim() || (1 !== t.k && 3 !== t.k && 7 !== t.k && 1 !== e) || Kn(t.txt, t.id);
             }));
@@ -20263,7 +20381,20 @@ window.gsmWhose = function (yours, project, person) {
                 }),
                 h = PLP ? "Already in acceptance: no crossing, so the cost is low." : "Already on the high ground: no crossing, so the cost is low.";
               ie.length && (h += " " + LS(ie, 2) + (PLP ? ", close by in indifference," : ", at its edge on the ridge,") + " could tip either way: bring " + (1 === ie.length ? "it" : "them") + " in early.");
-              le.length && (h += " " + LS(le, 2) + ", close by in " + E[EO(le[0])] + ", could pull it down.");
+              /* v410 (S6): the emotion most of them carry (ties: the emotion order), not the first note's */
+              var leE = (function () {
+                var c = {},
+                  bk = null;
+                le.forEach(function (y) {
+                  var k = EO(y);
+                  c[k] = (c[k] || 0) + 1;
+                });
+                Object.keys(c).forEach(function (k) {
+                  (null === bk || c[k] > c[bk] || (c[k] === c[bk] && +k < +bk)) && (bk = k);
+                });
+                return +bk;
+              })();
+              le.length && (h += " " + LS(le, 2) + ", close by in " + E[leE] + ", could pull it down.");
               h += " Emotions first, and keep it up: acceptance doesn’t hold on its own (Vigneaux, 2026).";
               return { h: h, ids: xs.slice(0, 6).concat(ie.slice(0, 1)), s: (PLP ? "already in acceptance \u00b7 low cost" : "already on the high ground \u00b7 low cost") + (ie.length ? "; win over the indifference at its edge before it tips" : "") };
             }
@@ -22594,8 +22725,23 @@ window.gsmWhose = function (yours, project, person) {
                     }),
                     "stated",
                   );
+                  /* v410 (S6): equal rarity goes by what the split says (its words, then its notes' text), not the order it was found */
+                  var RK = (function () {
+                    var M = (window.gsmData && window.gsmData().m) || [];
+                    return function (x) {
+                      var k = x.k || {},
+                        nt = (k.notes || []).map(function (id) {
+                          var m = /^note (\d+)$/.exec(String(id));
+                          return m && M[+m[1] - 1] ? String(M[+m[1] - 1][3] || "").toLowerCase() : String(id);
+                        });
+                      return (k.words || []).join(" ").toLowerCase() + "\u0001" + nt.sort().join("\u0001");
+                    };
+                  })();
+                  R.forEach(function (x) {
+                    x._o = RK(x);
+                  });
                   R.sort(function (t, e) {
-                    return e.rare - t.rare;
+                    return e.rare - t.rare || (t._o < e._o ? -1 : t._o > e._o ? 1 : 0);
                   });
                   var V = {};
                   R = R.filter(function (t) {
@@ -27106,7 +27252,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v409");
+        t && (t.textContent = "v410");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33825,7 +33971,13 @@ window.gsmWhose = function (yours, project, person) {
         var a = L.map(function (o) {
           return o.id;
         });
-        return a.length > 5 ? a.slice(0, 5).join(", ") + ", and " + (a.length - 5) + " more" : a.length > 1 ? a.slice(0, -1).join(", ") + (a.length > 2 ? ", and " : " and ") + a[a.length - 1] : a[0] || "";
+        /* v410 (S6): which five are named follows the fixed rule */
+        var a5 = gsmSteadyPick(L, 5, function (o) {
+          return o.r;
+        }).map(function (o) {
+          return o.id;
+        });
+        return a.length > 5 ? a5.join(", ") + ", and " + (a.length - 5) + " more" : a.length > 1 ? a.slice(0, -1).join(", ") + (a.length > 2 ? ", and " : " and ") + a[a.length - 1] : a[0] || "";
       }
       function prof(L) {
         var c = [0, 0, 0, 0, 0],
@@ -35403,6 +35555,15 @@ window.gsmWhose = function (yours, project, person) {
    Input notes: {id, t, e (0-4), q (1-7), x, y, who, voice}. Links: [{f, t}] between note ids. */
 function gsmClusters(notes, goal, links, opt) {
   opt = opt || {};
+  /* v410 (S6): read the notes in a fixed order (what they say, then id), never the order they were entered */
+  notes = (notes || [])
+    .map(function (n) {
+      return { n: n, o: String((n && n.t) || "").toLowerCase().replace(/\s+/g, " ").trim() + "\u0001" + String((n && n.id) || "") };
+    })
+    .sort(gsmSteadyCmp)
+    .map(function (x) {
+      return x.n;
+    });
   var STOPW = {};
   ("a an the and or but if then than so of to in on at by for with from into onto over under about as is are was were be been being it its this that these those there here they them their we our us you your i me my he she his her not no nor do does did done has have had will would can could should may might must just also very more most much many some any all each every other such only own same too out up down off again once what which who whom whose when where why how because while until both few s t yet still even ever get gets got make makes made way ways thing things lot " +
     "dont doesnt didnt wont cant isnt arent im ive id youre theyre thats whats whatever havent hasnt wasnt werent through across toward towards against upon another always never " +

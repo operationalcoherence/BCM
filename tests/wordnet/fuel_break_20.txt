@@ -106,7 +106,7 @@ Q.6
 Q.7
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.5 (design): 25 of its 27 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 23 of its 38 notes carry aggression or defiance. Nine notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: one carries aggression and eight carry distrust N19, N37, N40, N46, N72, and 4 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there will respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Forty-six of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
+Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.5 (design): 25 of its 27 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 23 of its 38 notes carry aggression or defiance. Nine notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: one carries aggression and eight carry distrust N19, N40, N88, N112, N127, and 4 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there will respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Forty-six of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
 LEGEND
 Acceptance: the highest ground
 Indifference: a ridge
@@ -130,13 +130,13 @@ WHAT STANDS OUT
 
 The houses sit on both sides of the line: helping in one place and hindering in another, so where you act decides which, and the real question is who they help and who they hurt. Twenty notes sit on the other side of the line from where their questions usually do.
 
-The high school science club is already helping the goal, and nothing you would design builds on it, so it is the cheapest place to start. Acceptance does not hold on its own, so leaving it alone is a risk too.
+The school is already helping the goal, and nothing you would design builds on it, so it is the cheapest place to start. Acceptance does not hold on its own, so leaving it alone is a risk too.
 
 The fire crew and the shaded fuel break are conditions the goal needs that also turn up where things hinder it, so setting them up may first mean dealing with what holds people back there.
 
 Other patterns turned up too, but each rests on one person’s notes and falls away without them, so they are left out.
 
-Several of these findings keep pointing at the same few places. Three of them touch a note on the support that carries indifference. That may be where your thinking is most connected, so it is a good place to start.
+Several of these findings keep pointing at the same few places. Three of them touch a note on the support that carries indifference, and three touch a note on what you would redesign that carries acceptance. That may be where your thinking is most connected, so it is a good place to start.
 
 Which notes
 WHAT SHAPE THE LINE MAP MAKES
@@ -182,11 +182,11 @@ N32
 N81
 “Who decides where the line runs? Not us, it seems.” May be answered by N62 (shares decides, line).
 
-Not in Q.5–Q.7 yet (5): evacuation route (N34, N43, and N71); line runs (N62, N81, and N121); parcel: “Easement records for the upper parcels are a mess” (N24); fall: “Hunters ignore the closures every fall” (N170); and 1 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
+Not in Q.5–Q.7 yet (5): evacuation route (N34, N84, and N111); line runs (N62, N81, and N121); parcel: “Easement records for the upper parcels are a mess” (N24); fall: “Hunters ignore the closures every fall” (N170); and 1 more. You name them as part of why the goal has not taken root (Q.1), as opposition (Q.2), or as conditions (Q.4), but nothing you would design, redesign, or reinforce (Q.5–Q.7) deals with them yet. Left alone, they keep holding the goal back as they do now. For each one, ask what would have to be designed, redesigned, or reinforced so it no longer stands in the way, and add that to Q.5–Q.7 or as a note.
 
-For and against (15): work: “The crews already doing the work are the best part of this” (N12); canyon road (N11, N19, and N73); thinning near (N42, N64, and N78); houses: “Glad the line would shield the houses up above the canyon road” (N11); and 11 more. They are both resisted and supported. This may be where the work is decided; it could start from the support.
+For and against (15): canyon road (N34, N84, and N147); work: “Bus routes might shift while the road work is going on” (N34); last year (N61, N102, and N179); houses: “Angry that thinning near the houses will strip our privacy” (N162); and 11 more. They are both resisted and supported. This may be where the work is decided; it could start from the support.
 
-Unused support (7): last spring's plan (N4, N8, and N22); slope: “Worth it for our neighbours up the slope” (N2); meetings: “The volunteer fire department breakfast is the best meeting in town” (N6); week: “Some people park across the hydrant every weekend” (N15); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
+Unused support (7): last spring's plan (N4, N8, and N131); smoky days (N50, N160, and N166); meetings: “Another plan from the spring meeting, another shrug” (N131); slope: “Fire behaviour modelling shows the break slows a run up the slope” (N93); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
 
 View details (3 more)
 WHAT IT RESTS ON
@@ -196,9 +196,7 @@ Of your 200 notes, 44 were seen firsthand, 71 were told, 42 come from a document
 
 Four voices are heard about equally: Residents, Fire crews, Land managers, and School board.
 
-The upper road reads differently by voice: for Residents it leans toward aggression, for Fire crews and Land managers toward acceptance, and for School board toward indifference. The same thing is not the same thing to everyone, so test what it means with each group.
-
-The line reads differently by voice: for Fire crews and Land managers it leans toward acceptance and for Residents and School board toward distrust.
+The upper canyon reads differently by voice: for Residents it leans toward aggression and for Fire crews, Land managers, and School board toward acceptance. The same thing is not the same thing to everyone, so test what it means with each group.
 
 Which notes
 WHAT YOU LINKED
@@ -257,7 +255,7 @@ WHERE THE READING SPLITS
 TWO PEOPLE, TWO SIDES The same thing is read as helping the goal by some people and as hindering it by others.
 THE HIDDEN CHANNELS The same thing carries one emotion where the situation is described (Q.1 to Q.4) and another in what you would design (Q.5 to Q.7), so the design may meet more, or less, resistance than it expects.
 PLACED ONE WAY, TIED THE OTHER A note placed on one side of the help and hinder line is tied, by its words or its links, to notes on the other side. Check which is right before acting on it.
-What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the upper canyon road and the board members with aggression and indifference, while what you would design carries them as acceptance. What you would design expects an easier road than the ground it will land on, so try it small there before you scale it. The crew members are read two ways: in the notes from Land managers it helps the goal, in the notes from Residents it holds it back. Each group will need its own way in, and the wording should be tried with both before it is used at scale. Eight notes placed in the low ground speak the language of the high ground: they may be footholds for the crossing rather than part of what holds the situation back. Three notes placed where things help are tied to distrust and aggression, so they may give way under pressure: check before a course of action leans on them. Thirteen other notes sit on one side of the line while their ties say the other; settle which is right before acting on them. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
+What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the upper canyon road, the board members, and the outside agencies with aggression, indifference, and defiance, while what you would design carries them as acceptance. What you would design expects an easier road than the ground it will land on, so try it small there before you scale it. The crew members are read two ways: in the notes from Land managers it helps the goal, in the notes from Residents it holds it back. Each group will need its own way in, and the wording should be tried with both before it is used at scale. Eight notes placed in the low ground speak the language of the high ground: they may be footholds for the crossing rather than part of what holds the situation back. Three notes placed where things help are tied to distrust and aggression, so they may give way under pressure: check before a course of action leans on them. Thirteen other notes sit on one side of the line while their ties say the other; settle which is right before acting on them. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
 Which notes
 WHAT EACH PART OF A CARD DOES
 NOTHING YOU WOULD DO ANSWERS THESE YET
@@ -273,7 +271,7 @@ THE CONDITION THIS CHANGES What the story suggests the system protects: the pres
 WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Underneath, they protect the present order of control, and change succeeds here when what they protect is provided another way: a new order as predictable as the old one.
 A strategy, because it works in the low ground, mostly distrust, where every crossing is uncertain and the course has to change as people respond. Make it a program
 WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
-WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest. Two groups read the same thing two ways, as in “Furious about the thinning near the houses”.
+WHAT TO WATCH FOR What you would design expects the upper canyon road to go more smoothly than your notes on the context suggest. It also expects the outside agencies to go more smoothly than your notes on the context suggest.
 TIME CHECK The goal sets its own clock (by next fall), and the notes set others: the seasons, money running out, and the calendar. Moves out of distrust take longest, so start this one before the programs.
 LOOKING AHEAD
 WHO PUSHES BACK The Residents push back hardest: much of the aggression on this card comes from them. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
@@ -294,7 +292,7 @@ Start where people support the bus routes, then reach those who read it the othe
 road work: “Bus routes might shift while the road work is going on.”
 STRATEGY
 FIRST MOVE Start from the support already there, in what the supporters want and in your notes.
-WHY THIS HELPS THE GOAL What you would redesign already speaks to it. In the context you’ve grasped, it helps in three notes and holds the goal back in three notes.
+WHY THIS HELPS THE GOAL What you would design already speaks to it. In the context you’ve grasped, it helps in three notes and holds the goal back in three notes.
 A strategy, because it is pulled both ways, and 1 other thing points the same way. Make it a program
 WHAT IT WILL TAKE The way to the goal switches between helping and hindering 5 times and is 2.9 times as long as a straight line.
 WHAT TO WATCH FOR A note here that carries indifference may not be where it seems. Another note here that carries indifference may not be where it seems.
@@ -321,7 +319,7 @@ Why a program?
 Scale the support the Fire crews and the school board already show
 The opportunity · grown from THE OPPORTUNITY (Landscape Analysis)
 PROGRAM
-FIRST MOVE Scale the support already standing. Begin with the note that shows it: “The volunteer fire department breakfast is the best meeting in town.”
+FIRST MOVE Scale the support already standing. Begin with the note that shows it: “A family night could explain the project to parents.”
 WHY THIS HELPS THE GOAL Much of the alternative already exists. Scaling it moves the goal further, for less energy, than inventing something new.
 A program, because it already stands on the high ground and nothing here asks it to cross, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed; win over the indifference at its edge before it tips.
@@ -337,7 +335,7 @@ Why this action, in full
 DOES WHAT YOU WOULD DESIGN MEET IT? PARTLY
 The proposed actions reach 15 notes. Twenty notes already help the goal, but nothing proposed uses them yet, so they can slip.
 THE WAY ACROSS
-Already on the high ground: no crossing, so the cost is low. Fifteen notes, at its edge on the ridge, could tip either way: bring them in early. Five notes, close by in distrust, could pull it down. Emotions first, and keep it up: acceptance doesn’t hold on its own (Vigneaux, 2026).
+Already on the high ground: no crossing, so the cost is low. Fifteen notes, at its edge on the ridge, could tip either way: bring them in early. Five notes, close by in aggression, could pull it down. Emotions first, and keep it up: acceptance doesn’t hold on its own (Vigneaux, 2026).
 WHERE THE READING SPLITS
 TWO PEOPLE, TWO SIDES The crew members are read two ways: in the notes from Land managers it sits where things help, in the notes from Residents where things hinder. Plan a way in for each group, and test the wording with both before you act on it at scale. Their emotions sit far apart, with no ridge between them, so no single message will carry both.
 THE HIDDEN CHANNELS What you would design meets the upper canyon road with acceptance where the context you described still meets it with aggression. Try it small on the ground it will land on before you scale it.
