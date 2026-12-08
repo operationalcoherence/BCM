@@ -3499,6 +3499,37 @@ window.gsmWhose = function (yours, project, person) {
     var at = sp.querySelector(":scope > .tacond") || sp.querySelector(":scope > .tafmr");
     sp.insertBefore(d, at ? at.nextSibling : sp.firstChild);
   }
+  /* S5: contradictions. Two cards that change the same condition in opposite directions (one keeps or builds on it,
+     the other changes it) are caught and said on both; rules only, from the card's action title. Never merged. */
+  var GSM_DIR_KEEP = /^(build on|keep|scale|reinforce|strengthen|protect|grow|carry|sustain|extend|support)\b/i,
+    GSM_DIR_CHG = /^(redesign|change|settle|replace|reduce|end|remove|rework|loosen|break|shift|redirect|undo)\b/i;
+  window.gsmTAClash = function (cards) { return gsmTAClash(cards); };
+  function gsmTAClash(cards) {
+    var R = [];
+    (cards || []).forEach(function (c) {
+      var t = c.querySelector(".hd .taact"), tt = t ? t.textContent.trim() : "", B = null;
+      try {
+        B = gsmCondFor(c);
+      } catch (e) {}
+      if (!B || !tt) return;
+      /* the title must name the condition itself ("keep ... from" holds something back, it does not keep it) */
+      var nm = String("people" === B.c.from ? B.c.grp : B.c.name).toLowerCase().replace(/^(the|a|an)\s+/, "");
+      if (!nm || tt.toLowerCase().indexOf(nm) < 0) return;
+      var d = GSM_DIR_KEEP.test(tt) && !/^keep\b.*\bfrom\b/i.test(tt) ? 1 : GSM_DIR_CHG.test(tt) ? -1 : 0;
+      d && R.push({ c: c, t: tt, d: d, k: String(B.c.name).toLowerCase(), nm: B.c.name });
+    });
+    R.forEach(function (a) {
+      var o = R.filter(function (b) { return b !== a && b.k === a.k && b.d !== a.d; })[0];
+      if (!o || a.c.querySelector(".taclash")) return;
+      var sp = a.c.querySelector(".bd > .tastrip");
+      if (!sp) return;
+      var d = document.createElement("div");
+      d.className = "taclash";
+      d.innerHTML = '<span class="tsl">WHERE IT PULLS AGAINST ANOTHER CARD</span> The card \u201c' + Gt(o.t.replace(/[.\s]+$/, "")) + "\u201d works on the same condition, " + Gt(a.nm) + ", the other way: " + (a.d > 0 ? "this card keeps it, and that one changes it" : "this card changes it, and that one keeps it") + ". Done at once, the two pull against each other; decide which the goal needs first.";
+      var at = sp.querySelector(":scope > .tasup") || sp.querySelector(":scope > .tacond");
+      sp.insertBefore(d, at ? at.nextSibling : sp.firstChild);
+    });
+  }
   window.gsmGrpPron = function (g) { return gsmGrpPron(g); };
   function gsmGrpPron(g) {
     var w = String(g || "").toLowerCase().split(" ").pop(), r = "them";
@@ -4923,6 +4954,9 @@ window.gsmWhose = function (yours, project, person) {
         gsmTASupOne(c);
       } catch (e) {}
     });
+    try {
+      gsmTAClash(cards);
+    } catch (e) {}
     try {
       gsmTAPair(cards);
     } catch (e) {}

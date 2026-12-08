@@ -60,6 +60,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v414 S2: conditions weighed by people and source; card condition line says one person's or N people's (docs/v414_update.md)
 - ✔v415 S3: aimed at people, the condition is the relationship; cards' first move works on it, never on the people (docs/v415_update.md)
 - ✔v416 S4: bridges, thin or missing voices (MORE INFORMATION NEEDED), support resting on one person flagged (docs/v416_update.md)
+- ✔v417 S5: contradictions between cards on the same condition caught and said on both (docs/v417_update.md)
 - Belongs here: count people, not notes · trust firsthand notes more · recognize the same thing said in different words · tell apart what an emotion is aimed at (2) · strength (1) · certainty in the words (9) · who is missing or thin (4) · find the bridges (7) · support resting on one person (8) · only state findings that hold up (leave one person out) · what stays the same across chapters · merge cards that rest on the same notes · catch contradictions between cards.
 
 **F3. A simulator built from his paper (Vigneaux, 2026).** The landscape moves by the paper's rules: most change passes through indifference; distant moves (distrust to acceptance and back) take more energy; acceptance decays without care; neighbors spread to each other. The engine runs the future: do nothing, do card A, do A then B. BCM goes from describing the situation to forecasting it, the decision-support system the paper describes. Rules must stay consistent with the paper; no water imagery in anything it draws.
@@ -93,7 +94,7 @@ Taking Action
 - [x] ✔v382 (docs/v382_update.md) Trust firsthand notes more: notes resting on hearsay or an assumption count for less (114 of 200 in the fuel-break sample). Told or assumed weighs half; CHECK FIRST on a card that leans on them more than the workbook does.
 - [x] DROPPED 12-06 (his call: strategies and programs are never merged; same-kind merging measured near-useless). Replaced by removing the wrong WHERE THE CARDS MEET warning and showing a repeated card once (claude/kickoff_2026-12-06_cards_order.md). Was: The engine merges cards itself when they rest on the same notes, instead of asking the user to "decide them together" (WHERE THE CARDS MEET).
 - [x] v383 12-06: Order cards by what they unlock: the card that makes the others cheaper comes first (gsmTAOrder; within each list of one kind; no change on the samples, where every WHAT THIS OPENS already runs strategy to program in order). Also in v383: WHERE THE CARDS MEET chained warning and same-notes line removed; a repeated card shows once (gsmTAOnce).
-- [ ] Catch contradictions between cards (e.g. one presses the defiance, another leaves it for last).
+- [x] ✔v417 Catch contradictions between cards: same condition, opposite directions (order clashes on one note, e.g. one presses the defiance first and another leaves it for last, not yet).
 
 Landscape Analysis
 - [x] Only state findings that hold up: rerun each finding with one person left out at a time; keep only what survives. (v378)
@@ -107,13 +108,13 @@ More under the hood (his add, 12-04 22:03). Claude's ranking for value: 2, then 
 - [ ] 1. Read how strongly something is said ("furious", "makes my blood boil" against "not sure about it"); strength sets how deep a note's emotion sits, sharpening costs and tipping points. Builds on gsmNoteStrength.
 - [ ] 2. Tell apart what an emotion is aimed at: distrust of the people doing the work needs trust built; distrust of the idea needs it shown working (his paper makes this distinction). Read it from the note's words (agencies, crews, "they" versus the work itself) and pick the move to match.
 - [ ] 3. Use who sits next to whom: emotions close together on the map tend to spread to each other, so neighbors tell IF NOTHING CHANGES which way the undecided are likely to drift.
-- [ ] 4. Notice who is missing or thin: a group with few notes, or speaking on one side of the line only, gets findings stated more carefully; the same for a group the goal depends on that doesn't appear at all.
+- [x] ✔v416 4. Notice who is missing or thin: a group with few notes, or speaking on one side of the line only, gets findings stated more carefully; the same for a group the goal depends on that doesn't appear at all.
 - [ ] 5. Read change between saves: compare earlier saves to show what is moving and how fast, the real test of whether an action worked.
 - [x] ✔v412 6. Let confidence choose the words: an internal score per finding (people counted, firsthand notes, holding up with one person left out) decides "will", "likely", or "may".
 
 More under the hood (his add, 12-04 22:07). Claude's pick: 4, then 1.
-- [ ] 7. Find the bridges: people who hold acceptance and share words, places, or groups with those who resist; first moves go through them.
-- [ ] 8. Spot support that rests on one person: count the people behind each piece of support; a program built on one respondent is flagged as a risk.
+- [x] ✔v416 7. Find the bridges: people who hold acceptance and share words, places, or groups with those who resist; first moves go through them.
+- [x] ✔v416 8. Spot support that rests on one person: count the people behind each piece of support; a program built on one respondent is flagged as a risk.
 - [ ] 9. Read certainty in the words ("never", "period", "always", "will not"): the certainty his paper ties to the severe emotions sits deeper and costs more to move than the same emotion said with doubt.
 - [ ] 10. Test each card before showing it: play the first move forward (shift the card's notes one step, mostly through indifference), re-read the landscape; a card that barely changes the hold is dropped or ranked lower.
 - [x] 11. Keep results steady: small edits must not reshuffle cards or reword stories; stable tie-breaks everywhere, so change between saves can be read. **Done v410 (F1 S6), 8 Dec;** the last note swap closed in v411.
