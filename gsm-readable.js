@@ -1963,12 +1963,17 @@ window.gsmWhose = function (yours, project, person) {
     return S;
   }
   /* WHERE THE CARDS MEET (Taking Action) */
+  /* S2b step 5 (v398): the .need lines as the builder made them (gsmFind[k]), "note 7" written N7 as the page does */
+  function gsmFsNeed(k) {
+    var K = gsmFind()[k];
+    return (K && K.v ? K.v : []).map(function (h) {
+      return gsmFsTxt(Object.assign(document.createElement("div"), { innerHTML: String(h).replace(/\bnote (\d+)/g, "N$1") }));
+    });
+  }
   function gsmFsCards(sec) {
     var S = [],
       prog = 0;
-    sec.querySelectorAll(".need > div").forEach(function (d) {
-      var t = gsmFsTxt(d),
-        m;
+    gsmFsNeed("cardsMeet").forEach(function (t) {
       /is set out as a program, and it rests on (a note|\d+ notes) it shares with/.test(t) && prog++; /* v383: group and same-notes lines gone */
     });
     prog &&
@@ -1984,9 +1989,8 @@ window.gsmWhose = function (yours, project, person) {
       once = [],
       onceN = 0,
       shortQ = [];
-    sec.querySelectorAll(".need > div").forEach(function (d) {
-      var t = gsmFsTxt(d),
-        m;
+    gsmFsNeed("more").forEach(function (t) {
+      var m;
       if ((m = /^(.+?) came up once\./.exec(t))) {
         onceN++;
         var n = gsmFsName(m[1]);
@@ -20618,6 +20622,7 @@ window.gsmWhose = function (yours, project, person) {
                     }
                   });
                 }),
+                gsmFindPut("cardsMeet", o.slice(0, 4), "placed"),
                 o.length &&
                   (qn =
                     '<div class="plab">WHERE THE CARDS MEET</div><div class="need">' +
@@ -20846,7 +20851,8 @@ window.gsmWhose = function (yours, project, person) {
                 (TAT && TAT.indexOf("tafirst") >= 0 ? "" : Qn) +
                 In +
                 qn +
-                (Zn.length
+                (gsmFindPut("more", Zn.slice(), "placed"),
+                Zn.length
                   ? '<div class="plab">MORE INFORMATION NEEDED</div><div class="need">' +
                     Zn.map(function (t) {
                       return "<div>" + t + "</div>";
@@ -26747,7 +26753,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v397");
+        t && (t.textContent = "v398");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
