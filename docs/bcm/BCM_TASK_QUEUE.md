@@ -35,6 +35,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v394 S2b step 2: WHAT STANDS OUT fully read from gsmFind.stands (all builder kinds incl. default), HTML fallback deleted, row follows the leave-one-out trim (docs/v394_update.md). Next: step 3, WHAT IT RESTS ON + WHAT YOU LINKED
 - ✔v395 S2b step 3: WHAT IT RESTS ON + WHAT YOU LINKED read from new gsmFind.rests / .linked rows made at the builder; page-text parsing deleted, no output change (docs/v395_update.md). Next: step 4, IN THE WORDS, IN YOUR ANSWERS, WHERE THESE MEET
 - ✔v396 fix: WHAT IT RESTS ON voices sentence says "School board", not "Other: school board" (docs/v396_update.md)
+- ✔v397 F1 S2b step 4: IN THE WORDS, WHERE THESE MEET, IN YOUR ANSWERS read gsmFind (docs/v397_update.md)
 - Belongs here: proofreading pass · make the two pages agree · keep results steady (11) · let confidence choose the words (6) · wording safety net.
 - **Conditions, read once (L7 moves here; his yes 12-06 14:26).** What a deeper version would do: read the conditions once for the whole workbook, from what the resistant notes are about, what the story says the system protects, and the loops between groups. Then each card would say which of those it changes. That's the F1 work you're starting Tuesday (one shared set of findings behind every page), so I'd leave L7 switched off and build it there properly, rather than patch the word-matching version now. (v387's gsmTACond stays off behind window.GSM_COND.)
 

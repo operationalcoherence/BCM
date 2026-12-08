@@ -1590,6 +1590,18 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
     return b.push(t);
   }
+  /* S2b step 4 (v397): IN THE WORDS rows go into gsmFind.words the same way; their rule carries data-fs="w<i>" */
+  function gsmWordsPush(b, t) {
+    try {
+      var f = gsmFind(),
+        st = f.words && f.words.v;
+      st || gsmFindPut("words", (st = []), "placed");
+      var h = String(t[1] || "");
+      t.fs = { id: "w" + st.length, kind: t[0], html: h, meanWords: gsmStandMw(h) };
+      st.push(t.fs);
+    } catch (e) {}
+    return b.push(t);
+  }
   function gsmStandMw(h) {
     var mw = [];
     (String(h).match(/<b>[\s\S]*?<\/b>/g) || []).forEach(function (x) {
@@ -1600,8 +1612,9 @@ window.gsmWhose = function (yours, project, person) {
   }
   function gsmStandRow(r) {
     var i = r && r.getAttribute && r.getAttribute("data-fs"),
-      f = null != i && window.gsmFind && gsmFind().stands;
-    return (f && f.v && f.v[+i]) || null;
+      w = null != i && "w" === String(i).charAt(0),
+      f = null != i && window.gsmFind && gsmFind()[w ? "words" : "stands"];
+    return (f && f.v && f.v[w ? +String(i).slice(1) : +i]) || null;
   }
   /* the rule as gsmMeanRun lays it out, made from the row's strings (no page read): names, plural, Q tag, whole text */
   function gsmStandFill(row, m, ev) {
@@ -1719,17 +1732,17 @@ window.gsmWhose = function (yours, project, person) {
     return S;
   }
   /* WHERE THESE MEET: the places several findings point at */
+  /* S2b step 4 (v397): read from gsmFind.meet, made where the section is made; no page text */
   function gsmFsMeet(sec) {
     var P = [],
-      n = 0;
-    sec.querySelectorAll(".csl").forEach(function (c) {
-      var a = c.querySelector("a.ref"),
-        rt = a ? a.getAttribute("data-ref") : (/^\s*(note \d+|N\d+|Q\.\d|P\d+)\s*$/.exec(c.textContent) || [])[1],
-        q = c.nextElementSibling,
-        m = q && /\b(One|Two|Three|Four|Five|Six|Seven|Eight|Nine) findings? (?:touch|use)/.exec(gsmFsTxt(q));
+      n = 0,
+      K = gsmFind().meet;
+    (K && K.v ? K.v : []).forEach(function (x) {
+      var rt = x.ref,
+        m = /^(One|Two|Three|Four|Five|Six|Seven|Eight|Nine)$/.exec(x.n);
       if (!m) return;
       n++;
-      if (!rt || /\u201c/.test(c.textContent) || P.length >= 2) return;
+      if (!rt || P.length >= 2) return;
       var d = gsmFsDesc(rt);
       d && P.push((P.length ? m[1].toLowerCase() : m[1]) + (P.length ? " touch " : " of them touch ") + d);
     });
@@ -1742,20 +1755,23 @@ window.gsmWhose = function (yours, project, person) {
   function gsmFsWords(sec) {
     var S = [],
       OW = [];
+    /* S2b step 4 (v397): each rule's row in gsmFind.words; nothing read back from the page text */
     sec.querySelectorAll(".rule").forEach(function (r) {
-      var lab = gsmFsTxt(r.querySelector(".rl")),
-        all = gsmFsTxt(r),
+      var row = gsmStandRow(r);
+      if (!row) return;
+      var lab = row.kind,
+        all = row.all || gsmFsTxt(Object.assign(document.createElement("div"), { innerHTML: row.html })),
         m;
       if ("ONE ANSWER LEFT SHORT" === lab && (m = /Q\.(\d) is answered in (\d+) words? against about (\d+)/.exec(all)))
         S.push("Your answer on " + GSM_FS_Q[+m[1]] + " is much shorter than the others: " + m[2] + (1 === +m[2] ? " word" : " words") + " against about " + m[3] + ". It may be settled, or it may be the one you have not got to yet.");
       else if ("ONE WORD, SEVERAL MEANINGS" === lab && (m = /\u201c([^\u201d]+)\u201d is in (\d+) of your (\d+)/.exec(all))) OW.push([m[1], m[2], m[3]]);
       else if ("POSSIBLE PATTERNS" === lab) {
-        var t = gsmStoryText((r.querySelector(".rmean2") || {}).innerHTML || "").replace(/<[^>]+>/g, "");
+        var t = gsmStoryText(row.mean || "").replace(/<[^>]+>/g, "");
         t && !/“|…/.test(t) && S.push(t);
       } else if ("SAME ANSWER TWICE" === lab && (m = /Q\.(\d)[^Q]*Q\.(\d)/.exec(all)))
         S.push("Your answers on " + GSM_FS_Q[+m[1]] + " and on " + GSM_FS_Q[+m[2]] + " say much the same thing. If they are one thing to you, one of them may be doing the other's work.");
       else {
-        var t2 = gsmStoryText((r.querySelector(".rmean2") || r.querySelector(".rmean") || {}).innerHTML || "").replace(/<[^>]+>/g, "");
+        var t2 = gsmStoryText(row.mean || "").replace(/<[^>]+>/g, "");
         t2 && !/\u201c|\u2026/.test(t2) && S.push(t2);
       }
     });
@@ -1785,9 +1801,16 @@ window.gsmWhose = function (yours, project, person) {
     return out;
   }
   /* IN YOUR ANSWERS, NOT ON THE MAP */
+  /* S2b step 4 (v397): read from gsmFind.answers (the strings the builder made), not the page */
   function gsmFsAnswers(sec) {
     var S = [],
-      ph = [];
+      ph = [],
+      K = gsmFind().answers;
+    K = K && K.v;
+    if (!K) return S;
+    sec = document.createElement("div");
+    /* the page later writes "note 7" as N7; do the same here so counts and the no-note-number test match */
+    sec.innerHTML = (K.th + (K.og ? "" : '<div class="mean">' + K.mean + "</div>")).replace(/\bnote (\d+)/g, "N$1");
     sec.querySelectorAll(".mean > div").forEach(function (d) {
       var n = gsmFsName(d.textContent);
       n && ph.push(n);
@@ -3986,7 +4009,14 @@ window.gsmWhose = function (yours, project, person) {
     var pa = [].slice.call(Rt.children).filter(function (x) {
       return x.classList.contains("part") && /COURSES OF ACTION/.test(x.textContent);
     })[0];
-    if (!pa) return;
+    if (!pa) {
+      /* DOES THIS SERVE THE GOAL? stays put, so WHAT IT MIGHT MEAN stays under it, not under IN YOUR ANSWERS */
+      try {
+        var A = gsmFind().answers;
+        A && A.v && (A.v.og = 1);
+      } catch (e) {}
+      return;
+    }
     var at = pa.nextElementSibling;
     while (at && !at.classList.contains("part") && !(at.classList.contains("plab") && /MORE INFORMATION NEEDED/.test(at.textContent)))
       at = at.nextElementSibling;
@@ -5992,6 +6022,8 @@ window.gsmWhose = function (yours, project, person) {
         old = r.querySelector(".rmean");
       if (!body || body === old) return;
       if ("POSSIBLE PATTERNS" === lab) {
+        var prow = gsmStandRow(r);
+        prow && (prow.mean = "");
         body.querySelectorAll("li").forEach(function (li) {
           var tx = li.textContent,
             w = gsmMeanWords(li),
@@ -6009,6 +6041,7 @@ window.gsmWhose = function (yours, project, person) {
                   : "",
             m = k && d ? gsmMeanSay(k, w, tx, d) : "";
           if (!m) return;
+          prow && !prow.mean && (prow.mean = m);
           var hold = document.createElement("div");
           while (li.firstChild) hold.appendChild(li.firstChild);
           li.innerHTML = '<div class="rmean2">' + m + "</div>";
@@ -15319,6 +15352,9 @@ window.gsmWhose = function (yours, project, person) {
             return !o.w || o.k.slice(2).indexOf(" ") > 0 || GSM_EMOW.test(o.k.slice(2)) || !!gsmThing(o.k.slice(2));
           });
           out = out.slice(0, 6);
+          /* S2b step 4 (v397): the places several findings point at, as data, for the story */
+          var MT = [];
+          gsmFindPut("meet", MT, "placed");
           if (!out.length) return "";
           return (
             '<div class="plab">WHERE THESE MEET</div><div class="mean"><p>Several of the findings above keep pointing at the same few places. Those may be where your thinking is most connected, so they are a good place to start.</p>' +
@@ -15352,6 +15388,7 @@ window.gsmWhose = function (yours, project, person) {
                   tx = Q()[+m[1] - 1] || "";
                 } else lab = r;
                 tx = String(tx).trim().replace(/\s+/g, " ");
+                MT.push({ ref: o.w ? "" : (m = /^note (\d+)$/.exec(r)) ? "N" + m[1] : (m = /^P(\d+)$/.exec(r)) ? "P" + m[1] : /^Q\.[1-7]$/.test(r) ? r : "", n: NUMW(o.n) });
                 return (
                   '<div class="csl">' +
                   lab +
@@ -15782,6 +15819,7 @@ window.gsmWhose = function (yours, project, person) {
               ? X.slice(0, 7).map(yo).join("") + (window.gsmTL ? window.gsmTL() : "")
               : '<div class="pempty">Nothing stands out yet.</div>');
         ((tt += (function () {
+          gsmFindPut("words", [], "placed");
           var t = [],
             e = {},
             n = [];
@@ -15803,7 +15841,7 @@ window.gsmWhose = function (yours, project, person) {
             return "<b>" + Gt(jt(t)) + "</b>";
           }
           function c(e, n, o, r) {
-            t.push([e, n, 0, o || null, r || null]);
+            gsmWordsPush(t, [e, n, 0, o || null, r || null]);
           }
           function d(t) {
             var e = {};
@@ -17145,6 +17183,8 @@ window.gsmWhose = function (yours, project, person) {
                       : "None yet say how people feel about it."),
               ));
         }
+        /* S2b step 4 (v397): IN YOUR ANSWERS, NOT ON THE MAP, as made here (its items and WHAT IT MIGHT MEAN's, which join it on the page) */
+        gsmFindPut("answers", lt ? { th: window.gsmTH || "", mean: lt, og: 0 } : null, "placed");
         lt &&
           ((lt =
             window.gsmCE() +
@@ -26707,7 +26747,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v396");
+        t && (t.textContent = "v397");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
