@@ -1583,16 +1583,20 @@ window.gsmWhose = function (yours, project, person) {
       var f = gsmFind(),
         st = f.stands && f.stands.v;
       st || gsmFindPut("stands", (st = []));
-      var h = String(t[1] || ""),
-        mw = [];
-      (h.match(/<b>[\s\S]*?<\/b>/g) || []).forEach(function (x) {
-        x = x.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[“”"]/g, "").trim();
-        x && mw.indexOf(x) < 0 && mw.push(x);
-      });
-      t.fs = { id: st.length, kind: t[0], html: h, rank: t[3], meanWords: mw.slice(0, 4), otherSide: 0 };
+      var h = String(t[1] || "");
+      t.fs = { id: st.length, kind: t[0], html: h, rank: t[3], meanWords: gsmStandMw(h), otherSide: 0 };
+      "OTHER SIDE OF THE LINE" === t[0] && (t.fs.otherSide = gsmFsCount(h.replace(/<[^>]+>/g, "").replace(/\bnote (\d+)/g, "N$1")));
       st.push(t.fs);
     } catch (e) {}
     return b.push(t);
+  }
+  function gsmStandMw(h) {
+    var mw = [];
+    (String(h).match(/<b>[\s\S]*?<\/b>/g) || []).forEach(function (x) {
+      x = x.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[“”"]/g, "").trim();
+      x && mw.indexOf(x) < 0 && mw.push(x);
+    });
+    return mw.slice(0, 4);
   }
   function gsmStandRow(r) {
     var i = r && r.getAttribute && r.getAttribute("data-fs"),
@@ -1613,13 +1617,14 @@ window.gsmWhose = function (yours, project, person) {
     var S = [],
       anon = 0,
       settle = 0;
+    /* v394: every rule here has its row (S2b step 2), so nothing is read back from the page */
     sec.querySelectorAll(".rule").forEach(function (r) {
-      var row = gsmStandRow(r),
-        rw = row && row.names ? row : null,
-        lab = rw ? row.kind : gsmFsTxt(r.querySelector(".rl")),
-        mean = rw ? gsmFsTxt(Object.assign(document.createElement("div"), { innerHTML: row.mean })) : gsmFsTxt(r.querySelector(".rmean2")),
-        all = rw ? row.all : gsmFsTxt(r),
-        ns = rw ? gsmFsPick(row.names, 2) : gsmFsNames(r, 2),
+      var row = gsmStandRow(r);
+      if (!row || !row.names) return;
+      var lab = row.kind,
+        mean = gsmFsTxt(Object.assign(document.createElement("div"), { innerHTML: row.mean })),
+        all = row.all,
+        ns = gsmFsPick(row.names, 2),
         X = gsmFsSubj(ns),
         pl = ns.length > 1 || (1 === ns.length && /[^su]s$/.test(ns[0]) && !/\bnews$/.test(ns[0])) || (1 === ns.length && /,/.test(ns[0])),
         is = pl ? "are" : "is",
@@ -1646,12 +1651,7 @@ window.gsmWhose = function (yours, project, person) {
               : ". People use the same words to pull the work two ways, so whoever settles what " + (pl ? "they mean" : "it means") + " will tip the work. Settle it with the people involved, not for them.");
           break;
         case "CROSSES THE GROUND LINE":
-          var ot = rw
-              ? null
-              : [].slice.call(r.querySelectorAll("p")).filter(function (p) {
-                  return /^Placed on the other side of the line/.test(gsmFsTxt(p));
-                })[0],
-            on = rw ? row.otherSide : ot ? gsmFsCount(gsmFsTxt(ot)) : 0;
+          var on = row.otherSide;
           s =
             (X ? gsmFsCap(X) + " " + (pl ? "sit" : "sits") : "The same idea sits") +
             " on both sides of the line: helping in one place and hindering in another, so where you act decides which, and the real question is who " + (pl ? "they help and who they hurt." : "it helps and who it hurts.") +
@@ -1659,14 +1659,14 @@ window.gsmWhose = function (yours, project, person) {
           break;
         case "RUNS TOGETHER":
         case "AT THE CENTER":
-          if (!X && !(rw ? row.q : /^\s*Q\.(\d)\s*\(/.test(gsmFsTxt(r.querySelector(".revb"))))) {
+          if (!X && !row.q) {
             r._fsAnon = 1;
             anon++;
             break;
           }
           var risk = /biggest single risk/.test(mean) ? " That makes " + (pl ? "them" : "it") + " your biggest single risk." : /strongest lever/.test(mean) ? " That makes " + (pl ? "them" : "it") + " your strongest lever." : "",
-            qc = rw ? (row.q ? [0, row.q] : null) : /^\s*Q\.(\d)\s*\(/.exec(gsmFsTxt(r.querySelector(".revb")));
-          !X && qc && (X = "your answer on " + GSM_FS_Q[+qc[1]]);
+            qc = row.q;
+          !X && qc && (X = "your answer on " + GSM_FS_Q[qc]);
           s =
             (X ? gsmFsCap(X) + " " + (pl ? "run" : "runs") : "One idea runs") +
             " through your answers and notes as one idea, so a change there moves all of them at once." +
@@ -1686,7 +1686,7 @@ window.gsmWhose = function (yours, project, person) {
           s = (X ? gsmFsCap(X) + " " + (pl ? "are" : "is") + " already" : "Something is already") + " helping the goal, and nothing you would design builds on " + (pl ? "them" : "it") + ", so " + (pl ? "they are" : "it is") + " the cheapest place to start. Acceptance does not hold on its own, so leaving " + (pl ? "them" : "it") + " alone is a risk too.";
           break;
         case "OTHER SIDE OF THE LINE":
-          var oc = gsmFsCount(all);
+          var oc = row.otherSide;
           s = gsmFsN(oc, 1) + (1 === oc ? " note sits" : " notes sit") + " on the other side of the line from where " + (1 === oc ? "its question usually does" : "their questions usually do") + ". Check which is right before acting on " + (1 === oc ? "it" : "them") + ".";
           break;
         case "ONE SIDE ONLY":
@@ -1696,7 +1696,7 @@ window.gsmWhose = function (yours, project, person) {
           s = "Nothing on the map sits near the goal, so it is not yet clear what happens closer to it.";
           break;
         default:
-          var t = gsmStoryText((r.querySelector(".rmean2") || r.querySelector(".rmean") || {}).innerHTML || "");
+          var t = gsmStoryText(row.mean || "");
           s = /“|…/.test(t) ? "" : t.replace(/<[^>]+>/g, "");
       }
       s && S.push(s);
@@ -5644,7 +5644,8 @@ window.gsmWhose = function (yours, project, person) {
         continue;
       }
       var h = gsmSurvTrim(b[i][0], b[i][1]);
-      h ? ((b[i][1] = h), kept++) : (b.splice(i, 1), gone++);
+      /* v394: the row follows the trim */
+      h ? ((b[i][1] = h), b[i].fs && ((b[i].fs.html = h), (b[i].fs.meanWords = gsmStandMw(h))), kept++) : (b.splice(i, 1), gone++);
     }
     GSMSVCUT = GSMSV && GSMSV.ok && !window.gsmSurvOff ? { kept: kept, gone: gone } : null;
   }
@@ -13994,7 +13995,7 @@ window.gsmWhose = function (yours, project, person) {
           var q = [];
           (s[0] || q.push("Q.1"),
             s[3] || q.push("Q.4"),
-            b.push([
+            gsmStandPush(b, [
               "LEADING QUESTIONS",
               "One and four are the leading questions. " +
                 q.join(" and ") +
@@ -14020,7 +14021,7 @@ window.gsmWhose = function (yours, project, person) {
               7,
             ]),
           (w = fo(2, 6)).length &&
-            b.push([
+            gsmStandPush(b, [
               "READY TO REINFORCE",
               uo(w) +
                 ho(w, " shows up", " show up") +
@@ -14029,7 +14030,7 @@ window.gsmWhose = function (yours, project, person) {
               6,
             ]),
           (w = fo(1, 5)).length &&
-            b.push([
+            gsmStandPush(b, [
               "REDESIGN THE RESISTANCE",
               uo(w) +
                 ho(w, " shows up", " show up") +
@@ -14038,7 +14039,7 @@ window.gsmWhose = function (yours, project, person) {
               7,
             ]),
           (w = fo(4, 5)).length &&
-            b.push([
+            gsmStandPush(b, [
               "BUILD OR REBUILD",
               uo(w) +
                 ho(w, " shows up", " show up") +
@@ -14060,7 +14061,7 @@ window.gsmWhose = function (yours, project, person) {
         }),
           M.length &&
             d > 1 &&
-            b.push([
+            gsmStandPush(b, [
               "STANDS ALONE",
               M.join(", ") +
                 (M.length > 1 ? " share" : " shares") +
@@ -14120,7 +14121,7 @@ window.gsmWhose = function (yours, project, person) {
             );
         }),
           B.length &&
-            b.push([
+            gsmStandPush(b, [
               "OTHER SIDE OF THE LINE",
               B.join(", ") + " sits where you might not expect it. Worth a second look.",
               0,
@@ -14128,7 +14129,7 @@ window.gsmWhose = function (yours, project, person) {
             ]),
           !(R[0] + R[1] >= 3) ||
             (R[0] && R[1]) ||
-            b.push([
+            gsmStandPush(b, [
               "ONE SIDE ONLY",
               "Every symbol is " +
                 (R[0] ? "above the line (HELP)" : "below the line (HINDER)") +
@@ -14154,7 +14155,7 @@ window.gsmWhose = function (yours, project, person) {
               );
           }),
           W.length &&
-            b.push([
+            gsmStandPush(b, [
               "NOT ON THE MAP",
               W.join(", ") +
                 (W.length > 1 ? " are" : " is") +
@@ -14170,13 +14171,13 @@ window.gsmWhose = function (yours, project, person) {
           s[t - 1] || G.push("Q." + t + " " + n[t - 1]);
         }),
           G.length &&
-            b.push([
+            gsmStandPush(b, [
               "NOT YET ANSWERED",
               G.join(", ") + (G.length > 1 ? " are" : " is") + " on the map but the question is still blank.",
               1,
             ]),
           (w = vo(0, 1)).length &&
-            b.push([
+            gsmStandPush(b, [
               "PARTLY ALREADY",
               uo(w) +
                 ho(w, " is", " are") +
@@ -14185,7 +14186,7 @@ window.gsmWhose = function (yours, project, person) {
               6,
             ]),
           (w = vo(6, 1)).length &&
-            b.push([
+            gsmStandPush(b, [
               "BUILD ON WHAT IS HAPPENING",
               uo(w) +
                 ho(w, " is", " are") +
@@ -14308,7 +14309,7 @@ window.gsmWhose = function (yours, project, person) {
             !C.m.some(function (t) {
               return t[1] > 191;
             }) &&
-            b.push([
+            gsmStandPush(b, [
               "NOTHING NEAR THE GOAL",
               "No symbols sit in the last third of the line, near GOAL ACCOMPLISHED. What happens closer to the goal?",
               0,
@@ -14319,7 +14320,7 @@ window.gsmWhose = function (yours, project, person) {
           t.txt.trim() || V.push(t.id);
         }),
           V.length &&
-            b.push([
+            gsmStandPush(b, [
               "NOTES TO WRITE",
               "Note" +
                 (V.length > 1 ? "s " : " ") +
@@ -15403,7 +15404,7 @@ window.gsmWhose = function (yours, project, person) {
           n && n < 5 && _.push("Q." + (e + 1));
         }),
           _.length &&
-            b.push([
+            gsmStandPush(b, [
               "SHORT ANSWERS",
               _.join(", ") +
                 (_.length > 1 ? " have" : " has") +
@@ -15416,7 +15417,7 @@ window.gsmWhose = function (yours, project, person) {
             }),
             [],
           )).length &&
-            b.push([
+            gsmStandPush(b, [
               "THREAD",
               uo(w) +
                 ho(w, " runs", " run") +
@@ -15425,7 +15426,7 @@ window.gsmWhose = function (yours, project, person) {
               8,
             ]),
           (w = fo(0, 1)).length &&
-            b.push([
+            gsmStandPush(b, [
               "ROOTED IN OPPOSITION",
               uo(w) +
                 ho(w, " is", " are") +
@@ -15463,7 +15464,7 @@ window.gsmWhose = function (yours, project, person) {
                 return mo(t) && !po(t, [3, 4, 5, 6]) && !k[t];
               }),
             )).length &&
-              b.push([
+              gsmStandPush(b, [
                 "OPPOSITION NOT YET ENGAGED",
                 uo(w) +
                   ho(w, " comes", " come") +
@@ -15478,7 +15479,7 @@ window.gsmWhose = function (yours, project, person) {
                 return mo(t) && !go(t, 6);
               }),
             )).length &&
-            b.push([
+            gsmStandPush(b, [
               "SUPPORT NOT YET REINFORCED",
               uo(w) +
                 ho(w, " is", " are") +
@@ -15500,7 +15501,7 @@ window.gsmWhose = function (yours, project, person) {
           }),
             J.length && K.push(J),
             0 &&
-              b.push([
+              gsmStandPush(b, [
                 "NOT YET ADDRESSED",
                 K.slice(0, 4)
                   .map(function (t) {
@@ -26694,7 +26695,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v393");
+        t && (t.textContent = "v394");
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
