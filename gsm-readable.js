@@ -3132,6 +3132,115 @@ window.gsmWhose = function (yours, project, person) {
     return L;
   }
   window.gsmFindCond = gsmFindCond;
+  /* F3 S1: gsmSim, the landscape run forward by the paper's rules (Vigneaux, 2026), as the F3 rules sheet sets them
+     (approved 8 Dec 17:32). Every number is a proposal and is said with "may" on the page. Emotions in EMO order:
+     0 aggression, 1 acceptance, 2 distrust, 3 indifference, 4 defiance. */
+  var GSM_SIM = {
+    steps: 12 /* forecast horizon; steps carry no dates */,
+    hub: 3 /* rule 1: one emotion per step, and every step goes to or from indifference */,
+    leave: { 1: 1, 3: 1, 2: 2, 0: 3, 4: 4 } /* rule 2: steps of a card's change before a note leaves its emotion */,
+    slip: 6 /* rule 3: acceptance no card keeps or builds on may slip to indifference after this many steps */,
+    pull: 3 /* rule 4: steps before a note in indifference takes the emotion most of its neighbors hold; a tie stays */,
+    rank: [1, 3, 2, 0, 4] /* rule 5: ground order, acceptance (0) to defiance (4); read the other way on the hinder side */,
+    goal: { help: 1, hinder: 4 } /* where a card moves a note: the goal's end of the order on its side (both-sides rule) */,
+  };
+  window.GSM_SIM = GSM_SIM;
+  /* Pure and deterministic: reads only its input and never changes it. Input: notes [{ id, txt, em, hinder, bar, help }],
+     conds [{ name, ids }] (neighbors share a condition, never a place on the map), cards [{ i, name, ids }] (the notes
+     whose condition the card changes). Output: per run, the emotion of each note at steps 0 to 12 and the force-bar
+     counts ({ emotion: { n, help } }, over the notes the bar counts). Runs: now, none (if nothing changes), each card. */
+  function gsmSim(I) {
+    var R = GSM_SIM,
+      N = (I.notes || [])
+        .filter(function (n) { return n && null != n.id && R.leave[n.em] != null; })
+        .map(function (n) { return { id: String(n.id), txt: String(n.txt || ""), em: +n.em, hinder: !!n.hinder, bar: !!n.bar, help: !!n.help }; })
+        .sort(function (a, b) { return a.txt < b.txt ? -1 : a.txt > b.txt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }),
+      at = {},
+      nb = N.map(function () { return {}; });
+    N.forEach(function (n, i) { at[n.id] = i; });
+    (I.conds || []).forEach(function (c) {
+      var L = (c.ids || []).map(function (x) { return at[String(x)]; }).filter(function (i) { return null != i; });
+      L.forEach(function (i) { L.forEach(function (j) { i !== j && (nb[i][j] = 1); }); });
+    });
+    nb = nb.map(function (o) { return Object.keys(o).map(Number).sort(function (a, b) { return a - b; }); });
+    function count(S) {
+      var B = {};
+      R.rank.forEach(function (e) { B[e] = { n: 0, help: 0 }; });
+      N.forEach(function (n, i) { n.bar && (B[S[i]].n++, n.help && B[S[i]].help++); });
+      return B;
+    }
+    function run(k, on, still) {
+      var S = N.map(function (n) { return n.em; }), ef = [], sl = [], pl = [], st = [S.slice()], bar = [count(S)];
+      for (var t = 1; t <= R.steps; t++) {
+        var P = S.slice();
+        if (!still)
+          N.forEach(function (n, i) {
+            var e = P[i];
+            if (on && on[n.id]) {
+              /* the card: one emotion at a time toward the goal's end of the order on the note's side */
+              var tg = n.hinder ? R.goal.hinder : R.goal.help;
+              if (e === tg) return void (ef[i] = 0);
+              if ((ef[i] = (ef[i] || 0) + 1) >= R.leave[e]) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0);
+              return;
+            }
+            if (e === 1) {
+              if ((sl[i] = (sl[i] || 0) + 1) >= R.slip) (S[i] = R.hub), (sl[i] = 0);
+              return;
+            }
+            sl[i] = 0;
+            if (e !== R.hub) return void (pl[i] = 0);
+            var c = {}, best = null, top = 0, tie = false;
+            nb[i].forEach(function (j) { c[P[j]] = (c[P[j]] || 0) + 1; });
+            [0, 1, 2, 3, 4].forEach(function (x) {
+              if ((c[x] || 0) > top) (top = c[x]), (best = x), (tie = false);
+              else if (top && c[x] === top) tie = true;
+            });
+            if (null == best || tie || best === R.hub) return void (pl[i] = 0);
+            if ((pl[i] = (pl[i] || 0) + 1) >= R.pull) (S[i] = best), (pl[i] = 0);
+          });
+        st.push(S.slice());
+        bar.push(count(S));
+      }
+      return { k: k, steps: st, bar: bar };
+    }
+    var out = { rules: R, notes: N.map(function (n) { return { id: n.id, txt: n.txt, hinder: n.hinder }; }), runs: [run("now", null, true), run("none", null)] };
+    (I.cards || []).forEach(function (c) {
+      var on = {};
+      (c.ids || []).forEach(function (x) { on[String(x)] = 1; });
+      var r = run("card", on);
+      r.i = c.i;
+      r.name = c.name || "";
+      r.moved = N.filter(function (n) { return on[n.id]; }).length;
+      out.runs.push(r);
+    });
+    return out;
+  }
+  window.gsmSim = gsmSim;
+  /* the input, copied from the workbook: every note with an emotion (line and place); its side (both-sides rule) and
+     whether the force bar counts it, as the bar does (the place view when it is on, else the line notes) */
+  function gsmSimIn() {
+    var pv = !!gsmPlaceView(),
+      notes = [];
+    (C.m || []).forEach(function (t, i) {
+      (t[3] || "").trim() && "number" == typeof t[5] && notes.push({ id: "note " + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: null != t[2] && t[2] > 118, bar: !pv, help: t[2] < 118 });
+    });
+    ((C.p && C.p.m) || []).forEach(function (t, i) {
+      (t[3] || "").trim() && "number" == typeof t[5] && notes.push({ id: "P" + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: 2 === t[0], bar: pv, help: !(t[0] <= 2) });
+    });
+    var conds = (gsmFindCond() || []).map(function (x) { return { name: x.name, ids: (x.ids || []).slice() }; }),
+      F = gsmFind(),
+      cards = [];
+    ((F.cards && F.cards.v) || []).forEach(function (r, i) {
+      var B = null;
+      try {
+        B = gsmCondFor({ getAttribute: function () { return String(i); } });
+      } catch (e) {}
+      cards.push({ i: i, name: B ? B.c.name : "", ids: B ? (B.c.ids || []).slice() : [] });
+    });
+    return { notes: notes, conds: conds, cards: cards };
+  }
+  window.gsmSimIn = gsmSimIn;
+  window.gsmSimRun = function () { return gsmSim(gsmSimIn()); };
   /* v406: subjects the resistant notes share. A phrase is a whole run of plain words the note itself starts (after
      "the", a preposition, "that", or the start of a clause) and ends (at the next small word), with at most one
      "of / near / on ..." part. Never people (and never a word that only describes people, as in "outside agencies"),
