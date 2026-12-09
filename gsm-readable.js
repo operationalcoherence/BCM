@@ -5115,6 +5115,22 @@ window.gsmWhose = function (yours, project, person) {
     try {
       gsmTensApply();
     } catch (e) {}
+    /* v421 (Gregory, 8 Dec 2026): this pass runs a tick after the page sorts its parts by tab, so the headers and
+       folds it adds had no tab of their own and showed, empty, on Landscape Analysis when the workbook opened there.
+       Everything under COURSES OF ACTION now takes the tab and the hidden state of that part. */
+    try {
+      var tp = [].slice.call(Rt.children).filter(function (x) {
+        return x.classList.contains("part") && /COURSES OF ACTION/.test(x.textContent);
+      })[0];
+      if (tp && tp.hasAttribute("data-pv")) {
+        var pv = tp.getAttribute("data-pv"),
+          hid = tp.classList.contains("tabhide");
+        for (var nx = tp.nextElementSibling; nx && !nx.classList.contains("part"); nx = nx.nextElementSibling) {
+          nx.setAttribute("data-pv", pv);
+          nx.classList.toggle("tabhide", hid);
+        }
+      }
+    } catch (e) {}
   }
   /* v381: Taking Action acts on the tension the story names, in the story's words (window.gsmTension) */
   function gsmTensApply() {
@@ -27693,7 +27709,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v420"); /* bump with every version */
+        t && (t.textContent = "v421"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
