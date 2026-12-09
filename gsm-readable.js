@@ -3212,6 +3212,7 @@ window.gsmWhose = function (yours, project, person) {
       r.i = c.i;
       r.name = c.name || "";
       r.moved = N.filter(function (n) { return on[n.id]; }).length;
+      r.ids = N.filter(function (n) { return on[n.id]; }).map(function (n) { return n.id; });
       out.runs.push(r);
     });
     return out;
@@ -3242,6 +3243,15 @@ window.gsmWhose = function (yours, project, person) {
   }
   window.gsmSimIn = gsmSimIn;
   window.gsmSimRun = function () { return gsmSim(gsmSimIn()); };
+  /* F3 S2a (v422): one forecast per built page, for the card walks (rebuilt when the page's cards change) */
+  var GSM_SIMC = null;
+  window.gsmSimCards = function () {
+    var F = gsmFind(),
+      k = F.cards,
+      n = k && k.v ? k.v.length : 0;
+    (GSM_SIMC && GSM_SIMC.k === k && GSM_SIMC.n === n) || (GSM_SIMC = { k: k, n: n, S: gsmSim(gsmSimIn()) });
+    return GSM_SIMC.S;
+  };
   /* v406: subjects the resistant notes share. A phrase is a whole run of plain words the note itself starts (after
      "the", a preposition, "that", or the start of a clause) and ends (at the next small word), with at most one
      "of / near / on ..." part. Never people (and never a word that only describes people, as in "outside agencies"),
@@ -27709,7 +27719,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v421"); /* bump with every version */
+        t && (t.textContent = "v422"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -35644,6 +35654,7 @@ window.gsmWhose = function (yours, project, person) {
           D.routes = ROUTES.map(function (R) {
             return { key: R.key, name: R.name, pts: R.pts, stops: R.pts.stops || null, text: rd[R.key] || "" };
           });
+          D.onWalk = cwStep;
           D.onWay = function (k) {
             wayRows().forEach(function (el) {
               el.classList.toggle("gtwon", !!k && el.getAttribute("data-way") === k);
@@ -35781,7 +35792,132 @@ window.gsmWhose = function (yours, project, person) {
           });
         return D;
       }
+      /* F3 S2a (v422, his call 8 Dec 18:57): on a Taking Action card, the walk shifts the ground. Each stop advances the
+         card's forecast (gsmSim) one step, and only the notes resting on the condition the card changes move; the ground
+         shifts in place (gsmRelief repaint) while the walk and the camera carry on. Said with "may" (epistemology
+         amendment 2); steps carry no dates. Line maps only; a card with no condition, or none of its notes on the
+         landscape, has nothing to shift. */
+      var CWK = { W: null, key: null, want: null, busy: 0 };
+      function cwNum(n) {
+        return n <= 10 ? ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] : String(n);
+      }
+      function cwRun() {
+        if (CWK.W) return CWK.W;
+        try {
+          if (PLACE || !CARDH || !window.gsmSimCards || !window.GSM_SIM) return null;
+          var c = host.closest && host.closest(".coa"),
+            fc = c && c.getAttribute("data-fc");
+          if (null == fc || "" === fc) return null;
+          var S = window.gsmSimCards(),
+            R = S.runs.filter(function (r) {
+              return "card" === r.k && String(r.i) === String(fc);
+            })[0];
+          if (!R || !R.ids || !R.ids.length || !R.name) return null;
+          var on = {},
+            J = [];
+          R.ids.forEach(function (x) {
+            on[x] = 1;
+          });
+          S.notes.forEach(function (n, j) {
+            var m = /^note (\d+)$/.exec(n.id);
+            m && on[n.id] && J.push([+m[1] - 1, j, n.hinder]);
+          });
+          J.length && (CWK.W = { R: R, J: J });
+        } catch (e) {}
+        return CWK.W;
+      }
+      function cwGround(k) {
+        var W0 = cwRun();
+        if (!W0 || !host._rel || !host._rel.repaint || !curRaw) return;
+        CWK.want = k;
+        if (CWK.busy) return;
+        var raw = curRaw;
+        if (k > 0) {
+          var E = {};
+          W0.J.forEach(function (p) {
+            E[p[0]] = W0.R.steps[k][p[1]];
+          });
+          raw = curRaw.map(function (r, i) {
+            if (!Array.isArray(r) || null == E[i] || E[i] === r[5]) return r;
+            var c = r.slice();
+            null != r.hd && (c.hd = r.hd);
+            c[5] = E[i];
+            return c;
+          });
+        }
+        var tk = ver + "|" + growK + "|" + JSON.stringify(raw);
+        null == CWK.key && (CWK.key = ver + "|" + growK + "|" + JSON.stringify(curRaw));
+        if (tk === CWK.key) return;
+        var keep = terr,
+          D2 = null;
+        try {
+          terr = TC[tk] || (TC[tk] = buildTerrain(prep(raw)));
+          D2 = data();
+        } catch (e) {
+          D2 = null;
+        }
+        terr = keep;
+        if (!D2) return;
+        CWK.busy = 1;
+        function fin(ok) {
+          CWK.busy = 0;
+          ok && (CWK.key = tk);
+          null != CWK.want && CWK.want !== k && cwGround(CWK.want);
+        }
+        host._rel.repaint(D2).then(fin, function () {
+          fin(false);
+        });
+      }
+      function cwStep(i) {
+        var W0 = cwRun();
+        if (!W0) return "";
+        if (null == i) return void cwGround(0);
+        var G = window.GSM_SIM,
+          s = Math.min(i, G.steps),
+          R = W0.R,
+          mv = 0,
+          held = 0,
+          n = W0.J.length;
+        W0.J.forEach(function (p) {
+          R.steps[s][p[1]] !== R.steps[0][p[1]] && mv++;
+          R.steps[0][p[1]] === (p[2] ? G.goal.hinder : G.goal.help) && held++;
+        });
+        cwGround(s);
+        var of = 1 === n ? "the one note" : "the " + cwNum(n) + " notes";
+        return (
+          "Forecast step " + s + ": " +
+          (mv
+            ? (mv === n && n > 1 ? "all " + cwNum(n) + " notes" : 1 === n ? "the one note" : cwNum(mv) + " of " + of) +
+              " resting on " + R.name + " may have moved, and the ground shifts under " + (1 === mv ? "it" : "them") + ". Nothing else moves."
+            : held === n
+            ? of.replace(/^t/, "T").replace(/^the/, "The") + " resting on " + R.name + (1 === n ? " already holds" : " already hold") + " where this course of action sends " + (1 === n ? "it" : "them") + ", so the ground may stay as it is."
+            : "none of " + of + " resting on " + R.name + " may have moved yet; the more distant an emotion is from where this course of action sends it, the longer it takes.")
+        );
+      }
+      function cwLine() {
+        if (host._cwl || !CARDH) return;
+        var W0 = cwRun();
+        if (!W0) return;
+        var n = W0.J.length,
+          G = window.GSM_SIM,
+          R = W0.R,
+          mv = W0.J.some(function (q) {
+            return R.steps[G.steps][q[1]] !== R.steps[0][q[1]];
+          }),
+          p = document.createElement("p");
+        p.className = "gtcwl";
+        p.style.cssText = "margin:8px 0 4px;font-size:14px;line-height:1.5;color:#333";
+        p.textContent = mv ?
+          "Walking the way also runs this course of action forward. At each stop the " + (1 === n ? "note" : cwNum(n) + " notes") + " resting on " + W0.R.name +
+          " may move one step toward where this course of action sends " + (1 === n ? "it" : "them") + " (Vigneaux, 2026), and the ground shifts under " + (1 === n ? "it" : "them") +
+          "; nothing else on the landscape moves. Steps carry no dates." :
+          "Walking the way also runs this course of action forward, but the " + (1 === n ? "note" : cwNum(n) + " notes") + " resting on " + R.name +
+          (1 === n ? " already holds" : " already hold") + " where it sends " + (1 === n ? "it" : "them") + " (Vigneaux, 2026), so the ground may stay as it is while you walk.";
+        host._cwl = p;
+        host.parentNode && host.parentNode.insertBefore(p, host.nextSibling);
+      }
       function go() {
+        CARDH && window.WebGLRenderingContext && setTimeout(cwLine, 1200);
         relLoad()
           .then(function () {
             return PLACE && window.gsmRelief && window.gsmRelief.prep ? window.gsmRelief.prep(PLACE) : null;
@@ -35824,6 +35960,8 @@ window.gsmWhose = function (yours, project, person) {
               e.style.display = "none";
             });
             if (CARDH) {
+              CWK.key = null;
+              CWK.want = null;
               host._rel.setWay(ROUTESEL);
               wayRows().forEach(function (el) {
                 if (el._gtw) return;

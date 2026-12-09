@@ -108,8 +108,8 @@ function mount(host, D) {
       kt = sstep(0.5, 1.25, s) * sstep(0.2, 0.45, fbm(across * 0.07 + li * 3.7, along * 0.05 + 5, 3)),
       ter = (sstep(0.68, 0.9, f) - f + 0.29) * LP * 0.95 * kt * hard;
     return hr + gul * (1 - 0.5 * kt) + ter + (fbm(x * 0.08 + 3, y * 0.08 + 7, 4) - 0.5) * 1.1 * (1 - 0.8 * kt) + (fbm(x * 0.35, y * 0.35, 3) - 0.5) * 0.3 * (1 - 0.6 * kt); }
-  const RS = PL ? 2 : 3, MX = RS * (VX - 1) + 1, MY = RS * (VY - 1) + 1, CK = landKey(D), CH = CACHE.get(CK) || {};
-  const hGrid = CH.hGrid || new Float32Array(MX * MY); let hMin = 1e9;
+  const RS = PL ? 2 : 3, MX = RS * (VX - 1) + 1, MY = RS * (VY - 1) + 1, CK = landKey(D), HAD = CACHE.has(CK), CH = CACHE.get(CK) || {};
+  let hGrid = CH.hGrid || new Float32Array(MX * MY); let hMin = 1e9;
   if (!CH.hGrid) for (let j = 0; j < MY; j++) for (let i = 0; i < MX; i++) { const h = hAt(i / (MX - 1) * W, j / (MY - 1) * H); hGrid[j * MX + i] = h; }
   for (let q = 0; q < hGrid.length; q++) if (hGrid[q] < hMin) hMin = hGrid[q];
   CH.hGrid = hGrid; CACHE.set(CK, CH);
@@ -235,6 +235,8 @@ function mount(host, D) {
   }
   if (!CH.tcv) paint(null);
   CH.tcv = tcv; if (ncv) { CH.ncv = ncv; CH.mcv = mcv; }
+  /* F3 S2a (v422): the ground alone (heights, emotion field, painted ground), for repaint() on a mounted map; no scene */
+  if (D.__ground) { if (!HAD) CACHE.delete(CK); return { hGrid, tcv, ncv, mcv, EF }; }
   /* a place: Esri imagery, roads and place names under the emotion color; areas drawn as shaded patches */
   function placeGround() {
     if (!PL) return; if (CH.placed) { attr.style.display = ''; return; }
@@ -288,7 +290,7 @@ function mount(host, D) {
   /* v255: the rock's fine detail is drawn on the graphics card from each point's real position in 3D (layers by height,
      grain, cracks), so it stays sharp at any zoom and wraps cliff faces instead of stretching down them. It shows only
      where the painted ground is already rock (the mask), so where rock sits is unchanged. Finer than a pixel fades out. */
-  if (mcv) { const mt = new THREE.CanvasTexture(mcv); tmat.onBeforeCompile = sh => { sh.uniforms.rockMask = { value: mt };
+  if (mcv) { const mt = new THREE.CanvasTexture(mcv); tmat.userData.mt = mt; tmat.onBeforeCompile = sh => { sh.uniforms.rockMask = { value: mt };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vWP; uniform sampler2D rockMask;
@@ -316,7 +318,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
 { float hz = clamp((length(vViewPosition) - hazeN) / max(1.0, hazeF - hazeN), 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.86, 0.89, 0.93), hz * 0.2); }`)
       .replace('uniform sampler2D rockMask;', 'uniform sampler2D rockMask; uniform float hazeN; uniform float hazeF;');
     sh.uniforms.hazeN = HAZE.n; sh.uniforms.hazeF = HAZE.f; }; }
-  const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; scene.add(terrain);
+  const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; terrain.userData.fix = 1; scene.add(terrain);
   /* v344: the forest encroaches (Gregory, 29 Nov 2026: "more tree encroachment"): on lightly colored land, thinning as
      the color strengthens, and on land far from every note (20 to 40 units out), where the color has only spread; rock
      faces, steep ground and the ways stay clear.
@@ -368,7 +370,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
   const sideMat = new THREE.MeshStandardMaterial({ color: 0x1d1c1a, roughness: 1, side: THREE.DoubleSide }), N = 200, ed = { s: [], n: [], w: [], e: [] };
   for (let k = 0; k <= N; k++) { const t = k / N; ed.s.push([t * W, H]); ed.n.push([W - t * W, 0]); ed.w.push([0, t * H]); ed.e.push([W, H - t * H]); }
-  Object.values(ed).forEach(p => { const m = new THREE.Mesh(wallStrip(p), sideMat); m.receiveShadow = true; scene.add(m); });
+  Object.values(ed).forEach(p => { const m = new THREE.Mesh(wallStrip(p), sideMat); m.receiveShadow = true; m.userData.wall = p; scene.add(m); });
   /* v265: the attribution, lettered on the front face of the block, below the lowest point of its top edge */
   { let top = 1e9; ed.s.forEach(p => { top = Math.min(top, gH(p[0], p[1])); }); const room = top - BASE;
     if (room > 1.5) { const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 96; const g = cv.getContext('2d');
@@ -377,15 +379,15 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       const tw = Math.min(2040, g.measureText(T).width + 40), th = Math.min(room * 0.42, 9), pw = th * cv.width / cv.height * 0.98;
       const tt = new THREE.CanvasTexture(cv); tt.colorSpace = THREE.SRGBColorSpace; tt.anisotropy = 8;
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(pw, W * 0.9), th), new THREE.MeshBasicMaterial({ map: tt, transparent: true, opacity: 0.85, depthWrite: false }));
-      if (pw > W * 0.9) sign.scale.y = W * 0.9 / pw; sign.position.set(0, BASE + room * 0.5, H / 2 + 0.25); if (th >= 4) scene.add(sign); }
+      if (pw > W * 0.9) sign.scale.y = W * 0.9 / pw; sign.userData.fix = 1; sign.position.set(0, BASE + room * 0.5, H / 2 + 0.25); if (th >= 4) scene.add(sign); }
     /* where the front face is too low to letter (flat or gentle ground, as on many place maps), the line lies on the base in front of it */
     if (!(room > 1.5) || Math.min(room * 0.42, 9) < 4) { const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 96; const g = cv.getContext('2d');
       g.fillStyle = '#55524c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 52px Helvetica, Arial, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '4px';
       g.fillText('The Bear Canyon Method by Operational Coherence', 1024, 50); const tt = new THREE.CanvasTexture(cv); tt.colorSpace = THREE.SRGBColorSpace; tt.anisotropy = 8;
       const th = 7, pw = Math.min(th * cv.width / cv.height * 0.98, W * 0.9), mat = new THREE.MeshBasicMaterial({ map: tt, transparent: true, opacity: 0.85, depthWrite: false });
-      const flat = new THREE.Mesh(new THREE.PlaneGeometry(pw, th * pw / (th * cv.width / cv.height * 0.98)), mat); flat.rotation.x = -Math.PI / 2; flat.position.set(0, BASE + 0.05, H / 2 + 8); scene.add(flat); } }
+      const flat = new THREE.Mesh(new THREE.PlaneGeometry(pw, th * pw / (th * cv.width / cv.height * 0.98)), mat); flat.rotation.x = -Math.PI / 2; flat.userData.fix = 1; flat.position.set(0, BASE + 0.05, H / 2 + 8); scene.add(flat); } }
 
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 30, 4, H + 30), new THREE.MeshStandardMaterial({ color: 0xeeeeec, roughness: 0.9 })); slab.position.y = BASE - 2; slab.receiveShadow = true; scene.add(slab);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 30, 4, H + 30), new THREE.MeshStandardMaterial({ color: 0xeeeeec, roughness: 0.9 })); slab.position.y = BASE - 2; slab.receiveShadow = true; slab.userData.fix = 1; scene.add(slab);
 
   /* ---------- notes, questions, goal, things to notice ---------- */
   /* v333: a question flag or a numbered marker never lands on a note, the goal, the start, or another marker: it steps to the
@@ -806,6 +808,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const tc = typeof to === 'string' ? null : to.cl, tn = typeof to === 'string' ? null : to.n, tx = tc ? (() => { const E = Object.keys(tc.E).sort((p, q) => tc.E[q] - tc.E[p]), nn = tc.ids.length, idl = nn > 6 ? tc.ids.slice(0, 5).join(', ') + ', and ' + (nn - 5) + ' more' : nn > 1 ? tc.ids.slice(0, -1).join(', ') + ', and ' + tc.ids[nn - 1] : tc.ids.join(''); return nn + (nn === 1 ? ' note' : ' notes') + (E.length ? ', ' + E.map(e => D.emo[e][0] + ' (' + tc.E[e] + ')').join(', ') : '') + ': ' + idl + '. Near its middle, ' + (tn ? (D.np || 'N') + tn.k + ': “' + String(tn.t || '').replace(/\s+/g, ' ').slice(0, 150) + (String(tn.t || '').length > 150 ? '…' : '') + '”' : 'the way turns') + '.'; })() : to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? (tn.e == null ? '' : D.emo[tn.e][0][0].toUpperCase() + D.emo[tn.e][0].slice(1) + '. ') + String(tn.t || '') : (typeof to === 'string' ? '' : 'The way turns here, between notes.');
     cap.querySelector('.tx').textContent = !tc && tx.length > 220 ? tx.slice(0, 217).replace(/\s+\S*$/, '') + '…' : tx;
     const wk = cap.querySelector('.wk'); nm.forEach((z, q) => { if (q) { const s2 = document.createElement('i'); s2.textContent = '›'; wk.appendChild(s2); } const sp = document.createElement('span'); sp.textContent = lbl(z); sp.className = q === i ? 'at' : q === i - 1 ? 'fr' : q < i ? 'dn' : ''; sp.title = q ? 'Go to step ' + q : 'The start'; sp.onclick = ev => { ev.stopPropagation(); walkShow(Math.max(1, q)); }; wk.appendChild(sp); });
+    /* F3 S2a (v422): the page may shift the ground with the walk (D.onWalk returns a line for the caption) */
+    if (D.onWalk) { let gl = ''; try { gl = D.onWalk(i, n - 1) || ''; } catch (e) {} if (gl) { const g2 = document.createElement('div'); g2.className = 'tm wgl'; g2.textContent = gl; cap.insertBefore(g2, cap.querySelector('.wk')); } }
     wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? 'Done' : 'Next ›'; walkCap(); dirty = true; }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
   const wv = new THREE.Vector3();
@@ -825,7 +829,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
     if (Wk.ncl) clRings(Wk); walkShow(1); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
-  function walkEnd() { if (!WALK) return; WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn();
+  function walkEnd() { if (!WALK) return; WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
     if (walkFs) { walkFs = false; const fb = cardFs(); if (fb && host.closest('.gtfs-on')) fb.click(); } dirty = true; }
   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button');
   wPrev.className = wEnd.className = 'bt'; wNext.className = 'bt wnx'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = 'Stop walking'; [wPrev, wNext, wEnd].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
@@ -901,9 +905,34 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     c2.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(cv);
     const m = new THREE.MeshBasicMaterial({ color: 0x0d0d0d, transparent: true, opacity: 0.62, alphaMap: tx, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     HLM = new THREE.Mesh(geo, m); HLM.renderOrder = 1; scene.add(HLM); }
+  /* F3 S2a (v422, his yes 8 Dec 19:00): repaint the ground in place. D2 is the same map with other emotions on its
+     notes (same notes, same places, same ways). Heights, emotion color, rock faces, and the painted ground are rebuilt;
+     everything standing on the ground (ways, flags, trees, labels, the walk's leg) moves up or down with it. The camera,
+     the walk, and the tour carry on. Line maps only; a place's ground is the real land, so it is left. */
+  const gAt = (A, x, y) => { const fx = Math.max(0, Math.min(MX - 1.001, x / W * (MX - 1))), fy = Math.max(0, Math.min(MY - 1.001, y / H * (MY - 1))), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j;
+    const g = (a, b) => A[b * MX + a]; return g(i, j) * (1 - u) * (1 - v) + g(i + 1, j) * u * (1 - v) + g(i, j + 1) * (1 - u) * v + g(i + 1, j + 1) * u * v; };
+  function regrind(G) {
+    const old = hGrid; hGrid = G.hGrid; if (G.EF && G.EF.a.length === EF.a.length) EF.a = G.EF.a;
+    const dAt = (x, y) => gAt(hGrid, x + W / 2, y + H / 2) - gAt(old, x + W / 2, y + H / 2), done = new Set(), m4 = new THREE.Matrix4();
+    for (let q = 0; q < MX * MY; q++) pos.setY(q, hGrid[q]); pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox();
+    tex.image = G.tcv; tex.needsUpdate = true;
+    if (tmat.normalMap && G.ncv) { tmat.normalMap.image = G.ncv; tmat.normalMap.needsUpdate = true; } if (tmat.userData.mt && G.mcv) { tmat.userData.mt.image = G.mcv; tmat.userData.mt.needsUpdate = true; }
+    scene.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.userData.fix || o.geometry === geo) return;
+      if (o.userData.wall) { o.geometry.dispose(); o.geometry = wallStrip(o.userData.wall); return; }
+      if (o.isInstancedMesh) { for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); const e = m4.elements; e[13] += dAt(e[12], e[14]); o.setMatrixAt(k, m4); } o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere && o.computeBoundingSphere(); return; }
+      const P = o.position, wide = o.geometry && o.geometry.attributes.position && P.lengthSq() < 1e-9 && o.parent && o.parent.position.lengthSq() < 1e-9;
+      if (wide) { if (done.has(o.geometry)) return; done.add(o.geometry); const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) a.setY(k, a.getY(k) + dAt(a.getX(k), a.getZ(k))); a.needsUpdate = true; o.geometry.computeBoundingSphere(); return; }
+      P.y += dAt(P.x, P.z); });
+    L.forEach(o => { if (o.el.classList.contains('side')) return; o.v.y += dAt(o.v.x, o.v.z); });
+    dirty = true; }
+  function repaint(D2) { if (PL || !alive || !D2) return Promise.resolve(false);
+    return new Promise(res => { const run = () => { if (!alive) return res(false); let G = null;
+      try { G = mount(document.createElement('div'), Object.assign({}, D2, { __ground: 1 })); } catch (e) { G = null; }
+      if (!G || !G.hGrid || G.hGrid.length !== hGrid.length) return res(false); regrind(G); res(true); };
+      setTimeout(run, 30); }); }
   function focusQ(q) { NOBJ.forEach(o => { const on = !q || o.q === q; o.st.visible = o.hd.visible = on; if (o.sp) o.sp.visible = on; o.lo.off = !on; o.lo.el.style.opacity = on ? '' : '0'; o.lo.el.style.pointerEvents = on ? '' : 'none'; }); dirty = true; }
   return { emo, cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
-    snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
+    repaint, snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
 }
 
 /* real elevation for a place map: AWS Terrain Tiles (Terrarium PNG, USGS 3DEP in the US), decoded to meters
