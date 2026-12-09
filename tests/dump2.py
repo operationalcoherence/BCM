@@ -20,7 +20,7 @@ with sync_playwright() as p:
     for tab in TABS:
         pg.evaluate("window.gsmTab&&window.gsmTab(%d)"%tab); pg.wait_for_timeout(900)
         for _ in range(4):
-            pg.evaluate("document.querySelectorAll('.closed').forEach(e=>e.classList.remove('closed'))"); pg.wait_for_timeout(200)
+            pg.evaluate("document.querySelectorAll('.closed').forEach(e=>e.classList.remove('closed'));document.querySelectorAll('.coa.slim').forEach(e=>e.classList.remove('slim'))"); pg.wait_for_timeout(200)
         print("######## TAB %d"%tab)
         print(pg.evaluate("()=>document.querySelector('#gsm').innerText"))
         if tab==4:

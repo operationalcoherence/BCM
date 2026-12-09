@@ -1,0 +1,55 @@
+"""F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
+"Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
+Checks: the console is full screen and fixed (page not scrollable), every stop has a story, LOOKING AHEAD reaches its
+last step, Done gives the page back. Prints FAIL lines; exit 1 on any.
+Usage: python3 -I console.py PREVIEW.js WORKBOOK.json ..."""
+import json, sys
+from playwright.sync_api import sync_playwright
+JS, WBS = sys.argv[1], sys.argv[2:]
+SRC = open(JS, 'rb').read(); REL = open('../gsm-relief.js', 'rb').read()
+HTML = b'<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount">L</div><script>window.GSM_ESRI_KEY="";var t=document.createElement("script");t.src="http://t.local/gsm-preview.js";document.body.appendChild(t);</script></body></html>'
+bad = 0
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    for WB in WBS:
+        wb = json.load(open(WB))['data']
+        pg = b.new_page(viewport={'width': 1280, 'height': 860}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e).split('\n')[0]))
+        def route(r):
+            u = r.request.url
+            if u == 'http://t.local/': r.fulfill(status=200, content_type='text/html', body=HTML)
+            elif u.startswith('http://t.local/gsm-preview.js'): r.fulfill(status=200, content_type='application/javascript', body=SRC)
+            elif u.startswith('http://t.local/gsm-relief.js'): r.fulfill(status=200, content_type='application/javascript', body=REL)
+            else: r.abort()
+        pg.route('**/*', route)
+        pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
+        pg.goto('http://t.local/'); pg.wait_for_selector('#gsm'); pg.wait_for_timeout(1500)
+        pg.evaluate("window.gsmTab(4)"); pg.wait_for_timeout(1500)
+        n = pg.evaluate("document.querySelectorAll('#gsm .coa').length"); CI = -1
+        slim = pg.evaluate("document.querySelectorAll('#gsm .coa.slim').length")
+        for i in range(n):
+            pg.evaluate("i=>document.querySelectorAll('#gsm .coa')[i].scrollIntoView()", i); pg.wait_for_timeout(1500)
+            if pg.evaluate("i=>{var w=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel .wad');return !!w&&w.style.display!=='none'}", i): CI = i; break
+        if CI < 0: print('ok  ', WB, 'cards', n, 'slim', slim, '| no walkable card'); pg.close(); continue
+        c = pg.query_selector_all('#gsm .coa')[CI]
+        c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1800)
+        S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1}}", CI)
+        f = []; steps = 0; ahead = 0
+        for _ in range(30):
+            s = S()
+            if 'console' not in s['cls'] or s['ov'] != 'hidden' or not s['fit']: f.append('console not fixed full screen at ' + s['ta'])
+            if len(s['tx']) < 40: f.append('short story at ' + s['ta'])
+            'LOOKING AHEAD' in s['ta'] and (ahead := ahead + 1); steps += 1
+            if s['nx'] == 'Done': break
+            c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(900)
+        last = S()['ta']
+        c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(1200)
+        e = S()
+        if 'console' in e['cls'] or 'walking' in e['cls'] or e['ov'] == 'hidden': f.append('Done did not give the page back')
+        if not ahead: f.append('no LOOKING AHEAD')
+        f += ['PAGEERROR ' + x for x in errs]
+        print(('FAIL' if f else 'ok  '), WB, 'cards', n, 'slim', slim, '| card', CI, 'pages', steps, 'ahead', ahead, '| last:', last)
+        for x in f[:6]: print('     ', x)
+        bad += len(f); pg.close()
+    b.close()
+sys.exit(1 if bad else 0)

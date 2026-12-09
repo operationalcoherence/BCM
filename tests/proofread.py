@@ -73,6 +73,7 @@ def check(scopes, titles, goal, tag, ctx=()):
     return len(uniq)
 
 SCOPE_JS = """()=>{document.querySelectorAll('#gsm-pat .closed,#gsm-ldash .closed').forEach(e=>e.classList.remove('closed'));
+ document.querySelectorAll('#gsm .coa.slim').forEach(e=>e.classList.remove('slim'));
  var sel='.secb,.coa,.glance,.tatst,.gterr,.fstory,p,li';
  var root=document.getElementById('gsm-pat');
  var els=[].slice.call(root.querySelectorAll(sel)).filter(e=>e.offsetParent!==null||e.closest('details'));

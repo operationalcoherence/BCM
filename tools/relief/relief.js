@@ -26,6 +26,14 @@ const CSS = `
 .grel .walkbar .bt.wnx{background:#111;color:#fff;border-color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .grel .walkbar .bt:disabled{opacity:.35;cursor:default}
 .grel .bt.wgo{font-weight:700;background:#111;color:#fff;border-color:#111}
+.grel .wad{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}.grel .wad>*{pointer-events:auto}.grel .wadt{font:13px Questrial,Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#111;background:rgba(255,255,255,.9);padding:2px 10px;border-radius:10px}.grel .wad .bt.wgo{font:700 15px Questrial,Helvetica,Arial,sans-serif;padding:9px 20px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.3);animation:wadp 1.6s ease-in-out 3}.grel.walking .wad{display:none!important}@media (max-width:620px){.grel .wad{top:40px}}@media (prefers-reduced-motion:reduce){.grel .wad .bt.wgo{animation:none}}@keyframes wadp{0%,100%{box-shadow:0 2px 10px rgba(0,0,0,.3),0 0 0 0 rgba(242,180,0,.75)}50%{box-shadow:0 2px 10px rgba(0,0,0,.3),0 0 0 9px rgba(242,180,0,0)}}
+.grel.console .bt{display:none!important}.grel.console .walkbar .bt{display:inline-block!important}.grel.console .walkbar .bt.wnts{margin-left:auto}.grel.console .walkbar .bt.off{display:none!important}.grel .tourcap .wrow{display:flex;gap:10px 26px;align-items:flex-start}.grel .tourcap .wrow>.tx{flex:1 1 56%;min-width:0}.grel .tourcap .wrow>.wbk{flex:1 1 44%;min-width:0;margin:3px 0 0!important;padding:0 0 0 18px!important;border-top:0!important;border-left:1px solid #ddd}@media (max-width:900px){.grel .tourcap .wrow{flex-direction:column}.grel .tourcap .wrow>.wbk{padding:6px 0 0!important;border-left:0;border-top:1px solid #eee!important}}.grel.console .grfs.fslb{top:10px;left:10px}
+.grel.console .tourcap{left:0!important;right:0!important;bottom:0!important;top:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border-width:1px 0 0!important;box-shadow:0 -2px 10px rgba(0,0,0,.08)!important;padding:8px 18px 10px!important;background:#fff!important;font-size:15px!important}
+.grel.console .tourcap .wk{order:0;margin:0 0 6px;padding:0 0 6px;border-top:0;border-bottom:1px solid #ddd;font-size:13px}.grel.console .tourcap .ta{font-size:12px;margin:0 0 2px}
+.grel.console .tourcap .tx{max-height:none!important;overflow:visible!important;font-size:16px!important;line-height:1.5!important;color:#111!important;}
+.grel .tourcap .wbk:empty{display:none}.grel .tourcap .wbk{margin:6px 0 0;padding:6px 0 0;border-top:1px solid #eee;font-size:14px;line-height:1.45;color:#333}.grel .tourcap .wb1{margin:2px 0}.grel .tourcap .wbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:#111;margin-right:5px}
+.grel .tourcap .wah p{margin:0 0 6px}.grel .tourcap .wdh{font-size:13px;font-weight:700;letter-spacing:.12em;color:#111;margin:0 0 3px}.grel .tourcap .wnt{font-size:13px;color:#777}.grel .tourcap .wfb{margin:4px 0 8px;max-width:760px}.grel .tourcap .wfbh{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#555;margin-bottom:3px}.grel .tourcap .wfbb{display:flex;height:16px;border:1px solid #222}.grel .tourcap .wfbb i{display:block;height:100%;transition:width .5s}.grel .tourcap .wfbl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.grel .tourcap .wfbl em{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.grel .wnp{display:none;position:absolute;right:12px;top:12px;z-index:7;width:min(440px,calc(100% - 24px));max-height:calc(100% - 300px);min-height:80px;overflow:auto;background:#fff;border:1px solid #222;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:10px 14px;font:14px/1.45 Questrial,Helvetica,Arial,sans-serif;color:#111}.grel.walking .wnp.on{display:block}.grel .wnph{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#555;margin-bottom:6px}.grel .wnr{margin:0 0 6px}.grel .wne{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px;vertical-align:0}
 .grel.walking .tourcap{display:block!important;pointer-events:auto;z-index:6;top:44px;max-width:min(620px,calc(100% - 24px));font-size:15px;padding:9px 13px}
 .grel.walking .tourcap .tt{font-size:17px}
 .grel.walking .tourcap .tx{font-size:14px;line-height:1.4;color:#333;max-height:4.3em;overflow:hidden}
@@ -582,7 +590,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     '<div class="r"><i style="background:rgb(116,122,74)"></i><span>The hinterlands: trees, tall grass, and soil with no color. Your questions and notes are the data set that drives this landscape; no notes are near here, so the data set says nothing about this land.</span></div>') +
     (D.routes && D.routes.length ? D.routes.map(R => `<div class="r"><i style="background:${RC[R.key]};border-color:#111;height:6px;margin-top:5px"></i><span><b style="display:inline;letter-spacing:0;font-size:12.5px">${R.key}</b> · ${R.name.replace(/[<>&]/g, '')}</span></div>`).join('') : '') +
     (D.spokes ? '<div class="r"><i style="background:#222;height:2px;margin-top:7px"></i><span>Thin lines: from each question’s flag to its notes.</span></div>' : '') + ((D.read || []).length ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Numbered: what the landscape says' + (D.spokes ? ' (from Pattern Synthesis). Hover or tap a number to read it.' : ', read above the map.') + '</span></div><div class="r"><i style="background:#3a1f0c;height:6px;margin-top:5px;border:1px solid #fff;box-shadow:0 0 0 1px #bbb"></i><span>A brown line: a pattern you ticked under PATTERNS THAT RUN THROUGH IT.</span></div>' : '') +
-    (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PL ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a way step by step to read the notes it passes.</span></div>' : PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
+    (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PL ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a pathway stop by stop to see what may change along it.</span></div>' : PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
     (CL ? '<div class="r"><i style="background:#fff;border:2px dashed #111;border-radius:50%"></i><span>A dashed ring: a cluster, notes from three or more people with the same emotion about the same thing. A faint dot: a note in no cluster. Tap a tag to read it; the list is under the map.</span></div>' : '') +
     '<div class="r"><span style="color:#666">Drag to turn, scroll or pinch to zoom. ' + (BARE ? 'Hover or tap the goal or a way to read it.' : 'Hover or tap a note, question, the goal, a number, or a way to read it.') + '</span></div>';
 
@@ -808,27 +816,46 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   /* v354 (Gregory, 1 Dec 2026): the browser's Back steps back through a walk, then ends it */
   let navI = 0;
   function navWalk(i) { const N = window.gsmNav; if (!N) return; const from = navI; navI = i; if (N.busy() || i === from) return; if (!from && i) N.push('walk', () => walkEnd(), { h: host }); else if (!i) N.dropLast(x => x.k === 'walk' && x.x && x.x.h === host); else if (i > from) N.push('walkstep', () => walkShow(from), { h: host, f: from }); else N.dropWhile(x => x.k === 'walkstep' && x.x && x.x.h === host && x.x.f >= i); }
-  function walkShow(i) { const Wk = WALK; if (!Wk) return; const n = Wk.st.length; i = Math.max(1, Math.min(n - 1, i)); Wk.i = i; navWalk(i); walkClear();
+  /* F3 S2b (Gregory, 9 Dec 2026): the walk console. The card's map takes the whole screen in a fixed layout, sized to
+     fit; one strip at the bottom holds the stops (START › Cluster 1 › … › GOAL), the stop's short story, and Back,
+     Next, and Stop; the legend folds into a small button. The page writes each stop's story (D.onStop) and, past the
+     GOAL, LOOKING AHEAD (D.onAhead); the notes of a stop wait behind "The notes here". */
+  const noteOf = id => { const k = String(id).slice((D.np || 'N').length); return D.notes.find(q => String(q.k) === k) || null; };
+  function stopInfo(Wk, i) { const z = Wk.names[i], n = Wk.st.length - 1, I = { i, n, k: Wk.k, goal: i === n, name: typeof z === 'string' ? z : z.k, ks: [], E: {}, cl: false };
+    if (typeof z !== 'string') { const ids = z.cl ? z.cl.ids : z.n ? (z.all || [z.k]) : []; I.cl = !!z.cl;
+      ids.forEach(id => { const q = noteOf(id); if (!q) return; I.ks.push(+q.k); if (q.e != null) I.E[q.e] = (I.E[q.e] || 0) + 1; }); }
+    return I; }
+  const wnp = document.createElement('div'); wnp.className = 'wnp'; wrap.appendChild(wnp);
+  const esc1 = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function notesFill(I) { wnp.innerHTML = '<div class="wnph">THE NOTES HERE</div>' + I.ks.map(k => { const q = D.notes.find(x => String(x.k) === String(k)); if (!q) return ''; return '<div class="wnr"><b>' + esc1((D.np || 'N') + q.k) + '</b>' + (q.e != null ? ' <span class="wne" style="background:rgb(' + D.emo[q.e][1].join(',') + ')"></span>' + D.emo[q.e][0].toLowerCase() : '') + ' · ' + esc1(String(q.t || '').replace(/\s+/g, ' ')) + '</div>'; }).join(''); }
+  function chips(Wk, at, ahead) { const wk = cap.querySelector('.wk'), nm = Wk.names, lbl = z => typeof z === 'string' ? z : z.k;
+    nm.forEach((z, q) => { if (q) { const s2 = document.createElement('i'); s2.textContent = '›'; wk.appendChild(s2); } const sp = document.createElement('span'); sp.textContent = lbl(z); sp.className = ahead ? 'dn' : q === at ? 'at' : q === at - 1 ? 'fr' : q < at ? 'dn' : ''; sp.title = q ? 'Go to stop ' + q : 'The start'; sp.onclick = ev => { ev.stopPropagation(); walkShow(Math.max(1, q)); }; wk.appendChild(sp); });
+    if (D.onAhead) { const s2 = document.createElement('i'); s2.textContent = '›'; wk.appendChild(s2); const sp = document.createElement('span'); sp.textContent = 'LOOKING AHEAD'; sp.className = ahead ? 'at' : ''; sp.title = 'The forecast, on to step 12'; sp.onclick = ev => { ev.stopPropagation(); aheadShow(0); }; wk.appendChild(sp); } }
+  function walkShow(i) { const Wk = WALK; if (!Wk) return; const n = Wk.st.length; i = Math.max(1, Math.min(n - 1, i)); Wk.i = i; Wk.ah = null; navWalk(i); walkClear();
     const ri = Wk.w.ri, a = Wk.idx[i - 1], b = Wk.idx[i];
     if (a > 0) { const t = tube3(Wk.w.rp.slice(0, a + 1), ri, 0.9); if (t) WG.add(new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7))); }
     const t = tube3(Wk.w.rp.slice(a, Math.max(a + 2, b + 1)), ri, 2.1);
     if (t) { WG.add(new THREE.Mesh(t.g, legMat)); WG.add(new THREE.Mesh(t.g.clone(), legGhost)); const e = tube3(Wk.w.rp.slice(a, Math.max(a + 2, b + 1)), ri, 3.6); if (e) WG.add(new THREE.Mesh(e.g, legEdge));
-      const at = t.c.getPointAt(0.97), tg = t.c.getTangentAt(0.97).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tg);
       const ll = t.c.getLength(), ta = Math.max(0, 1 - 13 / ll);
       WG.add(new THREE.Mesh(ribbon(t.c, 11, 1.9, 16, ta, 1, true), legMat)); WG.add(new THREE.Mesh(ribbon(t.c, 14.5, 1.8, 16, Math.max(0, ta - 1.5 / ll), 1, true), legEdge)); }
     WG.children.forEach(m => { m.renderOrder = m.material === legMat ? 22 : m.material === legEdge ? 21 : m.material === legGhost ? 19 : 20; });
-    const nm = Wk.names, to = nm[i], fr = nm[i - 1], lbl = z => typeof z === 'string' ? z : z.k;
+    const nm = Wk.names, to = nm[i], fr = nm[i - 1];
     setSpot({ at: Wk.st[i], title: [fr, to].map(z => typeof z === 'string' ? '' : z.k).join(' ') });
-    cap.innerHTML = '<div class="ta"></div><div class="tt"></div><div class="tx"></div><div class="wk"></div>'; cap.appendChild(wbar);
-    cap.querySelector('.ta').textContent = 'WAY ' + Wk.k + ' · STEP ' + i + ' OF ' + (n - 1) + (Wk.ncl ? ' · ' + Wk.nstops + ' NOTES IN ' + Wk.ncl + ' CLUSTERS' : '');
     if (Wk.ncl) clFocus(to && to.cl ? to.cl.i : -1);
-    cap.querySelector('.tt').textContent = 'From ' + lbl(fr) + ' to ' + lbl(to);
-    const tc = typeof to === 'string' ? null : to.cl, tn = typeof to === 'string' ? null : to.n, tx = tc ? (() => { const E = Object.keys(tc.E).sort((p, q) => tc.E[q] - tc.E[p]), nn = tc.ids.length, idl = nn > 6 ? tc.ids.slice(0, 5).join(', ') + ', and ' + (nn - 5) + ' more' : nn > 1 ? tc.ids.slice(0, -1).join(', ') + ', and ' + tc.ids[nn - 1] : tc.ids.join(''); return nn + (nn === 1 ? ' note' : ' notes') + (E.length ? ', ' + E.map(e => D.emo[e][0] + ' (' + tc.E[e] + ')').join(', ') : '') + ': ' + idl + '. Near its middle, ' + (tn ? (D.np || 'N') + tn.k + ': “' + String(tn.t || '').replace(/\s+/g, ' ').slice(0, 150) + (String(tn.t || '').length > 150 ? '…' : '') + '”' : 'the way turns') + '.'; })() : to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? (tn.e == null ? '' : D.emo[tn.e][0][0].toUpperCase() + D.emo[tn.e][0].slice(1) + '. ') + String(tn.t || '') : (typeof to === 'string' ? '' : 'The way turns here, between notes.');
-    cap.querySelector('.tx').textContent = !tc && tx.length > 220 ? tx.slice(0, 217).replace(/\s+\S*$/, '') + '…' : tx;
-    const wk = cap.querySelector('.wk'); nm.forEach((z, q) => { if (q) { const s2 = document.createElement('i'); s2.textContent = '›'; wk.appendChild(s2); } const sp = document.createElement('span'); sp.textContent = lbl(z); sp.className = q === i ? 'at' : q === i - 1 ? 'fr' : q < i ? 'dn' : ''; sp.title = q ? 'Go to step ' + q : 'The start'; sp.onclick = ev => { ev.stopPropagation(); walkShow(Math.max(1, q)); }; wk.appendChild(sp); });
-    /* F3 S2a (v422): the page may shift the ground with the walk (D.onWalk returns a line for the caption) */
-    if (D.onWalk) { let gl = ''; try { gl = D.onWalk(i, n - 1) || ''; } catch (e) {} if (gl) { const g2 = document.createElement('div'); g2.className = 'tm wgl'; g2.textContent = gl; cap.insertBefore(g2, cap.querySelector('.wk')); } }
-    wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? 'Done' : 'Next ›'; walkCap(); dirty = true; }
+    const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } else if (D.onWalk) { try { D.onWalk(i, n - 1); } catch (e) {} }
+    cap.innerHTML = '<div class="wk"></div><div class="ta"></div><div class="wrow"><div class="tx"></div><div class="wbk"></div></div>'; cap.appendChild(wbar); chips(Wk, i, false);
+    cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · STOP ' + i + ' OF ' + (n - 1) + ' · ' + (I.goal ? 'THE GOAL' : String(I.name).toUpperCase());
+    if (R) { cap.querySelector('.tx').innerHTML = R.story || ''; cap.querySelector('.wbk').innerHTML = (R.blocks || []).map(B => '<div class="wb1"><span class="wbl">' + esc1(B.lab) + '</span> ' + B.html + '</div>').join(''); }
+    else { const tn = typeof to === 'string' ? null : to.n; cap.querySelector('.tx').textContent = to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? String(tn.t || '').slice(0, 220) : ''; }
+    wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length); wNotes.textContent = 'The notes here'; notesFill(I);
+    wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; walkCap(); dirty = true; }
+  /* LOOKING AHEAD: past the GOAL, Next runs the card's forecast on to step 12; the landscape, the force bar, and the story follow the step */
+  function aheadShow(k) { const Wk = WALK; if (!Wk || !D.onAhead) return; let r = null; try { r = D.onAhead(k); } catch (e) { r = null; } if (!r) { walkEnd(); return; } Wk.ah = r; walkClear(); setSpot(null); if (Wk.ncl) clFocus(-1);
+    const t = tube3(Wk.w.rp, Wk.w.ri, 1.2); if (t) { const m = new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7)); m.renderOrder = 20; WG.add(m); }
+    cap.innerHTML = '<div class="wk"></div><div class="ta"></div><div class="wrow"><div class="tx wah"></div><div class="wbk wah"></div></div>'; cap.appendChild(wbar); chips(Wk, -1, true);
+    cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · LOOKING AHEAD' + (r.max ? ' · STEP ' + r.step + ' OF ' + r.max : '');
+    cap.querySelector('.tx').innerHTML = r.story || ''; cap.querySelector('.wbk').innerHTML = r.side || '';
+    wnp.classList.remove('on'); wNotes.classList.add('off'); wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next step ›' : 'Done'; walkCap(); dirty = true; }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
   const wv = new THREE.Vector3();
   function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = ''; if ((wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) size(); return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
@@ -838,25 +865,35 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const C = [[pad + 12, 44], [pad + 12, H2 - h - 12], [W2 - w - 12, H2 - h - 12], [W2 - w - 12, 44]];
     let best = C[0], bn = 1e9; C.forEach(([x, y]) => { const n = S.filter(([sx, sy]) => sx > x - m && sx < x + w + m && sy > y - m && sy < y + h + m).length; if (n < bn) { bn = n; best = [x, y]; } });
     cap.style.left = Math.max(pad + 4, best[0]) + 'px'; cap.style.right = 'auto'; cap.style.top = Math.max(4, best[1]) + 'px'; }
-  /* on a card shown in the page, the walk opens the card's full screen (as the tour does), and closes it again after */
-  let walkFs = false; const cardFs = () => { const c = host.closest('.coa'); return c ? c.querySelector('.gtfsb') : null; };
-  function walkStart(k) { if (TOUR) stopTour(); const Wk = walkData(k || selWay || 'A'); if (!Wk) return; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip();
-    const fb = cardFs(); if (D.card && fb && !host.closest('.gtfs-on')) { walkFs = true; fb.click(); }
-    /* v353: once the caption has docked under the map, bring the whole map and caption into view, below the Close full screen bar */
-    if (D.card) [80, 450].forEach(t => setTimeout(() => { try { if (WALK && host.closest('.gtfs-on')) wrap.scrollIntoView({ block: 'start' }); } catch (e) {} }, t));
+  /* the console: the map alone on the screen, fixed (no page scrolling, no zoom), the legend folded, the strip at the bottom */
+  let con = null;
+  function conEnter() { if (!D.card || con) return; con = { fs: !wrap.classList.contains('fs'), leg: !fsl.classList.contains('shut'), z: controls.enableZoom, p: controls.enablePan };
+    if (con.fs) { fillFsl(); wrap.classList.add('fs'); document.documentElement.style.overflow = 'hidden'; }
+    wrap.classList.add('console'); fsl.classList.add('shut'); fsb.textContent = 'Legend'; controls.enableZoom = false; controls.enablePan = false; moved = false; size(); }
+  function conExit() { if (!con) return; const c = con; con = null; wrap.classList.remove('console'); controls.enableZoom = c.z; controls.enablePan = c.p; wnp.classList.remove('on');
+    if (c.leg) { fsl.classList.remove('shut'); fsb.textContent = 'Hide legend'; }
+    if (c.fs) { wrap.classList.remove('fs'); document.documentElement.style.overflow = ''; bFs.textContent = 'Full screen'; } moved = false; size(); }
+  function walkStart(k) { if (TOUR) stopTour(); k = k || selWay || 'A'; const W0 = walkData(k); if (!W0) return;
+    if (D.onWalkStart) { try { D.onWalkStart(k, W0.names.map((z, i) => i ? stopInfo(W0, i) : null)); } catch (e) {} }
+    const Wk = walkData(k) || W0; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip(); conEnter();
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
     if (Wk.ncl) clRings(Wk); walkShow(1); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
   function walkEnd() { if (!WALK) return; WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
-    if (walkFs) { walkFs = false; const fb = cardFs(); if (fb && host.closest('.gtfs-on')) fb.click(); } dirty = true; }
-  const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button');
-  wPrev.className = wEnd.className = 'bt'; wNext.className = 'bt wnx'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = 'Stop walking'; [wPrev, wNext, wEnd].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
-  wPrev.onclick = ev => { ev.stopPropagation(); if (WALK) walkShow(WALK.i - 1); }; wNext.onclick = ev => { ev.stopPropagation(); if (!WALK) return; if (WALK.i >= WALK.st.length - 1) walkEnd(); else walkShow(WALK.i + 1); }; wEnd.onclick = ev => { ev.stopPropagation(); walkEnd(); };
-  const bWalk = document.createElement('button'); bWalk.type = 'button'; bWalk.className = 'bt wgo'; bWalk.style.position = 'static';
-  function walkBtn() { const k = selWay || 'A', d = WAYS[k] && WAYS[k].stops && WAYS[k].stops.length >= 3; bWalk.style.display = D.card && d ? '' : 'none'; const big = d && WAYS[k].stops.length - 2 > 9; bWalk.textContent = big ? 'Walk way ' + k + ', cluster by cluster' : 'Walk way ' + k + ', step by step'; bWalk.title = big ? 'Follow way ' + k + ' through its notes in a few clusters, in order' : 'Follow way ' + k + ' one leg at a time, in order'; }
+    conExit(); dirty = true; }
+  const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button'), wNotes = document.createElement('button');
+  wPrev.className = wEnd.className = 'bt'; wNext.className = 'bt wnx'; wNotes.className = 'bt wnts'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = 'Stop'; wNotes.textContent = 'The notes here'; [wPrev, wNext, wEnd, wNotes].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
+  wPrev.onclick = ev => { ev.stopPropagation(); const W = WALK; if (!W) return; if (W.ah) { if (W.ah.max && W.ah.step > W.ah.min) aheadShow(W.ah.step - 1); else walkShow(W.st.length - 1); } else walkShow(W.i - 1); };
+  wNext.onclick = ev => { ev.stopPropagation(); const W = WALK; if (!W) return; if (W.ah) { if (W.ah.max && W.ah.step < W.ah.max) aheadShow(W.ah.step + 1); else walkEnd(); } else if (W.i >= W.st.length - 1) { if (D.onAhead) aheadShow(0); else walkEnd(); } else walkShow(W.i + 1); };
+  wEnd.onclick = ev => { ev.stopPropagation(); walkEnd(); };
+  wNotes.onclick = ev => { ev.stopPropagation(); const on = wnp.classList.toggle('on'); wNotes.textContent = on ? 'Hide the notes' : 'The notes here'; };
+  /* the one way in, advertised on the map: "See the dynamics of change in action" */
+  const wad = document.createElement('div'); wad.className = 'wad'; wad.innerHTML = '<span class="wadt">See the dynamics of change in action</span>'; wrap.appendChild(wad);
+  const bWalk = document.createElement('button'); bWalk.type = 'button'; bWalk.className = 'bt wgo'; bWalk.style.position = 'static'; bWalk.textContent = 'Walk through it and look ahead'; wad.appendChild(bWalk);
+  function walkBtn() { const k = selWay || 'A', d = WAYS[k] && WAYS[k].stops && WAYS[k].stops.length >= 3; wad.style.display = D.card && d ? '' : 'none'; bWalk.title = 'Pathway ' + k + ', stop by stop, then the forecast on to step 12'; }
   bWalk.onclick = ev => { ev.stopPropagation(); WALK ? walkEnd() : walkStart(); };
   document.addEventListener('keydown', e => { if (!WALK || !host.isConnected) return; if (e.key === 'ArrowRight') { e.preventDefault(); wNext.onclick(e); } else if (e.key === 'ArrowLeft') { e.preventDefault(); wPrev.onclick(e); } else if (e.key === 'Escape') walkEnd(); });
-  barW.insertBefore(bWalk, barW.firstChild); walkBtn();
+  walkBtn();
   bPlay.onclick = ev => { ev.stopPropagation(); startTour(); }; bEnd.onclick = ev => { ev.stopPropagation(); stopTour(); };
   wrap.addEventListener('pointerdown', e => { if (TOUR && !(e.target.closest && e.target.closest('.bt,.grfs'))) pauseTour(); });
   bReset.onclick = () => { if (TOUR) stopTour(); moved = false; home(); };

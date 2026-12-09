@@ -1363,7 +1363,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tala{border-top:1px solid #ddd;margin-top:10px;padding-top:8px}#gsm .tastrip .tala-h{display:block;font-size:19px;letter-spacing:.1em;color:#111;margin-bottom:4px}#gsm .tastrip{font-size:14.5px}#gsm .tastrip .tsl{font-size:15.5px;letter-spacing:.06em;color:#111;margin-right:6px}#gsm .tastrip .tafmr{font-size:16px}#gsm .tastrip .tafmr .tsl{font-size:17px}#gsm .tastrip .tala-h.tsl{font-size:19px}#gsm .tastrip .coacall{font-size:14px}#gsm .tala-r{margin:3px 0}#gsm .tatip,#gsm .tatime{display:block}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tala{border-top:1px solid #ddd;margin-top:10px;padding-top:8px}#gsm .tastrip .tala-h{display:block;font-size:19px;letter-spacing:.1em;color:#111;margin-bottom:4px}#gsm .tastrip{font-size:14.5px}#gsm .tastrip .tsl{font-size:15.5px;letter-spacing:.06em;color:#111;margin-right:6px}#gsm .tastrip .tafmr{font-size:16px}#gsm .tastrip .tafmr .tsl{font-size:17px}#gsm .tastrip .tala-h.tsl{font-size:19px}#gsm .tastrip .coacall{font-size:14px}#gsm .tala-r{margin:3px 0}#gsm .tatip,#gsm .tatime{display:block}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}#gsm .coa.slim .tastrip>:not(.tafmr):not(.tawy):not(.taideal):not(.tagoalr):not(.tawh){display:none!important}#gsm .coa.slim .tawhy,#gsm .coa.slim .taev,#gsm .coa.slim .tamap .selbox,#gsm .coa.slim .gtcwl,#gsm .coa.slim .tamap .gtfsb,#gsm .coa.slim .tamap .grleg,#gsm .coa.slim .grel:not(.console) .bt:not(.wgo){display:none!important}#gsm .tafull{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;cursor:pointer}#gsm .tafull:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .coa:not(.slim) .tafull:before{content:'\\2212'}#gsm .tafull:hover{background:#f1efe9}";
     document.head.appendChild(st);
   }
   /* v358 (Gregory, 1 Dec 2026: "I don't want any of these fragmented things in my app. I want stories"): the folded
@@ -2831,7 +2831,7 @@ window.gsmWhose = function (yours, project, person) {
         if (el === dec || el === act) return -1;
         var cl = el.classList,
           l = lab(el);
-        return cl.contains("purp") ? 1 : cl.contains("coacall") ? 2 : cl.contains("why") ? 3 : cl.contains("tatest") ? 4 : cl.contains("taway") ? 5 : cl.contains("tasplit") ? 6 : /^(FIRST MOVES|THE SEQUENCE)$/.test(l) ? 7 : "THE WAY THROUGH IT" === l ? 8 : /^WHAT HOLDS IT (IN THE LOW GROUND|WHERE IT IS)$/.test(l) ? 9 : 0;
+        return cl.contains("purp") ? 1 : cl.contains("coacall") ? 2 : cl.contains("why") ? 3 : cl.contains("tatest") ? 4 : cl.contains("taway") ? 5 : cl.contains("tasplit") ? 6 : /^(FIRST MOVES|THE SEQUENCE)$/.test(l) ? 7 : /^THE (WAY|PATHWAYS) THROUGH IT$/.test(l) ? 8 : /^WHAT HOLDS IT (IN THE LOW GROUND|WHERE IT IS)$/.test(l) ? 9 : 0;
       },
       L2 = [],
       L3 = [];
@@ -2956,6 +2956,22 @@ window.gsmWhose = function (yours, project, person) {
     mapSec && (mapSec.classList.add("tamap"), at0 ? bd.insertBefore(mapSec, at0.nextSibling) : bd.insertBefore(mapSec, bd.firstChild));
     var after = mapSec || at0;
     after ? bd.insertBefore(w, after.nextSibling) : bd.insertBefore(w, bd.firstChild);
+    /* F3 S2b (Gregory, 9 Dec 2026, option 4): a slim card. Title, first move, why it helps, IDEAL OUTCOME, Revise goal,
+       and the map with one button, "Walk through it and look ahead". THE PATHWAY, WHAT IT WILL TAKE, TIPPING POINT,
+       WHAT TO WATCH FOR, and WHO PUSHES BACK show in the walk, at the stop where they happen; everything else stays
+       behind "The full reading". Your decision and what you did stay in view. */
+    if (mapSec && !bd.querySelector(":scope > .tafull")) {
+      c.classList.add("slim");
+      var fr = document.createElement("button");
+      fr.type = "button";
+      fr.className = "tafull";
+      fr.textContent = "The full reading";
+      fr.addEventListener("click", function () {
+        var on = c.classList.toggle("slim");
+        fr.textContent = on ? "The full reading" : "Close the full reading";
+      });
+      bd.insertBefore(fr, mapSec.nextSibling);
+    }
     if (L3.length) {
       var e = document.createElement("details");
       e.className = "taev";
@@ -5897,6 +5913,8 @@ window.gsmWhose = function (yours, project, person) {
        picked is read but never cut */
     while ((n = tw.nextNode())) {
       if (!n.nodeValue) continue;
+      /* F3 S2b: the walk console's strip and notes are the map's, written once per stop; never read or cut here */
+      if (n.parentNode.closest && n.parentNode.closest(".tourcap,.wnp")) continue;
       var pe = n.parentNode,
         ok = !(pe.closest && pe.closest(GSM_PF_SKIP)) && !gsmPfAlt(pe, sc),
         bk = pe.closest ? pe.closest("p,li,div,td,dd") : null;
@@ -19632,7 +19650,7 @@ window.gsmWhose = function (yours, project, person) {
                           " across the line. It may not run straight through as a program needs to."
                         : "";
                   return (
-                    '<div class="csec"><div class="csl">THE WAY THROUGH IT</div><div class="gterr-card" data-mode="' +
+                    '<div class="csec"><div class="csl">THE PATHWAYS THROUGH IT</div><div class="gterr-card" data-mode="' +
                     (t ? "STRATEGY" : "PROGRAM") +
                     '" data-ids="' +
                     Gt(
@@ -21337,7 +21355,7 @@ window.gsmWhose = function (yours, project, person) {
                   ? ["THE WAY ACROSS", "The order of the moves between emotions: through indifference before any big jump, with the cost of each move."]
                   : ["THE WAY ACROSS", "The order of the crossings on the landscape (YOUR LANDSCAPE, Landscape Analysis): through the ridge of indifference before bare rock, with the cost of each move."],
                 ["FIRST MOVES or THE SEQUENCE", "What to do first. Under the map it follows the way you choose."],
-                ["THE WAY THROUGH IT", "The card’s ways drawn on the landscape, and a chart comparing their effort, impact, benefit, and return."],
+                ["THE PATHWAYS THROUGH IT", "The card’s pathways drawn on the landscape, and a chart comparing their effort, impact, benefit, and return."],
                 gsmPlaceOnly()
                   ? ["WHAT HOLDS IT WHERE IT IS", "Write the constraint or rule that keeps a note where it is. It is saved with the note and shows on every card that holds it; one tap adds it to Q.4, Q.6, or Q.7."]
                   : ["WHAT HOLDS IT IN THE LOW GROUND", "Write the constraint or rule that keeps a note low. It is saved with the note and shows on every card that holds it; one tap adds it to Q.4, Q.6, or Q.7."],
@@ -27719,7 +27737,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v423"); /* bump with every version */
+        t && (t.textContent = "v424"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -31253,7 +31271,7 @@ window.gsmWhose = function (yours, project, person) {
       d.style.margin = "8px 0 4px";
       var sm = document.createElement("summary");
       sm.style.cssText = "cursor:pointer;font:12px Questrial,sans-serif;letter-spacing:.08em;text-decoration:underline";
-      sm.textContent = "THE WAYS COMPARED";
+      sm.textContent = "THE PATHWAYS COMPARED";
       d.appendChild(sm);
       M.forEach(function (m) {
         var g = document.createElement("div");
@@ -32236,9 +32254,46 @@ window.gsmWhose = function (yours, project, person) {
           bar &&
             [].slice.call(bar.querySelectorAll("button")).some(function (x) {
               var t = x.textContent.trim();
-              return (want ? 0 === t.indexOf(want + ":") : /^All ways$/.test(t)) && (x.click(), !0);
+              return (want ? 0 === t.indexOf(want + ":") : /^All (ways|pathways)$/.test(t)) && (x.click(), !0);
             });
         }));
+      var prog = "PROGRAM" === cd.mode,
+        cardN = (cd.ids || []).map(noteById).filter(Boolean);
+      /* IDEAL OUTCOME: where this pathway ends if it works (with All pathways, pathway A's) */
+      function idealFor(R) {
+      var st = R.st,
+        hard = byEmo(st.hard || []),
+        left = byEmo(
+          cardN
+            .filter(function (n) {
+              return (0 === n.e || 2 === n.e || 4 === n.e) && (st.hard || []).indexOf(n.k) < 0 && (st.hard || []).indexOf(+n.k) < 0;
+            })
+            .map(function (n) {
+              return n.k;
+            }),
+        ),
+        acc = (st.acc || []).length ? "the acceptance at " + ids(st.acc, 3) : null != R.tg ? "the acceptance at " + NP + R.tg : "acceptance",
+        io;
+      if (hard.length)
+        io =
+          "what pulls against the goal here (" + semi(hard) + ") comes up" +
+          ((st.ind || []).length ? " through the indifference at " + ids(st.ind, 3) : "") +
+          " to " + acc;
+      else if ((st.acc || []).length)
+        io = acc + " carries the work" + ((st.ind || []).length ? ", the indifference at " + ids(st.ind, 3) + " is won over on the way" : "");
+      else if ((st.ind || []).length) io = "the indifference at " + ids(st.ind, 3) + " is won over before it tips the other way";
+      else io = "the work keeps to this line from the present to the goal";
+      left.length && (io += ", while the rest (" + semi(left) + ") is left no worse than it is");
+      io =
+        (prog ? "If it runs to completion, " : "If pathway " + R.key + " works, ") +
+        io +
+        ", and the goal is reached" +
+        (st.raised >= 0.5 ? " on ground that holds" : "") +
+        "." +
+        (goal ? " The goal: " + goal + (/\u2026$/.test(goal) ? "" : ".") : "");
+      prog && (io += " Decide now what finished looks like, and who says so.");
+        return io;
+      }
       if (!R) {
         /* All ways: each way as a button, and how they compare (this sat under Evidence) */
         var cmp = "";
@@ -32250,21 +32305,23 @@ window.gsmWhose = function (yours, project, person) {
         cmp && (cmp = cmp.charAt(0).toUpperCase() + cmp.slice(1));
         add(
           "tawall",
-          "THE WAYS",
+          "THE PATHWAYS",
           ROUTES.map(function (R2) {
             return '<button type="button" class="tawpick" data-tawk="' + R2.key + '">' + chip(R2) + " " + esc(wayShort(R2)) + "</button>";
           }).join("") +
             '<div class="tawcmp">' +
-            esc((cmp ? cmp + " " : "") + "Choose a way to read its first move, what it will take, and its ideal outcome.") +
+            esc((cmp ? cmp + " " : "") + "Choose a pathway to read its first move, what it will take, and its ideal outcome.") +
             "</div>",
           wt ? wt.nextSibling : gr,
         );
+        /* F3 S2b: the slim card keeps IDEAL OUTCOME in view, so with All pathways it reads pathway A's */
+        try {
+          ROUTES[0] && ROUTES[0].st && add("taideal", "IDEAL OUTCOME", esc(idealFor(ROUTES[0])), gr);
+        } catch (e) {}
         return;
       }
       var st = R.st,
         o = R.ord || [],
-        prog = "PROGRAM" === cd.mode,
-        cardN = (cd.ids || []).map(noteById).filter(Boolean),
         skipped = cardN
           .filter(function (n) {
             var mk = String(n.k);
@@ -32284,8 +32341,8 @@ window.gsmWhose = function (yours, project, person) {
           "tawh",
           "",
           chip(R) +
-            ' <b>Way ' + R.key + ":</b> " + esc(wayShort(R)) +
-            ' <button type="button" class="tawback" data-tawk="">All ways</button>',
+            ' <b>Pathway ' + R.key + ":</b> " + esc(wayShort(R)) +
+            ' <button type="button" class="tawback" data-tawk="">All pathways</button>',
           sp.firstChild,
         );
       /* FIRST MOVE, on this way */
@@ -32317,7 +32374,7 @@ window.gsmWhose = function (yours, project, person) {
                 ? "It starts from the support this card already has, then takes the firmest ground to the goal."
                 : "It runs through this card's own notes in the shortest order.",
         met = byEmo((st.hard || []).concat(st.ind || [], st.acc || []));
-      add("", "THE WAY", esc(why + (met.length ? " Along it: " + semi(met) + "." : "")), wy ? wy.nextSibling : gr);
+      add("", "THE PATHWAY", esc(why + (met.length ? " Along it: " + semi(met) + "." : "")), wy ? wy.nextSibling : gr);
       /* what it will take, on this way */
       var tk = describeRoute(st).replace(/ It passes through [^.]*\./, "");
       if (ROUTES.length > 1) {
@@ -32327,10 +32384,10 @@ window.gsmWhose = function (yours, project, person) {
           at = srt.indexOf(R);
         tk +=
           0 === at
-            ? " The least effort of the " + ROUTES.length + " ways."
+            ? " The least effort of the " + ((window.GSM_NUMW && window.GSM_NUMW[ROUTES.length]) || ROUTES.length) + " pathways."
             : at === srt.length - 1
-              ? " The most effort of the " + ROUTES.length + " ways."
-              : " More effort than way " + srt[at - 1].key + ", less than way " + srt[at + 1].key + ".";
+              ? " The most effort of the " + ((window.GSM_NUMW && window.GSM_NUMW[ROUTES.length]) || ROUTES.length) + " pathways."
+              : " More effort than pathway " + srt[at - 1].key + ", less than pathway " + srt[at + 1].key + ".";
       }
       var rk = (st.rocks || []).filter(function (r) {
         return null != r.a && null != r.b && r.a !== r.b;
@@ -32387,41 +32444,10 @@ window.gsmWhose = function (yours, project, person) {
         if (wt) {
           var sx = document.createElement("span");
           sx.className = "taw";
-          sx.textContent = (one ? " On this way, " : " On way " + R.key + ", ") + w.join(" ").replace(/^[A-Z]/, function (x) { return x.toLowerCase(); });
+          sx.textContent = (one ? " On this pathway, " : " On pathway " + R.key + ", ") + w.join(" ").replace(/^[A-Z]/, function (x) { return x.toLowerCase(); });
           wt.appendChild(sx);
         } else add("", "WHAT TO WATCH FOR", esc(w.join(" ")), sp.querySelector(":scope > .tatime") || sp.querySelector(":scope > .tala") || gr);
-      /* IDEAL OUTCOME: where this way ends if it works */
-      var hard = byEmo(st.hard || []),
-        left = byEmo(
-          cardN
-            .filter(function (n) {
-              return (0 === n.e || 2 === n.e || 4 === n.e) && (st.hard || []).indexOf(n.k) < 0 && (st.hard || []).indexOf(+n.k) < 0;
-            })
-            .map(function (n) {
-              return n.k;
-            }),
-        ),
-        acc = (st.acc || []).length ? "the acceptance at " + ids(st.acc, 3) : null != R.tg ? "the acceptance at " + NP + R.tg : "acceptance",
-        io;
-      if (hard.length)
-        io =
-          "what pulls against the goal here (" + semi(hard) + ") comes up" +
-          ((st.ind || []).length ? " through the indifference at " + ids(st.ind, 3) : "") +
-          " to " + acc;
-      else if ((st.acc || []).length)
-        io = acc + " carries the work" + ((st.ind || []).length ? ", the indifference at " + ids(st.ind, 3) + " is won over on the way" : "");
-      else if ((st.ind || []).length) io = "the indifference at " + ids(st.ind, 3) + " is won over before it tips the other way";
-      else io = "the work keeps to this line from the present to the goal";
-      left.length && (io += ", while the rest (" + semi(left) + ") is left no worse than it is");
-      io =
-        (prog ? "If it runs to completion, " : "If way " + R.key + " works, ") +
-        io +
-        ", and the goal is reached" +
-        (st.raised >= 0.5 ? " on ground that holds" : "") +
-        "." +
-        (goal ? " The goal: " + goal + (/\u2026$/.test(goal) ? "" : ".") : "");
-      prog && (io += " Decide now what finished looks like, and who says so.");
-      add("taideal", "IDEAL OUTCOME", esc(io), gr);
+      add("taideal", "IDEAL OUTCOME", esc(idealFor(R)), gr);
     }
     function wayMoves(k) {
       if (k === FMK) return;
@@ -35341,7 +35367,7 @@ window.gsmWhose = function (yours, project, person) {
           if (!key) b.classList.add("on");
           rb.appendChild(b);
         }
-        rbtn(null, "All ways", "#111");
+        rbtn(null, "All pathways", "#111");
         ROUTES.forEach(function (R) {
           rbtn(
             R.key,
@@ -35661,6 +35687,9 @@ window.gsmWhose = function (yours, project, person) {
             return { key: R.key, name: R.name, pts: R.pts, stops: R.pts.stops || null, text: rd[R.key] || "" };
           });
           D.onWalk = cwStep;
+          D.onWalkStart = cwStart;
+          D.onStop = cwStop;
+          D.onAhead = cwAhead;
           D.onWay = function (k) {
             wayRows().forEach(function (el) {
               el.classList.toggle("gtwon", !!k && el.getAttribute("data-way") === k);
@@ -35832,17 +35861,24 @@ window.gsmWhose = function (yours, project, person) {
         } catch (e) {}
         return CWK.W;
       }
-      function cwGround(k) {
+      function cwGround(k, all) {
         var W0 = cwRun();
         if (!W0 || !host._rel || !host._rel.repaint || !curRaw) return;
+        /* F3 S2b: in LOOKING AHEAD (all), every note takes its forecast emotion, not only the card's */
         CWK.want = k;
+        CWK.wall = !!all;
         if (CWK.busy) return;
         var raw = curRaw;
         if (k > 0) {
           var E = {};
-          W0.J.forEach(function (p) {
-            E[p[0]] = W0.R.steps[k][p[1]];
-          });
+          all
+            ? window.gsmSimCards().notes.forEach(function (n, j) {
+                var m = /^note (\d+)$/.exec(n.id);
+                m && (E[+m[1] - 1] = W0.R.steps[k][j]);
+              })
+            : W0.J.forEach(function (p) {
+                E[p[0]] = W0.R.steps[k][p[1]];
+              });
           raw = curRaw.map(function (r, i) {
             if (!Array.isArray(r) || null == E[i] || E[i] === r[5]) return r;
             var c = r.slice();
@@ -35874,7 +35910,7 @@ window.gsmWhose = function (yours, project, person) {
         function fin(ok) {
           CWK.busy = 0;
           ok && (CWK.key = tk);
-          null != CWK.want && CWK.want !== k && cwGround(CWK.want);
+          null != CWK.want && (CWK.want !== k || CWK.wall !== !!all) && cwGround(CWK.want, CWK.wall);
         }
         host._rel.repaint(D2).then(fin, function () {
           fin(false);
@@ -35927,6 +35963,299 @@ window.gsmWhose = function (yours, project, person) {
           (1 === n ? " already holds" : " already hold") + " where it sends " + (1 === n ? "it" : "them") + " (Vigneaux, 2026), so the ground may stay as it is while you walk.";
         host._cwl = p;
         host.parentNode && host.parentNode.insertBefore(p, host.nextSibling);
+      }
+      /* F3 S2b (Gregory, 9 Dec 2026): the walk console's words. Each stop says, in two or three sentences, what this
+         stretch is, what you do here that changes the condition, and what may change because of it; its notes wait
+         behind "The notes here". THE PATHWAY, WHAT IT WILL TAKE, TIPPING POINT, WHAT TO WATCH FOR, and WHO PUSHES BACK
+         come off the card and into the walk, at the stop where they happen. At the GOAL, LOOKING AHEAD runs the
+         forecast on from where the walk ended to step 12. Said with "may"; steps carry no dates; the step counts are
+         BCM's proposal after Vigneaux (2026), never the paper's. */
+      var CWN = ["aggression", "acceptance", "distrust", "indifference", "defiance"],
+        CWG = { 1: "the highest ground", 3: "the ridge", 2: "low ground", 0: "lower ground", 4: "the lowest ground" },
+        CWO = [1, 3, 2, 0, 4];
+      function cwTop(E) {
+        return Object.keys(E || {})
+          .map(Number)
+          .filter(function (e) {
+            return E[e] > 0;
+          })
+          .sort(function (a, b) {
+            return E[b] - E[a] || CWO.indexOf(a) - CWO.indexOf(b);
+          });
+      }
+      function cwList(a) {
+        return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
+      }
+      function cwUp(t) {
+        return t.charAt(0).toUpperCase() + t.slice(1);
+      }
+      function cwEsc(t) {
+        return String(null == t ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      /* the card's own blocks for this pathway, read off the card (pathway k chosen first, so they are its own) */
+      function cwBlocks(k) {
+        var card = host.closest && host.closest(".coa"),
+          bar = card && card.querySelector(".gtrb");
+        if (bar && k && ROUTESEL !== k)
+          [].slice.call(bar.querySelectorAll("button")).some(function (x) {
+            return 0 === x.textContent.trim().indexOf(k + ":") && (x.click(), !0);
+          });
+        var sp = card && card.querySelector(".tastrip"),
+          out = {},
+          WANT = { "THE PATHWAY": "way", "WHAT IT WILL TAKE": "take", "TIPPING POINT": "tip", "WHAT TO WATCH FOR": "watch", "WHAT STILL STANDS IN THE WAY": "watch", "WHO PUSHES BACK": "push" };
+        if (!sp) return out;
+        var els = [].slice.call(sp.children).concat([].slice.call(sp.querySelectorAll(".tala-r")));
+        els.forEach(function (el) {
+          if ("none" === el.style.display) return;
+          var l = el.querySelector(":scope > .tsl"),
+            lab = l && l.textContent.trim(),
+            key = lab && WANT[lab];
+          if (!key) return;
+          var c = el.cloneNode(true);
+          c.querySelectorAll(".tsl, button").forEach(function (x) {
+            x.parentNode && x.parentNode.removeChild(x);
+          });
+          var t = c.innerHTML.replace(/\s+/g, " ").trim();
+          if (!t) return;
+          out[key] ? (out[key].html += " " + t) : (out[key] = { lab: "WHAT STILL STANDS IN THE WAY" === lab ? "WHAT TO WATCH FOR" : lab, html: t });
+        });
+        return out;
+      }
+      /* which stop each block belongs to: the pathway at the first; what to watch for where it first enters resistance;
+         what it will take where the resistance is heaviest; the tipping point where indifference is most; who pushes
+         back where aggression and defiance are most. At most two to a stop. */
+      function cwPlace(B, S) {
+        var m = S.length - 1,
+          P = {},
+          hard = function (s) {
+            return s && s.E ? (s.E[0] || 0) + (s.E[2] || 0) + (s.E[4] || 0) : 0;
+          },
+          best = function (f) {
+            var b = -1,
+              bv = 0;
+            for (var i = 1; i < m || (1 === m && i === 1); i++) {
+              var v = f(S[i]);
+              v > bv && ((bv = v), (b = i));
+            }
+            return b > 0 ? b : Math.max(1, Math.ceil(m / 2));
+          },
+          first = function () {
+            for (var i = 1; i < m; i++) {
+              var t = cwTop(S[i] && S[i].E);
+              if (t.length && [0, 2, 4].indexOf(t[0]) >= 0) return i;
+            }
+            return 1;
+          },
+          want = { way: 1, watch: first(), take: best(hard), tip: best(function (s) { return s && s.E ? s.E[3] || 0 : 0; }), push: best(function (s) { return s && s.E ? (s.E[0] || 0) + (s.E[4] || 0) : 0; }) };
+        ["way", "watch", "take", "tip", "push"].forEach(function (k) {
+          if (!B[k]) return;
+          var at = Math.max(1, Math.min(m, want[k])),
+            top = Math.max(1, m - 1);
+          if ((P[at] || []).length >= 2)
+            for (var d = 1; d < m; d++) {
+              if (at + d <= top && (P[at + d] || []).length < 2) {
+                at += d;
+                break;
+              }
+              if (at - d >= 1 && (P[at - d] || []).length < 2) {
+                at -= d;
+                break;
+              }
+            }
+          (P[at] = P[at] || []).push(B[k]);
+        });
+        return P;
+      }
+      function cwStart(k, S) {
+        CWK.blk = {};
+        CWK.s0 = 0;
+        try {
+          CWK.blk = cwPlace(cwBlocks(k), S || []);
+        } catch (e) {}
+      }
+      /* one stop: S1 what this stretch is, S2 what you do here, S3 what may change (the ground follows the step) */
+      function cwStop(I) {
+        if (!I) return null;
+        var W0 = cwRun(),
+          G = window.GSM_SIM,
+          s = Math.min(I.i, G ? G.steps : 12),
+          top = cwTop(I.E),
+          cond = W0 ? W0.R.name : "",
+          P = [],
+          ks = I.ks || [],
+          here = W0
+            ? W0.J.filter(function (p) {
+                return ks.indexOf(p[0] + 1) >= 0;
+              })
+            : [];
+        W0 && cwGround(s);
+        CWK.s0 = s;
+        if (I.goal) {
+          var gt = String(GOALTEXT || "").replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
+          gt.length > 220 && (gt = gt.slice(0, 210).replace(/\s+\S*$/, "") + "…");
+          P.push(gt ? "This is the goal: " + cwEsc(gt) + (/…$/.test(gt) ? "" : ".") : "This is the goal.");
+          P.push("Here you check that it is still the right goal: the right goal can emerge as you walk, and Revise goal reads every pathway again.");
+          if (W0) {
+            var mv = 0;
+            W0.J.forEach(function (p) {
+              W0.R.steps[s][p[1]] !== W0.R.steps[0][p[1]] && mv++;
+            });
+            var n = W0.J.length;
+            P.push(
+              (mv ? "By now, " + (mv === n && 2 === n ? "both" : mv === n && n > 2 ? "all " + cwNum(n) : 1 === n ? "the one" : cwNum(mv) + " of the " + cwNum(n)) + (1 === n ? " note" : " notes") + " resting on " + cwEsc(cond) + " may have moved toward where this course of action sends " + (1 === n ? "it." : "them.") : "By now, none of the notes resting on " + cwEsc(cond) + " may have moved yet.") +
+                " Look ahead runs it on to step " + G.steps + ".",
+            );
+          } else P.push("Look ahead says what may follow.");
+        } else {
+          var nn = ks.length;
+          if (I.cl && nn) {
+            var t0 = top[0];
+            P.push(
+              cwEsc(I.name) + " is " + (null != t0 ? CWG[t0] : "ground with no emotion on it") + ": " + cwNum(nn) + (1 === nn ? " note" : " notes") +
+                (null != t0 ? (1 === nn ? ", of " : ", held mostly by ") + CWN[t0] : "") +
+                (top.length > 1 ? ", with " + cwList(top.slice(1).map(function (e) { return CWN[e]; })) + " beside it" : "") + ".",
+            );
+          } else if (nn) P.push(cwEsc(I.name) + (null != top[0] ? " is a note of " + CWN[top[0]] + ", on " + CWG[top[0]] + "." : " is a note with no emotion marked."));
+          else P.push("Here the pathway turns between notes.");
+          var t1 = top[0],
+            what = here.length ? cwEsc(cond) : null != t1 ? "what holds the " + CWN[t1] + " here in place" : "what these notes are about";
+          if (1 === t1) P.push("Here you build on the acceptance and keep caring for it, because acceptance does not hold on its own (Vigneaux, 2026).");
+          else if (3 === t1) P.push("Here you win over the indifference before it tips the other way: change " + what + " where these notes can see it, since most moves between emotions pass through indifference (Vigneaux, 2026).");
+          else if (null != t1) P.push("Here you change " + what + ", not the people: bring something they can do, not an argument, because a move out of " + CWN[t1] + " passes through indifference and takes time (Vigneaux, 2026).");
+          else P.push("Here you keep to the line drawn on the map.");
+          if (!W0) P.push(PLACE ? "The forecast runs on line maps only, so this place stays as it is while you walk." : "This course of action names no condition the forecast can run, so the landscape stays as it is while you walk.");
+          else if (!here.length) {
+            var mo = 0;
+            W0.J.forEach(function (p) {
+              W0.R.steps[s][p[1]] !== W0.R.steps[0][p[1]] && mo++;
+            });
+            P.push("None of these notes rest on " + cwEsc(cond) + ", so they may stay as they are" + (mo ? "; elsewhere, " + cwNum(mo) + (1 === mo ? " note" : " notes") + " resting on it may have moved, and the ground shifts there." : "."));
+          } else {
+            var mv2 = {},
+              held = 0;
+            here.forEach(function (p) {
+              var a = W0.R.steps[0][p[1]],
+                z = W0.R.steps[s][p[1]];
+              if (a !== z) {
+                var kk = "from " + CWN[a] + " to " + CWN[z];
+                mv2[kk] = (mv2[kk] || 0) + 1;
+              } else z === (p[2] ? G.goal.hinder : G.goal.help) && held++;
+            });
+            var mk = Object.keys(mv2),
+              hn = here.length,
+              of = 1 === hn ? "the one note here resting on " + cwEsc(cond) : "the " + cwNum(hn) + " notes here resting on " + cwEsc(cond);
+            if (mk.length) {
+              var mt = mk.reduce(function (a, k) { return a + mv2[k]; }, 0);
+              P.push(cwUp("by this step, " + (mt === hn ? (1 === hn ? of : 2 === hn ? "both " + of.replace(/^the two /, "") : "all " + of) : cwNum(mt) + " of " + of) + " may have moved " + cwList(mk) + ", and the ground shifts under " + (1 === mt ? "it" : "them") + "."));
+            } else if (held === hn) P.push(cwUp(of) + (1 === hn ? " already holds" : " already hold") + " where this course of action sends " + (1 === hn ? "it" : "them") + ", so the ground may stay as it is.");
+            else P.push((1 === hn ? cwUp(of) + " may not have moved yet" : (2 === hn ? "Neither of " : "None of ") + of + " may have moved yet") + ": after Vigneaux (2026), BCM proposes two steps for distrust to let go, three for aggression, and four for defiance; the paper gives no numbers.");
+          }
+        }
+        return { story: P.join(" "), blocks: (CWK.blk && CWK.blk[I.i]) || [] };
+      }
+      /* LOOKING AHEAD: the forecast run on from where the walk ended (s0) to step 12, with the force bar and a story */
+      function cwAhead(k) {
+        var W0 = cwRun(),
+          G = window.GSM_SIM;
+        if (!W0 || !G) {
+          var card = host.closest && host.closest(".coa"),
+            rows = card ? [].slice.call(card.querySelectorAll(".tala-r")) : [],
+            t = rows
+              .filter(function (r) {
+                var l = r.querySelector(".tsl");
+                return l && /IF NOTHING CHANGES|HOW YOU/.test(l.textContent);
+              })
+              .map(function (r) {
+                var c = r.cloneNode(true),
+                  l = c.querySelector(".tsl");
+                return '<p><span class="wbl">' + l.textContent + "</span> " + (l.parentNode.removeChild(l), c.innerHTML.trim()) + "</p>";
+              })
+              .join("");
+          return { step: 0, max: 0, story: (t || "<p>This course of action names no condition the forecast can run, so there is nothing to run on from here.</p>") };
+        }
+        var s0 = Math.min(CWK.s0 || 0, G.steps),
+          s = Math.max(s0, Math.min(G.steps, k)),
+          R = W0.R,
+          S = window.gsmSimCards(),
+          A = R.steps[0],
+          Z = R.steps[s],
+          on = {},
+          P = [];
+        cwGround(s, !0);
+        W0.J.forEach(function (p) {
+          on[p[1]] = 1;
+        });
+        var mv = {},
+          slip = 0,
+          pull = {};
+        S.notes.forEach(function (n, i) {
+          var a = A[i],
+            z = Z[i];
+          if (a === z) return;
+          if (on[i]) {
+            var kk = "from " + CWN[a] + " to " + CWN[z];
+            mv[kk] = (mv[kk] || 0) + 1;
+          } else if (1 === a && 3 === z) slip++;
+          else pull[CWN[z]] = (pull[CWN[z]] || 0) + 1;
+        });
+        var mk = Object.keys(mv).sort(function (p, q) { return mv[q] - mv[p] || (p < q ? -1 : 1); }),
+          pk = Object.keys(pull),
+          nn = function (n) {
+            return cwNum(n) + (1 === n ? " note" : " notes");
+          };
+        P.push(
+          "Step " + s + " of " + G.steps + (s === s0 ? ", where the walk ended" : "") + ". " +
+            (mk.length
+              ? "The notes resting on " + cwEsc(R.name) + " are disposed to change: " + cwList(mk.map(function (x, j) { return cwNum(mv[x]) + (j ? " " : " may have crossed ") + x; })) + "; each move passes through indifference, and the distant ones take more energy (Vigneaux, 2026)."
+              : "The notes resting on " + cwEsc(R.name) + " are not yet disposed to move."),
+        );
+        slip && P.push(cwUp(nn(slip)) + " of acceptance that no course of action keeps " + (1 === slip ? "is" : "are") + " disposed to slip to indifference, because acceptance does not hold without continuous care (Vigneaux, 2026).");
+        pk.length &&
+          P.push("A note in indifference is disposed toward any emotion (Vigneaux, 2026), so " + nn(pk.reduce(function (a, x) { return a + pull[x]; }, 0)) + (1 === pk.reduce(function (a, x) { return a + pull[x]; }, 0) ? " may follow its neighbors" : " may follow their neighbors") + " on the same condition, " + cwList(pk.map(function (x) { return cwNum(pull[x]) + " to " + x; })) + ".");
+        var b0 = R.bar[0],
+          bs = R.bar[s],
+          t0 = 0,
+          ts = 0;
+        CWO.forEach(function (e) {
+          t0 += b0[e].n;
+          ts += bs[e].n;
+        });
+        var pc = function (n, T) {
+            return T ? Math.round((100 * n) / T) : 0;
+          },
+          dl = CWO.map(function (e) {
+            return { e: e, a: pc(b0[e].n, t0), z: pc(bs[e].n, ts) };
+          })
+            .filter(function (d) {
+              return d.a !== d.z;
+            })
+            .sort(function (p, q) {
+              return Math.abs(q.z - q.a) - Math.abs(p.z - p.a) || CWO.indexOf(p.e) - CWO.indexOf(q.e);
+            })
+            .slice(0, 2);
+        dl.length &&
+          P.push(
+            "On the force bar, the landscape leans this way: " +
+              dl.map(function (d, j) { return CWN[d.e] + (j ? " " : " may go ") + "from " + d.a + "% to " + d.z + "%"; }).join(", and ") +
+              ".",
+          );
+        var bar = "",
+          leg = "";
+        CWO.forEach(function (e) {
+          if (!bs[e].n) return;
+          var c = "rgb(" + EMO[e][1].join(",") + ")";
+          bar += '<i style="width:' + (100 * bs[e].n) / ts + "%;background:" + c + '" title="' + EMO[e][0] + " " + pc(bs[e].n, ts) + '%"></i>';
+          leg += '<span><em style="background:' + c + '"></em>' + EMO[e][0] + " " + pc(bs[e].n, ts) + "%</span>";
+        });
+        return {
+          step: s,
+          min: s0,
+          max: G.steps,
+          side: '<div class="wfb"><div class="wfbh">THE FORCE ON THIS LANDSCAPE, BY EMOTION</div><div class="wfbb">' + bar + '</div><div class="wfbl">' + leg + "</div></div>",
+          story:
+            '<div class="wdh">THE DISPOSITION OF THE LANDSCAPE TO FUTURE CHANGE</div><p>' + P.join(" ") + "</p>" +
+            '<p class="wnt">The step counts are BCM’s proposal after Vigneaux (2026); the paper gives no numbers, and steps carry no dates. More effort may bring more change, little, or the inverse.</p>',
+        };
       }
       function go() {
         CARDH && window.WebGLRenderingContext && setTimeout(cwLine, 1200);
