@@ -1,0 +1,248 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 0dea09d..bc57b50 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -27719,7 +27719,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v422"); /* bump with every version */
++        t && (t.textContent = "v423"); /* bump with every version */
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -28681,6 +28681,8 @@ window.gsmWhose = function (yours, project, person) {
+           col[idx * 3 + 1] = BARE[1] * (1 - a) + g * a;
+           col[idx * 3 + 2] = BARE[2] * (1 - a) + b * a;
+         }
++      /* v423: a card walk's forecast keeps the landscape's own scale, so only the ground near the notes that moved changes */
++      TFIX && TFIX.maxAbs && (maxAbs = TFIX.maxAbs);
+       var hs = new Float32Array(n),
+         hmin = 1e9,
+         hmax = -1e9;
+@@ -28969,6 +28971,7 @@ window.gsmWhose = function (yours, project, person) {
+       });
+       var am = 0;
+       for (var a2 = 0; a2 < n; a2++) if (acc[a2] > am) am = acc[a2];
++      TFIX && TFIX.am && (am = TFIX.am);
+       var carve = new Float32Array(n),
+         lgm = Math.log(1 + am) || 1;
+       for (var c2 = 0; c2 < n; c2++) {
+@@ -29015,6 +29018,8 @@ window.gsmWhose = function (yours, project, person) {
+       for (var bq = 0; bq < n; bq++) if (hn[bq] < rmin) rmin = hn[bq];
+       var qpos = placeQuestions(notes);
+       var T = {
++        maxAbs: maxAbs,
++        am: am,
+         bench: bench,
+         tal: tal,
+         hn: hn,
+@@ -33992,7 +33997,8 @@ window.gsmWhose = function (yours, project, person) {
+       fillText();
+       resize();
+     }
+-    var curRaw = null;
++    var curRaw = null,
++      TFIX = null;
+     function rebuild() {
+       var tk = ver + "|" + growK + "|" + JSON.stringify(curRaw);
+       terr = TC[tk] || (TC[tk] = buildTerrain(prep(curRaw)));
+@@ -35845,17 +35851,23 @@ window.gsmWhose = function (yours, project, person) {
+             return c;
+           });
+         }
+-        var tk = ver + "|" + growK + "|" + JSON.stringify(raw);
+-        null == CWK.key && (CWK.key = ver + "|" + growK + "|" + JSON.stringify(curRaw));
++        var tk = ver + "|" + growK + "|" + JSON.stringify(raw),
++          bk = ver + "|" + growK + "|" + JSON.stringify(curRaw);
++        null == CWK.key && (CWK.key = bk);
+         if (tk === CWK.key) return;
+         var keep = terr,
+           D2 = null;
+         try {
+-          terr = TC[tk] || (TC[tk] = buildTerrain(prep(raw)));
++          if (tk !== bk) {
++            TFIX = { maxAbs: keep.maxAbs, am: keep.am };
++            terr = TC[tk + "|fix"] || (TC[tk + "|fix"] = buildTerrain(prep(raw)));
++          }
+           D2 = data();
++          tk === bk && (D2.__quick = 1);
+         } catch (e) {
+           D2 = null;
+         }
++        TFIX = null;
+         terr = keep;
+         if (!D2) return;
+         CWK.busy = 1;
+diff --git a/tools/relief/relief.js b/tools/relief/relief.js
+index e293bd6..170b4d2 100644
+--- a/tools/relief/relief.js
++++ b/tools/relief/relief.js
+@@ -85,7 +85,7 @@ function mount(host, D) {
+   const ndAt = (x, y) => { const fx = Math.max(0, Math.min(NDW - 1.001, x / W * (NDW - 1))), fy = Math.max(0, Math.min(NDH - 1.001, y / H * (NDH - 1))), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, g = (a, b) => NDG[b * NDW + a];
+     return g(i, j) * (1 - u) * (1 - v) + g(i + 1, j) * u * (1 - v) + g(i, j + 1) * (1 - u) * v + g(i + 1, j + 1) * u * v; };
+   const knownAt = (x, y) => (PL || !KNOTES.length) ? 1 : 1 - sstep(KN0, KN1, ndAt(x, y)), knownH = (x, y) => (PL || !KNOTES.length) ? 1 : 1 - sstep(KH0, KH1, ndAt(x, y));
+-  let HNEU = 0; if (!PL) { const sv = Array.from(D.hn).sort((a, b) => a - b); HNEU = sv[sv.length >> 1]; }
++  let HNEU = 0; if (!PL) { if (D.__hneu != null) HNEU = D.__hneu; else { const sv = Array.from(D.hn).sort((a, b) => a - b); HNEU = sv[sv.length >> 1]; } }
+   const hRaw = (x, y) => { const h0 = bil(D.hn, x, y) * HS; if (PL) return h0; const k = knownH(x, y); return k > 0.999 ? h0 : h0 * k + (HNEU * HS + (fbm(x * 0.02 + 40, y * 0.02 - 9, 3) - 0.5) * 9) * (1 - k); };
+   /* a place: the ground is the real terrain (meters per map unit), heights x VEX so benches and slopes show (v242); emotion shows only as color */
+   const MPU = PL ? 156543.03392 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (PL.Y0 + H / 2 / PL.k) / 256)))) / PL.k : 1;
+@@ -153,9 +153,9 @@ function mount(host, D) {
+      joints, lichen and dark streaks; the soil gets its red and its stones; the grass gets dry tufts and low shrubs; a fine
+      relief map carries that detail into the light; the land's own horizon gives the shading in hollows and under rock.
+      Heights, where rock sits, how far it reaches, and every color's meaning are unchanged. A place keeps its imagery. */
+-  const TW = PL ? 2560 : 1600, TH = Math.round(TW * H / W), tcv = CH.tcv || document.createElement('canvas'); if (!CH.tcv) { tcv.width = TW; tcv.height = TH; }
+-  const ncv = PL ? null : (CH.ncv || document.createElement('canvas')); if (ncv && !CH.ncv) { ncv.width = TW; ncv.height = TH; }
+-  const mcv = PL ? null : (CH.mcv || document.createElement('canvas')); if (mcv && !CH.mcv) { mcv.width = TW; mcv.height = TH; }
++  const TW = PL ? 2560 : 1600, TH = Math.round(TW * H / W), INTO = D.__into || null, tcv = INTO ? INTO.tcv : CH.tcv || document.createElement('canvas'); if (!INTO && !CH.tcv) { tcv.width = TW; tcv.height = TH; }
++  const ncv = PL ? null : INTO ? INTO.ncv : (CH.ncv || document.createElement('canvas')); if (ncv && !INTO && !CH.ncv) { ncv.width = TW; ncv.height = TH; }
++  const mcv = PL ? null : INTO ? INTO.mcv : (CH.mcv || document.createElement('canvas')); if (mcv && !INTO && !CH.mcv) { mcv.width = TW; mcv.height = TH; }
+   /* how much of the sky each spot sees: 8 directions out to ~24 map units, on every other grid point */
+   const AOS = RS, AOW = Math.floor((MX - 1) / AOS) + 1, AOH = Math.floor((MY - 1) / AOS) + 1, HAO = CH.hao || new Float32Array(AOW * AOH);
+   if (!PL && !CH.hao) for (let j = 0; j < AOH; j++) for (let i = 0; i < AOW; i++) {
+@@ -167,13 +167,14 @@ function mount(host, D) {
+   if (!PL) CH.hao = HAO;
+   const aoAt = (x, y) => { const fx = Math.max(0, Math.min(AOW - 1.001, x / W * (MX - 1) / AOS)), fy = Math.max(0, Math.min(AOH - 1.001, y / H * (MY - 1) / AOS)), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, g = (a, b) => HAO[b * AOW + a];
+     return g(i, j) * (1 - u) * (1 - v) + g(i + 1, j) * u * (1 - v) + g(i, j + 1) * (1 - u) * v + g(i + 1, j + 1) * u * v; };
+-  function paint(base) {
+-    const ctx = tcv.getContext('2d'), img = ctx.createImageData(TW, TH), px = img.data, bp = base && base.data, DT = ncv ? new Float32Array(TW * TH) : null, RW = ncv ? new Uint8Array(TW * TH) : null;
++  function paint(base, RR, BUF) {
++    RR = RR || [[0, 0, TW, TH]]; BUF = BUF || {};
++    const ctx = tcv.getContext('2d'), img = BUF.img || (BUF.img = ctx.createImageData(TW, TH)), px = img.data, bp = base && base.data, DT = ncv ? BUF.DT || (BUF.DT = new Float32Array(TW * TH)) : null, RW = ncv ? BUF.RW || (BUF.RW = new Uint8Array(TW * TH)) : null;
+     const GR = [98, 108, 62], GR2 = [140, 134, 86], SO = [124, 96, 66], SO2 = [86, 68, 50], RK = [122, 118, 112], RK2 = [168, 160, 148], lum = q => 0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2];
+     /* v253 palette, read from his photos; the means stay near the old ones so the legend's swatches still hold */
+     const BUFF = [184, 170, 150], SALM = [176, 144, 126], GRAY = [150, 146, 140], LICH = [158, 156, 108], VARN = [104, 96, 88],
+       DRY = [150, 138, 94], GRN = [100, 112, 64], SHRB = [66, 80, 50], RED = [142, 98, 70], RED2 = [100, 74, 56], STN = [170, 156, 138];
+-    for (let py = 0; py < TH; py++) for (let pxx = 0; pxx < TW; pxx++) {
++    for (const R of RR) for (let py = R[1]; py < R[3]; py++) for (let pxx = R[0]; pxx < R[2]; pxx++) {
+       const x = pxx / (TW - 1) * W, y = py / (TH - 1) * H, e = W / TW * 1.5;
+       const h = gH(x, y), gx = (gH(x + e, y) - gH(x - e, y)) / (2 * e), gy = (gH(x, y + e) - gH(x, y - e)) / (2 * e), s = Math.hypot(gx, gy);
+       const lap = gH(x + 3 * e, y) + gH(x - 3 * e, y) + gH(x, y + 3 * e) + gH(x, y - 3 * e) - 4 * h;
+@@ -224,19 +225,36 @@ function mount(host, D) {
+       const o = (py * TW + pxx) * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+       if (DT) { const rw = Math.max(tR, gap); DT[py * TW + pxx] = dG * (1 - rw) + dR * rw; RW[py * TW + pxx] = rw * 255; }
+     }
+-    ctx.putImageData(img, 0, 0);
++    RR.forEach(R => ctx.putImageData(img, 0, 0, R[0], R[1], R[2] - R[0], R[3] - R[1]));
+     /* the fine relief as a normal map: the detail's slope, in the texture's own frame (u along x, v against y) */
+-    if (DT) { const nctx = ncv.getContext('2d'), ni = nctx.createImageData(TW, TH), nd = ni.data, k = 0.5 / (W / TW);
+-      for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) { const a = DT[j * TW + Math.max(0, i - 1)], b = DT[j * TW + Math.min(TW - 1, i + 1)], c2 = DT[Math.max(0, j - 1) * TW + i], d2 = DT[Math.min(TH - 1, j + 1) * TW + i];
++    if (DT) { const nctx = ncv.getContext('2d'), ni = BUF.ni || (BUF.ni = nctx.createImageData(TW, TH)), nd = ni.data, k = 0.5 / (W / TW);
++      const IR = RR.map(R => [R[0] ? R[0] + 1 : 0, R[1] ? R[1] + 1 : 0, R[2] < TW ? R[2] - 1 : TW, R[3] < TH ? R[3] - 1 : TH]);
++      for (const R of IR) for (let j = R[1]; j < R[3]; j++) for (let i = R[0]; i < R[2]; i++) { const a = DT[j * TW + Math.max(0, i - 1)], b = DT[j * TW + Math.min(TW - 1, i + 1)], c2 = DT[Math.max(0, j - 1) * TW + i], d2 = DT[Math.min(TH - 1, j + 1) * TW + i];
+         let nx = -(b - a) / 2 * k, ny = (d2 - c2) / 2 * k; const l = Math.hypot(nx, ny, 1), o = (j * TW + i) * 4;
+         nd[o] = (nx / l * 0.5 + 0.5) * 255; nd[o + 1] = (ny / l * 0.5 + 0.5) * 255; nd[o + 2] = (1 / l * 0.5 + 0.5) * 255; nd[o + 3] = 255; }
+-      nctx.putImageData(ni, 0, 0);
+-      const mctx = mcv.getContext('2d'), mi = mctx.createImageData(TW, TH), md = mi.data; for (let q = 0; q < RW.length; q++) { md[4 * q] = md[4 * q + 1] = md[4 * q + 2] = RW[q]; md[4 * q + 3] = 255; } mctx.putImageData(mi, 0, 0); }
++      IR.forEach(R => nctx.putImageData(ni, 0, 0, R[0], R[1], R[2] - R[0], R[3] - R[1]));
++      const mctx = mcv.getContext('2d'), mi = BUF.mi || (BUF.mi = mctx.createImageData(TW, TH)), md = mi.data; for (const R of RR) for (let j = R[1]; j < R[3]; j++) for (let i = R[0]; i < R[2]; i++) { const q = j * TW + i; md[4 * q] = md[4 * q + 1] = md[4 * q + 2] = RW[q]; md[4 * q + 3] = 255; } RR.forEach(R => mctx.putImageData(mi, 0, 0, R[0], R[1], R[2] - R[0], R[3] - R[1])); }
+   }
+-  if (!CH.tcv) paint(null);
+-  CH.tcv = tcv; if (ncv) { CH.ncv = ncv; CH.mcv = mcv; }
++  /* F3 S2a (v423): in a repaint, only the parts of the ground that changed are painted again: tiles where the heights or
++     the emotion field moved, widened by how far the shading looks (24 units). The rest of the picture is unchanged. */
++  function dirtyRects(P) { const full = !P || !P.hGrid || P.hGrid.length !== hGrid.length || !P.EF;
++    const S = new Float32Array((MX + 1) * (MY + 1)), EK = K + 3, ew = EF.w, eh = EF.h, same = !full && P.EF.a && P.EF.a.length === EF.a.length;
++    if (!full) for (let j = 0; j < MY; j++) for (let i = 0; i < MX; i++) { const q = j * MX + i; let d = Math.abs(hGrid[q] - P.hGrid[q]) > 0.12 ? 1 : 0;
++      if (!d) { if (!same) d = 1; else { const o = (Math.round(j / (MY - 1) * (eh - 1)) * ew + Math.round(i / (MX - 1) * (ew - 1))) * EK; for (let k = 0; k < EK; k++) if (Math.abs(EF.a[o + k] - P.EF.a[o + k]) > 0.02) { d = 1; break; } } }
++      S[(j + 1) * (MX + 1) + i + 1] = d + S[j * (MX + 1) + i + 1] + S[(j + 1) * (MX + 1) + i] - S[j * (MX + 1) + i]; }
++    const sum = (i0, j0, i1, j1) => S[(j1 + 1) * (MX + 1) + i1 + 1] - S[j0 * (MX + 1) + i1 + 1] - S[(j1 + 1) * (MX + 1) + i0] + S[j0 * (MX + 1) + i0];
++    const TS = 48, M = 26, R = [], li = x => Math.max(0, Math.min(MX - 1, Math.floor(x / W * (MX - 1)))), lj = y => Math.max(0, Math.min(MY - 1, Math.floor(y / H * (MY - 1))));
++    for (let ty = 0; ty < TH; ty += TS) for (let tx = 0; tx < TW; tx += TS) { const x0 = tx / (TW - 1) * W - M, x1 = Math.min(TW, tx + TS) / (TW - 1) * W + M, y0 = ty / (TH - 1) * H - M, y1 = Math.min(TH, ty + TS) / (TH - 1) * H + M;
++      if (!full && sum(li(x0), lj(y0), Math.min(MX - 1, li(x1) + 1), Math.min(MY - 1, lj(y1) + 1)) <= 0) continue;
++      const r = [Math.max(0, tx - 2), Math.max(0, ty - 2), Math.min(TW, tx + TS + 2), Math.min(TH, ty + TS + 2)]; r.k = tx + ',' + ty; r.x = (tx + TS / 2) / (TW - 1) * W; r.y = (ty + TS / 2) / (TH - 1) * H; R.push(r); }
++    return R; }
++  /* in a repaint the painting is handed back, tile by tile, so the page keeps moving while the ground is painted */
++  let TILES = null, BUF0 = {};
++  if (INTO) TILES = dirtyRects(D.__prev);
++  else if (!CH.tcv) paint(null);
++  if (!INTO) { CH.tcv = tcv; if (ncv) { CH.ncv = ncv; CH.mcv = mcv; } }
+   /* F3 S2a (v422): the ground alone (heights, emotion field, painted ground), for repaint() on a mounted map; no scene */
+-  if (D.__ground) { if (!HAD) CACHE.delete(CK); return { hGrid, tcv, ncv, mcv, EF }; }
++  if (D.__ground) { if (!HAD) CACHE.delete(CK); return { hGrid, tcv, ncv, mcv, EF, tiles: TILES || [], paintTiles: L => paint(null, L, BUF0) }; }
+   /* a place: Esri imagery, roads and place names under the emotion color; areas drawn as shaded patches */
+   function placeGround() {
+     if (!PL) return; if (CH.placed) { attr.style.display = ''; return; }
+@@ -888,7 +906,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+        if (far && dl > 7 && !sd) { if (!o.ld) { o.ld = document.createElement('div'); o.ld.className = 'ldr'; lbs.insertBefore(o.ld, lbs.firstChild); }
+          const r0 = 3.5, L0 = dl - r0; o.ld.style.display = 'block'; o.ld.style.width = L0.toFixed(1) + 'px'; const an = Math.atan2(ey - o.sy, ex - o.sx); o.ld.style.transform = `translate(${(o.sx + Math.cos(an) * r0).toFixed(1)}px,${(o.sy + Math.sin(an) * r0).toFixed(1)}px) rotate(${an.toFixed(3)}rad)`; o.ld.style.opacity = o.el.style.opacity || ''; }
+        else if (o.ld) o.ld.style.display = 'none'; }); }
+-  function loop() { if (!alive) return; if (!host.isConnected) { dispose(); return; } if (TOUR) stepTour(performance.now()); else controls.update();
++  let OWN = null, AN = null, PNT = null; const curE = {}; D.notes.forEach(n => { curE[n.k] = n.e; }); const GLOW = [];
++  function loop() { if (!alive) return; if (!host.isConnected) { dispose(); return; } if (TOUR) stepTour(performance.now()); else controls.update(); if (AN) animStep(performance.now()); if (PNT) paintTick(performance.now()); if (GLOW.fade) GLOW.fade(performance.now());
+     if (!!(D.card && host.closest('.gtfs-on')) !== lastCfs) dirty = true;
+     { const sh = cap.style.display === 'block' || wrap.classList.contains('walking'); if (sh !== wrap.classList.contains('capdock')) { wrap.classList.toggle('capdock', sh); cap.style.top = cap.style.right = ''; size(); if (sh) size(); dirty = true; }
+       if (sh && (wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) { size(); dirty = true; }
+@@ -911,24 +930,58 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+      the walk, and the tour carry on. Line maps only; a place's ground is the real land, so it is left. */
+   const gAt = (A, x, y) => { const fx = Math.max(0, Math.min(MX - 1.001, x / W * (MX - 1))), fy = Math.max(0, Math.min(MY - 1.001, y / H * (MY - 1))), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j;
+     const g = (a, b) => A[b * MX + a]; return g(i, j) * (1 - u) * (1 - v) + g(i + 1, j) * u * (1 - v) + g(i, j + 1) * (1 - u) * v + g(i + 1, j + 1) * u * v; };
+-  function regrind(G) {
+-    const old = hGrid; hGrid = G.hGrid; if (G.EF && G.EF.a.length === EF.a.length) EF.a = G.EF.a;
+-    const dAt = (x, y) => gAt(hGrid, x + W / 2, y + H / 2) - gAt(old, x + W / 2, y + H / 2), done = new Set(), m4 = new THREE.Matrix4();
+-    for (let q = 0; q < MX * MY; q++) pos.setY(q, hGrid[q]); pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.computeBoundingBox();
+-    tex.image = G.tcv; tex.needsUpdate = true;
+-    if (tmat.normalMap && G.ncv) { tmat.normalMap.image = G.ncv; tmat.normalMap.needsUpdate = true; } if (tmat.userData.mt && G.mcv) { tmat.userData.mt.image = G.mcv; tmat.userData.mt.needsUpdate = true; }
++  /* v423: the change shows. The ground eases to its new shape over about 0.7 s (everything on it moves with it), and a
++     thin ring in the new emotion's color marks each note whose emotion moved, then fades in about 2.5 s. */
++  function animStep(now) { const A = AN; if (!A) return; const e = A.dur ? ease(Math.min(1, (now - A.t0) / A.dur)) : 1, de = e - A.f; A.f = e;
++    for (let q = 0; q < MX * MY; q++) pos.setY(q, A.old[q] + (hGrid[q] - A.old[q]) * e); pos.needsUpdate = true; geo.computeVertexNormals();
++    A.ops.forEach(o => o(de)); dirty = true;
++    if (e >= 1) { AN = null; geo.computeBoundingSphere(); geo.computeBoundingBox(); A.walls.forEach(o => { o.geometry.dispose(); o.geometry = wallStrip(o.userData.wall); }); A.done(); } }
++  /* v423 (his idea, 8 Dec 21:04): where the ground changed is lit, with a thin white line around it, and the rest of the
++     landscape dims; it holds a moment, then fades. Drawn over the ground itself, so it follows the ground as it moves. */
++  function glowFor(chg) { GLOW.splice(0).forEach(m => { scene.remove(m); m.material.alphaMap.dispose(); m.material.dispose(); });
++    if (!chg) return; const MW = 240, MH = Math.max(2, Math.round(MW * H / W)), A = new Float32Array(MW * MH);
++    for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) A[j * MW + i] = chg(i / (MW - 1) * W, j / (MH - 1) * H);
++    const B = new Float32Array(A.length); for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { let t = 0, n = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < MW && y < MH) { t += A[y * MW + x]; n++; } } B[j * MW + i] = t / n; }
++    let any = false; const mk = f => { const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH; const c = cv.getContext('2d'), im = c.createImageData(MW, MH);
++      for (let q = 0; q < B.length; q++) { const v = Math.round(255 * Math.max(0, Math.min(1, f(B[q])))); im.data[4 * q] = im.data[4 * q + 1] = im.data[4 * q + 2] = v; im.data[4 * q + 3] = 255; if (B[q] > 0.5) any = true; }
++      c.putImageData(im, 0, 0); return new THREE.CanvasTexture(cv); };
++    const dim = mk(m => 1 - sstep(0.3, 0.55, m)), line = mk(m => 1 - Math.min(1, Math.abs(m - 0.45) / 0.07));
++    if (!any) { dim.dispose(); line.dispose(); return; }
++    const mat = (col, al, o) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, alphaMap: al, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -o, polygonOffsetUnits: -o * 2 });
++    const md = new THREE.Mesh(geo, mat(0x0d0d0d, dim, 3)), ml = new THREE.Mesh(geo, mat(0xffffff, line, 4)); md.renderOrder = 2; ml.renderOrder = 3; scene.add(md); scene.add(ml); GLOW.push(md, ml);
++    const t0 = performance.now(); GLOW.fade = now => { const t = (now - t0) / 1000, k = t < 0.35 ? t / 0.35 : t < 2.2 ? 1 : Math.max(0, 1 - (t - 2.2) / 1.2); md.material.opacity = 0.5 * k; ml.material.opacity = 0.95 * k; dirty = true;
++      if (k <= 0 && t > 1) { GLOW.fade = null; GLOW.splice(0).forEach(m => { scene.remove(m); m.material.alphaMap.dispose(); m.material.dispose(); }); } }; }
++  function regrind(G, D2, quick) {
++    if (AN) { AN.dur = 0; animStep(performance.now()); } const old = hGrid;
++    const prev = hGrid, prevE = EF.a; hGrid = G.hGrid; if (G.EF && G.EF.a.length === EF.a.length) EF.a = G.EF.a;
++    const dAt = (x, y) => gAt(hGrid, x + W / 2, y + H / 2) - gAt(prev, x + W / 2, y + H / 2), done = new Set(), m4 = new THREE.Matrix4(), ops = [], walls = [];
+     scene.traverse(o => { if (!(o.isMesh || o.isLine || o.isPoints) || o.userData.fix || o.geometry === geo) return;
+-      if (o.userData.wall) { o.geometry.dispose(); o.geometry = wallStrip(o.userData.wall); return; }
+-      if (o.isInstancedMesh) { for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); const e = m4.elements; e[13] += dAt(e[12], e[14]); o.setMatrixAt(k, m4); } o.instanceMatrix.needsUpdate = true; o.computeBoundingSphere && o.computeBoundingSphere(); return; }
++      if (o.userData.wall) { walls.push(o); return; }
++      if (o.isInstancedMesh) { const dv = []; for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); dv.push(dAt(m4.elements[12], m4.elements[14])); }
++        ops.push(de => { for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m4); m4.elements[13] += dv[k] * de; o.setMatrixAt(k, m4); } o.instanceMatrix.needsUpdate = true; }); return; }
+       const P = o.position, wide = o.geometry && o.geometry.attributes.position && P.lengthSq() < 1e-9 && o.parent && o.parent.position.lengthSq() < 1e-9;
+-      if (wide) { if (done.has(o.geometry)) return; done.add(o.geometry); const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) a.setY(k, a.getY(k) + dAt(a.getX(k), a.getZ(k))); a.needsUpdate = true; o.geometry.computeBoundingSphere(); return; }
+-      P.y += dAt(P.x, P.z); });
+-    L.forEach(o => { if (o.el.classList.contains('side')) return; o.v.y += dAt(o.v.x, o.v.z); });
+-    dirty = true; }
++      if (wide) { if (done.has(o.geometry)) return; done.add(o.geometry); const a = o.geometry.attributes.position, dv = new Float32Array(a.count); let any = false;
++        for (let k = 0; k < a.count; k++) { dv[k] = dAt(a.getX(k), a.getZ(k)); if (Math.abs(dv[k]) > 1e-4) any = true; }
++        if (any) ops.push(de => { for (let k = 0; k < a.count; k++) a.setY(k, a.getY(k) + dv[k] * de); a.needsUpdate = true; o.geometry.computeBoundingSphere(); }); return; }
++      const d = dAt(P.x, P.z); if (Math.abs(d) > 1e-4) ops.push(de => { P.y += d * de; }); });
++    L.forEach(o => { if (o.el.classList.contains('side')) return; const d = dAt(o.v.x, o.v.z); if (Math.abs(d) > 1e-4) ops.push(de => { o.v.y += d * de; }); });
++    const moved = []; (D2.notes || []).forEach(n => { if (n.e != null && curE[n.k] !== n.e) moved.push(n); curE[n.k] = n.e; });
++    AN = { t0: performance.now(), dur: 700, f: 0, old, ops, walls, done: () => glowFor(quick || !moved.length ? null : (x, y) => { const EK = K + 3, o = (Math.round(y / H * (EF.h - 1)) * EF.w + Math.round(x / W * (EF.w - 1))) * EK; let e = 0; if (prevE !== EF.a) for (let k = 0; k < K; k++) e = Math.max(e, Math.abs(EF.a[o + k] - prevE[o + k])); return Math.min(1, Math.abs(gAt(hGrid, x, y) - gAt(prev, x, y)) / 1.5 + e * 4); }) }; dirty = true;
++    /* the painting spreads out from the notes that moved, a few tiles a frame; tiles still waiting from the last step go along */
++    const seen = {}, list = []; (G.tiles || []).concat(PNT ? PNT.list.slice(PNT.i) : []).forEach(r => { if (!seen[r.k]) { seen[r.k] = 1; list.push(r); } });
++    const F = moved.length ? moved : D2.notes.filter(n => n.e != null), dist = r => { let m = 1e9; F.forEach(n => { m = Math.min(m, Math.hypot(n.x - r.x, n.y - r.y)); }); return m; };
++    list.forEach(r => { r.d = dist(r); }); list.sort((a, b) => a.d - b.d); PNT = list.length ? { G, list, i: 0, up: 0 } : null; }
++  function paintTick(now) { const P = PNT; if (!P) return; const t0 = performance.now(), bud = Math.min(400, Math.max(14, P.last ? (now - P.last) * 0.6 : 14)); P.last = now;
++    while (P.i < P.list.length && performance.now() - t0 < bud) { try { P.G.paintTiles([P.list[P.i]]); } catch (e) {} P.i++; }
++    const fin = P.i >= P.list.length; if (fin || now - P.up > 140) { P.up = now; tex.needsUpdate = true; if (tmat.normalMap) tmat.normalMap.needsUpdate = true; if (tmat.userData.mt) tmat.userData.mt.needsUpdate = true; dirty = true; }
++    if (fin) PNT = null; }
+   function repaint(D2) { if (PL || !alive || !D2) return Promise.resolve(false);
+     return new Promise(res => { const run = () => { if (!alive) return res(false); let G = null;
+-      try { G = mount(document.createElement('div'), Object.assign({}, D2, { __ground: 1 })); } catch (e) { G = null; }
+-      if (!G || !G.hGrid || G.hGrid.length !== hGrid.length) return res(false); regrind(G); res(true); };
++      if (!OWN) { const cp = c => { if (!c) return null; const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; };
++        OWN = { tcv: cp(tex.image), ncv: tmat.normalMap ? cp(tmat.normalMap.image) : null, mcv: tmat.userData.mt ? cp(tmat.userData.mt.image) : null };
++        tex.image = OWN.tcv; if (OWN.ncv) tmat.normalMap.image = OWN.ncv; if (OWN.mcv) tmat.userData.mt.image = OWN.mcv; }
++      try { G = mount(document.createElement('div'), Object.assign({}, D2, { __ground: 1, __into: OWN, __prev: { hGrid, EF }, __hneu: HNEU })); } catch (e) { G = null; }
++      if (!G || !G.hGrid || G.hGrid.length !== hGrid.length) return res(false); regrind(G, D2, D2.__quick); res(true); };
+       setTimeout(run, 30); }); }
+   function focusQ(q) { NOBJ.forEach(o => { const on = !q || o.q === q; o.st.visible = o.hd.visible = on; if (o.sp) o.sp.visible = on; o.lo.off = !on; o.lo.el.style.opacity = on ? '' : '0'; o.lo.el.style.pointerEvents = on ? '' : 'none'; }); dirty = true; }
+   return { emo, cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },

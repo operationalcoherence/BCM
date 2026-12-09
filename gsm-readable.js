@@ -27719,7 +27719,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v422"); /* bump with every version */
+        t && (t.textContent = "v423"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -28681,6 +28681,8 @@ window.gsmWhose = function (yours, project, person) {
           col[idx * 3 + 1] = BARE[1] * (1 - a) + g * a;
           col[idx * 3 + 2] = BARE[2] * (1 - a) + b * a;
         }
+      /* v423: a card walk's forecast keeps the landscape's own scale, so only the ground near the notes that moved changes */
+      TFIX && TFIX.maxAbs && (maxAbs = TFIX.maxAbs);
       var hs = new Float32Array(n),
         hmin = 1e9,
         hmax = -1e9;
@@ -28969,6 +28971,7 @@ window.gsmWhose = function (yours, project, person) {
       });
       var am = 0;
       for (var a2 = 0; a2 < n; a2++) if (acc[a2] > am) am = acc[a2];
+      TFIX && TFIX.am && (am = TFIX.am);
       var carve = new Float32Array(n),
         lgm = Math.log(1 + am) || 1;
       for (var c2 = 0; c2 < n; c2++) {
@@ -29015,6 +29018,8 @@ window.gsmWhose = function (yours, project, person) {
       for (var bq = 0; bq < n; bq++) if (hn[bq] < rmin) rmin = hn[bq];
       var qpos = placeQuestions(notes);
       var T = {
+        maxAbs: maxAbs,
+        am: am,
         bench: bench,
         tal: tal,
         hn: hn,
@@ -33992,7 +33997,8 @@ window.gsmWhose = function (yours, project, person) {
       fillText();
       resize();
     }
-    var curRaw = null;
+    var curRaw = null,
+      TFIX = null;
     function rebuild() {
       var tk = ver + "|" + growK + "|" + JSON.stringify(curRaw);
       terr = TC[tk] || (TC[tk] = buildTerrain(prep(curRaw)));
@@ -35845,17 +35851,23 @@ window.gsmWhose = function (yours, project, person) {
             return c;
           });
         }
-        var tk = ver + "|" + growK + "|" + JSON.stringify(raw);
-        null == CWK.key && (CWK.key = ver + "|" + growK + "|" + JSON.stringify(curRaw));
+        var tk = ver + "|" + growK + "|" + JSON.stringify(raw),
+          bk = ver + "|" + growK + "|" + JSON.stringify(curRaw);
+        null == CWK.key && (CWK.key = bk);
         if (tk === CWK.key) return;
         var keep = terr,
           D2 = null;
         try {
-          terr = TC[tk] || (TC[tk] = buildTerrain(prep(raw)));
+          if (tk !== bk) {
+            TFIX = { maxAbs: keep.maxAbs, am: keep.am };
+            terr = TC[tk + "|fix"] || (TC[tk + "|fix"] = buildTerrain(prep(raw)));
+          }
           D2 = data();
+          tk === bk && (D2.__quick = 1);
         } catch (e) {
           D2 = null;
         }
+        TFIX = null;
         terr = keep;
         if (!D2) return;
         CWK.busy = 1;
