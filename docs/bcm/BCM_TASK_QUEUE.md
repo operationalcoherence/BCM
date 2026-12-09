@@ -65,6 +65,7 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 
 **F3. A simulator built from his paper (Vigneaux, 2026).** The landscape moves by the paper's rules: most change passes through indifference; distant moves (distrust to acceptance and back) take more energy; acceptance decays without care; neighbors spread to each other. The engine runs the future: do nothing, do card A, do A then B. BCM goes from describing the situation to forecasting it, the decision-support system the paper describes. Rules must stay consistent with the paper; no water imagery in anything it draws.
 - ✔v418 S1: gsmSim, pure and deterministic, the rules sheet's numbers in one table; Now, If nothing changes, and each card, steps 0 to 12; no page change (docs/v418_update.md). Hinder-side notes go to indifference, never defiance (his call 12-08 17:51). Open for his look: acceptance slipping everywhere in If nothing changes.
+- ✔v420 the page's version label had stayed at v410 since v410; now v420. Bump it every version (docs/v420_update.md).
 - Belongs here: IF NOTHING CHANGES · TIPPING POINT · WHAT THIS OPENS / order cards by what they unlock · neighbors (3) · test each card before showing it (10) · HOW YOU'LL KNOW.
 
 **F4. Learning from each re-map.** Compare what F3 predicted with what moved between saves, and adjust its rules for that workbook. With consent, the same data across projects supports the follow-up paper (admin capture).
