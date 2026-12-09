@@ -3142,7 +3142,8 @@ window.gsmWhose = function (yours, project, person) {
     slip: 6 /* rule 3: acceptance no card keeps or builds on may slip to indifference after this many steps */,
     pull: 3 /* rule 4: steps before a note in indifference takes the emotion most of its neighbors hold; a tie stays */,
     rank: [1, 3, 2, 0, 4] /* rule 5: ground order, acceptance (0) to defiance (4); read the other way on the hinder side */,
-    goal: { help: 1, hinder: 4 } /* where a card moves a note: the goal's end of the order on its side (both-sides rule) */,
+    goal: { help: 1, hinder: 3 } /* where a card moves a note: acceptance on the helping side; on the hinder side the
+      changed condition lets go, so indifference. The both-sides rule decides how an emotion reads, not where a card sends it (his call 8 Dec 17:51) */,
   };
   window.GSM_SIM = GSM_SIM;
   /* Pure and deterministic: reads only its input and never changes it. Input: notes [{ id, txt, em, hinder, bar, help }],
@@ -3177,7 +3178,7 @@ window.gsmWhose = function (yours, project, person) {
           N.forEach(function (n, i) {
             var e = P[i];
             if (on && on[n.id]) {
-              /* the card: one emotion at a time toward the goal's end of the order on the note's side */
+              /* the card: one emotion at a time toward its goal for the note's side */
               var tg = n.hinder ? R.goal.hinder : R.goal.help;
               if (e === tg) return void (ef[i] = 0);
               if ((ef[i] = (ef[i] || 0) + 1) >= R.leave[e]) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0);
