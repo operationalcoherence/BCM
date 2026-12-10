@@ -1,4 +1,6 @@
-"""v433: fails if LOOKING AHEAD says notes in indifference may follow their neighbors but does not show which notes
+"""v434: fails if the last LOOKING AHEAD page says nothing about neighbors (either notes that may follow them, or that none is
+disposed to). Pages with no forecast (place maps) are left out.
+v433: fails if LOOKING AHEAD says notes in indifference may follow their neighbors but does not show which notes
 (each with its words and its move).
 v432: fails if two stops on one pathway show the same THE STORY BEING TOLD HERE text, or if the map's canvas
 changes size between pages of the walk (START, the stops, LOOKING AHEAD).
@@ -79,6 +81,8 @@ with sync_playwright() as p:
                 pulls += 1
                 wp = pg.evaluate("()=>[].map.call(document.querySelectorAll('.tourcap .tx .wnp'),e=>e.textContent)")
                 if not [x for x in wp if re.search(r' to .*“.+”', x)]: f.append('neighbors moved notes but none shown at ' + s['ta'])
+            # v434 check: where it settles always speaks to rule 4
+            if 'LOOKING AHEAD' in s['ta'] and s['nx'] == 'Done' and 'THE DISPOSITION OF THE LANDSCAPE' in s['tx'] and not re.search(r'may follow (its|their) neighbors|no note in indifference is disposed to follow its neighbors', s['tx']): f.append('nothing said about neighbors at ' + s['ta'])
             'LOOKING AHEAD' in s['ta'] and (ahead := ahead + 1); steps += 1
             if s['nx'] == 'Done': break
             c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(900)

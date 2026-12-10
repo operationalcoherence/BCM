@@ -28067,7 +28067,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v433"); /* bump with every version */
+        t && (t.textContent = "v434"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -36699,6 +36699,8 @@ window.gsmWhose = function (yours, project, person) {
           );
         });
         var pn = Object.keys(pull).reduce(function (a, x) { return a + pull[x]; }, 0);
+        /* v434 (Gregory, 10 Dec): where it settles says so when no note follows its neighbors, so the rule is seen to have been checked */
+        !pn && m.fin && P.push("Elsewhere, no note in indifference is disposed to follow its neighbors on the same condition (Vigneaux, 2026).");
         pn &&
           P.push("Elsewhere, " + cwNum(pn) + (1 === pn ? " note in indifference may follow its neighbors" : " notes in indifference may follow their neighbors") + " on the same condition, " + cwList(Object.keys(pull).map(function (x) { return cwNum(pull[x]) + " to " + x; })) + " (Vigneaux, 2026).");
         /* v433 (Gregory, 10 Dec; F3 rule 4): the notes that moved because their neighbors did, each with its words and its move,
