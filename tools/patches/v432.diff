@@ -1,0 +1,221 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 211c9bf..e91a4c6 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -28067,7 +28067,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v431"); /* bump with every version */
++        t && (t.textContent = "v432"); /* bump with every version */
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -36397,6 +36397,8 @@ window.gsmWhose = function (yours, project, person) {
+       function cwStart(k, S) {
+         CWK.blk = {};
+         CWK.s0 = 0;
++        CWK.S = S || [];
++        CWK.told = null;
+         try {
+           CWK.blk = cwPlace(cwBlocks(k), S || []);
+         } catch (e) {}
+@@ -36472,6 +36474,31 @@ window.gsmWhose = function (yours, project, person) {
+       /* v431 (Gregory, 10 Dec): THE STORY BEING TOLD HERE, from Landscape Analysis' stories: at START the story's
+          opening; at a stop, the chapter nearest it, or its part about what already moves toward the goal where the stop
+          is acceptance or indifference on the side that helps. It leads into THE STORY TO TELL HERE. */
++      /* v432 (kickoff 10 Dec): no stop repeats the told text of an earlier stop on the pathway. A stop whose part
++         is taken uses its chapter's next unused part (ridge, then tell, then pos); if none is left, it shows none.
++         Worked out once per walk, in stop order, so a stop shows the same text however it is reached. */
++      function cwToldPart(c, k) {
++        return "ridge" === k ? (c.ridge ? c.ridge.replace(/^For it to lose its influence/, "For the resistance here to lose its influence") : "") : c[k] || "";
++      }
++      function cwToldOne(F, I, t0, hin) {
++        if (0 === I.i) return { t: (String(F.open || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0] };
++        if (null == I.x || !F.chapters || !F.chapters.length) return null;
++        var C = F.chapters,
++          pos = (1 === t0 || 3 === t0) && hin <= 0.5,
++          P = pos
++            ? C.filter(function (c) {
++                return c.pos && null != c.px && Math.abs(c.px - I.x) < 70;
++              }).sort(function (a, b) {
++                return Math.abs(a.px - I.x) - Math.abs(b.px - I.x);
++              })[0]
++            : null,
++          N = C.slice().sort(function (a, b) {
++            return Math.abs(a.x - I.x) - Math.abs(b.x - I.x);
++          })[0];
++        if (P) return { c: P, k: "pos" };
++        if (N && Math.abs(N.x - I.x) < 90) return { c: N, k: 3 === t0 && N.ridge ? "ridge" : "tell" };
++        return null;
++      }
+       function cwTold(I, t0, hin) {
+         var F = null;
+         try {
+@@ -36479,22 +36506,40 @@ window.gsmWhose = function (yours, project, person) {
+           F = F && F.v;
+         } catch (e) {}
+         if (!F || I.goal) return "";
+-        var t = "";
+-        if (0 === I.i) t = (String(F.open || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0];
+-        else if (null != I.x && F.chapters && F.chapters.length) {
+-          var C = F.chapters,
+-            pos = (1 === t0 || 3 === t0) && hin <= 0.5,
+-            P = pos
+-              ? C.filter(function (c) {
+-                  return c.pos && null != c.px && Math.abs(c.px - I.x) < 70;
+-                }).sort(function (a, b) {
+-                  return Math.abs(a.px - I.x) - Math.abs(b.px - I.x);
+-                })[0]
+-              : null,
+-            N = C.slice().sort(function (a, b) {
+-              return Math.abs(a.x - I.x) - Math.abs(b.x - I.x);
+-            })[0];
+-          t = P ? P.pos : N && Math.abs(N.x - I.x) < 90 ? (3 === t0 && N.ridge ? N.ridge.replace(/^For it to lose its influence/, "For the resistance here to lose its influence") : N.tell) : "";
++        if (!CWK.told || CWK.told.F !== F) {
++          var used = {},
++            T = { F: F, t: {} },
++            S = CWK.S || [],
++            n = Math.max(S.length, (I.n || 0) + 1);
++          for (var i = 0; i < n; i++) {
++            var J = 0 === i ? { i: 0 } : S[i];
++            if (!J || J.goal) continue;
++            var tp = cwTop(J.E)[0],
++              hv = (CWK.iv && CWK.iv[i] && CWK.iv[i].hin) || 0,
++              o = cwToldOne(F, J, tp, hv),
++              t = "";
++            if (o && null != o.t) t = o.t;
++            else if (o) {
++              t = cwToldPart(o.c, o.k);
++              if (!t || used[t])
++                t = ["ridge", "tell", "pos"]
++                  .map(function (k) {
++                    return cwToldPart(o.c, k);
++                  })
++                  .filter(function (x) {
++                    return x && !used[x];
++                  })[0] || "";
++            }
++            t && (used[t] = 1);
++            T.t[i] = t;
++          }
++          CWK.told = T;
++        }
++        var t = CWK.told.t[I.i];
++        /* a stop the walk did not list at its start (should not happen) is worked out alone */
++        if (null == t) {
++          var o1 = cwToldOne(F, I, t0, hin);
++          t = o1 ? (null != o1.t ? o1.t : cwToldPart(o1.c, o1.k)) : "";
+         }
+         return t ? '<div class="wtold"><div class="wbrh">THE STORY BEING TOLD HERE</div><p>' + cwEsc(t) + "</p></div>" : "";
+       }
+@@ -36605,14 +36650,15 @@ window.gsmWhose = function (yours, project, person) {
+         }
+         /* v429 (Gregory, 10 Dec): the console counts the moments for the slider without painting, so the landscape
+            holds still as the walk opens */
+-        if (count) return { step: 0, min: 0, max: M.length - 1, names: M.map(function (x) { return x.lab; }) };
++        if (true === count) return { step: 0, min: 0, max: M.length - 1, names: M.map(function (x) { return x.lab; }) };
+         var q = Math.max(0, Math.min(M.length - 1, k || 0)),
+           m = M[q],
+           A = ST[m.a],
+           Z = ST[m.t],
+           on = {},
+           P = [];
+-        cwGround(m.t, !0);
++        /* v432: "text" reads a moment's words without painting, so the console can size its strip as the walk opens */
++        "text" !== count && cwGround(m.t, !0);
+         P0.J.forEach(function (p) {
+           on[p[1]] = 1;
+         });
+diff --git a/tests/console.py b/tests/console.py
+index 535ce4c..c4328cf 100644
+--- a/tests/console.py
++++ b/tests/console.py
+@@ -1,4 +1,6 @@
+-"""v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
++"""v432: fails if two stops on one pathway show the same THE STORY BEING TOLD HERE text, or if the map's canvas
++changes size between pages of the walk (START, the stops, LOOKING AHEAD).
++v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
+ in named moments (no numbered steps), and (v428) the slider on the first workbook: to the end and back, and no more than two buttons in the strip.
+ F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
+ "Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
+@@ -38,7 +40,9 @@ with sync_playwright() as p:
+         pg.evaluate("i=>{var c=document.querySelectorAll('#gsm .coa')[i],h=[].find.call(c.querySelectorAll('*'),e=>e._rel&&e._rel.repaint);window.__rp=0;if(h){var f=h._rel.repaint;h._rel.repaint=function(){window.__rp++;return f.apply(this,arguments)}}}", CI)
+         c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1800)
+         S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap'),w=c.querySelector('.wbr');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1,br:w?[].map.call(w.querySelectorAll('.wbrr b'),b=>b.textContent).join('/'):'',brt:w?w.textContent:'',pl:(c.querySelector('.wpl')||{}).textContent||''}}", CI)
+-        f = []; steps = 0; ahead = 0; seen_ahead = False
++        f = []; steps = 0; ahead = 0; seen_ahead = False; told = {}; cv0 = None
++        TOLD = "()=>{var e=document.querySelector('.tourcap .tx .wtold p');return e?e.textContent:''}"
++        CV = "i=>{var v=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel canvas');if(!v)return '';var r=v.getBoundingClientRect();return [v.width,v.height,Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(',')}"
+         s0 = S()
+         # v429 check 1: the walk opens on START with the landscape unchanged
+         if 'START' not in s0['ta']: f.append('walk did not open on START: ' + s0['ta'])
+@@ -51,6 +55,15 @@ with sync_playwright() as p:
+             if 'LOOKING AHEAD' in s['ta'] and not seen_ahead:
+                 seen_ahead = True
+                 if 'WHAT MOVES FIRST' in s['ta'] and not rp: f.append('WHAT MOVES FIRST shows no change')
++            # v432 check 1: no two stops on the pathway show the same told text
++            tt = pg.evaluate(TOLD)
++            if tt and 'LOOKING AHEAD' not in s['ta']:
++                if tt in told: f.append('same told text at ' + s['ta'] + ' as at ' + told[tt])
++                else: told[tt] = s['ta']
++            # v432 check 2: the map's canvas keeps one size and place from START through LOOKING AHEAD
++            cv = pg.evaluate(CV, CI)
++            if cv0 is None: cv0 = cv
++            elif cv != cv0: f.append('map canvas changed at ' + s['ta'] + ': ' + cv0 + ' -> ' + cv)
+             # v429 check 3: a note stop shows what the note says, with its emotion
+             nq = pg.evaluate("()=>document.querySelectorAll('.tourcap .tx .wnq').length")
+             if re.search(r'STOP \d+ OF \d+ · [NP]\d', s['ta']) and not nq: f.append('note stop without its words: ' + s['ta'])
+diff --git a/tools/relief/relief.js b/tools/relief/relief.js
+index c343859..5464650 100644
+--- a/tools/relief/relief.js
++++ b/tools/relief/relief.js
+@@ -846,19 +846,32 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+     setSpot({ at: Wk.st[i], title: (i ? [fr, to] : [to]).map(z => typeof z === 'string' ? '' : z.k).join(' ') });
+     if (Wk.ncl) clFocus(to && to.cl ? to.cl.i : -1);
+     const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } else if (D.onWalk) { try { D.onWalk(i, n - 1); } catch (e) {} }
++    stopFill(Wk, i, I, R); cap.scrollTop = 0;
++    wPrev.disabled = i <= 0; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; sldSet(i); walkCap(); dirty = true; }
++  /* v432 (kickoff 10 Dec): what the strip shows at a stop, used to show it and, as the walk opens, to measure it */
++  function stopFill(Wk, i, I, R) { const n = Wk.st.length, to = Wk.names[i];
+     capFrame(false); chips(Wk, i, false);
+     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + (i ? ' · STOP ' + i + ' OF ' + (n - 1) + ' · ' + (I.goal ? 'THE GOAL' : String(I.name).toUpperCase()) : ' · START · THE LANDSCAPE AS IT IS NOW');
+     if (R) { cap.querySelector('.tx').innerHTML = R.story || ''; cap.querySelector('.wbk').innerHTML = (R.blocks || []).map(B => '<div class="wb1"><span class="wbl">' + esc1(B.lab) + '</span> ' + B.html + '</div>').join(''); }
+     else { const tn = typeof to === 'string' ? null : to.n; cap.querySelector('.tx').textContent = to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? String(tn.t || '').slice(0, 220) : ''; }
+-    wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length || !!(R && R.said)); wNotes.textContent = 'The notes here'; notesFill(I);
+-    wPrev.disabled = i <= 0; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; sldSet(i); walkCap(); dirty = true; }
++    wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length || !!(R && R.said)); wNotes.textContent = 'The notes here'; notesFill(I); }
+   /* LOOKING AHEAD: past the GOAL, Next runs the forecast if this pathway is followed to the end, in two or three named moments (v425); the landscape, the force bar, and the story follow the moment */
+   function aheadShow(k) { const Wk = WALK; if (!Wk || !D.onAhead) return; let r = null; try { r = D.onAhead(k); } catch (e) { r = null; } if (!r) { walkEnd(); return; } Wk.ah = r; walkClear(); setSpot(null); if (Wk.ncl) clFocus(-1);
+     const t = tube3(Wk.w.rp, Wk.w.ri, 1.2); if (t) { const m = new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7)); m.renderOrder = 20; WG.add(m); }
+-    capFrame(true); chips(Wk, -1, true, r);
++    aheadFill(Wk, r); cap.scrollTop = 0; wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; sldSet(Wk.st.length + (r.step || 0)); walkCap(); dirty = true; }
++  function aheadFill(Wk, r) { capFrame(true); chips(Wk, -1, true, r);
+     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · LOOKING AHEAD, IF THIS PATHWAY IS FOLLOWED TO THE END' + (r.label ? ' · ' + r.label : r.max ? ' · STEP ' + r.step + ' OF ' + r.max : '');
+     cap.querySelector('.tx').innerHTML = r.story || ''; cap.querySelector('.wbk').innerHTML = r.side || '';
+-    wnp.classList.remove('on'); wNotes.classList.add('off'); wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; sldSet(Wk.st.length + (r.step || 0)); walkCap(); dirty = true; }
++    wnp.classList.remove('on'); wNotes.classList.add('off'); }
++  /* v432 (kickoff 10 Dec: "the map jumps"): the strip takes one height for the whole walk, the tallest any page of this
++     pathway needs (START, each stop, each LOOKING AHEAD moment, read without painting), capped; a taller page scrolls
++     inside the strip. So the map's frame is set once as the walk opens and holds through every stop and LOOKING AHEAD. */
++  function capFix(Wk) { if (!D.card) return; cap.style.removeProperty('height'); cap.style.removeProperty('overflow-y'); let H = 0; const meas = () => { H = Math.max(H, cap.offsetHeight); };
++    for (let i = 0; i < Wk.st.length; i++) { const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } stopFill(Wk, i, I, R); meas(); }
++    for (let k = 0; k < (Wk.na || 0); k++) { let r = null; try { r = D.onAhead(k, 'text'); } catch (e) { r = null; } if (r) { aheadFill(Wk, r); meas(); } }
++    const lim = Math.max(160, Math.round(window.innerHeight * 0.45)); H = Math.min(lim, H || lim); Wk.capH = H;
++    cap.style.setProperty('height', H + 'px', 'important'); cap.style.setProperty('overflow-y', 'auto', 'important'); }
++  function capFree() { cap.style.removeProperty('height'); cap.style.removeProperty('overflow-y'); }
+   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
+   const wv = new THREE.Vector3();
+   function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = ''; if ((wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) size(); return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Math.max(0, Wk.i - 1)], b = Wk.idx[Wk.i], P = [];
+@@ -880,9 +893,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+     if (D.onWalkStart) { try { D.onWalkStart(k, W0.names.map((z, i) => i ? stopInfo(W0, i) : null)); } catch (e) {} }
+     const Wk = walkData(k) || W0; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip(); conEnter();
+     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
+-    if (Wk.ncl) clRings(Wk); let na = 0; if (D.onAhead) { try { const r0 = D.onAhead(0, true); na = r0 ? (r0.names && r0.names.length ? r0.names.length : 1) : 0; } catch (e) { na = 0; } } Wk.na = na; sld.min = 0; sld.max = String(Wk.st.length - 1 + na); walkShow(0); }
++    if (Wk.ncl) clRings(Wk); let na = 0; if (D.onAhead) { try { const r0 = D.onAhead(0, true); na = r0 ? (r0.names && r0.names.length ? r0.names.length : 1) : 0; } catch (e) { na = 0; } } Wk.na = na; sld.min = 0; sld.max = String(Wk.st.length - 1 + na); capFix(Wk); size(); walkShow(0); }
+   controls.addEventListener('end', () => { if (WALK) walkCap(); });
+-  function walkEnd() { if (!WALK) return; playSet(false); WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
++  function walkEnd() { if (!WALK) return; playSet(false); WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; capFree(); cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
+     conExit(); dirty = true; }
+   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPlay = document.createElement('button'), wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button'), wNotes = document.createElement('button');
+   wPlay.className = 'bt wpl'; wPrev.className = 'bt'; wEnd.className = 'bt wend'; wNext.className = 'bt wnx'; wNotes.className = 'bt wnts'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = '✕'; wEnd.title = 'End the walk (Esc)'; wEnd.setAttribute('aria-label', 'End the walk'); wNotes.textContent = 'The notes here'; [wPrev, wNext, wEnd, wNotes].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); }); wPlay.type = 'button';

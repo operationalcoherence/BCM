@@ -67,7 +67,15 @@ Most of the 12-04 under-the-hood items are parts of these; each is listed under 
 - ✔v418 S1: gsmSim, pure and deterministic, the rules sheet's numbers in one table; Now, If nothing changes, and each card, steps 0 to 12; no page change (docs/v418_update.md). Hinder-side notes go to indifference, never defiance (his call 12-08 17:51). Open for his look: acceptance slipping everywhere in If nothing changes.
 - ✔v420 the page's version label had stayed at v410 since v410; now v420. Bump it every version (docs/v420_update.md).
 - ✔v422 S2a (his call 12-08 18:57: the forecast goes on Taking Action with the card walk, not on Landscape Analysis): the relief module gets repaint() (new heights and colors in place, no remount; his yes to edit tools/relief/relief.js for this), and on a card that changes a condition, each walk stop advances that card's forecast one step: only the notes resting on its condition move, the ground shifts under them, and the walk and camera carry on. One line on the card says so. - ✔v423 (his asks 12-08 20:14 and 21:04): the change shows and the page stays live. The ground eases into its new shape over about 0.7 s; where it changed is lit with a thin white line around it while the rest dims, then fades. The ground is painted again only where it changed, a few tiles a frame, spreading out from the notes that moved. A walk's forecast keeps the landscape's own scale (heights are not rescaled when notes move).
-  Next, S2b: the button "Walk through it and look ahead" and the forecast (steps 0 to 12 from where the walk ends) in the card's LOOKING AHEAD.
+- ✔v424 S2b: the walk console: map full screen and fixed, one strip with the stops, a short story, and LOOKING AHEAD as the landscape's disposition to change
+- ✔v425 the walk with the paper's interventions: a story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT), LOOKING AHEAD in named moments, Play
+- ✔v426 Play shows it is running (a bar fills while it waits; 5 to 14 seconds)
+- ✔v427 a calmer walk: one sentence per stop, the card's blocks left on the card, fewer buttons
+- ✔v428 one slider runs the walk, every stop and each LOOKING AHEAD moment
+- ✔v429 the walk opens on START with the landscape as it is now; only LOOKING AHEAD repaints; note stops show the note's words
+- ✔v430 the stories tell the positive disposition already in place (acceptance on the side that helps), in the nearest chapter
+- ✔v431 THE STORY BEING TOLD HERE at START and each stop; THE STORY TO TELL HERE in two columns
+- ✔v432 no stop repeats an earlier stop's told text; the strip keeps one height for the walk, so the map no longer jumps (docs/v432_update.md)
 - Belongs here: IF NOTHING CHANGES · TIPPING POINT · WHAT THIS OPENS / order cards by what they unlock · neighbors (3) · test each card before showing it (10) · HOW YOU'LL KNOW.
 
 **F4. Learning from each re-map.** Compare what F3 predicted with what moved between saves, and adjust its rules for that workbook. With consent, the same data across projects supports the follow-up paper (admin capture).

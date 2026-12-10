@@ -1,4 +1,6 @@
-"""v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
+"""v432: fails if two stops on one pathway show the same THE STORY BEING TOLD HERE text, or if the map's canvas
+changes size between pages of the walk (START, the stops, LOOKING AHEAD).
+v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
 in named moments (no numbered steps), and (v428) the slider on the first workbook: to the end and back, and no more than two buttons in the strip.
 F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
 "Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
@@ -38,7 +40,9 @@ with sync_playwright() as p:
         pg.evaluate("i=>{var c=document.querySelectorAll('#gsm .coa')[i],h=[].find.call(c.querySelectorAll('*'),e=>e._rel&&e._rel.repaint);window.__rp=0;if(h){var f=h._rel.repaint;h._rel.repaint=function(){window.__rp++;return f.apply(this,arguments)}}}", CI)
         c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1800)
         S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap'),w=c.querySelector('.wbr');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1,br:w?[].map.call(w.querySelectorAll('.wbrr b'),b=>b.textContent).join('/'):'',brt:w?w.textContent:'',pl:(c.querySelector('.wpl')||{}).textContent||''}}", CI)
-        f = []; steps = 0; ahead = 0; seen_ahead = False
+        f = []; steps = 0; ahead = 0; seen_ahead = False; told = {}; cv0 = None
+        TOLD = "()=>{var e=document.querySelector('.tourcap .tx .wtold p');return e?e.textContent:''}"
+        CV = "i=>{var v=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel canvas');if(!v)return '';var r=v.getBoundingClientRect();return [v.width,v.height,Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(',')}"
         s0 = S()
         # v429 check 1: the walk opens on START with the landscape unchanged
         if 'START' not in s0['ta']: f.append('walk did not open on START: ' + s0['ta'])
@@ -51,6 +55,15 @@ with sync_playwright() as p:
             if 'LOOKING AHEAD' in s['ta'] and not seen_ahead:
                 seen_ahead = True
                 if 'WHAT MOVES FIRST' in s['ta'] and not rp: f.append('WHAT MOVES FIRST shows no change')
+            # v432 check 1: no two stops on the pathway show the same told text
+            tt = pg.evaluate(TOLD)
+            if tt and 'LOOKING AHEAD' not in s['ta']:
+                if tt in told: f.append('same told text at ' + s['ta'] + ' as at ' + told[tt])
+                else: told[tt] = s['ta']
+            # v432 check 2: the map's canvas keeps one size and place from START through LOOKING AHEAD
+            cv = pg.evaluate(CV, CI)
+            if cv0 is None: cv0 = cv
+            elif cv != cv0: f.append('map canvas changed at ' + s['ta'] + ': ' + cv0 + ' -> ' + cv)
             # v429 check 3: a note stop shows what the note says, with its emotion
             nq = pg.evaluate("()=>document.querySelectorAll('.tourcap .tx .wnq').length")
             if re.search(r'STOP \d+ OF \d+ · [NP]\d', s['ta']) and not nq: f.append('note stop without its words: ' + s['ta'])

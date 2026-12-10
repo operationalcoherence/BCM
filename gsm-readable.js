@@ -28067,7 +28067,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v431"); /* bump with every version */
+        t && (t.textContent = "v432"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -36397,6 +36397,8 @@ window.gsmWhose = function (yours, project, person) {
       function cwStart(k, S) {
         CWK.blk = {};
         CWK.s0 = 0;
+        CWK.S = S || [];
+        CWK.told = null;
         try {
           CWK.blk = cwPlace(cwBlocks(k), S || []);
         } catch (e) {}
@@ -36472,6 +36474,31 @@ window.gsmWhose = function (yours, project, person) {
       /* v431 (Gregory, 10 Dec): THE STORY BEING TOLD HERE, from Landscape Analysis' stories: at START the story's
          opening; at a stop, the chapter nearest it, or its part about what already moves toward the goal where the stop
          is acceptance or indifference on the side that helps. It leads into THE STORY TO TELL HERE. */
+      /* v432 (kickoff 10 Dec): no stop repeats the told text of an earlier stop on the pathway. A stop whose part
+         is taken uses its chapter's next unused part (ridge, then tell, then pos); if none is left, it shows none.
+         Worked out once per walk, in stop order, so a stop shows the same text however it is reached. */
+      function cwToldPart(c, k) {
+        return "ridge" === k ? (c.ridge ? c.ridge.replace(/^For it to lose its influence/, "For the resistance here to lose its influence") : "") : c[k] || "";
+      }
+      function cwToldOne(F, I, t0, hin) {
+        if (0 === I.i) return { t: (String(F.open || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0] };
+        if (null == I.x || !F.chapters || !F.chapters.length) return null;
+        var C = F.chapters,
+          pos = (1 === t0 || 3 === t0) && hin <= 0.5,
+          P = pos
+            ? C.filter(function (c) {
+                return c.pos && null != c.px && Math.abs(c.px - I.x) < 70;
+              }).sort(function (a, b) {
+                return Math.abs(a.px - I.x) - Math.abs(b.px - I.x);
+              })[0]
+            : null,
+          N = C.slice().sort(function (a, b) {
+            return Math.abs(a.x - I.x) - Math.abs(b.x - I.x);
+          })[0];
+        if (P) return { c: P, k: "pos" };
+        if (N && Math.abs(N.x - I.x) < 90) return { c: N, k: 3 === t0 && N.ridge ? "ridge" : "tell" };
+        return null;
+      }
       function cwTold(I, t0, hin) {
         var F = null;
         try {
@@ -36479,22 +36506,40 @@ window.gsmWhose = function (yours, project, person) {
           F = F && F.v;
         } catch (e) {}
         if (!F || I.goal) return "";
-        var t = "";
-        if (0 === I.i) t = (String(F.open || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0];
-        else if (null != I.x && F.chapters && F.chapters.length) {
-          var C = F.chapters,
-            pos = (1 === t0 || 3 === t0) && hin <= 0.5,
-            P = pos
-              ? C.filter(function (c) {
-                  return c.pos && null != c.px && Math.abs(c.px - I.x) < 70;
-                }).sort(function (a, b) {
-                  return Math.abs(a.px - I.x) - Math.abs(b.px - I.x);
-                })[0]
-              : null,
-            N = C.slice().sort(function (a, b) {
-              return Math.abs(a.x - I.x) - Math.abs(b.x - I.x);
-            })[0];
-          t = P ? P.pos : N && Math.abs(N.x - I.x) < 90 ? (3 === t0 && N.ridge ? N.ridge.replace(/^For it to lose its influence/, "For the resistance here to lose its influence") : N.tell) : "";
+        if (!CWK.told || CWK.told.F !== F) {
+          var used = {},
+            T = { F: F, t: {} },
+            S = CWK.S || [],
+            n = Math.max(S.length, (I.n || 0) + 1);
+          for (var i = 0; i < n; i++) {
+            var J = 0 === i ? { i: 0 } : S[i];
+            if (!J || J.goal) continue;
+            var tp = cwTop(J.E)[0],
+              hv = (CWK.iv && CWK.iv[i] && CWK.iv[i].hin) || 0,
+              o = cwToldOne(F, J, tp, hv),
+              t = "";
+            if (o && null != o.t) t = o.t;
+            else if (o) {
+              t = cwToldPart(o.c, o.k);
+              if (!t || used[t])
+                t = ["ridge", "tell", "pos"]
+                  .map(function (k) {
+                    return cwToldPart(o.c, k);
+                  })
+                  .filter(function (x) {
+                    return x && !used[x];
+                  })[0] || "";
+            }
+            t && (used[t] = 1);
+            T.t[i] = t;
+          }
+          CWK.told = T;
+        }
+        var t = CWK.told.t[I.i];
+        /* a stop the walk did not list at its start (should not happen) is worked out alone */
+        if (null == t) {
+          var o1 = cwToldOne(F, I, t0, hin);
+          t = o1 ? (null != o1.t ? o1.t : cwToldPart(o1.c, o1.k)) : "";
         }
         return t ? '<div class="wtold"><div class="wbrh">THE STORY BEING TOLD HERE</div><p>' + cwEsc(t) + "</p></div>" : "";
       }
@@ -36605,14 +36650,15 @@ window.gsmWhose = function (yours, project, person) {
         }
         /* v429 (Gregory, 10 Dec): the console counts the moments for the slider without painting, so the landscape
            holds still as the walk opens */
-        if (count) return { step: 0, min: 0, max: M.length - 1, names: M.map(function (x) { return x.lab; }) };
+        if (true === count) return { step: 0, min: 0, max: M.length - 1, names: M.map(function (x) { return x.lab; }) };
         var q = Math.max(0, Math.min(M.length - 1, k || 0)),
           m = M[q],
           A = ST[m.a],
           Z = ST[m.t],
           on = {},
           P = [];
-        cwGround(m.t, !0);
+        /* v432: "text" reads a moment's words without painting, so the console can size its strip as the walk opens */
+        "text" !== count && cwGround(m.t, !0);
         P0.J.forEach(function (p) {
           on[p[1]] = 1;
         });

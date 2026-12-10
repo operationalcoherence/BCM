@@ -846,19 +846,32 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     setSpot({ at: Wk.st[i], title: (i ? [fr, to] : [to]).map(z => typeof z === 'string' ? '' : z.k).join(' ') });
     if (Wk.ncl) clFocus(to && to.cl ? to.cl.i : -1);
     const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } else if (D.onWalk) { try { D.onWalk(i, n - 1); } catch (e) {} }
+    stopFill(Wk, i, I, R); cap.scrollTop = 0;
+    wPrev.disabled = i <= 0; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; sldSet(i); walkCap(); dirty = true; }
+  /* v432 (kickoff 10 Dec): what the strip shows at a stop, used to show it and, as the walk opens, to measure it */
+  function stopFill(Wk, i, I, R) { const n = Wk.st.length, to = Wk.names[i];
     capFrame(false); chips(Wk, i, false);
     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + (i ? ' · STOP ' + i + ' OF ' + (n - 1) + ' · ' + (I.goal ? 'THE GOAL' : String(I.name).toUpperCase()) : ' · START · THE LANDSCAPE AS IT IS NOW');
     if (R) { cap.querySelector('.tx').innerHTML = R.story || ''; cap.querySelector('.wbk').innerHTML = (R.blocks || []).map(B => '<div class="wb1"><span class="wbl">' + esc1(B.lab) + '</span> ' + B.html + '</div>').join(''); }
     else { const tn = typeof to === 'string' ? null : to.n; cap.querySelector('.tx').textContent = to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? String(tn.t || '').slice(0, 220) : ''; }
-    wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length || !!(R && R.said)); wNotes.textContent = 'The notes here'; notesFill(I);
-    wPrev.disabled = i <= 0; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; sldSet(i); walkCap(); dirty = true; }
+    wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length || !!(R && R.said)); wNotes.textContent = 'The notes here'; notesFill(I); }
   /* LOOKING AHEAD: past the GOAL, Next runs the forecast if this pathway is followed to the end, in two or three named moments (v425); the landscape, the force bar, and the story follow the moment */
   function aheadShow(k) { const Wk = WALK; if (!Wk || !D.onAhead) return; let r = null; try { r = D.onAhead(k); } catch (e) { r = null; } if (!r) { walkEnd(); return; } Wk.ah = r; walkClear(); setSpot(null); if (Wk.ncl) clFocus(-1);
     const t = tube3(Wk.w.rp, Wk.w.ri, 1.2); if (t) { const m = new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7)); m.renderOrder = 20; WG.add(m); }
-    capFrame(true); chips(Wk, -1, true, r);
+    aheadFill(Wk, r); cap.scrollTop = 0; wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; sldSet(Wk.st.length + (r.step || 0)); walkCap(); dirty = true; }
+  function aheadFill(Wk, r) { capFrame(true); chips(Wk, -1, true, r);
     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · LOOKING AHEAD, IF THIS PATHWAY IS FOLLOWED TO THE END' + (r.label ? ' · ' + r.label : r.max ? ' · STEP ' + r.step + ' OF ' + r.max : '');
     cap.querySelector('.tx').innerHTML = r.story || ''; cap.querySelector('.wbk').innerHTML = r.side || '';
-    wnp.classList.remove('on'); wNotes.classList.add('off'); wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; sldSet(Wk.st.length + (r.step || 0)); walkCap(); dirty = true; }
+    wnp.classList.remove('on'); wNotes.classList.add('off'); }
+  /* v432 (kickoff 10 Dec: "the map jumps"): the strip takes one height for the whole walk, the tallest any page of this
+     pathway needs (START, each stop, each LOOKING AHEAD moment, read without painting), capped; a taller page scrolls
+     inside the strip. So the map's frame is set once as the walk opens and holds through every stop and LOOKING AHEAD. */
+  function capFix(Wk) { if (!D.card) return; cap.style.removeProperty('height'); cap.style.removeProperty('overflow-y'); let H = 0; const meas = () => { H = Math.max(H, cap.offsetHeight); };
+    for (let i = 0; i < Wk.st.length; i++) { const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } stopFill(Wk, i, I, R); meas(); }
+    for (let k = 0; k < (Wk.na || 0); k++) { let r = null; try { r = D.onAhead(k, 'text'); } catch (e) { r = null; } if (r) { aheadFill(Wk, r); meas(); } }
+    const lim = Math.max(160, Math.round(window.innerHeight * 0.45)); H = Math.min(lim, H || lim); Wk.capH = H;
+    cap.style.setProperty('height', H + 'px', 'important'); cap.style.setProperty('overflow-y', 'auto', 'important'); }
+  function capFree() { cap.style.removeProperty('height'); cap.style.removeProperty('overflow-y'); }
   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
   const wv = new THREE.Vector3();
   function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = ''; if ((wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) size(); return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Math.max(0, Wk.i - 1)], b = Wk.idx[Wk.i], P = [];
@@ -880,9 +893,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     if (D.onWalkStart) { try { D.onWalkStart(k, W0.names.map((z, i) => i ? stopInfo(W0, i) : null)); } catch (e) {} }
     const Wk = walkData(k) || W0; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip(); conEnter();
     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
-    if (Wk.ncl) clRings(Wk); let na = 0; if (D.onAhead) { try { const r0 = D.onAhead(0, true); na = r0 ? (r0.names && r0.names.length ? r0.names.length : 1) : 0; } catch (e) { na = 0; } } Wk.na = na; sld.min = 0; sld.max = String(Wk.st.length - 1 + na); walkShow(0); }
+    if (Wk.ncl) clRings(Wk); let na = 0; if (D.onAhead) { try { const r0 = D.onAhead(0, true); na = r0 ? (r0.names && r0.names.length ? r0.names.length : 1) : 0; } catch (e) { na = 0; } } Wk.na = na; sld.min = 0; sld.max = String(Wk.st.length - 1 + na); capFix(Wk); size(); walkShow(0); }
   controls.addEventListener('end', () => { if (WALK) walkCap(); });
-  function walkEnd() { if (!WALK) return; playSet(false); WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
+  function walkEnd() { if (!WALK) return; playSet(false); WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; capFree(); cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
     conExit(); dirty = true; }
   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPlay = document.createElement('button'), wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button'), wNotes = document.createElement('button');
   wPlay.className = 'bt wpl'; wPrev.className = 'bt'; wEnd.className = 'bt wend'; wNext.className = 'bt wnx'; wNotes.className = 'bt wnts'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = '✕'; wEnd.title = 'End the walk (Esc)'; wEnd.setAttribute('aria-label', 'End the walk'); wNotes.textContent = 'The notes here'; [wPrev, wNext, wEnd, wNotes].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); }); wPlay.type = 'button';
