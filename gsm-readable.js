@@ -3163,7 +3163,7 @@ window.gsmWhose = function (yours, project, person) {
   };
   window.GSM_SIM = GSM_SIM;
   /* Pure and deterministic: reads only its input and never changes it. Input: notes [{ id, txt, em, hinder, bar, help }],
-     conds [{ name, ids }] (neighbors share a condition, never a place on the map), cards [{ i, name, ids }] (the notes
+     conds [{ name, ids }] (neighbors share a condition, never a place on the map), cards [{ i, name, ids, pace, care }] (the notes
      whose condition the card changes). Output: per run, the emotion of each note at steps 0 to 12 and the force-bar
      counts ({ emotion: { n, help } }, over the notes the bar counts). Runs: now, none (if nothing changes), each card. */
   function gsmSim(I) {
@@ -3186,7 +3186,7 @@ window.gsmWhose = function (yours, project, person) {
       N.forEach(function (n, i) { n.bar && (B[S[i]].n++, n.help && B[S[i]].help++); });
       return B;
     }
-    function run(k, on, still) {
+    function run(k, on, still, pace, care) {
       var S = N.map(function (n) { return n.em; }), ef = [], sl = [], pl = [], st = [S.slice()], bar = [count(S)];
       for (var t = 1; t <= R.steps; t++) {
         var P = S.slice();
@@ -3197,9 +3197,12 @@ window.gsmWhose = function (yours, project, person) {
               /* the card: one emotion at a time toward its goal for the note's side */
               var tg = n.hinder ? R.goal.hinder : R.goal.help;
               if (e === tg) return void (ef[i] = 0);
-              if ((ef[i] = (ef[i] || 0) + 1) >= R.leave[e]) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0);
+              /* v425: a walked pathway moves each note at the pace of the intervention at its stop */
+              if ((ef[i] = (ef[i] || 0) + 1) >= Math.ceil(R.leave[e] * ((pace && pace[n.id]) || 1))) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0);
               return;
             }
+            /* v425 (kickoff 10 Dec): if the pathway is done, its acceptance is cared for, so none slips */
+            if (e === 1 && care) return;
             if (e === 1) {
               if ((sl[i] = (sl[i] || 0) + 1) >= R.slip) (S[i] = R.hub), (sl[i] = 0);
               return;
@@ -3224,7 +3227,7 @@ window.gsmWhose = function (yours, project, person) {
     (I.cards || []).forEach(function (c) {
       var on = {};
       (c.ids || []).forEach(function (x) { on[String(x)] = 1; });
-      var r = run("card", on);
+      var r = run("card", on, false, c.pace || null, !!c.care);
       r.i = c.i;
       r.name = c.name || "";
       r.moved = N.filter(function (n) { return on[n.id]; }).length;
@@ -3267,6 +3270,202 @@ window.gsmWhose = function (yours, project, person) {
       n = k && k.v ? k.v.length : 0;
     (GSM_SIMC && GSM_SIMC.k === k && GSM_SIMC.n === n) || (GSM_SIMC = { k: k, n: n, S: gsmSim(gsmSimIn()) });
     return GSM_SIMC.S;
+  };
+  /* v425 (Gregory, 9 Dec 2026; kickoff 10 Dec): the walk's interventions. Each stop on a pathway takes one of the
+     paper's four interventions, by the emotion its notes hold (Vigneaux, 2026). Emotions first works from acceptance
+     upward, through the indifference next to it. Behaviors first brings, in aggression and distrust, a behavior that
+     serves the goal without the goal's label. The environment is for the hardest ground (defiance) and for acceptance
+     of what hinders the goal (the both-sides rule: hinder-side acceptance never gets emotions first): change what
+     people can see, without asking or telling them to change. Language, the public words, is for the goal and for
+     indifference toward what hinders it. In the forecast each moves its notes at its own pace (a multiple of the
+     rules sheet's steps; BCM's proposal, never the paper's). */
+  var GSM_INTV = {
+    emo: { name: "emotions first", pace: 1 },
+    beh: { name: "behaviors first", pace: 1.5 },
+    env: { name: "the environment", pace: 2 },
+    lang: { name: "language", pace: 1.5 },
+  };
+  window.GSM_INTV = GSM_INTV;
+  /* E: { emotion: count } at the stop; hin: the share of its notes on the hinder side; goal: the GOAL stop */
+  function gsmIntvOf(E, hin, goal) {
+    if (goal) return "lang";
+    var T = 0,
+      top = null;
+    [1, 3, 2, 0, 4].forEach(function (e) {
+      var n = (E && E[e]) || 0;
+      T += n;
+      n > (null == top ? 0 : E[top]) && (top = e);
+    });
+    if (!T) return null;
+    var H = hin > 0.5;
+    if (4 === top || (2 * (E[4] || 0) >= T && (0 === top || 2 === top))) return "env";
+    if (0 === top || 2 === top) return "beh";
+    if (1 === top) return H ? "env" : "emo";
+    return H ? "lang" : "emo";
+  }
+  window.gsmIntvOf = gsmIntvOf;
+  function gsmBrList(a) {
+    return a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + ", and " + a[a.length - 1];
+  }
+  function gsmBrEsc(t) {
+    return String(null == t ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  /* the words the resistance at a stop is aimed at: the goal's end state, and the goal's own names for the change
+     (transition, transformation ...), when its resistant notes use them */
+  var GSM_BR_CHG = /^(transition\w*|transform\w*|conver(sion|t\w*)|migrat\w*|evolution\w*|restructur\w*|reorgani[sz]\w*|overhaul\w*|rollout|initiative)$/;
+  function gsmBrLeave(notes) {
+    var R = notes.filter(function (n) { return GSM_LA_RES.indexOf(+n.em) >= 0; }),
+      out = [],
+      ge = null;
+    try {
+      ge = gsmGoalEnd();
+    } catch (e) {}
+    if (ge && ge.end) {
+      var rx = new RegExp("\\b" + ge.end.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+") + "s?\\b", "i");
+      R.some(function (n) { return rx.test(n.txt); }) && out.push(ge.end);
+    }
+    var F = {},
+      need = R.length > 3 ? 2 : 1;
+    R.forEach(function (n) {
+      var seen = {};
+      String(n.txt || "")
+        .toLowerCase()
+        .replace(/’/g, "'")
+        .split(/[^a-z'-]+/)
+        .forEach(function (w) {
+          if (!GSM_BR_CHG.test(w)) return;
+          var k = w.slice(0, 7);
+          if (seen[k]) return;
+          seen[k] = 1;
+          var f = (F[k] = F[k] || { n: 0, w: {} });
+          f.n++;
+          f.w[w] = (f.w[w] || 0) + 1;
+        });
+    });
+    Object.keys(F)
+      .filter(function (k) { return F[k].n >= need; })
+      .sort(function (p, q) { return F[q].n - F[p].n || (p < q ? -1 : 1); })
+      .forEach(function (k) {
+        var w = Object.keys(F[k].w).sort(function (p, q) { return /ion$/.test(q) - /ion$/.test(p) || F[k].w[q] - F[k].w[p] || p.length - q.length; })[0];
+        out.length < 3 && out.indexOf(w) < 0 && !(ge && ge.end && ge.end.indexOf(w) >= 0) && out.push(w);
+      });
+    return out;
+  }
+  /* what the notes at a stop hold to: what holds the situation in place where it touches them (the engine's conditions,
+     never people, never what the emotions are aimed at, never the goal's own words), the goal's starting state in the notes' words ("from a strongly
+     hierarchical organization" → "the hierarchy"), then the subjects two or more of them share */
+  function gsmBrStart(notes, leave) {
+    var refs = {},
+      out = [],
+      g = String((window.gsmData ? window.gsmData() : {}).goal || "").toLowerCase().replace(/\s+/g, " "),
+      L = (leave || []).map(function (w) { return w.toLowerCase(); }),
+      CW = function (t) { return String(t || "").toLowerCase().split(/[^a-z'-]+/).filter(function (w) { return w.length > 3 && !/^(the|and|with|from|that|this|into|their|them)$/.test(w); }); },
+      inGoal = function (nm) { var w = CW(nm); return !w.length || w.every(function (x) { return g.indexOf(x.slice(0, 6)) >= 0; }); },
+      clash = function (nm) {
+        var l = nm.toLowerCase();
+        return L.some(function (w) { return l.indexOf(w) >= 0 || w.indexOf(l.replace(/^the /, "")) >= 0; }) || out.some(function (y) { var m = y.toLowerCase(); return m.indexOf(l) >= 0 || l.indexOf(m) >= 0; });
+      },
+      put = function (nm) { out.length < 2 && nm && !inGoal(nm) && !clash(nm) && out.push(nm); },
+      art = function (nm) { return /^(the|a|an|our|their|its|his|her|my|your)\s/i.test(nm) || /\sand\s/.test(nm) || /['’]s\b/.test(nm) ? nm : "the " + nm; };
+    notes.forEach(function (n) { refs[n.ref] = 1; });
+    var CD = [];
+    try {
+      CD = gsmFindCond() || [];
+    } catch (e) {}
+    var RK = { holds: 0, protects: 1, loop: 2 };
+    CD.map(function (x) {
+      return { x: x, o: (x.ids || []).filter(function (r) { return refs[r]; }).length };
+    })
+      .filter(function (c) { return c.o > 0 && c.x.from in RK; })
+      .sort(function (p, q) { return RK[p.x.from] - RK[q.x.from] || q.o - p.o || (p.x.name < q.x.name ? -1 : 1); })
+      .forEach(function (c) { put(art(c.x.name)); });
+    var fm = /\bfrom\s+(.+?)\s+(?:to|into|toward|towards)\s+(.+)$/.exec(g);
+    if (fm && out.length < 2) {
+      var rest = g.replace(fm[1], " ");
+      CW(fm[1]).forEach(function (w) {
+        if (out.length >= 2 || w.length < 6 || /ly$/.test(w) || rest.indexOf(w.slice(0, 6)) >= 0) return;
+        var st = w.slice(0, 6),
+          F = {};
+        notes.forEach(function (n) {
+          CW(n.txt).forEach(function (x) { 0 === x.indexOf(st) && x !== w && !/(al|ly|ed|ing)$/.test(x) && (F[x] = (F[x] || 0) + 1); });
+        });
+        var f = Object.keys(F).sort(function (p, q) { return F[q] - F[p] || (p < q ? -1 : 1); })[0];
+        f && !clash(f) && out.push("the " + f);
+      });
+    }
+    /* the themes the engine already names for two or more notes */
+    if (out.length < 2)
+      try {
+        var rows = notes.map(function (n) { return { txt: n.txt, q: n.k }; });
+        (rows.length > 1 ? gsmStThemes(rows, 4) : []).map(function (t) { return gsmFsName(t); }).filter(Boolean).forEach(function (t) { put(gsmFsThe(t)); });
+      } catch (e) {}
+    var T = {};
+    try {
+      T = gsmCondSubj(notes) || {};
+    } catch (e) {}
+    var need = notes.length > 2 ? 2 : 1;
+    Object.keys(T)
+      .map(function (k) { return T[k]; })
+      .filter(function (x) { var nm = String(x.name || ""); return x.ids.length >= need && nm && (nm.split(" ").length > 1 || GSM_BR_THING(nm.toLowerCase())); })
+      .sort(function (p, q) { return q.ids.length - p.ids.length || q.name.split(" ").length - p.name.split(" ").length || (p.name < q.name ? -1 : 1); })
+      .forEach(function (x) { put(gsmPlainQ(x.name)); });
+    return out;
+  }
+  /* a single word stands as a thing only when it reads as one (his 25 Nov rule): a noun, not a verb or adjective form */
+  function GSM_BR_THING(w) {
+    return w.length > 3 && !/(ing|ed|ly|ous|ive|ful|less|able|ible|al|ic)$/.test(w);
+  }
+  /* the story to bring to a stop: START FROM, BRIDGE, ASK, LEAVE OUT, in full sentences, from its notes (no note IDs) */
+  function gsmBring(refs, key, opt) {
+    opt = opt || {};
+    var want = {};
+    (refs || []).forEach(function (r) { want[String(r)] = 1; });
+    var notes = gsmMeanSrc().filter(function (n) { return n.note && want[n.ref]; });
+    if (!key) return null;
+    var leave = gsmBrLeave(notes),
+      start = gsmBrStart(notes, leave),
+      S = start.length ? gsmBrList(start) : "",
+      q = function (w) { return "“" + w + "”"; },
+      res = notes.filter(function (n) { return GSM_LA_RES.indexOf(+n.em) >= 0; }),
+      resE = [0, 2, 4].filter(function (e) { return res.some(function (n) { return +n.em === e; }); }).map(function (e) { return ["aggression", "acceptance", "distrust", "indifference", "defiance"][e]; }),
+      lv = leave.length ? gsmBrList(leave.map(q)) : "",
+      lvS = lv ? "the " + (1 === leave.length && !/\s/.test(leave[0]) ? "word " : "words ") + lv : "",
+      R = {};
+    if ("emo" === key && opt.ind) {
+      R.start = S ? "Start from what these notes already care about: " + S + "." : "Start from what these notes already care about, in their own words.";
+      R.bridge = "Connect that to the acceptance nearby and to one thing that serves the goal, before the indifference tips the other way.";
+      R.ask = "Ask what would make " + (start.length ? start[0] : "the goal") + " matter to them.";
+      R.leave = lvS ? "Leave out " + lvS + ", and any push to take a side before it matters to them." : "Leave out any push to take a side before it matters to them.";
+    } else if ("emo" === key) {
+      R.start = S ? "Start from the acceptance already here, in what these notes value: " + S + "." : "Start from the acceptance already here, in the notes’ own words.";
+      R.bridge = "Connect that acceptance to one thing that serves the goal, and come back to it more than once, because acceptance does not hold on its own.";
+      R.ask = S ? "Ask what they value in " + start[0] + " and what would keep it." : "Ask what they value here and what would keep it.";
+      R.leave = lvS ? "Leave out " + lvS + ", and any push to act before the connection holds." : "Leave out any push to act before the connection holds.";
+    } else if ("beh" === key) {
+      R.start = S ? "Start from what these notes hold to: " + S + "." : "Start from what these notes hold to, in their own words.";
+      R.bridge = "Bring one thing people can do " + (start.length ? "within " + start[0] : "here") + " that already serves the goal, without the goal’s name on it, and let it be seen to work.";
+      R.ask = "Ask what they want to keep in " + (start.length ? start[0] : "the way things work now") + ", and listen for the parts that already serve the goal.";
+      R.leave = lvS
+        ? "Leave out " + lvS + ": the " + gsmBrList(resE) + " here " + (1 === resE.length ? "is" : "are") + " aimed at " + (1 === leave.length ? "it" : "them") + ", so let the behavior come before its name."
+        : "Leave out the goal’s own name for the change, so the behavior comes before its name.";
+    } else if ("env" === key) {
+      R.start = S ? "Start from what people here can see around them: " + S + "." : "Start from what people here can see around them every day.";
+      R.bridge = "Change something they can see " + (start.length ? "in " + start[0] : "here") + ", and let them respond in whatever way they choose" + (opt.hinder && opt.acc ? "; the acceptance here holds what hinders the goal, so it is not the place to build from." : ".");
+      R.ask = "Ask nothing of them at first; once it has changed, ask what they notice, and take the answer as it comes.";
+      R.leave = "Leave out " + (lvS ? lvS + ", and " : "") + "any request that they change: the hardest ground moves, if at all, when what surrounds it moves.";
+    } else if ("lang" === key) {
+      R.start = S ? "Start from the words people already use for " + S + "." : "Start from the words people already use for what is happening here.";
+      R.bridge = opt.goal
+        ? "Say the goal in public, in those words, so its terms become part of how people talk about their work."
+        : "Say in public, in those words, what hinders the goal, so it is noticed and talked about where everyone can hear it.";
+      R.ask = "Ask which words would make the goal sound like theirs.";
+      R.leave = lvS ? "Leave out " + lvS + " until people use them on their own: the resistance along the way is aimed at them." : "Leave out terms people do not already use.";
+    }
+    return R;
+  }
+  window.gsmBring = gsmBring;
+  window.gsmBringSrc = function () {
+    return gsmMeanSrc();
   };
   /* v406: subjects the resistant notes share. A phrase is a whole run of plain words the note itself starts (after
      "the", a preposition, "that", or the start of a clause) and ends (at the next small word), with at most one
@@ -35862,7 +36061,7 @@ window.gsmWhose = function (yours, project, person) {
         return CWK.W;
       }
       function cwGround(k, all) {
-        var W0 = cwRun();
+        var W0 = CWK.P || cwRun();
         if (!W0 || !host._rel || !host._rel.repaint || !curRaw) return;
         /* F3 S2b: in LOOKING AHEAD (all), every note takes its forecast emotion, not only the card's */
         CWK.want = k;
@@ -35872,7 +36071,7 @@ window.gsmWhose = function (yours, project, person) {
         if (k > 0) {
           var E = {};
           all
-            ? window.gsmSimCards().notes.forEach(function (n, j) {
+            ? (W0.notes || window.gsmSimCards().notes).forEach(function (n, j) {
                 var m = /^note (\d+)$/.exec(n.id);
                 m && (E[+m[1] - 1] = W0.R.steps[k][j]);
               })
@@ -35917,9 +36116,9 @@ window.gsmWhose = function (yours, project, person) {
         });
       }
       function cwStep(i) {
+        if (null == i) return void cwGround(0);
         var W0 = cwRun();
         if (!W0) return "";
-        if (null == i) return void cwGround(0);
         var G = window.GSM_SIM,
           s = Math.min(i, G.steps),
           R = W0.R,
@@ -35955,12 +36154,10 @@ window.gsmWhose = function (yours, project, person) {
           p = document.createElement("p");
         p.className = "gtcwl";
         p.style.cssText = "margin:8px 0 4px;font-size:14px;line-height:1.5;color:#333";
-        p.textContent = mv ?
-          "Walking the way also runs this course of action forward. At each stop the " + (1 === n ? "note" : cwNum(n) + " notes") + " resting on " + W0.R.name +
-          " may move one step toward where this course of action sends " + (1 === n ? "it" : "them") + " (Vigneaux, 2026), and the ground shifts under " + (1 === n ? "it" : "them") +
-          "; nothing else on the landscape moves. Steps carry no dates." :
-          "Walking the way also runs this course of action forward, but the " + (1 === n ? "note" : cwNum(n) + " notes") + " resting on " + R.name +
-          (1 === n ? " already holds" : " already hold") + " where it sends " + (1 === n ? "it" : "them") + " (Vigneaux, 2026), so the ground may stay as it is while you walk.";
+        p.textContent =
+          "Walking a pathway also runs it forward, as if it is done. At each stop the notes there may move at the pace of the intervention the stop calls for (Vigneaux, 2026), and so may the " +
+          (1 === n ? "note" : cwNum(n) + " notes") + " resting on " + R.name + (mv ? "" : ", though " + (1 === n ? "it already holds" : "they already hold") + " where this course of action sends " + (1 === n ? "it" : "them")) +
+          "; the ground shifts under them. The forecast carries no dates.";
         host._cwl = p;
         host.parentNode && host.parentNode.insertBefore(p, host.nextSibling);
       }
@@ -36072,38 +36269,149 @@ window.gsmWhose = function (yours, project, person) {
         try {
           CWK.blk = cwPlace(cwBlocks(k), S || []);
         } catch (e) {}
+        try {
+          cwPath(S || []);
+        } catch (e) {
+          CWK.P = null;
+        }
       }
-      /* one stop: S1 what this stretch is, S2 what you do here, S3 what may change (the ground follows the step) */
+      /* v425 (kickoff 10 Dec): the pathway as if it is done. Each stop takes the paper's intervention for the emotion
+         its notes hold (gsmIntvOf; Vigneaux, 2026), and the forecast is run again with every walked note on, each at
+         its stop's pace, with the notes resting on the card's condition, and with its acceptance cared for. */
+      function cwPath(S) {
+        CWK.P = null;
+        CWK.iv = {};
+        var src = {},
+          pre = PLACE ? "P" : "note ",
+          all = [];
+        window.gsmBringSrc().forEach(function (n) {
+          n.note && (src[n.ref] = n);
+        });
+        if (!window.gsmBringSrc || !window.gsmIntvOf) return;
+        S.forEach(function (I, i) {
+          if (!I) return;
+          var refs = (I.ks || []).map(function (k) { return pre + k; }),
+            h = 0;
+          refs.forEach(function (r) {
+            src[r] && -1 === src[r].side && h++;
+            all.indexOf(r) < 0 && all.push(r);
+          });
+          var hin = refs.length ? h / refs.length : 0;
+          CWK.iv[i] = { key: window.gsmIntvOf(I.E, hin, I.goal), refs: refs, hin: hin };
+        });
+        Object.keys(CWK.iv).forEach(function (i) {
+          S[i] && S[i].goal && (CWK.iv[i].refs = all.slice());
+        });
+        if (PLACE || !CARDH || !window.gsmSim || !window.GSM_SIM || !window.gsmSimIn) return;
+        var In = window.gsmSimIn(),
+          W0 = cwRun(),
+          on = {},
+          pace = {},
+          st = {};
+        W0 &&
+          (W0.R.ids || []).forEach(function (x) {
+            on[x] = 1;
+            pace[x] = 1;
+          });
+        Object.keys(CWK.iv).forEach(function (i) {
+          var v = CWK.iv[i];
+          if (!v.key || S[i].goal) return;
+          v.refs.forEach(function (r) {
+            on[r] = 1;
+            pace[r] = window.GSM_INTV[v.key].pace;
+            st[r] = +i;
+          });
+        });
+        var ids = Object.keys(on);
+        if (!ids.length) return;
+        var O = window.gsmSim({ notes: In.notes, conds: In.conds, cards: [{ i: "walk", name: W0 ? W0.R.name : "", ids: ids, pace: pace, care: 1 }] }),
+          R = O.runs[2],
+          J = [],
+          so = {};
+        O.notes.forEach(function (n, j) {
+          var m = /^note (\d+)$/.exec(n.id);
+          if (!m || !on[n.id]) return;
+          J.push([+m[1] - 1, j, n.hinder]);
+          null != st[n.id] && (so[j] = st[n.id]);
+        });
+        J.length && (CWK.P = { R: R, J: J, notes: O.notes, so: so, cond: W0 ? W0.R.name : "", S: S });
+      }
+      var CWI = {
+        emo: function (t) {
+          return 3 === t
+            ? "The intervention here is emotions first: connect the indifference to acceptance before it tips the other way (Vigneaux, 2026)."
+            : "The intervention here is emotions first: build on the acceptance and keep caring for it (Vigneaux, 2026).";
+        },
+        beh: function () {
+          return "The intervention here is behaviors first: a behavior that serves the goal, brought without the goal’s label (Vigneaux, 2026).";
+        },
+        env: function (t, hin) {
+          return 1 === t && hin
+            ? "The intervention here is the environment: this acceptance holds what hinders the goal, so change what people can see rather than build on it (Vigneaux, 2026)."
+            : "The intervention here is the environment: change what people can see, not what they are asked to do (Vigneaux, 2026).";
+        },
+        lang: function () {
+          return "The intervention here is language: say in public what hinders the goal (Vigneaux, 2026).";
+        },
+      };
+      var CWPACE = {
+        emo: "emotions first takes more than one meeting",
+        beh: "behaviors first is slow, since each move passes through indifference",
+        env: "the environment is the slowest, because people respond to what they see in their own time",
+        lang: "language moves as fast as people take up the words",
+      };
+      function cwBringHtml(key, B) {
+        if (!key || !B) return "";
+        return (
+          '<div class="wbr"><div class="wbrh">' + window.GSM_INTV[key].name.toUpperCase() + " · THE STORY TO BRING HERE</div>" +
+          [["START FROM", "start"], ["BRIDGE", "bridge"], ["ASK", "ask"], ["LEAVE OUT", "leave"]]
+            .map(function (x) {
+              return B[x[1]] ? '<div class="wbrr"><b>' + x[0] + "</b><span>" + cwEsc(B[x[1]]) + "</span></div>" : "";
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+      /* one stop: what this stretch is, the intervention here, and what may change if the pathway is done; then the
+         story to bring here (START FROM, BRIDGE, ASK, LEAVE OUT). The ground follows the stop. */
       function cwStop(I) {
         if (!I) return null;
-        var W0 = cwRun(),
+        var P0 = CWK.P,
           G = window.GSM_SIM,
           s = Math.min(I.i, G ? G.steps : 12),
           top = cwTop(I.E),
-          cond = W0 ? W0.R.name : "",
+          v = (CWK.iv && CWK.iv[I.i]) || { key: null, refs: [], hin: 0 },
           P = [],
           ks = I.ks || [],
-          here = W0
-            ? W0.J.filter(function (p) {
+          here = P0
+            ? P0.J.filter(function (p) {
                 return ks.indexOf(p[0] + 1) >= 0;
               })
-            : [];
-        W0 && cwGround(s);
+            : [],
+          B = null;
+        P0 && cwGround(s);
         CWK.s0 = s;
+        try {
+          v.key && (B = window.gsmBring(v.refs, v.key, { goal: I.goal, hinder: v.hin > 0.5, acc: 1 === top[0], ind: 3 === top[0] }));
+        } catch (e) {
+          B = null;
+        }
         if (I.goal) {
           var gt = String(GOALTEXT || "").replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
           gt.length > 220 && (gt = gt.slice(0, 210).replace(/\s+\S*$/, "") + "…");
           P.push(gt ? "This is the goal: " + cwEsc(gt) + (/…$/.test(gt) ? "" : ".") : "This is the goal.");
-          P.push("Here you check that it is still the right goal: the right goal can emerge as you walk, and Revise goal reads every pathway again.");
-          if (W0) {
-            var mv = 0;
-            W0.J.forEach(function (p) {
-              W0.R.steps[s][p[1]] !== W0.R.steps[0][p[1]] && mv++;
+          P.push("Check that it is still the right goal: the right goal can emerge as you walk, and Revise goal reads every pathway again.");
+          P.push("The intervention at the goal is language: say the goal in public, in the words people already use, because language makes the world it speaks of (Vigneaux, 2026).");
+          if (P0) {
+            var mv = 0,
+              n = P0.J.length;
+            P0.J.forEach(function (p) {
+              P0.R.steps[s][p[1]] !== P0.R.steps[0][p[1]] && mv++;
             });
-            var n = W0.J.length;
             P.push(
-              (mv ? "By now, " + (mv === n && 2 === n ? "both" : mv === n && n > 2 ? "all " + cwNum(n) : 1 === n ? "the one" : cwNum(mv) + " of the " + cwNum(n)) + (1 === n ? " note" : " notes") + " resting on " + cwEsc(cond) + " may have moved toward where this course of action sends " + (1 === n ? "it." : "them.") : "By now, none of the notes resting on " + cwEsc(cond) + " may have moved yet.") +
-                " Look ahead runs it on to step " + G.steps + ".",
+              mv
+                ? "If this pathway is done, " + (mv === n ? (2 === n ? "both" : "all " + cwNum(n)) : cwNum(mv) + " of the " + cwNum(n)) + " notes it works may have moved by now. Look ahead shows where the landscape may be disposed to go from here."
+                : "None of the notes this pathway works may have moved yet. Look ahead shows where the landscape may be disposed to go if it is done.",
             );
           } else P.push("Look ahead says what may follow.");
         } else {
@@ -36117,25 +36425,17 @@ window.gsmWhose = function (yours, project, person) {
             );
           } else if (nn) P.push(cwEsc(I.name) + (null != top[0] ? " is a note of " + CWN[top[0]] + ", on " + CWG[top[0]] + "." : " is a note with no emotion marked."));
           else P.push("Here the pathway turns between notes.");
-          var t1 = top[0],
-            what = here.length ? cwEsc(cond) : null != t1 ? "what holds the " + CWN[t1] + " here in place" : "what these notes are about";
-          if (1 === t1) P.push("Here you build on the acceptance and keep caring for it, because acceptance does not hold on its own (Vigneaux, 2026).");
-          else if (3 === t1) P.push("Here you win over the indifference before it tips the other way: change " + what + " where these notes can see it, since most moves between emotions pass through indifference (Vigneaux, 2026).");
-          else if (null != t1) P.push("Here you change " + what + ", not the people: bring something they can do, not an argument, because a move out of " + CWN[t1] + " passes through indifference and takes time (Vigneaux, 2026).");
-          else P.push("Here you keep to the line drawn on the map.");
-          if (!W0) P.push(PLACE ? "The forecast runs on line maps only, so this place stays as it is while you walk." : "This course of action names no condition the forecast can run, so the landscape stays as it is while you walk.");
-          else if (!here.length) {
-            var mo = 0;
-            W0.J.forEach(function (p) {
-              W0.R.steps[s][p[1]] !== W0.R.steps[0][p[1]] && mo++;
-            });
-            P.push("None of these notes rest on " + cwEsc(cond) + ", so they may stay as they are" + (mo ? "; elsewhere, " + cwNum(mo) + (1 === mo ? " note" : " notes") + " resting on it may have moved, and the ground shifts there." : "."));
-          } else {
+          var t1 = top[0];
+          if (v.key) P.push(CWI[v.key](t1, v.hin > 0.5));
+          else if (!nn) P.push("Keep to the line drawn on the map.");
+          if (!P0) {
+            nn && P.push(PLACE ? "The forecast runs on line maps only, so this place stays as it is while you walk." : "There is nothing here the forecast can run, so the landscape stays as it is while you walk.");
+          } else if (here.length) {
             var mv2 = {},
               held = 0;
             here.forEach(function (p) {
-              var a = W0.R.steps[0][p[1]],
-                z = W0.R.steps[s][p[1]];
+              var a = P0.R.steps[0][p[1]],
+                z = P0.R.steps[s][p[1]];
               if (a !== z) {
                 var kk = "from " + CWN[a] + " to " + CWN[z];
                 mv2[kk] = (mv2[kk] || 0) + 1;
@@ -36143,21 +36443,23 @@ window.gsmWhose = function (yours, project, person) {
             });
             var mk = Object.keys(mv2),
               hn = here.length,
-              of = 1 === hn ? "the one note here resting on " + cwEsc(cond) : "the " + cwNum(hn) + " notes here resting on " + cwEsc(cond);
+              of = 1 === hn ? "the one note here" : "the " + cwNum(hn) + " notes here";
             if (mk.length) {
               var mt = mk.reduce(function (a, k) { return a + mv2[k]; }, 0);
-              P.push(cwUp("by this step, " + (mt === hn ? (1 === hn ? of : 2 === hn ? "both " + of.replace(/^the two /, "") : "all " + of) : cwNum(mt) + " of " + of) + " may have moved " + cwList(mk) + ", and the ground shifts under " + (1 === mt ? "it" : "them") + "."));
-            } else if (held === hn) P.push(cwUp(of) + (1 === hn ? " already holds" : " already hold") + " where this course of action sends " + (1 === hn ? "it" : "them") + ", so the ground may stay as it is.");
-            else P.push((1 === hn ? cwUp(of) + " may not have moved yet" : (2 === hn ? "Neither of " : "None of ") + of + " may have moved yet") + ": after Vigneaux (2026), BCM proposes two steps for distrust to let go, three for aggression, and four for defiance; the paper gives no numbers.");
+              P.push("If this pathway is done, " + (mt === hn ? (1 === hn ? of : 2 === hn ? "both notes here" : "all " + of.replace(/^the /, "")) : cwNum(mt) + " of " + of) + " may have moved " + cwList(mk) + " by now, and the ground shifts under " + (1 === mt ? "it." : "them."));
+            } else if (held === hn) P.push(cwUp(of) + (1 === hn ? " already holds" : " already hold") + " where this pathway sends " + (1 === hn ? "it" : "them") + ", so the ground may stay as it is.");
+            else P.push((1 === hn ? "The one note here may not have moved yet" : (2 === hn ? "Neither note here" : "None of these notes") + " may have moved yet") + (v.key ? "; " + CWPACE[v.key] + "." : "."));
           }
         }
-        return { story: P.join(" "), blocks: (CWK.blk && CWK.blk[I.i]) || [] };
+        return { story: "<p>" + P.join(" ") + "</p>" + cwBringHtml(v.key, B), blocks: (CWK.blk && CWK.blk[I.i]) || [] };
       }
-      /* LOOKING AHEAD: the forecast run on from where the walk ended (s0) to step 12, with the force bar and a story */
+      /* LOOKING AHEAD (v425, kickoff 10 Dec: no numbered steps): two or three named moments of the forecast, if this
+         pathway is done (what moves first, what follows, where it settles), each with its moves told by stop and
+         intervention, the force bar, and the landscape at that moment */
       function cwAhead(k) {
-        var W0 = cwRun(),
+        var P0 = CWK.P,
           G = window.GSM_SIM;
-        if (!W0 || !G) {
+        if (!P0 || !G) {
           var card = host.closest && host.closest(".coa"),
             rows = card ? [].slice.call(card.querySelectorAll(".tala-r")) : [],
             t = rows
@@ -36171,49 +36473,70 @@ window.gsmWhose = function (yours, project, person) {
                 return '<p><span class="wbl">' + l.textContent + "</span> " + (l.parentNode.removeChild(l), c.innerHTML.trim()) + "</p>";
               })
               .join("");
-          return { step: 0, max: 0, story: (t || "<p>This course of action names no condition the forecast can run, so there is nothing to run on from here.</p>") };
+          return { step: 0, max: 0, story: t || "<p>" + (PLACE ? "The forecast runs on line maps only, so there is nothing to run on from here." : "There is nothing on this pathway the forecast can run, so there is nothing to run on from here.") + "</p>" };
         }
-        var s0 = Math.min(CWK.s0 || 0, G.steps),
-          s = Math.max(s0, Math.min(G.steps, k)),
-          R = W0.R,
-          S = window.gsmSimCards(),
-          A = R.steps[0],
-          Z = R.steps[s],
+        var R = P0.R,
+          ST = R.steps,
+          ch = [];
+        for (var t = 1; t < ST.length; t++) ST[t].some(function (e, j) { return e !== ST[t - 1][j]; }) && ch.push(t);
+        var M = [];
+        if (!ch.length) M.push({ lab: "WHERE IT SETTLES", a: 0, t: 0, fin: 1 });
+        else {
+          M.push({ lab: "WHAT MOVES FIRST", a: 0, t: ch[0] });
+          var mid = ch.length >= 3 ? ch[Math.floor((ch.length - 1) / 2)] : null;
+          null != mid && mid !== ch[0] && mid !== ch[ch.length - 1] && M.push({ lab: "WHAT FOLLOWS", a: ch[0], t: mid });
+          M.push({ lab: "WHERE IT SETTLES", a: 0, t: ch[ch.length - 1], fin: 1 });
+        }
+        var q = Math.max(0, Math.min(M.length - 1, k || 0)),
+          m = M[q],
+          A = ST[m.a],
+          Z = ST[m.t],
           on = {},
           P = [];
-        cwGround(s, !0);
-        W0.J.forEach(function (p) {
+        cwGround(m.t, !0);
+        P0.J.forEach(function (p) {
           on[p[1]] = 1;
         });
-        var mv = {},
-          slip = 0,
+        /* the moves, grouped where they happen: at a stop (with its intervention), on the card's condition, or a note in
+           indifference following its neighbors */
+        var grp = {},
+          order = [],
           pull = {};
-        S.notes.forEach(function (n, i) {
-          var a = A[i],
-            z = Z[i];
+        P0.notes.forEach(function (n, j) {
+          var a = A[j],
+            z = Z[j];
           if (a === z) return;
-          if (on[i]) {
-            var kk = "from " + CWN[a] + " to " + CWN[z];
-            mv[kk] = (mv[kk] || 0) + 1;
-          } else if (1 === a && 3 === z) slip++;
-          else pull[CWN[z]] = (pull[CWN[z]] || 0) + 1;
+          if (!on[j]) return void (pull[CWN[z]] = (pull[CWN[z]] || 0) + 1);
+          var si = P0.so[j],
+            g = null != si ? "s" + si : "c";
+          grp[g] || ((grp[g] = { si: si, mv: {} }), order.push(g));
+          var kk = "from " + CWN[a] + " to " + CWN[z];
+          grp[g].mv[kk] = (grp[g].mv[kk] || 0) + 1;
         });
-        var mk = Object.keys(mv).sort(function (p, q) { return mv[q] - mv[p] || (p < q ? -1 : 1); }),
-          pk = Object.keys(pull),
-          nn = function (n) {
-            return cwNum(n) + (1 === n ? " note" : " notes");
-          };
-        P.push(
-          "Step " + s + " of " + G.steps + (s === s0 ? ", where the walk ended" : "") + ". " +
-            (mk.length
-              ? "The notes resting on " + cwEsc(R.name) + " are disposed to change: " + cwList(mk.map(function (x, j) { return cwNum(mv[x]) + (j ? " " : " may have crossed ") + x; })) + "; each move passes through indifference, and the distant ones take more energy (Vigneaux, 2026)."
-              : "The notes resting on " + cwEsc(R.name) + " are not yet disposed to move."),
-        );
-        slip && P.push(cwUp(nn(slip)) + " of acceptance that no course of action keeps " + (1 === slip ? "is" : "are") + " disposed to slip to indifference, because acceptance does not hold without continuous care (Vigneaux, 2026).");
-        pk.length &&
-          P.push("A note in indifference is disposed toward any emotion (Vigneaux, 2026), so " + nn(pk.reduce(function (a, x) { return a + pull[x]; }, 0)) + (1 === pk.reduce(function (a, x) { return a + pull[x]; }, 0) ? " may follow its neighbors" : " may follow their neighbors") + " on the same condition, " + cwList(pk.map(function (x) { return cwNum(pull[x]) + " to " + x; })) + ".");
+        order.sort(function (p, q) {
+          return (null == grp[p].si ? 99 : grp[p].si) - (null == grp[q].si ? 99 : grp[q].si);
+        });
+        var say = function (o) {
+          var ks = Object.keys(o).sort(function (p, q) { return o[q] - o[p] || (p < q ? -1 : 1); });
+          return cwList(ks.map(function (x, j) { return cwNum(o[x]) + (1 === o[x] ? " note" : " notes") + (j ? " " : " may cross ") + x; }));
+        };
+        m.fin
+          ? P.push(ch.length ? "If this pathway is done, this is where the landscape may be disposed to settle." : "If this pathway is done, the landscape is not disposed to move: the notes it works already hold where it sends them.")
+          : P.push(0 === q ? "If this pathway is done, this is what may move first." : "If this pathway is done, this may follow.");
+        order.forEach(function (g) {
+          var x = grp[g],
+            I = null != x.si && P0.S[x.si],
+            v = null != x.si && CWK.iv[x.si];
+          P.push(
+            (I ? "At " + cwEsc(I.name) + (v && v.key ? ", with " + window.GSM_INTV[v.key].name : "") : "Resting on " + cwEsc(P0.cond || "the condition this course of action changes")) +
+              ", " + say(x.mv) + ".",
+          );
+        });
+        var pn = Object.keys(pull).reduce(function (a, x) { return a + pull[x]; }, 0);
+        pn &&
+          P.push("Elsewhere, " + cwNum(pn) + (1 === pn ? " note in indifference may follow its neighbors" : " notes in indifference may follow their neighbors") + " on the same condition, " + cwList(Object.keys(pull).map(function (x) { return cwNum(pull[x]) + " to " + x; })) + " (Vigneaux, 2026).");
         var b0 = R.bar[0],
-          bs = R.bar[s],
+          bs = R.bar[m.t],
           t0 = 0,
           ts = 0;
         CWO.forEach(function (e) {
@@ -36233,7 +36556,8 @@ window.gsmWhose = function (yours, project, person) {
               return Math.abs(q.z - q.a) - Math.abs(p.z - p.a) || CWO.indexOf(p.e) - CWO.indexOf(q.e);
             })
             .slice(0, 2);
-        dl.length &&
+        m.fin &&
+          dl.length &&
           P.push(
             "On the force bar, the landscape leans this way: " +
               dl.map(function (d, j) { return CWN[d.e] + (j ? " " : " may go ") + "from " + d.a + "% to " + d.z + "%"; }).join(", and ") +
@@ -36248,13 +36572,15 @@ window.gsmWhose = function (yours, project, person) {
           leg += '<span><em style="background:' + c + '"></em>' + EMO[e][0] + " " + pc(bs[e].n, ts) + "%</span>";
         });
         return {
-          step: s,
-          min: s0,
-          max: G.steps,
+          step: q,
+          min: 0,
+          max: M.length - 1,
+          label: m.lab,
+          names: M.map(function (x) { return x.lab; }),
           side: '<div class="wfb"><div class="wfbh">THE FORCE ON THIS LANDSCAPE, BY EMOTION</div><div class="wfbb">' + bar + '</div><div class="wfbl">' + leg + "</div></div>",
           story:
-            '<div class="wdh">THE DISPOSITION OF THE LANDSCAPE TO FUTURE CHANGE</div><p>' + P.join(" ") + "</p>" +
-            '<p class="wnt">The step counts are BCM’s proposal after Vigneaux (2026); the paper gives no numbers, and steps carry no dates. More effort may bring more change, little, or the inverse.</p>',
+            '<div class="wdh">THE DISPOSITION OF THE LANDSCAPE TO FUTURE CHANGE, IF THIS PATHWAY IS DONE</div><p>' + P.join(" ") + "</p>" +
+            '<p class="wnt">Each stop moves at the pace of its intervention (Vigneaux, 2026); the paces are BCM’s proposal, and the paper gives no numbers or dates. More effort may bring more change, little, or the inverse.</p>',
         };
       }
       function go() {

@@ -1,9 +1,11 @@
-"""F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
+"""v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
+in named moments (no numbered steps), and Play (on the first workbook: it advances on its own, and Pause holds it).
+F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
 "Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
 Checks: the console is full screen and fixed (page not scrollable), every stop has a story, LOOKING AHEAD reaches its
 last step, Done gives the page back. Prints FAIL lines; exit 1 on any.
 Usage: python3 -I console.py PREVIEW.js WORKBOOK.json ..."""
-import json, sys
+import json, re, sys
 from playwright.sync_api import sync_playwright
 JS, WBS = sys.argv[1], sys.argv[2:]
 SRC = open(JS, 'rb').read(); REL = open('../gsm-relief.js', 'rb').read()
@@ -33,12 +35,16 @@ with sync_playwright() as p:
         if CI < 0: print('ok  ', WB, 'cards', n, 'slim', slim, '| no walkable card'); pg.close(); continue
         c = pg.query_selector_all('#gsm .coa')[CI]
         c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1800)
-        S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1}}", CI)
+        S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap'),w=c.querySelector('.wbr');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1,br:w?[].map.call(w.querySelectorAll('.wbrr b'),b=>b.textContent).join('/'):'',brt:w?w.textContent:'',pl:(c.querySelector('.wpl')||{}).textContent||''}}", CI)
         f = []; steps = 0; ahead = 0
         for _ in range(30):
             s = S()
             if 'console' not in s['cls'] or s['ov'] != 'hidden' or not s['fit']: f.append('console not fixed full screen at ' + s['ta'])
             if len(s['tx']) < 40: f.append('short story at ' + s['ta'])
+            if 'LOOKING AHEAD' not in s['ta'] and 'The intervention' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
+            if re.search(r'\b[NP]\d+\b|undefined|\bmood\b', s['brt']): f.append('note ID, undefined, or mood in the story to bring at ' + s['ta'])
+            if 'LOOKING AHEAD' in s['ta'] and re.search(r'STEP \d|[Ss]tep \d', s['ta'] + s['tx']): f.append('numbered step in ' + s['ta'])
+            if '▶ Play' not in s['pl'] and 'Pause' not in s['pl']: f.append('no Play button at ' + s['ta'])
             'LOOKING AHEAD' in s['ta'] and (ahead := ahead + 1); steps += 1
             if s['nx'] == 'Done': break
             c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(900)
@@ -47,6 +53,18 @@ with sync_playwright() as p:
         e = S()
         if 'console' in e['cls'] or 'walking' in e['cls'] or e['ov'] == 'hidden': f.append('Done did not give the page back')
         if not ahead: f.append('no LOOKING AHEAD')
+        if WB == WBS[0]:
+            c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1500)
+            t0 = S()['ta']; c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300)
+            if 'Pause' not in S()['pl']: f.append('Play did not start')
+            pg.wait_for_timeout(23000); t1 = S()['ta']
+            if t1 == t0: f.append('Play did not advance from ' + t0)
+            c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300); t2 = S()['ta']; pg.wait_for_timeout(23000)
+            if S()['ta'] != t2: f.append('Pause did not hold')
+            c.query_selector('.tourcap .bt:not(.wpl):not(.wnx):not(.wnts)').evaluate('e=>e.click()')
+            for b2 in c.query_selector_all('.tourcap .walkbar .bt'):
+                if b2.text_content() == 'Stop': b2.evaluate('e=>e.click()'); break
+            pg.wait_for_timeout(600)
         f += ['PAGEERROR ' + x for x in errs]
         print(('FAIL' if f else 'ok  '), WB, 'cards', n, 'slim', slim, '| card', CI, 'pages', steps, 'ahead', ahead, '| last:', last)
         for x in f[:6]: print('     ', x)
