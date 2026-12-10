@@ -7709,6 +7709,45 @@ window.gsmWhose = function (yours, project, person) {
       chap = [],
       said = {},
       out = [];
+    /* v430 (Gregory, 10 Dec: "the stories don't talk about the positive disposition already in place within the
+       system"): acceptance on the side that helps, in the context grasped (Q.1 to Q.3, Q.4 where it says what is
+       already so) and in what would be reinforced (Q.7, already there), woven into the chapter it sits nearest. The
+       acceptance of what hinders the goal is not counted (both-sides rule). */
+    var POS = Y.pts.filter(function (p) {
+        return p.side > 0 && 1 === p.e && (p.k <= 3 || 7 === p.k || (4 === p.k && /\b(is|are|has been|have been|already|now|growing)\b/i.test(String(p.txt || ""))));
+      }),
+      POSAT = POS.map(function (p) {
+        var b = 0;
+        ST.forEach(function (g, k) {
+          Math.abs(g.x - p.x) < Math.abs(ST[b].x - p.x) && (b = k);
+        });
+        return b;
+      }),
+      PK = [
+        ["talk", /\b(discuss\w*|conversation\w*|dialog\w*|talk\w*|listen\w*|voice\w*|open forum)\b/i, "open talk about the change", "the room to talk stays open"],
+        ["learn", /\b(learn\w*|literature|media|conference\w*|training|stud\w+|attention|aware\w*|interest\w*|curio\w*|educat\w*)\b/i, "learning what the change could mean", "there is time and the means to learn"],
+        ["try", /\b(experiment\w*|pilot\w*|trial\w*|test\w*|inquiry|try\w*|small[- ]scale)\b/i, "trying the change out before it is settled", "small trials are allowed to run and be seen"],
+        ["respond", /\b(emergen\w*|unexpected|respon\w+|adapt\w*|resilien\w*|prepar\w*)\b/i, "meeting the unexpected better", "better responses are noticed and kept"],
+        ["design", /\b(design\w*|redesign\w*|new ways? of (?:working|doing)|structur\w+)\b/i, "how the work could be designed", "the new design keeps being worked on"],
+        ["together", /\b(together|participat\w*|communit\w*|self-organi\w*|neighbo\w*|volunteer\w*|join\w*)\b/i, "people taking part in shaping the change", "everyone keeps being asked to take part"],
+        ["gain", /\b(benefit\w*|return\w*|reward\w*|gain\w*|safer|sav(?:e|es|ing)|better (?:off|life|work))\b/i, "what people stand to gain", "what it promises keeps arriving"],
+      ];
+    function posRead(L) {
+      var n = {};
+      L.forEach(function (p) {
+        PK.forEach(function (d) {
+          d[1].test(String(p.txt || "")) && (n[d[0]] = (n[d[0]] || 0) + 1);
+        });
+      });
+      return PK.filter(function (d) {
+        return n[d[0]];
+      })
+        .sort(function (a, b) {
+          return n[b[0]] - n[a[0]] || PK.indexOf(a) - PK.indexOf(b);
+        })
+        .slice(0, 3);
+    }
+    var posSaid = 0;
     function pick(L) {
       for (var i = 0; i < L.length; i++) if (L[i][0] && !used[L[i][1]]) return (used[L[i][1]] = 1), L[i][2];
       for (i = 0; i < L.length; i++) if (L[i][0]) return L[i][2];
@@ -7852,7 +7891,64 @@ window.gsmWhose = function (yours, project, person) {
         S2 = S.slice(3).filter(function (x) {
           return x && !said[x] && (said[x] = 1);
         });
-      chap.push({ x: g.x, wh: wh, e0: e0, e1: e1, acc: acc, hg: hg, n: g.n.length, c: c.slice(), ridge: cr.length > 0, second: !!second, gw: gw });
+      /* v430: what already moves toward the goal, here: what the acceptance is attached to, what it does, what keeps it
+         alive (it needs care; Vigneaux, 2026), where it touches this low ground, and how it could be lost */
+      var PH = POS.filter(function (p, j) {
+          return POSAT[j] === k;
+        }),
+        S3 = [],
+        PR = [];
+      if (PH.length) {
+        PR = posRead(PH);
+        var pcx = PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length,
+          near = Math.abs(pcx - g.x) < 70,
+          indB = ind.some(function (p) {
+            return Math.abs(p.x - (pcx + g.x) / 2) < 50;
+          }),
+          act = PR.some(function (d) {
+            return "talk" === d[0] || "learn" === d[0] || "try" === d[0];
+          });
+        S3.push(
+          (posSaid ? "Here too, something already moves toward the goal: " : "Alongside this low ground, something already moves toward the goal: ") +
+            (PH.length > 1 ? "acceptance has gathered around " : "acceptance has formed around ") +
+            (PR.length ? gsmStList(PR.map(function (d) { return d[2]; })) : "the goal itself") +
+            ".",
+        );
+        S3.push(
+          posSaid
+            ? act
+              ? "Here, as in the earlier story, the change is being worked out rather than declared."
+              : "Here, too, it gives the change a working form before anyone has to agree with it."
+            : act
+              ? "It treats the goal as a question worth working on rather than a threat, so the change has somewhere to be tried before it is imposed."
+              : "It gives the change a working form here, before anyone is asked to agree with it.",
+        );
+        S3.push(
+          (posSaid ? "It too needs care to last: it holds only while " : "It does not hold on its own (Vigneaux, 2026): it lasts only as long as ") +
+            (PR.length ? gsmStList(PR.slice(0, 2).map(function (d) { return d[3]; })) : "it is given attention") +
+            ".",
+        );
+        posSaid ? S3.push(
+          near && indB
+            ? "Indifference lies between it and this low ground as well, so a second bridge can form here."
+            : near
+              ? "Nothing yet lies between it and this low ground, so a bridge here has to be made first."
+              : "It stands apart from this low ground, holding its own rather than reaching into the resistance.",
+        ) : S3.push(
+          near && indB
+            ? "It lies close to this low ground, with indifference between them, so this is where a bridge can form: indifference can lean toward the acceptance as easily as toward the resistance."
+            : near
+              ? "It lies close to this low ground with nothing yet between them, so a bridge here has to be made before it can be crossed."
+              : "It lies apart from this low ground, so for now it holds its own ground rather than reaching into the resistance.",
+        );
+        posSaid ? S3.push("Here as well, it is lost if it is hurried, or if its care is withdrawn once it seems to be working.") : S3.push(
+          helpAgg && hasAgg
+            ? "It can be lost if supporters turn their aggression on those who resist, or if the change is pressed faster than it is lived, so that what is being worked out starts to look imposed."
+            : "It can be lost if the change is pressed faster than it is lived, or if the care it needs is withdrawn once it seems to be working.",
+        );
+        posSaid++;
+      }
+      chap.push({ x: g.x, wh: wh, e0: e0, e1: e1, acc: acc, hg: hg, n: g.n.length, c: c.slice(), ridge: cr.length > 0, second: !!second, gw: gw, pos: PH.length, pr: PR, pnear: PH.length && Math.abs(PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length - g.x) < 70 });
       var TL = { start: second ? "AT THE START, A SECOND LOW GROUND" : "AT THE START", mid: "PARTWAY TO THE GOAL", goal: "CLOSE TO THE GOAL" }[wh];
       out.push(
         '<div class="story1"><div class="s1h">STORY ' +
@@ -7863,8 +7959,11 @@ window.gsmWhose = function (yours, project, person) {
           S1.join(" ") +
           "</p><p>" +
           S2.join(" ") +
-          '</p></div><details class="more"><summary>The notes behind this reading</summary><div class="srev">' +
+          "</p>" +
+          (S3.length ? "<p>" + S3.join(" ") + "</p>" : "") +
+          '</div><details class="more"><summary>The notes behind this reading</summary><div class="srev">' +
           g.n
+            .concat(PH)
             .map(function (p) {
               return "<div>" + gsmStRef(p) + " <i>" + (null != p.em ? E[p.em] : "no emotion marked") + "</i>: " + gsmStQ(p).replace(/ \(<a[^)]*<\/a>\)$/, "") + "</div>";
             })
@@ -8176,6 +8275,35 @@ window.gsmWhose = function (yours, project, person) {
     };
     gsmFindPut("tension", (function (T) { return { K: T.K, prot: T.prot, parts: T.parts, succ: T.succ, lv: T.lv.slice(), no: T.no.slice() }; })(window.gsmTension), "inferred");
     gsmCondRedraw();
+    /* v430: the positive disposition in the summary, once */
+    (function () {
+      var CP = chap.filter(function (c) {
+        return c.pos;
+      });
+      if (!CP.length) {
+        EP.push("Little yet moves toward the goal on its own: no acceptance on the side that helps is recorded in the context " + gsmWhose("you have", "the project has", "they have") + " grasped, so whatever is designed will have nothing already in place to build on.");
+        return;
+      }
+      var WH = { start: "near the start", mid: "partway to the goal", goal: "close to the goal" },
+        at = [];
+      CP.forEach(function (c) {
+        at.indexOf(WH[c.wh]) < 0 && at.push(WH[c.wh]);
+      });
+      var AL = posRead(POS),
+        bridge = CP.some(function (c) {
+          return c.pnear;
+        });
+      EP.push(
+        "Alongside the resistance, something already moves toward the goal. " +
+          gsmCap(gsmStList(at)) +
+          ", acceptance has gathered around " +
+          (AL.length ? gsmStList(AL.map(function (d) { return d[2]; })) : "the goal itself") +
+          ". It treats the goal as a question worth working on rather than a threat. It does not hold on its own (Vigneaux, 2026), so it lasts only as long as " +
+          (AL.length ? gsmStList(AL.slice(0, 2).map(function (d) { return d[3]; })) : "it is given attention") +
+          "." +
+          (bridge ? " Because it sits close to the low ground, it is also where a bridge can form, through the indifference between them." : ""),
+      );
+    })();
     EP.push(
       (K ? "Change succeeds here not when the resistance is overcome but when what it protects is provided another way: " : "Change succeeds here not when the resistance is overcome but when what each part protects is provided another way.") +
         (K ? SUCC + "." : "") +
@@ -27935,7 +28063,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v429"); /* bump with every version */
+        t && (t.textContent = "v430"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
