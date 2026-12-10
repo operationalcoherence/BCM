@@ -7747,7 +7747,8 @@ window.gsmWhose = function (yours, project, person) {
         })
         .slice(0, 3);
     }
-    var posSaid = 0;
+    var posSaid = 0,
+      STAT = [];
     function pick(L) {
       for (var i = 0; i < L.length; i++) if (L[i][0] && !used[L[i][1]]) return (used[L[i][1]] = 1), L[i][2];
       for (i = 0; i < L.length; i++) if (L[i][0]) return L[i][2];
@@ -7948,6 +7949,8 @@ window.gsmWhose = function (yours, project, person) {
         );
         posSaid++;
       }
+      /* v431: what each chapter tells, for the walk's THE STORY BEING TOLD HERE */
+      STAT.push({ x: g.x, tell: [S[0], (String(S[1] || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0]].filter(Boolean).join(" "), ridge: S[6] || "", pos: S3.length ? S3[0] + " " + S3[1] : "", px: PH.length ? PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length : null });
       chap.push({ x: g.x, wh: wh, e0: e0, e1: e1, acc: acc, hg: hg, n: g.n.length, c: c.slice(), ridge: cr.length > 0, second: !!second, gw: gw, pos: PH.length, pr: PR, pnear: PH.length && Math.abs(PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length - g.x) < 70 });
       var TL = { start: second ? "AT THE START, A SECOND LOW GROUND" : "AT THE START", mid: "PARTWAY TO THE GOAL", goal: "CLOSE TO THE GOAL" }[wh];
       out.push(
@@ -8404,6 +8407,7 @@ window.gsmWhose = function (yours, project, person) {
       out.join("") +
       "</details>";
     gsmFindStory(box);
+    gsmFindPut("storyAt", { chapters: STAT, open: String(EP[0] || "").replace(/<[^>]+>/g, "") }, "inferred");
     var rest = [].slice.call(mt.children).filter(function (c) {
         return !c.classList.contains("owm");
       }),
@@ -28063,7 +28067,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v430"); /* bump with every version */
+        t && (t.textContent = "v431"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -36465,10 +36469,39 @@ window.gsmWhose = function (yours, project, person) {
       }
       /* v427: the intervention, said once in the stop's one sentence */
       var CWI = { emo: "emotions first", beh: "behaviors first", env: "the environment", lang: "language" };
+      /* v431 (Gregory, 10 Dec): THE STORY BEING TOLD HERE, from Landscape Analysis' stories: at START the story's
+         opening; at a stop, the chapter nearest it, or its part about what already moves toward the goal where the stop
+         is acceptance or indifference on the side that helps. It leads into THE STORY TO TELL HERE. */
+      function cwTold(I, t0, hin) {
+        var F = null;
+        try {
+          F = gsmFind().storyAt;
+          F = F && F.v;
+        } catch (e) {}
+        if (!F || I.goal) return "";
+        var t = "";
+        if (0 === I.i) t = (String(F.open || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0];
+        else if (null != I.x && F.chapters && F.chapters.length) {
+          var C = F.chapters,
+            pos = (1 === t0 || 3 === t0) && hin <= 0.5,
+            P = pos
+              ? C.filter(function (c) {
+                  return c.pos && null != c.px && Math.abs(c.px - I.x) < 70;
+                }).sort(function (a, b) {
+                  return Math.abs(a.px - I.x) - Math.abs(b.px - I.x);
+                })[0]
+              : null,
+            N = C.slice().sort(function (a, b) {
+              return Math.abs(a.x - I.x) - Math.abs(b.x - I.x);
+            })[0];
+          t = P ? P.pos : N && Math.abs(N.x - I.x) < 90 ? (3 === t0 && N.ridge ? N.ridge.replace(/^For it to lose its influence/, "For the resistance here to lose its influence") : N.tell) : "";
+        }
+        return t ? '<div class="wtold"><div class="wbrh">THE STORY BEING TOLD HERE</div><p>' + cwEsc(t) + "</p></div>" : "";
+      }
       function cwBringHtml(key, B) {
         if (!key || !B) return "";
         return (
-          '<div class="wbr"><div class="wbrh">' + window.GSM_INTV[key].name.toUpperCase() + " · THE STORY TO BRING HERE</div>" +
+          '<div class="wbr"><div class="wbrh">' + window.GSM_INTV[key].name.toUpperCase() + " · THE STORY TO TELL HERE</div>" +
           [["START FROM", "start"], ["BRIDGE", "bridge"], ["ASK", "ask"], ["LEAVE OUT", "leave"]]
             .map(function (x) {
               return B[x[1]] ? '<div class="wbrr"><b>' + x[0] + "</b><span>" + cwEsc(B[x[1]]) + "</span></div>" : "";
@@ -36497,7 +36530,8 @@ window.gsmWhose = function (yours, project, person) {
           return {
             story:
               "<p>Pathway " + cwEsc(I.k) + " runs through " + cwNum(nst) + (1 === nst ? " stop" : " stops") +
-              " to the GOAL; move the slider to walk it. LOOKING AHEAD, at the end, shows how the landscape may change if this pathway is followed to the end (Vigneaux, 2026).</p>",
+              " to the GOAL; move the slider to walk it. LOOKING AHEAD, at the end, shows how the landscape may change if this pathway is followed to the end (Vigneaux, 2026).</p>" +
+              cwTold(I),
             blocks: [],
           };
         }
@@ -36532,7 +36566,7 @@ window.gsmWhose = function (yours, project, person) {
             t.length > 320 && (t = t.slice(0, 310).replace(/\s+\S*$/, "") + "…");
             t && (said += '<div class="wnq"><b>' + cwEsc(q.id) + "</b>" + (q.emo ? '<span class="wne" style="background:' + q.rgb + '"></span>' + q.emo + " · " : "") + "“" + cwEsc(t) + "”</div>");
           });
-        return { story: "<p>" + P.join(" ") + "</p>" + said + cwBringHtml(v.key, B), blocks: [], said: !!said };
+        return { story: "<p>" + P.join(" ") + "</p>" + said + cwTold(I, top[0], v.hin) + cwBringHtml(v.key, B), blocks: [], said: !!said };
 
       }
       /* LOOKING AHEAD (v425, kickoff 10 Dec: no numbered steps): two or three named moments of the forecast, if this
