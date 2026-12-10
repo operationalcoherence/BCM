@@ -41,7 +41,7 @@ with sync_playwright() as p:
             s = S()
             if 'console' not in s['cls'] or s['ov'] != 'hidden' or not s['fit']: f.append('console not fixed full screen at ' + s['ta'])
             if len(s['tx']) < 40: f.append('short story at ' + s['ta'])
-            if 'LOOKING AHEAD' not in s['ta'] and 'The intervention' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
+            if 'LOOKING AHEAD' not in s['ta'] and 'intervention here' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
             if re.search(r'\b[NP]\d+\b|undefined|\bmood\b', s['brt']): f.append('note ID, undefined, or mood in the story to bring at ' + s['ta'])
             if 'LOOKING AHEAD' in s['ta'] and re.search(r'STEP \d|[Ss]tep \d', s['ta'] + s['tx']): f.append('numbered step in ' + s['ta'])
             if '▶ Play' not in s['pl'] and 'Pause' not in s['pl']: f.append('no Play button at ' + s['ta'])
@@ -63,7 +63,7 @@ with sync_playwright() as p:
             if S()['ta'] != t2: f.append('Pause did not hold')
             c.query_selector('.tourcap .bt:not(.wpl):not(.wnx):not(.wnts)').evaluate('e=>e.click()')
             for b2 in c.query_selector_all('.tourcap .walkbar .bt'):
-                if b2.text_content() == 'Stop': b2.evaluate('e=>e.click()'); break
+                if b2.text_content() == '✕': b2.evaluate('e=>e.click()'); break
             pg.wait_for_timeout(600)
         f += ['PAGEERROR ' + x for x in errs]
         print(('FAIL' if f else 'ok  '), WB, 'cards', n, 'slim', slim, '| card', CI, 'pages', steps, 'ahead', ahead, '| last:', last)
