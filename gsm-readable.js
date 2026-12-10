@@ -28067,7 +28067,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v432"); /* bump with every version */
+        t && (t.textContent = "v433"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -36666,12 +36666,13 @@ window.gsmWhose = function (yours, project, person) {
            indifference following its neighbors */
         var grp = {},
           order = [],
-          pull = {};
+          pull = {},
+          pulled = [];
         P0.notes.forEach(function (n, j) {
           var a = A[j],
             z = Z[j];
           if (a === z) return;
-          if (!on[j]) return void (pull[CWN[z]] = (pull[CWN[z]] || 0) + 1);
+          if (!on[j]) return void ((pull[CWN[z]] = (pull[CWN[z]] || 0) + 1), pulled.push({ n: n, a: a, z: z }));
           var si = P0.so[j],
             g = null != si ? "s" + si : "c";
           grp[g] || ((grp[g] = { si: si, mv: {} }), order.push(g));
@@ -36700,6 +36701,20 @@ window.gsmWhose = function (yours, project, person) {
         var pn = Object.keys(pull).reduce(function (a, x) { return a + pull[x]; }, 0);
         pn &&
           P.push("Elsewhere, " + cwNum(pn) + (1 === pn ? " note in indifference may follow its neighbors" : " notes in indifference may follow their neighbors") + " on the same condition, " + cwList(Object.keys(pull).map(function (x) { return cwNum(pull[x]) + " to " + x; })) + " (Vigneaux, 2026).");
+        /* v433 (Gregory, 10 Dec; F3 rule 4): the notes that moved because their neighbors did, each with its words and its move,
+           so the "Elsewhere" line names them (no card or stop touches them; they follow the notes on the same condition) */
+        var mvd = "";
+        pulled.slice(0, 6).forEach(function (q) {
+          var t = String(q.n.txt || "").replace(/\s+/g, " ").trim(),
+            lb = /^note (\d+)$/.exec(q.n.id),
+            rgb = function (e) { return "rgb(" + EMO[e][1].join(",") + ")"; };
+          t.length > 200 && (t = t.slice(0, 190).replace(/\s+\S*$/, "") + "…");
+          mvd +=
+            '<div class="wnq wnp"><b>' + cwEsc(lb ? "N" + lb[1] : q.n.id) + "</b>" +
+            '<span class="wne" style="background:' + rgb(q.a) + '"></span>' + CWN[q.a] + " to " +
+            '<span class="wne" style="background:' + rgb(q.z) + '"></span>' + CWN[q.z] + " · “" + cwEsc(t) + "”</div>";
+        });
+        pulled.length > 6 && (mvd += '<div class="wnq wnp">and ' + cwNum(pulled.length - 6) + " more on the same conditions</div>");
         var b0 = R.bar[0],
           bs = R.bar[m.t],
           t0 = 0,
@@ -36744,7 +36759,7 @@ window.gsmWhose = function (yours, project, person) {
           names: M.map(function (x) { return x.lab; }),
           side: '<div class="wfb"><div class="wfbh">THE FORCE ON THIS LANDSCAPE, BY EMOTION</div><div class="wfbb">' + bar + '</div><div class="wfbl">' + leg + "</div></div>",
           story:
-            '<div class="wdh">THE DISPOSITION OF THE LANDSCAPE TO FUTURE CHANGE, IF THIS PATHWAY IS FOLLOWED TO THE END</div><p>' + P.join(" ") + "</p>" +
+            '<div class="wdh">THE DISPOSITION OF THE LANDSCAPE TO FUTURE CHANGE, IF THIS PATHWAY IS FOLLOWED TO THE END</div><p>' + P.join(" ") + "</p>" + mvd +
             '<p class="wnt">Each stop moves at the pace of its intervention (Vigneaux, 2026); the paces are BCM’s proposal, and the paper gives no numbers or dates. More effort may bring more change, little, or the inverse.</p>',
         };
       }

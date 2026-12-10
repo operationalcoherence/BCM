@@ -27,6 +27,6 @@ TAILN=0 run terrcards python3 terrcards.py $JS $SIX
 grep "=====" /tmp/check_terrcards.log | cut -c1-50
 grep -qi "pageerror\|Traceback" /tmp/check_terrcards.log && FAIL="$FAIL terrcards"
 TAILN=4 run shuffle python3 shuffle.py $JS
-TAILN=7 run console python3 -I console.py $JS $SIX
+TAILN=8 run console python3 -I console.py $JS $SIX wb_pull.json
 echo
 [ -z "$FAIL" ] && { echo "ALL CHECKS CLEAN"; exit 0; } || { echo "FAILED:$FAIL"; echo "logs: /tmp/check_*.log"; exit 1; }
