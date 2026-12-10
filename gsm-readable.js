@@ -36355,38 +36355,34 @@ window.gsmWhose = function (yours, project, person) {
         if (!I) return null;
         var P0 = CWK.P,
           G = window.GSM_SIM,
-          s = Math.min(I.i, G ? G.steps : 12),
           top = cwTop(I.E),
           v = (CWK.iv && CWK.iv[I.i]) || { key: null, refs: [], hin: 0 },
           P = [],
           ks = I.ks || [],
-          here = P0
-            ? P0.J.filter(function (p) {
-                return ks.indexOf(p[0] + 1) >= 0;
-              })
-            : [],
           B = null;
-        P0 && cwGround(s);
-        CWK.s0 = s;
+        /* v429 (Gregory, 10 Dec): START and the stops show the landscape as it is now; only LOOKING AHEAD shows the
+           change, so its first moment shows what moves */
+        P0 && cwGround(0);
+        CWK.s0 = 0;
+        if (0 === I.i) {
+          var nst = Math.max(1, I.n - 1);
+          return {
+            story:
+              "<p>Pathway " + cwEsc(I.k) + " runs through " + cwNum(nst) + (1 === nst ? " stop" : " stops") +
+              " to the GOAL; move the slider to walk it. LOOKING AHEAD, at the end, shows how the landscape may change if this pathway is followed to the end (Vigneaux, 2026).</p>",
+            blocks: [],
+          };
+        }
         try {
           v.key && (B = window.gsmBring(v.refs, v.key, { goal: I.goal, hinder: v.hin > 0.5, acc: 1 === top[0], ind: 3 === top[0] }));
         } catch (e) {
           B = null;
         }
-        /* v427 (his "a little crowded", 9 Dec): one sentence for the stop, a second only when something has moved;
-           the card's own blocks stay on the card */
+        /* v427 (his "a little crowded", 9 Dec): one sentence for the stop; the card's own blocks stay on the card */
         if (I.goal) {
           var gt = String(GOALTEXT || "").replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "");
           gt.length > 160 && (gt = gt.slice(0, 150).replace(/\s+\S*$/, "") + "…");
           P.push((gt ? "The goal: " + cwEsc(gt) + (/…$/.test(gt) ? " " : ". ") : "") + "Check it is still the right goal; the intervention here is language (Vigneaux, 2026).");
-          if (P0) {
-            var mv = 0,
-              n = P0.J.length;
-            P0.J.forEach(function (p) {
-              P0.R.steps[s][p[1]] !== P0.R.steps[0][p[1]] && mv++;
-            });
-            mv && P.push("If this pathway is followed to the end, " + (mv === n ? (2 === n ? "both" : "all " + cwNum(n)) : cwNum(mv) + " of the " + cwNum(n)) + " notes it works may have moved by now.");
-          }
         } else {
           var nn = ks.length,
             t0 = top[0],
@@ -36399,31 +36395,22 @@ window.gsmWhose = function (yours, project, person) {
             );
           else if (nn) P.push(cwEsc(I.name) + (null != t0 ? " is a note of " + CWN[t0] + " on " + CWG[t0] : " is a note with no emotion marked") + iv);
           else P.push("Here the pathway turns between notes; keep to the line drawn on the map.");
-          if (P0 && here.length) {
-            var mv2 = {};
-            here.forEach(function (p) {
-              var a = P0.R.steps[0][p[1]],
-                z = P0.R.steps[s][p[1]];
-              if (a !== z) {
-                var kk = "from " + CWN[a] + " to " + CWN[z];
-                mv2[kk] = (mv2[kk] || 0) + 1;
-              }
-            });
-            var mk = Object.keys(mv2),
-              hn = here.length;
-            if (mk.length) {
-              var mt = mk.reduce(function (a, k) { return a + mv2[k]; }, 0);
-              P.push("If this pathway is followed to the end, " + (mt === hn ? (1 === hn ? "the note here" : 2 === hn ? "both notes here" : "all " + cwNum(hn) + " notes here") : cwNum(mt) + " of the " + cwNum(hn) + " notes here") + " may have moved " + cwList(mk) + " by now.");
-            }
-          }
         }
-        return { story: "<p>" + P.join(" ") + "</p>" + cwBringHtml(v.key, B), blocks: [] };
+        /* v429 (Gregory, 10 Dec): a stop that is a note (pathways of nine stops or fewer) shows what the note says, with its emotion */
+        var said = "";
+        !I.cl && !I.goal &&
+          (I.nt || []).forEach(function (q) {
+            var t = q.t.replace(/\s+/g, " ").trim();
+            t.length > 320 && (t = t.slice(0, 310).replace(/\s+\S*$/, "") + "…");
+            t && (said += '<div class="wnq"><b>' + cwEsc(q.id) + "</b>" + (q.emo ? '<span class="wne" style="background:' + q.rgb + '"></span>' + q.emo + " · " : "") + "“" + cwEsc(t) + "”</div>");
+          });
+        return { story: "<p>" + P.join(" ") + "</p>" + said + cwBringHtml(v.key, B), blocks: [], said: !!said };
 
       }
       /* LOOKING AHEAD (v425, kickoff 10 Dec: no numbered steps): two or three named moments of the forecast, if this
          pathway is done (what moves first, what follows, where it settles), each with its moves told by stop and
          intervention, the force bar, and the landscape at that moment */
-      function cwAhead(k) {
+      function cwAhead(k, count) {
         var P0 = CWK.P,
           G = window.GSM_SIM;
         if (!P0 || !G) {
@@ -36454,6 +36441,9 @@ window.gsmWhose = function (yours, project, person) {
           null != mid && mid !== ch[0] && mid !== ch[ch.length - 1] && M.push({ lab: "WHAT FOLLOWS", a: ch[0], t: mid });
           M.push({ lab: "WHERE IT SETTLES", a: 0, t: ch[ch.length - 1], fin: 1 });
         }
+        /* v429 (Gregory, 10 Dec): the console counts the moments for the slider without painting, so the landscape
+           holds still as the walk opens */
+        if (count) return { step: 0, min: 0, max: M.length - 1, names: M.map(function (x) { return x.lab; }) };
         var q = Math.max(0, Math.min(M.length - 1, k || 0)),
           m = M[q],
           A = ST[m.a],

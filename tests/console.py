@@ -34,11 +34,26 @@ with sync_playwright() as p:
             if pg.evaluate("i=>{var w=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel .wad');return !!w&&w.style.display!=='none'}", i): CI = i; break
         if CI < 0: print('ok  ', WB, 'cards', n, 'slim', slim, '| no walkable card'); pg.close(); continue
         c = pg.query_selector_all('#gsm .coa')[CI]
+        # v429: count repaints of the landscape from here on
+        pg.evaluate("i=>{var c=document.querySelectorAll('#gsm .coa')[i],h=[].find.call(c.querySelectorAll('*'),e=>e._rel&&e._rel.repaint);window.__rp=0;if(h){var f=h._rel.repaint;h._rel.repaint=function(){window.__rp++;return f.apply(this,arguments)}}}", CI)
         c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1800)
         S = lambda: pg.evaluate("i=>{var g=document.querySelectorAll('#gsm .coa')[i].querySelector('.grel'),c=g.querySelector('.tourcap'),w=c.querySelector('.wbr');return {cls:g.className,ta:(c.querySelector('.ta')||{}).textContent||'',tx:(c.querySelector('.tx')||{}).textContent||'',nx:(c.querySelector('.wnx')||{}).textContent||'',ov:document.documentElement.style.overflow,fit:g.getBoundingClientRect().height<=innerHeight+1,br:w?[].map.call(w.querySelectorAll('.wbrr b'),b=>b.textContent).join('/'):'',brt:w?w.textContent:'',pl:(c.querySelector('.wpl')||{}).textContent||''}}", CI)
-        f = []; steps = 0; ahead = 0
+        f = []; steps = 0; ahead = 0; seen_ahead = False
+        s0 = S()
+        # v429 check 1: the walk opens on START with the landscape unchanged
+        if 'START' not in s0['ta']: f.append('walk did not open on START: ' + s0['ta'])
+        if pg.evaluate('window.__rp'): f.append('landscape repainted as the console opened')
         for _ in range(30):
             s = S()
+            rp = pg.evaluate('window.__rp')
+            # v429 check 2: START and the stops show the landscape as it is now; LOOKING AHEAD's first moment shows the change
+            if 'LOOKING AHEAD' not in s['ta'] and rp: f.append('landscape changed at a stop: ' + s['ta'])
+            if 'LOOKING AHEAD' in s['ta'] and not seen_ahead:
+                seen_ahead = True
+                if 'WHAT MOVES FIRST' in s['ta'] and not rp: f.append('WHAT MOVES FIRST shows no change')
+            # v429 check 3: a note stop shows what the note says, with its emotion
+            nq = pg.evaluate("()=>document.querySelectorAll('.tourcap .tx .wnq').length")
+            if re.search(r'STOP \d+ OF \d+ · [NP]\d', s['ta']) and not nq: f.append('note stop without its words: ' + s['ta'])
             if 'console' not in s['cls'] or s['ov'] != 'hidden' or not s['fit']: f.append('console not fixed full screen at ' + s['ta'])
             if len(s['tx']) < 40: f.append('short story at ' + s['ta'])
             if 'LOOKING AHEAD' not in s['ta'] and 'intervention here' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
