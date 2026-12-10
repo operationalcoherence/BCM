@@ -1,5 +1,5 @@
 """v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
-in named moments (no numbered steps), and Play (on the first workbook: it advances on its own, and Pause holds it).
+in named moments (no numbered steps), and (v428) the slider on the first workbook: to the end and back, and no more than two buttons in the strip.
 F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
 "Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
 Checks: the console is full screen and fixed (page not scrollable), every stop has a story, LOOKING AHEAD reaches its
@@ -44,7 +44,6 @@ with sync_playwright() as p:
             if 'LOOKING AHEAD' not in s['ta'] and 'intervention here' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
             if re.search(r'\b[NP]\d+\b|undefined|\bmood\b', s['brt']): f.append('note ID, undefined, or mood in the story to bring at ' + s['ta'])
             if 'LOOKING AHEAD' in s['ta'] and re.search(r'STEP \d|[Ss]tep \d', s['ta'] + s['tx']): f.append('numbered step in ' + s['ta'])
-            if '▶ Play' not in s['pl'] and 'Pause' not in s['pl']: f.append('no Play button at ' + s['ta'])
             'LOOKING AHEAD' in s['ta'] and (ahead := ahead + 1); steps += 1
             if s['nx'] == 'Done': break
             c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(900)
@@ -54,14 +53,16 @@ with sync_playwright() as p:
         if 'console' in e['cls'] or 'walking' in e['cls'] or e['ov'] == 'hidden': f.append('Done did not give the page back')
         if not ahead: f.append('no LOOKING AHEAD')
         if WB == WBS[0]:
+            # v428: the slider runs the whole walk (stops, then each LOOKING AHEAD moment), both ways
             c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1500)
-            t0 = S()['ta']; c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300)
-            if 'Pause' not in S()['pl']: f.append('Play did not start')
-            pg.wait_for_timeout(23000); t1 = S()['ta']
-            if t1 == t0: f.append('Play did not advance from ' + t0)
-            c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300); t2 = S()['ta']; pg.wait_for_timeout(23000)
-            if S()['ta'] != t2: f.append('Pause did not hold')
-            c.query_selector('.tourcap .bt:not(.wpl):not(.wnx):not(.wnts)').evaluate('e=>e.click()')
+            SL = "(v)=>{var s=document.querySelector('.tourcap .wsld');s.value=v==='max'?s.max:v;s.dispatchEvent(new Event('input',{bubbles:true}));return [s.min,s.max]}"
+            mm = pg.evaluate(SL, 'max'); pg.wait_for_timeout(1200)
+            if 'LOOKING AHEAD' not in S()['ta']: f.append('slider to the end did not reach LOOKING AHEAD: ' + S()['ta'])
+            pg.evaluate(SL, '2'); pg.wait_for_timeout(1200)
+            if 'STOP 2 OF' not in S()['ta']: f.append('slider back to 2 did not show stop 2: ' + S()['ta'])
+            if not pg.evaluate("()=>!!document.querySelector('.tourcap .wsld')&&document.querySelector('.tourcap .wsld').value==='2'"): f.append('slider lost or out of step')
+            vis = pg.evaluate("()=>[].filter.call(document.querySelectorAll('.tourcap .walkbar .bt'),b=>b.offsetParent).map(b=>b.textContent)")
+            if len(vis) > 2: f.append('too many buttons in the strip: ' + str(vis))
             for b2 in c.query_selector_all('.tourcap .walkbar .bt'):
                 if b2.text_content() == '✕': b2.evaluate('e=>e.click()'); break
             pg.wait_for_timeout(600)

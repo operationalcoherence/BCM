@@ -1,0 +1,115 @@
+diff --git a/tests/console.py b/tests/console.py
+index 1905b19..28fa34a 100644
+--- a/tests/console.py
++++ b/tests/console.py
+@@ -1,5 +1,5 @@
+ """v425: also checks the story to bring at each stop (START FROM, BRIDGE, ASK, LEAVE OUT, no note IDs), LOOKING AHEAD
+-in named moments (no numbered steps), and Play (on the first workbook: it advances on its own, and Pause holds it).
++in named moments (no numbered steps), and (v428) the slider on the first workbook: to the end and back, and no more than two buttons in the strip.
+ F3 S2b (v424): the walk console on Taking Action. For each workbook, the first card with the walk button: press
+ "Walk through it and look ahead", go stop by stop to the GOAL, then LOOKING AHEAD to the last step, then Done.
+ Checks: the console is full screen and fixed (page not scrollable), every stop has a story, LOOKING AHEAD reaches its
+@@ -44,7 +44,6 @@ with sync_playwright() as p:
+             if 'LOOKING AHEAD' not in s['ta'] and 'intervention here' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
+             if re.search(r'\b[NP]\d+\b|undefined|\bmood\b', s['brt']): f.append('note ID, undefined, or mood in the story to bring at ' + s['ta'])
+             if 'LOOKING AHEAD' in s['ta'] and re.search(r'STEP \d|[Ss]tep \d', s['ta'] + s['tx']): f.append('numbered step in ' + s['ta'])
+-            if '▶ Play' not in s['pl'] and 'Pause' not in s['pl']: f.append('no Play button at ' + s['ta'])
+             'LOOKING AHEAD' in s['ta'] and (ahead := ahead + 1); steps += 1
+             if s['nx'] == 'Done': break
+             c.query_selector('.tourcap .wnx').evaluate('e=>e.click()'); pg.wait_for_timeout(900)
+@@ -54,14 +53,16 @@ with sync_playwright() as p:
+         if 'console' in e['cls'] or 'walking' in e['cls'] or e['ov'] == 'hidden': f.append('Done did not give the page back')
+         if not ahead: f.append('no LOOKING AHEAD')
+         if WB == WBS[0]:
++            # v428: the slider runs the whole walk (stops, then each LOOKING AHEAD moment), both ways
+             c.query_selector('.grel .wgo').evaluate('e=>e.click()'); pg.wait_for_timeout(1500)
+-            t0 = S()['ta']; c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300)
+-            if 'Pause' not in S()['pl']: f.append('Play did not start')
+-            pg.wait_for_timeout(23000); t1 = S()['ta']
+-            if t1 == t0: f.append('Play did not advance from ' + t0)
+-            c.query_selector('.tourcap .wpl').evaluate('e=>e.click()'); pg.wait_for_timeout(300); t2 = S()['ta']; pg.wait_for_timeout(23000)
+-            if S()['ta'] != t2: f.append('Pause did not hold')
+-            c.query_selector('.tourcap .bt:not(.wpl):not(.wnx):not(.wnts)').evaluate('e=>e.click()')
++            SL = "(v)=>{var s=document.querySelector('.tourcap .wsld');s.value=v==='max'?s.max:v;s.dispatchEvent(new Event('input',{bubbles:true}));return [s.min,s.max]}"
++            mm = pg.evaluate(SL, 'max'); pg.wait_for_timeout(1200)
++            if 'LOOKING AHEAD' not in S()['ta']: f.append('slider to the end did not reach LOOKING AHEAD: ' + S()['ta'])
++            pg.evaluate(SL, '2'); pg.wait_for_timeout(1200)
++            if 'STOP 2 OF' not in S()['ta']: f.append('slider back to 2 did not show stop 2: ' + S()['ta'])
++            if not pg.evaluate("()=>!!document.querySelector('.tourcap .wsld')&&document.querySelector('.tourcap .wsld').value==='2'"): f.append('slider lost or out of step')
++            vis = pg.evaluate("()=>[].filter.call(document.querySelectorAll('.tourcap .walkbar .bt'),b=>b.offsetParent).map(b=>b.textContent)")
++            if len(vis) > 2: f.append('too many buttons in the strip: ' + str(vis))
+             for b2 in c.query_selector_all('.tourcap .walkbar .bt'):
+                 if b2.text_content() == '✕': b2.evaluate('e=>e.click()'); break
+             pg.wait_for_timeout(600)
+diff --git a/tools/relief/relief.js b/tools/relief/relief.js
+index 0b1a6ef..0c98906 100644
+--- a/tools/relief/relief.js
++++ b/tools/relief/relief.js
+@@ -31,7 +31,7 @@ const CSS = `
+ .grel.console .tourcap{left:0!important;right:0!important;bottom:0!important;top:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border-width:1px 0 0!important;box-shadow:0 -2px 10px rgba(0,0,0,.08)!important;padding:8px 18px 10px!important;background:#fff!important;font-size:15px!important}
+ .grel.console .tourcap .wk{order:0;margin:0 0 6px;padding:0 0 6px;border-top:0;border-bottom:1px solid #ddd;font-size:13px}.grel.console .tourcap .ta{font-size:12px;margin:0 0 2px}
+ .grel.console .tourcap .tx{max-height:none!important;overflow:visible!important;font-size:16px!important;line-height:1.5!important;color:#111!important;}
+-.grel .tourcap .wbr{margin:8px 0 0;border-left:4px solid #111;padding:2px 0 2px 10px}.grel .tourcap .wbrh{font-size:12px;font-weight:700;letter-spacing:.12em;color:#111;margin:0 0 3px}.grel .tourcap .wbrr{display:flex;gap:8px;margin:2px 0;font-size:14.5px;line-height:1.4}.grel .tourcap .wbrr b{flex:0 0 92px;font-size:11.5px;letter-spacing:.1em;padding-top:2px}.grel .tourcap .tx>p{margin:0}.grel .tourcap .wk span{cursor:pointer}.grel .tourcap .wk span:hover{text-decoration:underline}.grel .walkbar .bt.wpl{min-width:84px}.grel .tourcap .wbr{display:grid;grid-template-columns:1fr 1fr;gap:3px 28px}.grel .tourcap .wbrh{grid-column:1/-1}@media (max-width:900px){.grel .tourcap .wbr{grid-template-columns:1fr}}.grel.console .walkbar .bt.wend{position:absolute;top:6px;right:12px;margin:0;padding:2px 9px;border:0;background:none;box-shadow:none;font-size:18px;line-height:1;color:#555}.grel.console .walkbar .bt.wend:hover{color:#111}.grel.console .walkbar .bt.wnts{border:0;background:none;box-shadow:none;text-decoration:underline;color:#444;padding:4px 2px}.grel .tourcap .wplb{position:absolute;left:0;right:0;top:0;height:4px;background:#e6e3da;display:none}.grel .tourcap .wplb i{display:block;height:100%;width:0;background:#f2b400}.grel .tourcap .wbk:empty{display:none}.grel .tourcap .wbk{margin:6px 0 0;padding:6px 0 0;border-top:1px solid #eee;font-size:14px;line-height:1.45;color:#333}.grel .tourcap .wb1{margin:2px 0}.grel .tourcap .wbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:#111;margin-right:5px}
++.grel .tourcap .wbr{margin:8px 0 0;border-left:4px solid #111;padding:2px 0 2px 10px}.grel .tourcap .wbrh{font-size:12px;font-weight:700;letter-spacing:.12em;color:#111;margin:0 0 3px}.grel .tourcap .wbrr{display:flex;gap:8px;margin:2px 0;font-size:14.5px;line-height:1.4}.grel .tourcap .wbrr b{flex:0 0 92px;font-size:11.5px;letter-spacing:.1em;padding-top:2px}.grel .tourcap .tx>p{margin:0}.grel .tourcap .wk span{cursor:pointer}.grel .tourcap .wk span:hover{text-decoration:underline}.grel .walkbar .bt.wpl{min-width:84px}.grel.console .walkbar .bt.wpl,.grel.console .walkbar .bt:not(.wend):not(.wnts){display:none!important}.grel.console .walkbar .bt.wnts.off{display:inline-block!important;visibility:hidden}.grel .walkbar .wsld{flex:1 1 auto;min-width:160px;margin:6px 14px 6px 0;height:22px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}.grel .walkbar .wsld::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,#f2b400 var(--p,0%),#dedad0 var(--p,0%))}.grel .walkbar .wsld::-moz-range-track{height:6px;border-radius:3px;background:#dedad0}.grel .walkbar .wsld::-moz-range-progress{height:6px;border-radius:3px;background:#f2b400}.grel .walkbar .wsld::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#111;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.grel .walkbar .wsld::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#111;border:3px solid #fff}.grel .tourcap .wbr{display:grid;grid-template-columns:1fr 1fr;gap:3px 28px}.grel .tourcap .wbrh{grid-column:1/-1}@media (max-width:900px){.grel .tourcap .wbr{grid-template-columns:1fr}}.grel.console .walkbar .bt.wend{position:absolute;top:6px;right:12px;margin:0;padding:2px 9px;border:0;background:none;box-shadow:none;font-size:18px;line-height:1;color:#555}.grel.console .walkbar .bt.wend:hover{color:#111}.grel.console .walkbar .bt.wnts{border:0;background:none;box-shadow:none;text-decoration:underline;color:#444;padding:4px 2px}.grel .tourcap .wplb{position:absolute;left:0;right:0;top:0;height:4px;background:#e6e3da;display:none}.grel .tourcap .wplb i{display:block;height:100%;width:0;background:#f2b400}.grel .tourcap .wbk:empty{display:none}.grel .tourcap .wbk{margin:6px 0 0;padding:6px 0 0;border-top:1px solid #eee;font-size:14px;line-height:1.45;color:#333}.grel .tourcap .wb1{margin:2px 0}.grel .tourcap .wbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:#111;margin-right:5px}
+ .grel .tourcap .wah p{margin:0 0 6px}.grel .tourcap .wdh{font-size:13px;font-weight:700;letter-spacing:.12em;color:#111;margin:0 0 3px}.grel .tourcap .wnt{font-size:13px;color:#777}.grel .tourcap .wfb{margin:4px 0 8px;max-width:760px}.grel .tourcap .wfbh{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#555;margin-bottom:3px}.grel .tourcap .wfbb{display:flex;height:16px;border:1px solid #222}.grel .tourcap .wfbb i{display:block;height:100%;transition:width .5s}.grel .tourcap .wfbl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.grel .tourcap .wfbl em{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+ .grel .wnp{display:none;position:absolute;right:12px;top:12px;z-index:7;width:min(440px,calc(100% - 24px));max-height:calc(100% - 300px);min-height:80px;overflow:auto;background:#fff;border:1px solid #222;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:10px 14px;font:14px/1.45 Questrial,Helvetica,Arial,sans-serif;color:#111}.grel.walking .wnp.on{display:block}.grel .wnph{font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#555;margin-bottom:6px}.grel .wnr{margin:0 0 6px}.grel .wne{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px;vertical-align:0}
+ .grel.walking .tourcap{display:block!important;pointer-events:auto;z-index:6;top:44px;max-width:min(620px,calc(100% - 24px));font-size:15px;padding:9px 13px}
+@@ -845,19 +845,19 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+     setSpot({ at: Wk.st[i], title: [fr, to].map(z => typeof z === 'string' ? '' : z.k).join(' ') });
+     if (Wk.ncl) clFocus(to && to.cl ? to.cl.i : -1);
+     const I = stopInfo(Wk, i); let R = null; if (D.onStop) { try { R = D.onStop(I); } catch (e) { R = null; } } else if (D.onWalk) { try { D.onWalk(i, n - 1); } catch (e) {} }
+-    cap.innerHTML = '<div class="wk"></div><div class="ta"></div><div class="wrow"><div class="tx"></div><div class="wbk"></div></div>'; cap.appendChild(wbar); chips(Wk, i, false);
++    capFrame(false); chips(Wk, i, false);
+     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · STOP ' + i + ' OF ' + (n - 1) + ' · ' + (I.goal ? 'THE GOAL' : String(I.name).toUpperCase());
+     if (R) { cap.querySelector('.tx').innerHTML = R.story || ''; cap.querySelector('.wbk').innerHTML = (R.blocks || []).map(B => '<div class="wb1"><span class="wbl">' + esc1(B.lab) + '</span> ' + B.html + '</div>').join(''); }
+     else { const tn = typeof to === 'string' ? null : to.n; cap.querySelector('.tx').textContent = to === 'GOAL' ? (D.goalText || 'The goal.') : tn ? String(tn.t || '').slice(0, 220) : ''; }
+     wnp.classList.remove('on'); wNotes.classList.toggle('off', !I.ks.length); wNotes.textContent = 'The notes here'; notesFill(I);
+-    wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; walkCap(); playOn(); dirty = true; }
++    wPrev.disabled = i <= 1; wNext.textContent = i >= n - 1 ? (D.onAhead ? 'Look ahead ›' : 'Done') : 'Next ›'; sldSet(i); walkCap(); dirty = true; }
+   /* LOOKING AHEAD: past the GOAL, Next runs the forecast if this pathway is followed to the end, in two or three named moments (v425); the landscape, the force bar, and the story follow the moment */
+   function aheadShow(k) { const Wk = WALK; if (!Wk || !D.onAhead) return; let r = null; try { r = D.onAhead(k); } catch (e) { r = null; } if (!r) { walkEnd(); return; } Wk.ah = r; walkClear(); setSpot(null); if (Wk.ncl) clFocus(-1);
+     const t = tube3(Wk.w.rp, Wk.w.ri, 1.2); if (t) { const m = new THREE.Mesh(t.g, onGround(new THREE.MeshStandardMaterial({ color: Wk.k === 'B' ? '#666666' : (RC[Wk.k] || '#111'), roughness: 0.8 }), 7)); m.renderOrder = 20; WG.add(m); }
+-    cap.innerHTML = '<div class="wk"></div><div class="ta"></div><div class="wrow"><div class="tx wah"></div><div class="wbk wah"></div></div>'; cap.appendChild(wbar); chips(Wk, -1, true, r);
++    capFrame(true); chips(Wk, -1, true, r);
+     cap.querySelector('.ta').textContent = 'PATHWAY ' + Wk.k + ' · LOOKING AHEAD, IF THIS PATHWAY IS FOLLOWED TO THE END' + (r.label ? ' · ' + r.label : r.max ? ' · STEP ' + r.step + ' OF ' + r.max : '');
+     cap.querySelector('.tx').innerHTML = r.story || ''; cap.querySelector('.wbk').innerHTML = r.side || '';
+-    wnp.classList.remove('on'); wNotes.classList.add('off'); wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; walkCap(); playOn(); dirty = true; }
++    wnp.classList.remove('on'); wNotes.classList.add('off'); wPrev.disabled = false; wNext.textContent = r.max && r.step < r.max ? 'Next ›' : 'Done'; sldSet(Wk.st.length + (r.step || 0)); walkCap(); dirty = true; }
+   /* the caption keeps off the leg it describes: top left, else bottom left, bottom right, top right */
+   const wv = new THREE.Vector3();
+   function walkCap() { const Wk = WALK; if (!Wk) return; if (wrap.classList.contains('capdock')) { cap.style.top = ''; if ((wrap.classList.contains('fs') || wrap.classList.contains('cfs')) && Math.abs(cap.offsetHeight + 16 - (wrap._capH || 0)) > 2) size(); return; } const cw = renderer.domElement.clientWidth, ch = renderer.domElement.clientHeight, pad = parseFloat(renderer.domElement.style.marginLeft) || 0, a = Wk.idx[Wk.i - 1], b = Wk.idx[Wk.i], P = [];
+@@ -879,12 +879,23 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+     if (D.onWalkStart) { try { D.onWalkStart(k, W0.names.map((z, i) => i ? stopInfo(W0, i) : null)); } catch (e) {} }
+     const Wk = walkData(k) || W0; WALK = Wk; wrap.classList.add('walking'); pinned = null; hideTip(); conEnter();
+     Object.keys(WAYS).forEach(q => { const w = WAYS[q]; w.mat.opacity = q === Wk.k ? 0.22 : 0.06; if (w.edge) w.edge.material.opacity = q === Wk.k ? 0.15 : 0.05; if (w.shell) w.shell.opacity = 0.05; (w.nums || []).forEach(o => { o.hid = true; }); w.badges.forEach(b => { b.el.style.opacity = 0.2; }); });
+-    if (Wk.ncl) clRings(Wk); walkShow(1); }
++    if (Wk.ncl) clRings(Wk); let na = 0; if (D.onAhead) { try { const r0 = D.onAhead(0); na = r0 ? (r0.names && r0.names.length ? r0.names.length : 1) : 0; } catch (e) { na = 0; } } Wk.na = na; sld.min = 1; sld.max = String(Wk.st.length - 1 + na); walkShow(1); }
+   controls.addEventListener('end', () => { if (WALK) walkCap(); });
+   function walkEnd() { if (!WALK) return; playSet(false); WALK = null; navWalk(0); walkClear(); while (WCL.children.length) { const m = WCL.children.pop(); m.geometry.dispose(); } WCLL.forEach(o => { o.hid = true; o.el.style.display = 'none'; }); WCLL = []; setSpot(null); wrap.classList.remove('walking'); cap.style.display = 'none'; cap.innerHTML = ''; cap.style.top = ''; cap.style.right = ''; showWays(); walkBtn(); if (D.onWalk) try { D.onWalk(null); } catch (e) {}
+     conExit(); dirty = true; }
+   const wbar = document.createElement('div'); wbar.className = 'walkbar'; const wPlay = document.createElement('button'), wPrev = document.createElement('button'), wNext = document.createElement('button'), wEnd = document.createElement('button'), wNotes = document.createElement('button');
+-  wPlay.className = 'bt wpl'; wPrev.className = 'bt'; wEnd.className = 'bt wend'; wNext.className = 'bt wnx'; wNotes.className = 'bt wnts'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = '✕'; wEnd.title = 'End the walk (Esc)'; wEnd.setAttribute('aria-label', 'End the walk'); wNotes.textContent = 'The notes here'; [wPlay, wPrev, wNext, wEnd, wNotes].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); });
++  wPlay.className = 'bt wpl'; wPrev.className = 'bt'; wEnd.className = 'bt wend'; wNext.className = 'bt wnx'; wNotes.className = 'bt wnts'; wPrev.textContent = '‹ Back'; wNext.textContent = 'Next ›'; wEnd.textContent = '✕'; wEnd.title = 'End the walk (Esc)'; wEnd.setAttribute('aria-label', 'End the walk'); wNotes.textContent = 'The notes here'; [wPrev, wNext, wEnd, wNotes].forEach(b2 => { b2.type = 'button'; wbar.appendChild(b2); }); wPlay.type = 'button';
++  /* v428 (Gregory, 9 Dec 20:30: "a slider bar ... total control from the user's end"): one slider runs the whole walk,
++     every stop and then each moment of LOOKING AHEAD; drag it, click it, or use the arrow keys. Play, Back, and Next
++     are gone from the strip (the arrow keys still step). The strip is kept, not rebuilt, so a drag is never cut off. */
++  const sld = document.createElement('input'); sld.type = 'range'; sld.className = 'wsld'; sld.step = '1'; sld.min = '1'; sld.max = '2'; sld.value = '1'; sld.setAttribute('aria-label', 'Move along the pathway');
++  wbar.insertBefore(sld, wPrev); let sldRaf = 0, sldBusy = false;
++  function sldSet(v) { sldBusy = true; sld.value = String(v); const p = (v - +sld.min) / Math.max(1, +sld.max - +sld.min); sld.style.setProperty('--p', (100 * p).toFixed(1) + '%'); sldBusy = false; }
++  function sldGo() { sldRaf = 0; const W = WALK; if (!W) return; const v = +sld.value, n = W.st.length; if (v <= n - 1) { if (W.ah || W.i !== v) walkShow(v); } else { const q = v - n; if (!W.ah || W.ah.step !== q) aheadShow(q); } }
++  sld.addEventListener('input', ev => { ev.stopPropagation(); if (sldBusy) return; sld.style.setProperty('--p', (100 * (+sld.value - +sld.min) / Math.max(1, +sld.max - +sld.min)).toFixed(1) + '%'); if (!sldRaf) sldRaf = requestAnimationFrame(sldGo); });
++  ['pointerdown', 'click', 'keydown'].forEach(t => sld.addEventListener(t, ev => ev.stopPropagation()));
++  function capFrame(ah) { if (wbar.parentNode !== cap || !cap.querySelector(':scope > .wrow')) { cap.innerHTML = '<div class="wk"></div><div class="ta"></div><div class="wrow"><div class="tx"></div><div class="wbk"></div></div>'; cap.appendChild(wbar); }
++    cap.querySelector('.wk').innerHTML = ''; cap.querySelector('.ta').textContent = ''; cap.querySelector('.tx').innerHTML = ''; cap.querySelector('.wbk').innerHTML = ''; cap.querySelectorAll('.tx, .wbk').forEach(e => e.classList.toggle('wah', ah)); }
+   /* v425 (kickoff 10 Dec): Play runs the walk on its own, stop by stop and on through LOOKING AHEAD, giving each page
+      time to be read; Pause holds it; Back and Next still step, and it plays on from there; it ends on the last page */
+   let playing = false, playT = null;
+@@ -906,7 +917,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
+   const bWalk = document.createElement('button'); bWalk.type = 'button'; bWalk.className = 'bt wgo'; bWalk.style.position = 'static'; bWalk.textContent = 'Walk through it and look ahead'; wad.appendChild(bWalk);
+   function walkBtn() { const k = selWay || 'A', d = WAYS[k] && WAYS[k].stops && WAYS[k].stops.length >= 3; wad.style.display = D.card && d ? '' : 'none'; bWalk.title = 'Pathway ' + k + ', stop by stop, then what the landscape may be disposed to do if it is followed to the end'; }
+   bWalk.onclick = ev => { ev.stopPropagation(); WALK ? walkEnd() : walkStart(); };
+-  document.addEventListener('keydown', e => { if (!WALK || !host.isConnected) return; if (e.key === ' ' && !(e.target && /INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))) { e.preventDefault(); wPlay.onclick(e); } else if (e.key === 'ArrowRight') { e.preventDefault(); wNext.onclick(e); } else if (e.key === 'ArrowLeft') { e.preventDefault(); wPrev.onclick(e); } else if (e.key === 'Escape') walkEnd(); });
++  document.addEventListener('keydown', e => { if (!WALK || !host.isConnected) return; if (e.target === sld) return; if (e.key === 'ArrowRight') { e.preventDefault(); wNext.onclick(e); } else if (e.key === 'ArrowLeft') { e.preventDefault(); wPrev.onclick(e); } else if (e.key === 'Escape') walkEnd(); });
+   walkBtn();
+   bPlay.onclick = ev => { ev.stopPropagation(); startTour(); }; bEnd.onclick = ev => { ev.stopPropagation(); stopTour(); };
+   wrap.addEventListener('pointerdown', e => { if (TOUR && !(e.target.closest && e.target.closest('.bt,.grfs'))) pauseTour(); });
