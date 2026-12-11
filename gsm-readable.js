@@ -3411,6 +3411,11 @@ window.gsmWhose = function (yours, project, person) {
     leave: { 1: 1, 3: 1, 2: 2, 0: 3, 4: 4 } /* rule 2: steps of a card's change before a note leaves its emotion */,
     slip: 6 /* rule 3: acceptance no card keeps or builds on may slip to indifference after this many steps */,
     pull: 3 /* rule 4: steps before a note in indifference takes the emotion most of its neighbors hold; a tie stays */,
+    pullAll: true /* v438, rule 4 widened (kickoff 11 Dec): beyond indifference, a note whose neighbors on the same condition
+      mostly hold another emotion (more of them than hold its own) may take one allowed step (rule 1) toward it, after
+      pull x leave[emotion] steps, so the distant emotions are the slowest to follow. BCM's proposal past the paper, which
+      names this pull for indifference only (Vigneaux, 2026, p. 28); the page says so with "may". Cared acceptance and a
+      card's own notes are never pulled. */,
     rank: [1, 3, 2, 0, 4] /* rule 5: ground order, acceptance (0) to defiance (4); read the other way on the hinder side */,
     goal: { help: 1, hinder: 3 } /* where a card moves a note: acceptance on the helping side; on the hinder side the
       changed condition lets go, so indifference. The both-sides rule decides how an emotion reads, not where a card sends it (his call 8 Dec 17:51) */,
@@ -3440,8 +3445,15 @@ window.gsmWhose = function (yours, project, person) {
       N.forEach(function (n, i) { n.bar && (B[S[i]].n++, n.help && B[S[i]].help++); });
       return B;
     }
-    function run(k, on, still, pace, care) {
-      var S = N.map(function (n) { return n.em; }), ef = [], sl = [], pl = [], st = [S.slice()], bar = [count(S)];
+    /* rule 1: the one-step moves; anything else goes through indifference first */
+    function one(e, b) {
+      return e === R.hub || b === R.hub || (2 === b && (0 === e || 4 === e)) || (0 === e && 4 === b) || (4 === e && 0 === b) ? b : R.hub;
+    }
+    function run(k, on, still, pace, care, from) {
+      /* v438: from, the emotions to start from (a run that follows another, "do A, then B"); mv, every move with its rule:
+         c the card, s acceptance slipping (rule 3), p indifference following its neighbors (rule 4), w a note beyond
+         indifference following them (rule 4 widened) */
+      var S = from ? from.slice() : N.map(function (n) { return n.em; }), ef = [], sl = [], pl = [], st = [S.slice()], bar = [count(S)], mv = [];
       for (var t = 1; t <= R.steps; t++) {
         var P = S.slice();
         if (!still)
@@ -3452,36 +3464,36 @@ window.gsmWhose = function (yours, project, person) {
               var tg = n.hinder ? R.goal.hinder : R.goal.help;
               if (e === tg) return void (ef[i] = 0);
               /* v425: a walked pathway moves each note at the pace of the intervention at its stop */
-              if ((ef[i] = (ef[i] || 0) + 1) >= Math.ceil(R.leave[e] * ((pace && pace[n.id]) || 1))) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0);
+              if ((ef[i] = (ef[i] || 0) + 1) >= Math.ceil(R.leave[e] * ((pace && pace[n.id]) || 1))) (S[i] = e === R.hub ? tg : R.hub), (ef[i] = 0), mv.push([t, i, e, S[i], "c"]);
               return;
             }
             /* v425 (kickoff 10 Dec): if the pathway is followed to the end, its acceptance is cared for, so none slips */
             if (e === 1 && care) return;
-            if (e === 1) {
-              if ((sl[i] = (sl[i] || 0) + 1) >= R.slip) (S[i] = R.hub), (sl[i] = 0);
-              return;
-            }
-            sl[i] = 0;
-            if (e !== R.hub) return void (pl[i] = 0);
+            if (e === 1 && (sl[i] = (sl[i] || 0) + 1) >= R.slip) return void ((S[i] = R.hub), (sl[i] = 0), (pl[i] = 0), mv.push([t, i, e, R.hub, "s"]));
+            e !== 1 && (sl[i] = 0);
+            if (e !== R.hub && !R.pullAll) return void (pl[i] = 0);
             var c = {}, best = null, top = 0, tie = false;
             nb[i].forEach(function (j) { c[P[j]] = (c[P[j]] || 0) + 1; });
             [0, 1, 2, 3, 4].forEach(function (x) {
               if ((c[x] || 0) > top) (top = c[x]), (best = x), (tie = false);
               else if (top && c[x] === top) tie = true;
             });
-            if (null == best || tie || best === R.hub) return void (pl[i] = 0);
-            if ((pl[i] = (pl[i] || 0) + 1) >= R.pull) (S[i] = best), (pl[i] = 0);
+            if (null == best || tie || best === e || (e !== R.hub && top <= (c[e] || 0))) return void (pl[i] = 0);
+            if ((pl[i] = (pl[i] || 0) + 1) >= (e === R.hub ? R.pull : R.pull * R.leave[e])) (S[i] = one(e, best)), (pl[i] = 0), mv.push([t, i, e, S[i], e === R.hub ? "p" : "w"]);
           });
         st.push(S.slice());
         bar.push(count(S));
       }
-      return { k: k, steps: st, bar: bar };
+      return { k: k, steps: st, bar: bar, mv: mv };
     }
     var out = { rules: R, notes: N.map(function (n) { return { id: n.id, txt: n.txt, hinder: n.hinder }; }), runs: [run("now", null, true), run("none", null)] };
     (I.cards || []).forEach(function (c) {
       var on = {};
       (c.ids || []).forEach(function (x) { on[String(x)] = 1; });
-      var r = run("card", on, false, c.pace || null, !!c.care);
+      /* v438 (do A, then B): a card with "after" starts where the run of the card it names ends */
+      var A = null != c.after ? out.runs.filter(function (r) { return "card" === r.k && r.i === c.after; })[0] : null,
+        r = run("card", on, false, c.pace || null, !!c.care, A ? A.steps[R.steps] : null);
+      A && (r.after = c.after);
       r.i = c.i;
       r.name = c.name || "";
       r.moved = N.filter(function (n) { return on[n.id]; }).length;
@@ -4142,11 +4154,157 @@ window.gsmWhose = function (yours, project, person) {
     } catch (e) {}
   }
   window.gsmPplMove = gsmPplMove;
+  /* v438 (kickoff 11 Dec, F3 finish): every card run through the simulator (Vigneaux, 2026, as the F3 rules sheet
+     sets it), once per built page. A card's run moves its condition's notes (gsmCondFor, pace 1) and its own notes
+     (gsmTAIds), each at the pace of the paper's intervention for its emotion and side (GSM_INTV, as the walk does); no
+     care for acceptance off the card. Then every pair in order, A then B: B runs from where A ends. Line notes only:
+     the forecast runs on line maps, as the walk does. Null when nothing on the page can be run. */
+  function gsmLASim(cards) {
+    if (cards._sim !== undefined) return cards._sim;
+    cards._sim = null;
+    try {
+      var In = gsmSimIn(),
+        on = {},
+        L = [];
+      In.notes.forEach(function (n) {
+        /^note \d+$/.test(n.id) && (on[n.id] = n);
+      });
+      cards.forEach(function (c) {
+        var fc = c.getAttribute && c.getAttribute("data-fc");
+        if (null == fc || "" === fc) return;
+        var B = null,
+          ids = {},
+          pace = {};
+        try {
+          B = gsmCondFor(c);
+        } catch (e) {}
+        B && (B.c.ids || []).forEach(function (x) {
+          on[x] && ((ids[x] = 1), (pace[x] = 1));
+        });
+        var own = [];
+        Object.keys(gsmTAIds(c)).forEach(function (x) {
+          var n = on[x];
+          if (!n) return;
+          own.push(x);
+          if (ids[x]) return;
+          var E = {};
+          E[n.em] = 1;
+          var k = gsmIntvOf(E, n.hinder ? 1 : 0, false);
+          ids[x] = 1;
+          pace[x] = (k && GSM_INTV[k].pace) || 1;
+        });
+        own.length && L.push({ c: c, i: "c" + fc, ids: Object.keys(ids), pace: pace, own: own });
+      });
+      if (!L.length) return null;
+      var I = { notes: In.notes, conds: In.conds, cards: [] };
+      L.forEach(function (x) {
+        I.cards.push({ i: x.i, ids: x.ids, pace: x.pace });
+      });
+      L.forEach(function (a) {
+        L.forEach(function (b) {
+          a !== b && I.cards.push({ i: a.i + ">" + b.i, after: a.i, ids: b.ids, pace: b.pace });
+        });
+      });
+      var S = gsmSim(I),
+        J = {},
+        runs = {};
+      S.notes.forEach(function (n, j) {
+        J[n.id] = j;
+      });
+      S.runs.forEach(function (r) {
+        "card" === r.k && (runs[r.i] = r);
+      });
+      cards._sim = { S: S, J: J, L: L, runs: runs, none: S.runs[1], conds: In.conds };
+    } catch (e) {
+      window.console && console.warn("gsmLASim", e);
+    }
+    return cards._sim;
+  }
+  /* the change a card still asks of its notes from a state: one note's steps to its side's goal at its pace (rules 1 and 2) */
+  function gsmLAWork(Z, x, st) {
+    var G = GSM_SIM,
+      w = 0;
+    x.ids.forEach(function (id) {
+      var j = Z.J[id],
+        n = Z.S.notes[j],
+        e = st[j],
+        tg = n.hinder ? G.goal.hinder : G.goal.help,
+        p = x.pace[id] || 1;
+      if (e === tg) return;
+      w += Math.ceil(G.leave[e] * p) + (e === G.hub || G.hub === tg ? 0 : Math.ceil(G.leave[G.hub] * p));
+    });
+    return w;
+  }
+  /* what the simulator says about one card: still (moves nothing against doing nothing), the run, its own notes, and
+     what it makes cheaper when it runs first */
+  function gsmLASimCard(c, cards) {
+    var Z = gsmLASim(cards),
+      x = Z && Z.L.filter(function (y) { return y.c === c; })[0];
+    if (!x) return null;
+    var R = Z.runs[x.i],
+      T = GSM_SIM.steps,
+      K = x.own.map(function (id) { return Z.J[id]; }),
+      still = R.steps[T].every(function (e, j) { return e === Z.none.steps[T][j]; }),
+      op = [];
+    Z.L.forEach(function (y) {
+      if (y === x) return;
+      var P = Z.runs[x.i + ">" + y.i],
+        /* against the same time with nothing done, so drift on its own is never credited to this card */
+        w0 = gsmLAWork(Z, y, Z.none.steps[T]),
+        w1 = P ? gsmLAWork(Z, y, P.steps[0]) : w0;
+      w0 > 0 && w1 < w0 && op.push({ c: y.c, f: 1 - w1 / w0 });
+    });
+    op.sort(function (p, q) { return q.f - p.f; });
+    return { Z: Z, x: x, R: R, K: K, still: still, op: op };
+  }
+  /* the moves a run makes on some notes, from start to end, each with the rule of its last move */
+  function gsmLAMoves(Z, r, K) {
+    var T = GSM_SIM.steps,
+      why = {},
+      out = [];
+    r.mv.forEach(function (m) {
+      why[m[1]] = m[4];
+    });
+    K.forEach(function (j) {
+      var a = r.steps[0][j],
+        z = r.steps[T][j];
+      a !== z && out.push({ j: j, a: a, z: z, r: why[j] });
+    });
+    return out;
+  }
+  /* the first moves a run makes on some notes (the earliest step where any of them moves) */
+  function gsmLAFirst(r, K, only) {
+    var on = {},
+      t0 = 0,
+      out = [];
+    K.forEach(function (j) {
+      on[j] = 1;
+    });
+    r.mv.forEach(function (m) {
+      if (!on[m[1]] || (only && only.indexOf(m[4]) < 0)) return;
+      t0 || (t0 = m[0]);
+      m[0] === t0 && out.push(m);
+    });
+    return out;
+  }
+  function gsmLAWhen(t) {
+    var T = GSM_SIM.steps;
+    return t <= T / 3 ? "early in the forecast" : t <= (2 * T) / 3 ? "partway through the forecast" : "late in the forecast";
+  }
+  function gsmLAFrac(f) {
+    return f >= 0.95 ? "all" : f >= 0.7 ? "most" : f >= 0.45 ? "about half" : f >= 0.3 ? "about a third" : f >= 0.2 ? "about a quarter" : "a little";
+  }
+  window.gsmLASimCard = gsmLASimCard;
   function gsmLookAhead(c, cards) {
     var sp = c.querySelector(".bd > .tastrip");
     if (!sp || sp.querySelector(".tala")) return;
     var R = gsmLARows(c);
     if (R.length < 3) return;
+    /* v438: the card run through the simulator (null where the forecast cannot run: place maps, too few notes) */
+    var SC = null;
+    try {
+      SC = gsmLASimCard(c, cards);
+    } catch (e) {}
     var E = GSMEMO,
       res = R.filter(function (r) {
         return GSM_LA_RES.indexOf(+r[5]) >= 0;
@@ -4226,15 +4384,48 @@ window.gsmWhose = function (yours, project, person) {
       }
       und = PP ? (U === 1 ? "undecided person" : "undecided people") : U === 1 ? "undecided note" : "undecided notes";
       /* v371: a tipping point needs both sides present; with no resistance among these notes there is nothing to tip toward */
-      if (!U || !A || !Rs) return;
       var j = Math.max(0, Math.floor((Rs + U - A) / 2) + 1);
-      if (Rs > A) {
+      if (!U || !A || !Rs);
+      else if (Rs > A) {
         var j2 = Rs - A + 1;
         j2 <= U && (t = "Among " + who + ", resistance already outweighs acceptance. If " + (j2 === U ? (1 === U ? "their one " : "all " + gsmLANum(U) + " of their ") : gsmLANum(j2) + " of their " + gsmLANum(U) + " ") + und + (1 === j2 ? " reaches" : " reach") + " acceptance, it tips the other way.");
       } else {
         var k = A - Rs + 1;
         k <= U && j > 0 && j <= U &&
           (t = "Among " + who + ", " + gsmLANum(U) + " " + und + (1 === U ? " decides" : " decide") + " it. If " + gsmLANum(k) + (1 === k ? " settles" : " settle") + " into resistance, resistance outweighs acceptance; if " + gsmLANum(j) + (1 === j ? " reaches" : " reach") + " acceptance first, it holds even if the rest turn.");
+      }
+      /* v438 (kickoff 11 Dec): what the simulator shows. Among this card's notes, acceptance against resistance at each
+         step of the card's run, and of the run where nothing changes */
+      var Q = SC && SC.K.length ? SC : null;
+      if (Q) {
+        var bal = function (st) {
+            var a = 0, r = 0;
+            Q.K.forEach(function (j) {
+              var e = st[j];
+              1 === e ? a++ : GSM_LA_RES.indexOf(e) >= 0 && r++;
+            });
+            return [a, r];
+          },
+          tip = function (run, up) {
+            for (var s = 1; s < run.steps.length; s++) {
+              var b = bal(run.steps[s]);
+              if (up ? b[0] > b[1] : b[1] > b[0]) return s;
+            }
+            return 0;
+          },
+          b0 = bal(Q.R.steps[0]),
+          sv = "";
+        if (b0[1] && b0[1] >= b0[0]) {
+          var s1 = tip(Q.R, 1);
+          sv = s1
+            ? "In the forecast, with this card’s work, acceptance may come to outweigh resistance among these notes " + gsmLAWhen(s1) + "."
+            : "In the forecast, this card’s work alone may not tip it: among these notes, resistance may still outweigh acceptance at the end.";
+        } else if (b0[0] && b0[1]) {
+          var s2 = tip(Q.Z.none, 0),
+            s3 = tip(Q.R, 0);
+          s2 && (sv = "In the forecast, if nothing changes, resistance may come to outweigh acceptance among these notes " + gsmLAWhen(s2) + (s3 ? "; with this card’s work, it still may." : "; with this card’s work, it may not."));
+        }
+        sv && (t = (t ? t + " " : "") + sv.replace(/\.$/, " (Vigneaux, 2026).") + " The forecast’s steps carry no dates.");
       }
       if (!t) return;
       var cs = sp.querySelector(":scope > .tacost");
@@ -4358,8 +4549,70 @@ window.gsmWhose = function (yours, project, person) {
       df && (t += " The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).");
       L.push(["WHO PUSHES BACK", t]);
     })();
-    /* IF NOTHING CHANGES */
-    (function () {
+    /* v438 (kickoff 11 Dec, test each card): a card whose run ends with the landscape just as doing nothing leaves it
+       moves nothing the forecast can see; it says so and goes after the cards that move something (gsmTAOrder) */
+    c._still = !!(SC && SC.still);
+    SC &&
+      SC.still &&
+      L.push(["WHAT IT MOVES", "Run forward, this card moves nothing the forecast can see: the landscape may end the same with it as without it, so it is placed after the cards that move something (Vigneaux, 2026)."]);
+    /* v438 IF NOTHING CHANGES: what the run with nothing changed shows on this card's notes, and the spread around them:
+       notes on the same conditions that may follow their neighbors (rule 4, widened past indifference) */
+    /* the moves, counted by kind: the two most common, then how many more */
+    var SAY = function (o) {
+      var ks = Object.keys(o).sort(function (p, q) { return o[q] - o[p] || (p < q ? -1 : 1); }),
+        P = ks.slice(0, 2).map(function (k) { return gsmLANum(o[k]) + " " + k; }),
+        m = ks.slice(2).reduce(function (a, k) { return a + o[k]; }, 0);
+      m && P.push(gsmLANum(m) + " more " + (1 === m ? "in another way" : "in other ways"));
+      return gsmMeanList(P);
+    },
+      SUM = function (o) {
+        return Object.keys(o).reduce(function (a, k) { return a + o[k]; }, 0);
+      };
+    SC &&
+      (function () {
+        var Z = SC.Z,
+          M = gsmLAMoves(Z, Z.none, SC.K),
+          sl = {},
+          nb = {},
+          s = [],
+          wide = 0;
+        M.forEach(function (m) {
+          var k = "from " + E[m.a] + " to " + E[m.z];
+          "s" === m.r ? (sl[k] = (sl[k] || 0) + 1) : ((nb[k] = (nb[k] || 0) + 1), 3 !== m.a && wide++);
+        });
+        var nS = SUM(sl),
+          nN = SUM(nb);
+        if (!M.length) s.push("Run forward with nothing changed, this card’s notes are not disposed to move: they may stay as they are.");
+        else {
+          var P = [];
+          nS && P.push(gsmLANum(nS) + " of its notes may slip " + Object.keys(sl).join(" or ") + ", left without care");
+          nN && P.push(gsmLANum(nN) + (nS ? "" : " of its notes") + (1 === nN ? " may follow its neighbors on the same condition, " : " may follow their neighbors on the same condition, ") + (1 === Object.keys(nb).length ? Object.keys(nb)[0] : SAY(nb)));
+          s.push("Run forward with nothing changed, " + P.join("; ") + ".");
+        }
+        /* the spread: notes off this card that share a condition with its notes */
+        var mine = {},
+          near = {};
+        SC.K.forEach(function (j) {
+          mine[j] = 1;
+        });
+        (Z.conds || []).forEach(function (cd) {
+          var js = (cd.ids || []).map(function (x) { return Z.J[x]; }).filter(function (j) { return null != j; });
+          js.some(function (j) { return mine[j]; }) && js.forEach(function (j) { mine[j] || (near[j] = 1); });
+        });
+        var MN = gsmLAMoves(Z, Z.none, Object.keys(near).map(Number)).filter(function (m) { return "s" !== m.r; }),
+          sp2 = {};
+        MN.forEach(function (m) {
+          var k = "from " + E[m.a] + " to " + E[m.z];
+          sp2[k] = (sp2[k] || 0) + 1;
+          3 !== m.a && wide++;
+        });
+        MN.length && s.push("Around them, " + gsmLANum(MN.length) + (1 === MN.length ? " note on the same conditions may follow its neighbors, " : " notes on the same conditions may follow their neighbors, ") + (1 === Object.keys(sp2).length ? Object.keys(sp2)[0] : SAY(sp2)) + ".");
+        var t = s.join(" ").replace(/\.$/, " (Vigneaux, 2026).");
+        wide && (t += " A note beyond indifference following its neighbors is BCM’s proposal; the paper names that pull for indifference only.");
+        L.push(["IF NOTHING CHANGES", t]);
+      })();
+    /* IF NOTHING CHANGES (where the forecast cannot run: the paper's dynamics, read from the card's notes) */
+    !SC && (function () {
       var s = [];
       cnt(R, 2) && s.push("The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance.");
       var u = cnt(R, 3);
@@ -4375,8 +4628,21 @@ window.gsmWhose = function (yours, project, person) {
       cnt(R, 1) && s.push("The acceptance doesn't hold on its own: left without care, it slips back toward indifference.");
       s.length && L.push(["IF NOTHING CHANGES", s.slice(0, 3).join(" ").replace(/\.$/, " (Vigneaux, 2026).")]);
     })();
-    /* WHAT THIS OPENS: another card where the voice resisting here already holds acceptance */
-    (function () {
+    /* v438 WHAT THIS OPENS (do A, then B): this card run first, then each other card from where it ends; the card it makes
+       cheapest is named, with how much of that card's change may already be done */
+    SC &&
+      (function () {
+        c._unl = SC.op.filter(function (o) { return o.f >= 0.15; }).length;
+        var o = SC.op[0],
+          tt = o && o.f >= 0.15 && ((o.c.querySelector(".hd .taact") || o.c.querySelector(".hd b") || {}).textContent || "").trim();
+        if (tt) {
+          c._opens = o.c;
+          var fr = gsmLAFrac(o.f);
+          L.push(["WHAT THIS OPENS", "Run in order, this card first and then “" + Gt(tt) + "”: by the time this one is done, " + fr + " of the change that card asks for may already be done. Take this one first, and that one gets cheaper (Vigneaux, 2026)."]);
+        } else if (SC.Z.L.length > 1) L.push(["WHAT THIS OPENS", "Run in order, this card first and then each of the others: it makes none of them cheaper (Vigneaux, 2026)."]);
+      })();
+    /* WHAT THIS OPENS (where the forecast cannot run): another card where the voice resisting here already holds acceptance */
+    !SC && (function () {
       if (!pv) return;
       var best = null,
         bn = 0;
@@ -4393,8 +4659,46 @@ window.gsmWhose = function (yours, project, person) {
       bn >= 2 && tt && (c._opens = best); /* v383: the page order follows it (gsmTAOrder) */
       bn >= 2 && tt && L.push(["WHAT THIS OPENS", "Once this moves, the " + Gt(pv) + " are more likely to come to “" + Gt(tt) + "”, where they already hold acceptance. Take this one first, and that one gets cheaper."]);
     })();
-    /* HOW YOU'LL KNOW */
-    (function () {
+    /* v438 HOW YOU'LL KNOW: working, if the re-map shows what moves first in the card's run; failing, if it shows what
+       moves first when nothing changes */
+    SC &&
+      (function () {
+        var ph = function (m) {
+            var a = E[m[2]], z = E[m[3]];
+            1 === m[2] && SC.Z.S.notes[m[1]].hinder && (a = "acceptance of what hinders the goal");
+            return "c" === m[4] ? "the " + a + " starts to give way to " + z : "s" === m[4] ? "the acceptance slips back to indifference" : "the " + a + " follows its neighbors into " + z;
+          },
+          one = function (L0) {
+            var o = {},
+              g = {};
+            /* the card's own moves to one emotion said together: "the distrust and the aggression start to give way to indifference" */
+            L0.forEach(function (m) {
+              if ("c" !== m[4]) return;
+              var a = 1 === m[2] && SC.Z.S.notes[m[1]].hinder ? "acceptance of what hinders the goal" : E[m[2]];
+              (g[m[3]] = g[m[3]] || []).indexOf(a) < 0 && g[m[3]].push(a);
+            });
+            Object.keys(g).forEach(function (z) {
+              var A = g[z];
+              o["the " + A.join(" and the ") + (1 === A.length ? " starts" : " start") + " to give way to " + E[z]] = 9;
+            });
+            L0.forEach(function (m) {
+              if ("c" === m[4]) return;
+              var k = ph(m);
+              o[k] = (o[k] || 0) + 1;
+            });
+            return gsmMeanList(Object.keys(o).sort(function (p, q) { return o[q] - o[p] || (p < q ? -1 : 1); }).slice(0, 2));
+          },
+          W = gsmLAFirst(SC.R, SC.K, ["c"]),
+          F = gsmLAFirst(SC.Z.none, SC.K),
+          lead = gsmWhose("On your next re-map", "On the project’s next re-map", "On the next re-map"),
+          t = W.length
+            ? lead + ", it is working if, on this card’s notes, " + one(W) + ": in the forecast, that may move first."
+            : lead + ", it is working if this card’s notes hold where they are: in the forecast, they already sit where its work sends them.";
+        t += F.length ? " It is failing if " + one(F) + ", as the forecast shows when nothing changes (Vigneaux, 2026)." : " It is failing if nothing on them moves at all (Vigneaux, 2026).";
+        L.push(["HOW YOU’LL KNOW", t]);
+      })();
+    /* HOW YOU'LL KNOW (where the forecast cannot run) */
+    !SC && (function () {
       var t;
       if (mr >= 0)
         t = gsmWhose("On your next re-map", "On the project’s next re-map", "On the next re-map") + ", it is working if the " + E[mr] + " moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as " + E[mr] + (cnt(R, 4) ? ", or the defiance spreads past the notes that hold it now." : ".");
@@ -4504,6 +4808,20 @@ window.gsmWhose = function (yours, project, person) {
      list comes ahead of it. Strategies stay before programs. */
   function gsmTAOrder(cards) {
     var P = [];
+    /* v438: every card run, including those too thin for LOOKING AHEAD */
+    cards.forEach(function (c) {
+      try {
+        var q = gsmLASimCard(c, cards),
+          sp = c.querySelector(".bd > .tastrip");
+        c._still = !!(q && q.still);
+        if (c._still && sp && !sp.querySelector(".tala")) {
+          var d = document.createElement("div");
+          d.className = "tala";
+          d.innerHTML = '<div class="tsl tala-h">LOOKING AHEAD</div><div class="tala-r"><span class="tsl">WHAT IT MOVES</span> Run forward, this card moves nothing the forecast can see: the landscape may end the same with it as without it, so it is placed after the cards that move something (Vigneaux, 2026).</div>';
+          sp.insertBefore(d, sp.querySelector(":scope > .tagoalr"));
+        }
+      } catch (e) {}
+    });
     cards.forEach(function (c) {
       c.parentNode && P.indexOf(c.parentNode) < 0 && P.push(c.parentNode);
     });
@@ -4529,12 +4847,13 @@ window.gsmWhose = function (yours, project, person) {
             out.indexOf(c) < 0 && out.push(c);
           };
         if (Lk.length < 2) return;
-        /* the card that makes the most others cheaper first (ties keep their order) */
+        /* the card that makes the most others cheaper first (ties keep their order); v438: a card that moves nothing
+           in the forecast goes after the cards that move something */
         Lk.map(function (c, i) {
-          return { c: c, i: i, u: c._unl || 0 };
+          return { c: c, i: i, u: c._unl || 0, s: c._still ? 1 : 0 };
         })
           .sort(function (x, y) {
-            return y.u - x.u || x.i - y.i;
+            return x.s - y.s || y.u - x.u || x.i - y.i;
           })
           .forEach(function (x) {
             place(x.c, []);
@@ -28335,7 +28654,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v436"); /* bump with every version */
+        t && (t.textContent = "v438"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -37034,9 +37353,12 @@ window.gsmWhose = function (yours, project, person) {
         });
         var pn = Object.keys(pull).reduce(function (a, x) { return a + pull[x]; }, 0);
         /* v434 (Gregory, 10 Dec): where it settles says so when no note follows its neighbors, so the rule is seen to have been checked */
-        !pn && m.fin && P.push("Elsewhere, no note in indifference is disposed to follow its neighbors on the same condition (Vigneaux, 2026).");
+        !pn && m.fin && P.push("Elsewhere, no note is disposed to follow its neighbors on the same condition (Vigneaux, 2026).");
         pn &&
-          P.push("Elsewhere, " + cwNum(pn) + (1 === pn ? " note in indifference may follow its neighbors" : " notes in indifference may follow their neighbors") + " on the same condition, " + cwList(Object.keys(pull).map(function (x) { return cwNum(pull[x]) + " to " + x; })) + " (Vigneaux, 2026).");
+          P.push("Elsewhere, " + cwNum(pn) + (1 === pn ? " note may follow its neighbors" : " notes may follow their neighbors") + " on the same condition, " + cwList(Object.keys(pull).map(function (x) { return cwNum(pull[x]) + " to " + x; })) + " (Vigneaux, 2026).");
+        /* v438: rule 4 widened; a note that followed its neighbors from beyond indifference is BCM's proposal, said so */
+        pulled.some(function (q) { return 3 !== q.a; }) &&
+          P.push("A note beyond indifference following its neighbors is BCM’s proposal; the paper names that pull for indifference only.");
         /* v433 (Gregory, 10 Dec; F3 rule 4): the notes that moved because their neighbors did, each with its words and its move,
            so the "Elsewhere" line names them (no card or stop touches them; they follow the notes on the same condition) */
         var mvd = "";

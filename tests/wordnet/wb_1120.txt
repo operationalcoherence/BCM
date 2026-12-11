@@ -297,19 +297,21 @@ STRATEGIES
 For what holds the goal back and where it has to cross: ground that is not settled.
 Why a strategy?
 On every card: YOUR DECISION is listed in WHAT YOU DECIDED AND WHY, at the end of the page. WHAT YOU DID is saved with the date, and the card’s notes are flagged on Mapping Landscape to map again.
-Change what keeps command and control in place
-What holds the situation in place: command and control · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
+Start where people support the organizational transformation initiative, then reach those who read it the other way
+organizational transformation: “Uncertain about how they feel about the organizational transformation initiative.”
 STRATEGY
-FIRST MOVE Settle who designs it first: the plan turns on leadership, and your notes distrust it. Design it with people who doubt the change, and let leadership go first in doing what it asks of others.
-THE CONDITION THIS CHANGES The relationship with leadership: the distrust in two of this card’s notes is aimed at leadership, so what changes is what leadership is seen to do and how decisions are made with it, not the people.
-WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Each part of it protects something of its own, so each part has to be met where it forms, with what it protects provided another way there.
-A strategy, because it works in the low ground, mostly aggression, where every crossing is uncertain and the course has to change as people respond. Make it a program
-WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
-WHAT TO WATCH FOR What you would design takes the distrust more lightly than your notes on the context do. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
+FIRST MOVE Start from the support already there, in your notes.
+THE CONDITION THIS CHANGES The organization: the distrust in two of this card’s notes is aimed at it.
+WHY THIS HELPS THE GOAL The goal names hierarchical organization. What you would design already speaks to it. In the context you’ve grasped, it helps in three notes and holds the goal back in three notes.
+A strategy, because it is pulled both ways, and 1 other thing points the same way. Make it a program
+WHAT IT WILL TAKE The way to the goal switches between helping and hindering 11 times and is 6.1 times as long as a straight line.
+TIPPING POINT Among this card's notes, two undecided notes decide it. If two settle into resistance, resistance outweighs acceptance; if one reaches acceptance first, it holds even if the rest turn. In the forecast, if nothing changes, resistance may come to outweigh acceptance among these notes partway through the forecast; with this card’s work, it may not (Vigneaux, 2026). The forecast’s steps carry no dates.
+WHAT TO WATCH FOR What you would design expects the organizational transformation to go more smoothly than your notes on the context suggest. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
 LOOKING AHEAD
 WHO PUSHES BACK The push-back here is mostly aggression. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
-IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the aggression, so they are more likely to drift away from the goal than toward it. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-HOW YOU’LL KNOW On your next re-map, it is working if the aggression moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as aggression, or the defiance spreads past the notes that hold it now.
+IF NOTHING CHANGES Run forward with nothing changed, nine of its notes may slip from acceptance to indifference, left without care; two may follow their neighbors on the same condition, one from aggression to distrust and one from defiance to distrust. Around them, one note on the same conditions may follow its neighbors, from acceptance to distrust (Vigneaux, 2026). A note beyond indifference following its neighbors is BCM’s proposal; the paper names that pull for indifference only.
+WHAT THIS OPENS Run in order, this card first and then “Create conditions for a higher volume of acceptance”: by the time this one is done, all of the change that card asks for may already be done. Take this one first, and that one gets cheaper (Vigneaux, 2026).
+HOW YOU’LL KNOW On your next re-map, it is working if, on this card’s notes, the indifference starts to give way to acceptance: in the forecast, that may move first. It is failing if the acceptance slips back to indifference and the distrust follows its neighbors into indifference, as the forecast shows when nothing changes (Vigneaux, 2026).
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE PATHWAYS THROUGH IT
@@ -320,20 +322,21 @@ Change
 Drop
 WHAT YOU DID
 Log it
-Start where people support the organizational transformation initiative, then reach those who read it the other way
-organizational transformation: “Uncertain about how they feel about the organizational transformation initiative.”
+Change what keeps command and control in place
+What holds the situation in place: command and control · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)
 STRATEGY
-FIRST MOVE Start from the support already there, in your notes.
-THE CONDITION THIS CHANGES The organization: the distrust in two of this card’s notes is aimed at it.
-WHY THIS HELPS THE GOAL The goal names hierarchical organization. What you would design already speaks to it. In the context you’ve grasped, it helps in three notes and holds the goal back in three notes.
-A strategy, because it is pulled both ways, and 1 other thing points the same way. Make it a program
-WHAT IT WILL TAKE The way to the goal switches between helping and hindering 11 times and is 6.1 times as long as a straight line.
-TIPPING POINT Among this card's notes, two undecided notes decide it. If two settle into resistance, resistance outweighs acceptance; if one reaches acceptance first, it holds even if the rest turn.
-WHAT TO WATCH FOR What you would design expects the organizational transformation to go more smoothly than your notes on the context suggest. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
+FIRST MOVE Settle who designs it first: the plan turns on leadership, and your notes distrust it. Design it with people who doubt the change, and let leadership go first in doing what it asks of others.
+THE CONDITION THIS CHANGES The relationship with leadership: the distrust in two of this card’s notes is aimed at leadership, so what changes is what leadership is seen to do and how decisions are made with it, not the people.
+WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Each part of it protects something of its own, so each part has to be met where it forms, with what it protects provided another way there.
+A strategy, because it works in the low ground, mostly aggression, where every crossing is uncertain and the course has to change as people respond. Make it a program
+WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
+TIPPING POINT In the forecast, with this card’s work, acceptance may come to outweigh resistance among these notes partway through the forecast (Vigneaux, 2026). The forecast’s steps carry no dates.
+WHAT TO WATCH FOR What you would design takes the distrust more lightly than your notes on the context do. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
 LOOKING AHEAD
 WHO PUSHES BACK The push-back here is mostly aggression. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
-IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-HOW YOU’LL KNOW On your next re-map, it is working if the aggression moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as aggression, or the defiance spreads past the notes that hold it now.
+IF NOTHING CHANGES Run forward with nothing changed, two of its notes may slip from acceptance to indifference, left without care; five may follow their neighbors on the same condition, one from acceptance to distrust, one from aggression to defiance, and three more in other ways. Around them, one note on the same conditions may follow its neighbors, from aggression to distrust (Vigneaux, 2026). A note beyond indifference following its neighbors is BCM’s proposal; the paper names that pull for indifference only.
+WHAT THIS OPENS Run in order, this card first and then “Start where people support the highly succinct information, then reach those who read it the other way”: by the time this one is done, most of the change that card asks for may already be done. Take this one first, and that one gets cheaper (Vigneaux, 2026).
+HOW YOU’LL KNOW On your next re-map, it is working if, on this card’s notes, the acceptance of what hinders the goal and the distrust start to give way to indifference: in the forecast, that may move first. It is failing if the acceptance of what hinders the goal follows its neighbors into indifference, as the forecast shows when nothing changes (Vigneaux, 2026).
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE PATHWAYS THROUGH IT
@@ -351,11 +354,13 @@ FIRST MOVE Start from the acceptance around it: ask the people there what they s
 WHY THIS HELPS THE GOAL Aggression on the side of the line where things help, among acceptance. The landscape itself puts it here, whatever words it shares with other cards. Each sits in the same kind of ground, so the same moves apply.
 A strategy, because acceptance and aggression side by side is a high-risk mix, whatever the aggression is aimed at: aggression can tip toward defiance, the most severe emotion (Vigneaux, 2026). Make it a program
 WHAT IT WILL TAKE The way to the goal switches between helping and hindering once and is 1.7 times as long as a straight line.
+TIPPING POINT In the forecast, if nothing changes, resistance may come to outweigh acceptance among these notes partway through the forecast; with this card’s work, it may not (Vigneaux, 2026). The forecast’s steps carry no dates.
 WHAT TO WATCH FOR What you would design takes the aggression more lightly than your notes on the context do. A note here that carries acceptance looks like help but may give way under pressure.
 LOOKING AHEAD
 WHO PUSHES BACK The push-back here is mostly aggression.
-IF NOTHING CHANGES The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-HOW YOU’LL KNOW On your next re-map, it is working if the aggression moves a step toward indifference and the undecided start to carry an emotion. It is failing if the undecided come back as aggression.
+IF NOTHING CHANGES Run forward with nothing changed, two of its notes may slip from acceptance to indifference, left without care; one may follow its neighbors on the same condition, from aggression to distrust. Around them, one note on the same conditions may follow its neighbors, from defiance to distrust (Vigneaux, 2026). A note beyond indifference following its neighbors is BCM’s proposal; the paper names that pull for indifference only.
+WHAT THIS OPENS Run in order, this card first and then each of the others: it makes none of them cheaper (Vigneaux, 2026).
+HOW YOU’LL KNOW On your next re-map, it is working if, on this card’s notes, the aggression starts to give way to indifference: in the forecast, that may move first. It is failing if the acceptance slips back to indifference, as the forecast shows when nothing changes (Vigneaux, 2026).
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE PATHWAYS THROUGH IT
@@ -379,8 +384,9 @@ A program, because it already stands on the high ground and nothing here asks it
 WHAT IT WILL TAKE Low effort. No crossing needed; win over the indifference at its edge before it tips.
 WHAT TO WATCH FOR A note here that carries acceptance looks like help but may give way under pressure.
 LOOKING AHEAD
-IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-HOW YOU’LL KNOW On your next re-map, it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.
+IF NOTHING CHANGES Run forward with nothing changed, six of its notes may slip from acceptance to indifference, left without care (Vigneaux, 2026).
+WHAT THIS OPENS Run in order, this card first and then “Keep the support for the organizational change going: ask those doing it what they need”: by the time this one is done, about a quarter of the change that card asks for may already be done. Take this one first, and that one gets cheaper (Vigneaux, 2026).
+HOW YOU’LL KNOW On your next re-map, it is working if, on this card’s notes, the indifference starts to give way to acceptance: in the forecast, that may move first. It is failing if the acceptance slips back to indifference, as the forecast shows when nothing changes (Vigneaux, 2026).
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE PATHWAYS THROUGH IT
@@ -411,8 +417,9 @@ WHY THIS HELPS THE GOAL Part of the landscape already helps the goal, and part o
 A program, because it already helps the goal and asks for no crossing, so a set sequence can carry it. Make it a strategy
 WHAT IT WILL TAKE Low effort. No crossing needed; win over the indifference at its edge before it tips.
 LOOKING AHEAD
-IF NOTHING CHANGES The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
-HOW YOU’LL KNOW On your next re-map, it is working if the acceptance holds and the undecided at its edge take it up. It is failing if they come back as indifference or resistance.
+IF NOTHING CHANGES Run forward with nothing changed, four of its notes may slip from acceptance to indifference, left without care (Vigneaux, 2026).
+WHAT THIS OPENS Run in order, this card first and then “Create conditions for a higher volume of acceptance”: by the time this one is done, all of the change that card asks for may already be done. Take this one first, and that one gets cheaper (Vigneaux, 2026).
+HOW YOU’LL KNOW On your next re-map, it is working if, on this card’s notes, the indifference starts to give way to acceptance: in the forecast, that may move first. It is failing if the acceptance slips back to indifference, as the forecast shows when nothing changes (Vigneaux, 2026).
 Revise goal
 The right goal can emerge as you work. Rewrite it here and every course of action and map is read again.
 THE PATHWAYS THROUGH IT
@@ -449,13 +456,13 @@ The Bear Canyon Method (BCM) is provided free of charge for personal and profess
 Intellectual property statement
 vNNN
 ######## CARD HEADINGS
-Change what keeps command and control in placeWhat holds the situation in place: command and control · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)STRATEGY
 Start where people support the organizational transformation initiative, then reach those who read it the other wayorganizational transformation: “Uncertain about how they feel about the organizational transformation initiative.”STRATEGY
+Change what keeps command and control in placeWhat holds the situation in place: command and control · grown from WHAT HOLDS THE SITUATION IN PLACE (Landscape Analysis)STRATEGY
 Keep the aggression on the helping side from spreading into the acceptance around itAggression among acceptance, where things helpSTRATEGY
 Start where people support the highly succinct information, then reach those who read it the other way“Highly succinct information made possible about CAS and its potential to change organizing, management, leadership, strategies, tactics, and operations.” (Q.5)STRATEGY
+Keep the support for the organizational change going: ask those doing it what they needprocess unfolds: “Any support for the organizational change that already exists, and any that comes into existence as the process unfolds.” (Q.7)STRATEGY
 Design the educational program to inform: sketch two or three, test them smalleducational program to inform or simply engage with the opposition: “An educational program to inform or simply engage with the opposition, as CAS requires participation.” (Q.5)STRATEGY
 Redesign the leadership, management, and supervision with those who oppose itincluding leadershipSTRATEGY
-Keep the support for the organizational change going: ask those doing it what they needprocess unfolds: “Any support for the organizational change that already exists, and any that comes into existence as the process unfolds.” (Q.7)STRATEGY
 Scale the support that already exists, in what you would reinforceThe opportunity · grown from THE OPPORTUNITY (Landscape Analysis)PROGRAM
 Build on what already helps, around the organizational transformation · grown from WHAT IS ALREADY HELPING (Landscape Analysis)PROGRAM
 Create conditions for a higher volume of acceptanceorganizational membership: “Create conditions for a higher volume of acceptance by spreading the message of what the returns will be on organizational membership, what working, supervising, managing, and leading will be like within a complex adaptive system.”PROGRAM

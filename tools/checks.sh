@@ -29,5 +29,7 @@ grep -qi "pageerror\|Traceback" /tmp/check_terrcards.log && FAIL="$FAIL terrcard
 TAILN=4 run shuffle python3 shuffle.py $JS
 TAILN=8 run condwords python3 conditions_words.py $JS $SIX
 TAILN=8 run console python3 -I console.py $JS $SIX wb_pull.json
+TAILN=6 run v438sim python3 -I v438sim.py $JS wb_1120.json wb_clinic.json fuel_break_20.json wb_big.json
+grep -q "ALL PASS" /tmp/check_v438sim.log || FAIL="$FAIL v438sim"
 echo
 [ -z "$FAIL" ] && { echo "ALL CHECKS CLEAN"; exit 0; } || { echo "FAILED:$FAIL"; echo "logs: /tmp/check_*.log"; exit 1; }
