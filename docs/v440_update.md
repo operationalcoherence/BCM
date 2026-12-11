@@ -67,3 +67,10 @@ line; the footer ("Nothing you type leaves this device."). Tipping point's meani
 where the landscape may begin to shift toward the goal") and Pathways A and B's are Claude's readings of the cards.
 
 Version label: v440 (v439 had not bumped it; it read v438).
+
+## v441 (same day): a labelled way in
+His ask (10:07): "maybe we need a symbol, or a phrase, for those that don't know the control/cmd + f trick?"
+The round phone button is gone. In its place, under the progress line in BCM's own sticky tab bar, on every screen:
+a magnifier, "Search this workbook", and the key (Ctrl+F, or ⌘F on a Mac) in a small box; the key hides on touch
+screens. It stays in view as the page scrolls and shows in project mode too. Same id (`gsm-sfab`), so
+`tests/v440search.py` still checks it. Checked: v440search on 11-20, clinic, empty; matrix on 11-20 and hostile.

@@ -28681,7 +28681,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v440"); /* bump with every version */
+        t && (t.textContent = "v441"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -45894,11 +45894,14 @@ var qrcode = function() {
     "@media(max-width:620px){.gsmsr{padding:8px}.gsmsr .sbx{max-height:calc(100vh - 16px)}.gsmsr .sfoot .kb{display:none}.gsmsr .si{padding:10px 14px 10px 11px}}" +
     ".gsmsr-hit{outline:3px solid #222!important;outline-offset:3px;animation:gsmsrhit 2.6s ease-out}" +
     "@keyframes gsmsrhit{0%,45%{outline-color:#222;background-color:#f4f1e6}100%{outline-color:transparent}}" +
-    "#gsm-sfab{display:none;position:fixed;right:14px;bottom:18px;z-index:1150;width:46px;height:46px;border-radius:50%;border:1.5px solid #222;background:#fff;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;padding:0;align-items:center;justify-content:center}" +
-    "#gsm-sfab:active{background:#222;color:#fff}#gsm-sfab svg{display:block;margin:auto}" +
-    "@media (hover:none),(pointer:coarse),(max-width:760px){#gsm-sfab{display:flex}}" +
-    "html.gsm-privon #gsm-sfab,html.gsmsr-open #gsm-sfab{display:none!important}" +
-    "@media print{#gsm-sfab,.gsmsr{display:none!important}}";
+    "#gsm .jump .jsr{display:flex;justify-content:center;margin:3px 0 1px}" +
+    "#gsm .jump .jsr button{display:inline-flex;align-items:center;gap:7px;border:0;border-bottom:1px solid transparent;background:none;padding:3px 4px;font:12.5px 'Questrial',sans-serif;letter-spacing:.06em;color:#444;cursor:pointer}" +
+    "#gsm .jump .jsr button:hover,#gsm .jump .jsr button:focus-visible{color:#111;border-bottom-color:#111}" +
+    "#gsm .jump .jsr svg{width:14px;height:14px}" +
+    "#gsm .jump .jsr kbd{font:11px 'Questrial',sans-serif;letter-spacing:.04em;color:#777;border:1px solid #ccc;border-radius:3px;padding:0 5px;line-height:16px}" +
+    "@media (hover:none),(pointer:coarse){#gsm .jump .jsr kbd{display:none}}" +
+"html.gsm-privon #gsm-sfab,html.gsmsr-open #gsm-sfab{display:none!important}" +
+    "@media print{#gsm .jump .jsr,.gsmsr{display:none!important}}";
   var ICON = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -46105,15 +46108,20 @@ var qrcode = function() {
       st.textContent = CSS;
       (document.head || document.documentElement).appendChild(st);
     }
+    /* v441 (Gregory, 11 Dec 2026: "maybe we need a symbol, or a phrase, for those that don't know the control/cmd + f
+       trick"): a labelled search in BCM's own sticky tab bar, on every screen, with the key shown beside it where there
+       is a keyboard. It replaces v440's round phone button, so there is one way in, not two. */
+    var jp = document.getElementById("gsm-jump");
+    if (!jp) return !1;
     if (!document.getElementById("gsm-sfab")) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.id = "gsm-sfab";
-      b.setAttribute("aria-label", "Search this workbook");
-      b.title = "Search this workbook";
-      b.innerHTML = ICON;
-      b.addEventListener("click", open);
-      document.body.appendChild(b);
+      var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || ""),
+        w = document.createElement("div");
+      w.className = "jsr";
+      w.innerHTML =
+        '<button type="button" id="gsm-sfab" aria-label="Search this workbook" title="Search this workbook (' + (mac ? "Cmd" : "Ctrl") + '+F)">' + ICON +
+        '<span>Search this workbook</span><kbd>' + (mac ? "\u2318F" : "Ctrl+F") + "</kbd></button>";
+      w.querySelector("button").addEventListener("click", open);
+      jp.appendChild(w);
     }
     return !0;
   }
