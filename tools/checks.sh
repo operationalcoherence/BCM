@@ -31,5 +31,7 @@ TAILN=8 run condwords python3 conditions_words.py $JS $SIX
 TAILN=8 run console python3 -I console.py $JS $SIX wb_pull.json
 TAILN=6 run v438sim python3 -I v438sim.py $JS wb_1120.json wb_clinic.json fuel_break_20.json wb_big.json
 grep -q "ALL PASS" /tmp/check_v438sim.log || FAIL="$FAIL v438sim"
+TAILN=4 run v440search python3 -I v440search.py $JS wb_1120.json wb_clinic.json wb_broadview_spatial.json wb_empty.json
+grep -q "ALL PASS" /tmp/check_v440search.log || FAIL="$FAIL v440search"
 echo
 [ -z "$FAIL" ] && { echo "ALL CHECKS CLEAN"; exit 0; } || { echo "FAILED:$FAIL"; echo "logs: /tmp/check_*.log"; exit 1; }

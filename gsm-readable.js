@@ -28681,7 +28681,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v438"); /* bump with every version */
+        t && (t.textContent = "v440"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -45388,4 +45388,738 @@ var qrcode = function() {
       r && document.getElementById("gsm-lnav") && r.classList.add("rlead");
       ++n > 240 && clearInterval(t);
     }, 250);
+})();
+
+/* v440 (Gregory, 11 Dec 2026: "the full version, not lean"): BCM's own search. Ctrl+F or Cmd+F opens it; a second press
+   while it is open closes it and lets the browser's own find run; Esc closes. A search button shows on phones and touch
+   screens. Everything runs in the browser: no AI, no cost, nothing sent anywhere. Suggestions come grouped: pages and
+   sections (read from the page as it stands), things you can do, BCM terms with a plain meaning and where each shows,
+   and the workbook's own notes and stories. Enter or a click jumps to the spot, opens any fold it sits in, switches tab,
+   and lights it briefly; the browser's Back returns to where you were. */
+!(function () {
+  if (window.gsmSearch) return;
+  /* ---- the data block: actions and terms. Add rows here, or from the page block with window.GSM_SEARCH_ROWS =
+     {act: [...], term: [...], syn: {...}} (same shapes), which needs no new build. ----
+     act:  [label, "other ways to say it|...", what it does (one sentence), [where: selectors, first one found wins], tab]
+     term: [label, "other ways to say it|...", plain meaning (one sentence or two), [where it shows: "h:HEADING" | "t:text" | "s:selector"]]
+     syn:  a word someone might type -> the word BCM uses */
+  var D = {
+    act: [
+      ["Revise goal", "change my goal|edit the goal|rewrite the goal|new goal|update goal|goal changed", "Rewrite the goal; every course of action and every map is read again from it.", [".coa .tagoal", "#gsm textarea.goal"], 4],
+      ["Write the goal", "set the goal|start|goal box|what is the goal", "The goal box at the start of Mapping Context.", ["#gsm textarea.goal"], 0],
+      ["Answer the seven questions", "questions|q1|answer|the seven questions", "Q.1 to Q.7 on Mapping Context, one at a time.", ["#gsm-qs .qa[data-i='0']"], 0],
+      ["Combine workbooks", "merge workbooks|join workbooks|add a friend's workbook|work with others|combine", "Read your workbook together with ones that others saved and sent you.", ["#gsm-comb", "#gsm-wcomb", "#gsm-comb2"], 0],
+      ["Walk the pathway", "pathway walk|walk through it|look ahead|walk|see the dynamics of change|play the walk|slider", "Walk a card's pathway on the landscape, stop by stop, and see what changes.", [".coa button.tawalk", ".coa .tamap button", ".coa .tamap"], 4],
+      ["Export as PDF", "export|pdf|download a report|report|print a copy", "Make a PDF of the workbook.", ["#gsm-pdf"], null],
+      ["Save workbook", "save|download my workbook|keep a copy|back up", "Download a file of the workbook to keep or share.", ["#gsm-save2", "#gsm-save"], null],
+      ["Open workbook", "open|load a workbook|open a file|import", "Load a workbook file someone saved, here or on another device.", ["#gsm-open2", "#gsm-open"], null],
+      ["Restore an earlier copy", "undo|go back to an earlier copy|restore|lost my work", "Bring back a copy this device kept earlier.", ["#gsm-rest:not([hidden])"], null],
+      ["Open a project I lead", "lead a project|my projects|open my project|project leader|lead", "Open a project you lead and every workbook in it.", ["#gsm-lnav button[data-n=projects]", "#gsm-wlead"], 5],
+      ["Select Respondent", "one respondent|one person|pick a respondent|choose a person|a respondent", "Open one respondent's workbook in the project you lead.", ["#gsm-lnav select[data-n=person]"], null],
+      ["Full screen", "full screen|bigger map|enlarge|fullscreen|maximize", "Open the landscape on this page full screen.", ["CURFS"], null],
+      ["Find a place", "location|add a place|address|place map|where is it", "Add the place the goal is about, and the place map opens.", ["#gsm-q"], 1],
+      ["Show emotional landscape", "emotional landscape|paint the emotions|color the place map", "Paint how far each emotion reaches on the place map.", ["#gsm-land"], 1],
+      ["Describe your notes", "my notes|edit notes|write notes|notes list", "Every note you placed, in one place, to describe and edit.", ["#gsm-notes .note", "#gsm-pnotes .note", "#gsm-notes"], 1],
+      ["Your name", "name|change my name|who am i", "The name stamped on every note, link, and answer you make.", ["#gsm-nb", "#gsm-who"], 5],
+      ["Print", "print|paper copy", "Print the workbook.", ["#gsm-print"], null],
+      ["References", "sources|citations|bibliography|reading list", "The works BCM draws on.", [".gsmrefs"], null],
+      ["Privacy", "privacy notice|data|what is kept|where my data goes", "What BCM keeps and where it stays.", ["#gsm-privlink"], null],
+      ["Send feedback", "feedback|contact|email greg|report a problem", "Write to Operational Coherence about BCM.", ["#gsm .copy a[href^=mailto]"], null],
+    ],
+    term: [
+      ["Acceptance", "accept|accepting|accepted|support|agree", "Acceptance is the highest ground: what the note is about is seen as being as legitimate as one's own, and it is the emotion where an idea can take root and spread (Vigneaux, 2026).", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Indifference", "indifferent|unconcerned|neutral|not for or against|undecided|apathy", "Indifference is the emotion of transition: people are neither for nor against, and staying there is precarious (Vigneaux, 2026).", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Distrust", "mistrust|suspicion|suspicious|doubt|trust", "Distrust is low ground: third, after indifference and acceptance, in its potential to adopt a new idea, and it can slide toward a more severe emotion (Vigneaux, 2026).", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Aggression", "angry|anger|aggressive|hostile|hostility|attack|fight", "Aggression is lower ground: a critical emotion that can move toward defiance, and back again (Vigneaux, 2026).", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Defiance", "defiant|rebel|rebellion|resist|refuse|refusal", "Defiance is the lowest ground: more than aggression or distrust, it actively rebels against what the note is about, and it is the most resistant emotion (Vigneaux, 2026).", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Emotion", "emotions|the five emotions|feeling|feelings|mood|moods|colors", "Each note carries one of five emotions, acceptance, indifference, distrust, aggression, or defiance, read toward whatever the note is about, on either side of the line.", ["h:WHAT EACH EMOTION MEANS", "h:THE BARE LANDSCAPE"]],
+      ["Indifference ridge", "ridge|ridge of indifference|the ridge|crossing", "Indifference forms a ridge on the landscape, and most moves between emotions cross it.", ["t:ridge of indifference", "h:THE BARE LANDSCAPE"]],
+      ["Bare rock face", "rock face|rock|bare rock|cliff|climb", "Where two distant emotions meet with no ridge of indifference between them, the landscape breaks to bare rock, and getting across is a climb that takes energy in either direction.", ["t:bare rock", "h:THE BARE LANDSCAPE"]],
+      ["Hinterlands", "hinterland|no information|plain ground|trees|grass|blank|no data|no color", "The hinterlands are plain land with trees and grass and no emotion color: no notes sit there, so the data set says nothing about it.", ["t:hinterlands", "h:THE BARE LANDSCAPE"]],
+      ["High ground and low ground", "high ground|low ground|lowest ground|height|terrain|elevation|hills|depressions", "On the landscape, emotion sets the height: acceptance is the highest ground, indifference a ridge, distrust low ground, aggression lower ground, and defiance the lowest ground.", ["h:THE BARE LANDSCAPE", "h:YOUR LANDSCAPE, ONE QUESTION AT A TIME"]],
+      ["The landscape", "landscape|map|whole map|bare landscape|relief|3d", "The landscape is the whole map BCM draws from your answers and notes, which are the data set; THE BARE LANDSCAPE shows it with nothing on it.", ["h:THE BARE LANDSCAPE", "h:YOUR LANDSCAPE, ONE QUESTION AT A TIME"]],
+      ["Pathways A and B", "pathway|pathways|pathway a|pathway b|way|ways|route|path", "Each Taking Action card draws its pathways on the landscape; choose one to read its first move, what it will take, and its ideal outcome.", ["h:STRATEGIES", "t:THE PATHWAYS THROUGH IT"]],
+      ["Tipping point", "tipping|tip|turning point", "The tipping point is the step on a card's pathway where the landscape may begin to shift toward the goal (Vigneaux, 2026).", ["t:TIPPING POINT", "h:STRATEGIES"]],
+      ["First move", "first moves|cheapest first move|where to start|what to do first|start", "The first move is what to do first on a card, and THE CHEAPEST FIRST MOVE is the one that costs least across the whole workbook.", ["h:THE CHEAPEST FIRST MOVE", "t:FIRST MOVE"]],
+      ["LOOKING AHEAD", "looking ahead|forecast|future|who pushes back|if nothing changes|what this opens|how you'll know|disposition", "LOOKING AHEAD reads the landscape's disposition to future change: who pushes back, what happens if nothing changes, what a card opens, and how you'll know (Vigneaux, 2026).", ["t:LOOKING AHEAD", "h:STRATEGIES"]],
+      ["START and GOAL", "start|goal|start flag|goal flag|present|future|accomplished", "On the landscape, START marks the present and GOAL marks the goal accomplished; the line between them runs from PRESENT to FUTURE.", ["h:THE BARE LANDSCAPE", "s:#gsm-mz"]],
+      ["Help and hinder", "help|hinder|helps|hinders|the line|sides|both sides|above the line|below the line", "Notes above the line help the goal and notes below it hinder it; any emotion can sit on either side.", ["s:#gsm-mz", "h:THE BARE LANDSCAPE"]],
+      ["Q.1 to Q.4: grasping context", "q1|q2|q3|q4|q.1|q.2|q.3|q.4|context|grasping context", "Questions one to four are about grasping the context the goal sits in.", ["s:#gsm-qs .qa[data-i='0']"]],
+      ["Q.5 to Q.7: designing for it", "q5|q6|q7|q.5|q.6|q.7|design|designing|designing for the context", "Questions five to seven are about designing for the context just grasped.", ["s:#gsm-qs .qa[data-i='4']"]],
+      ["TWO PEOPLE, TWO SIDES", "two people|two sides|split|disagree", "The same thing is read as helping the goal by some people and as hindering it by others.", ["t:TWO PEOPLE, TWO SIDES", "t:Where the reading splits"]],
+      ["THE HIDDEN CHANNELS", "hidden channels|hidden channel|channels", "The same thing carries one emotion where the situation is described (Q.1 to Q.4) and another in what you would design (Q.5 to Q.7), so the design may meet more, or less, resistance than it expects.", ["t:THE HIDDEN CHANNELS", "t:Where the reading splits"]],
+      ["PLACED ONE WAY, TIED THE OTHER", "placed one way|tied the other|placed|tied", "A note placed on one side of the help and hinder line is tied, by its words or its links, to notes on the other side, so check which is right before acting on it.", ["t:PLACED ONE WAY, TIED THE OTHER", "t:Where the reading splits"]],
+      ["ONE IDEA UNDER TWO NAMES", "two names|one idea|same idea", "Two words that always turn up together work as one idea: a move on one moves the other.", ["t:ONE IDEA UNDER TWO NAMES"]],
+      ["Strategy", "strategies|strategic", "A strategy is held loosely and revised as people respond.", ["h:STRATEGIES"]],
+      ["Program", "programs|programme", "A program runs linearly, and possibly repetitively, to completion.", ["h:PROGRAMS"]],
+      ["Conditions", "condition|change the conditions|not the people|constraints|constraint", "Each emotion is a sign of the conditions it is about, so an approach that changes the conditions, and not the people, changes what the emotion is about (Poerksen, 2004; Maturana & Poerksen, 2011).", ["h:CHANGE THE CONDITIONS, NOT THE PEOPLE", "h:THE CHEAPEST FIRST MOVE"]],
+      ["Note", "notes|n1|marker|symbol", "A note is a line of text tied to a symbol on a map, numbered N1, N2, and so on.", ["s:#gsm-notes", "s:#gsm-pnotes"]],
+      ["Data set", "data|dataset|data set", "Your answers and notes together are the data set: they drive the landscapes, the analysis, and the courses of action, and nothing else does.", ["h:WORDS USED HERE"]],
+    ],
+    syn: { angry: "aggression", anger: "aggression", mad: "aggression", hostile: "aggression", feeling: "emotion", feelings: "emotion", mood: "emotion", moods: "emotion", mistrust: "distrust", rebel: "defiance", neutral: "indifference", map: "landscape", ground: "landscape", path: "pathway", route: "pathway", plan: "action", actions: "action", todo: "action", todos: "action" },
+  };
+  try {
+    var X = window.GSM_SEARCH_ROWS;
+    if (X && "object" === typeof X) {
+      (X.act || []).forEach(function (r) { D.act.push(r); });
+      (X.term || []).forEach(function (r) { D.term.push(r); });
+      for (var k0 in X.syn || {}) D.syn[k0] = X.syn[k0];
+    }
+  } catch (e) {}
+  window.gsmSearchData = D;
+
+  /* ---- matching ---- */
+  function norm(s) {
+    return String(s == null ? "" : s)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[‘’']/g, "")
+      .replace(/[^a-z0-9.]+/g, " ")
+      .replace(/(^|\s)\.+|\.+(\s|$)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function stem(w) {
+    if (w.length < 5) return w;
+    return w.replace(/(ies)$/, "y").replace(/(ing|ed|es|ly|s)$/, "");
+  }
+  function toks(s) {
+    return norm(s).split(" ").filter(Boolean);
+  }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var p = [],
+      i,
+      j;
+    for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var c = [i],
+        lo = i;
+      for (j = 1; j <= b.length; j++) {
+        var v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && (v = Math.min(v, P2[j - 2] + 1));
+        c[j] = v;
+        v < lo && (lo = v);
+      }
+      if (lo > max) return max + 1;
+      var P2 = p;
+      p = c;
+    }
+    return p[b.length];
+  }
+  /* how well one typed word matches one word of the text: 1 exact, .9 same stem, .8 start of a word, .6 a near miss */
+  function wq(q, w, last) {
+    if (q === w) return 1;
+    if (stem(q) === stem(w)) return 0.9;
+    if (w.indexOf(q) === 0 && (q.length >= 2 || last)) return q.length >= 3 || last ? 0.8 : 0.5;
+    if (q.length >= 4) {
+      var mx = q.length >= 7 ? 2 : 1;
+      if (lev(q, w, mx) <= mx) return 0.6;
+      if (last && w.length > q.length && lev(q, w.slice(0, q.length), mx) <= mx) return 0.55;
+    }
+    return 0;
+  }
+  var STOP = { the: 1, a: 1, an: 1, of: 1, to: 1, and: 1, or: 1, in: 1, on: 1, my: 1, i: 1, is: 1, it: 1, how: 1, do: 1, where: 0, what: 0, for: 1, me: 1, can: 1 };
+  function prep(q) {
+    var t = toks(q),
+      out = [];
+    t.forEach(function (w, i) {
+      if (STOP[w] && t.length > 1) return;
+      var alt = [w];
+      D.syn[w] && alt.push(norm(D.syn[w]));
+      out.push({ w: w, alt: alt, last: i === t.length - 1 });
+    });
+    return { raw: norm(q), t: out };
+  }
+  /* score one entry: exact phrase > all words > some words; the label counts more than the body */
+  function score(Q, e) {
+    if (!Q.t.length) return 0;
+    var best = 0,
+      fields = e.f;
+    for (var fi = 0; fi < fields.length; fi++) {
+      var F = fields[fi],
+        wt = F[2];
+      if (!F[0]) continue;
+      var s = 0;
+      if (Q.raw.length >= 2 && (" " + F[0] + " ").indexOf(" " + Q.raw) >= 0) s = 100;
+      else {
+        var hit = 0,
+          qs = 0;
+        Q.t.forEach(function (qt) {
+          var b = 0;
+          for (var i = 0; i < F[1].length && b < 1; i++)
+            for (var a = 0; a < qt.alt.length; a++) {
+              var v = wq(qt.alt[a], F[1][i], qt.last);
+              a > 0 && (v *= 0.95);
+              v > b && (b = v);
+            }
+          b > 0 && hit++;
+          qs += b;
+        });
+        if (!hit) continue;
+        s = hit === Q.t.length ? 50 + 40 * (qs / Q.t.length) : 10 + 30 * (qs / Q.t.length) * (hit / Q.t.length);
+      }
+      s *= wt;
+      s > best && (best = s);
+    }
+    return best;
+  }
+  function fld(txt, wt) {
+    var n = norm(txt);
+    return [n, n.split(" ").filter(Boolean), wt];
+  }
+
+  /* ---- reading the page ---- */
+  var TABN = { 5: "Start Here", 0: "Mapping Context", 1: "Mapping Landscape", 2: "Landscape Analysis", 4: "Taking Action" };
+  function txt(el) {
+    return (el ? el.textContent || "" : "").replace(/\s+/g, " ").trim();
+  }
+  function proj() {
+    return !!(window.gsmRead || document.getElementById("gsm-lnav"));
+  }
+  function dash() {
+    var g = document.getElementById("gsm");
+    return !!(g && g.classList.contains("lproj"));
+  }
+  /* never offered: parts kept out of view on purpose */
+  var NEVER = ".gtold,.gsm-oldfig,.pdfonly,[hidden],.gsmsr,script,style,.ptip,.tourcap,#gsm-welcome,.confirm,.backbtn,.srev,.fsev";
+  function never(el) {
+    return !!(el.closest && el.closest(NEVER));
+  }
+  function tabOf(el) {
+    var g = document.getElementById("gsm");
+    if (!g || !g.contains(el)) return null;
+    var pv = el.closest("[data-pv]");
+    if (pv && g.contains(pv)) return +pv.getAttribute("data-pv") === 4 ? 4 : 2;
+    for (var t = el; t && t !== g; t = t.parentNode) if (t.parentNode === g) return t.hasAttribute("data-tab") ? +t.getAttribute("data-tab") : null;
+    return null;
+  }
+  function secOf(el) {
+    var c = el.closest(".coa");
+    if (c) return "Card: " + txt(c.querySelector(".taact") || c.querySelector(".hd b")).slice(0, 80);
+    var r = el.closest(".sread");
+    if (r) return txt(r.querySelector(".srl"));
+    var s = el.closest(".secb");
+    if (s && s.previousElementSibling && s.previousElementSibling.classList.contains("plab")) return txt(s.previousElementSibling.querySelector("span") || s.previousElementSibling);
+    var d = el.closest("details");
+    if (d && d.querySelector("summary")) return txt(d.querySelector("summary")).slice(0, 60);
+    return "";
+  }
+  function heads() {
+    var out = [],
+      seen = {},
+      g = document.getElementById("gsm");
+    if (!g) return out;
+    function add(el, label, sub, kind) {
+      label = label.replace(/\s*[+−]$/, "").trim();
+      if (!label || label.length > 120 || never(el)) return;
+      var t = tabOf(el),
+        key = label.toLowerCase() + "|" + t;
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({ k: "page", t: label, s: sub || (null != t && TABN[t]) || "", el: el, f: [fld(label, 1), fld(sub || "", 0.5)] });
+    }
+    if (dash()) {
+      var ln = document.getElementById("gsm-lnav");
+      ln &&
+        ln.querySelectorAll(".lnr button[data-n]").forEach(function (b) {
+          var n = b.getAttribute("data-n");
+          out.push({ k: "page", t: txt(b).replace(/\s*\(\d+\)$/, ""), s: "This project", ln: n, f: [fld(txt(b), 1)] });
+        });
+      var L = document.getElementById("gsm-lead");
+      L &&
+        L.querySelectorAll("h2,h3,h4,summary,.ll,.rh,.rsh,.sh,.plab").forEach(function (h) {
+          var t = txt(h);
+          h.getClientRects().length && t.length <= 80 && add(h, t, "This project", "lead");
+        });
+      return out;
+    }
+    g.querySelectorAll("#gsm-jump .jrow:first-child button[data-v]").forEach(function (b) {
+      var v = +b.getAttribute("data-v");
+      out.push({ k: "page", t: txt(b), s: "Page", tab: v, f: [fld(txt(b), 1)] });
+    });
+    g.querySelectorAll(
+      "#gsm-start .sh,#gsm-start h2,#gsm-start .rtp>b,#gsm>.lab,#gsm-goalread .grh,details.fold>summary,#gsm-qs .qa,.plab,.tagh,.srl,#gsm-pat .sec,.tatl,.glance h4,.glance .gk,.coa .taact,#gsm-pat .part>span",
+    ).forEach(function (h) {
+      if (h.classList.contains("qa")) {
+        var n = txt(h.querySelector(".qh .n")),
+          q = txt(h.querySelector(".qh")).replace(/^Q\.\d\s*/, "").replace(/[+−]$/, "");
+        return add(h, n + " " + q, "Mapping Context");
+      }
+      var lab = h.classList.contains("plab") && h.querySelector("span") ? txt(h.querySelector("span")) : txt(h);
+      if (h.classList.contains("taact")) return add(h, lab, "A card on Taking Action");
+      add(h, lab, "");
+    });
+    return out;
+  }
+  function own() {
+    var out = [],
+      d = null;
+    try {
+      d = window.gsmData ? window.gsmData() : null;
+    } catch (e) {}
+    var P = proj(),
+      g = document.getElementById("gsm");
+    if (dash()) {
+      var L = document.getElementById("gsm-lead");
+      L &&
+        L.querySelectorAll("p,.rm").forEach(function (p) {
+          var s = txt(p);
+          s.length >= 40 && p.getClientRects().length && !never(p) && out.push({ k: "own", t: p.closest("#gsm-lstory") ? "The project\u2019s story" : "This project", s: s, el: p, f: [fld(s, 1)] });
+        });
+      return out;
+    }
+    if (!d) return out;
+    function snip(s) {
+      return String(s || "").replace(/\s+/g, " ").trim();
+    }
+    if (snip(d.goal)) out.push({ k: "own", t: P ? "The goal" : "Your goal", s: snip(d.goal), sel: "#gsm textarea.goal", f: [fld("goal", 0.6), fld(d.goal, 1)] });
+    (d.a || []).forEach(function (a, i) {
+      var s = snip(a);
+      s && out.push({ k: "own", t: "Answer to Q." + (i + 1), s: s, sel: "#gsm-qs .qa[data-i='" + i + "']", f: [fld("Q." + (i + 1) + " answer", 0.6), fld(s, 1)] });
+    });
+    (d.m || []).forEach(function (m, j) {
+      var s = snip(m && m[3]);
+      s && out.push({ k: "own", t: "Note N" + (j + 1), s: s, sel: "#gsm-notes .note[data-j='" + j + "']", f: [fld("N" + (j + 1) + " note", 0.6), fld(s, 1)] });
+    });
+    ((d.p && d.p.m) || []).forEach(function (m, j) {
+      var s = snip(m && m[3]);
+      s && out.push({ k: "own", t: "Place note P" + (j + 1), s: s, sel: "#gsm-pnotes .note[data-j='" + j + "']", f: [fld("P" + (j + 1) + " note", 0.6), fld(s, 1)] });
+    });
+    var pat = g && document.getElementById("gsm-pat");
+    pat &&
+      pat.querySelectorAll("p,.srm,.tsstory,.gt,.tafm,.purp").forEach(function (p) {
+        if (never(p) || (p.closest(".taev") && !p.closest(".tala"))) return;
+        if (p.parentNode && p.parentNode.closest && p.parentNode.closest(".srm,.tsstory,.tafm,.purp")) return;
+        var s = txt(p);
+        if (s.length < 40) return;
+        var sec = secOf(p),
+          t = tabOf(p);
+        out.push({ k: "own", t: (sec ? sec : TABN[t] || "Story").replace(/\s+/g, " "), s: s, el: p, story: 1, f: [fld(s, 1), fld(sec, 0.4)] });
+      });
+    return out;
+  }
+  function rows(list, kind) {
+    return list.map(function (r) {
+      var e = { k: kind, t: r[0], s: r[2], row: r, f: [fld(r[0], 1), fld(r[1].replace(/\|/g, " | "), 0.9), fld(r[2], 0.35)] };
+      /* each other way to say it counts as a phrase of its own */
+      r[1].split("|").forEach(function (p) {
+        p && e.f.push(fld(p, 0.95));
+      });
+      return e;
+    });
+  }
+
+  /* ---- finding the spot ---- */
+  function shown(el) {
+    return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+  }
+  function curFS() {
+    var t = window.gsmTabGet ? window.gsmTabGet() : null;
+    return [].slice.call(document.querySelectorAll("#gsm button,#gsm-lead button")).find(function (b) {
+      return /^full screen$/i.test(txt(b)) && (tabOf(b) === t || (3 === t && 2 === tabOf(b)) || tabOf(b) == null) && !never(b) && (shown(b) || tabOf(b) === t);
+    });
+  }
+  function actEl(r) {
+    for (var i = 0; i < r[3].length; i++) {
+      if ("CURFS" === r[3][i]) {
+        var f = curFS();
+        if (f) return f;
+        continue;
+      }
+      var el = document.querySelector(r[3][i]);
+      if (el && !never(el)) return el;
+    }
+    return null;
+  }
+  function headEl(lab) {
+    var n = norm(lab),
+      H = (IDX && IDX.page) || heads();
+    for (var i = 0; i < H.length; i++) if (H[i].el && norm(H[i].t) === n) return H[i].el;
+    var all = document.querySelectorAll("#gsm summary,#gsm .sh,#gsm .rtp>b,#gsm .plab,#gsm .tagh,#gsm .tatl");
+    for (var j = 0; j < all.length; j++) if (!never(all[j]) && norm(txt(all[j])).indexOf(n) === 0) return all[j];
+    return null;
+  }
+  function textEl(s) {
+    var g = document.getElementById("gsm");
+    if (!g) return null;
+    var n = s.toLowerCase(),
+      W = document.createTreeWalker(g, NodeFilter.SHOW_TEXT, null),
+      x;
+    while ((x = W.nextNode())) {
+      if (x.nodeValue.toLowerCase().indexOf(n) >= 0) {
+        var el = x.parentNode;
+        if (!never(el) && !el.closest(".gsmsr,textarea,option") && null != tabOf(el)) return el;
+      }
+    }
+    return null;
+  }
+  function whereEl(w) {
+    var k = w.slice(0, 2),
+      v = w.slice(2);
+    if ("h:" === k) return headEl(v);
+    if ("t:" === k) return textEl(v);
+    if ("s:" === k) {
+      var el = document.querySelector(v);
+      return el && !never(el) ? el : null;
+    }
+    return null;
+  }
+  /* open everything the spot sits in: the tab, the question or step, folds, "read more", a card's full reading */
+  function reveal(el) {
+    var g = document.getElementById("gsm"),
+      t = tabOf(el);
+    if (null != t && window.gsmTab && window.gsmTabGet) {
+      var cur = window.gsmTabGet();
+      t !== cur && !(2 === t && 3 === cur) && window.gsmTab(t);
+    }
+    if (0 === t && window.gsmCStep) {
+      var qa = el.closest(".qa[data-i]");
+      if (qa) {
+        window.gsmCStep(+qa.getAttribute("data-i") + 1);
+        if (!qa.classList.contains("open")) {
+          qa.classList.add("open");
+          var tt = qa.querySelector(".t");
+          tt && (tt.textContent = "−");
+        }
+      } else if (el.closest(".cx0") || el.classList.contains("cx0")) window.gsmCStep(0);
+      else if (el.closest(".cxq") && 0 === (window.gsmCStepGet ? window.gsmCStepGet() : 1)) window.gsmCStep(1);
+    }
+    if (1 === t && window.gsmMStep) {
+      var m2 = el.closest(".mc2"),
+        m1 = el.closest(".mc1");
+      m2 ? window.gsmMStepGet() !== 2 && window.gsmMStep(2) : m1 && window.gsmMStepGet() !== 1 && window.gsmMStep(1);
+    }
+    for (var a = el; a && a !== g && a !== document.body; a = a.parentElement) {
+      if ("DETAILS" === a.tagName && !a.open && !(a === el.parentElement && "SUMMARY" === el.tagName)) a.open = !0;
+      if (a.classList && a.classList.contains("secb") && a.classList.contains("closed")) {
+        var pl = a.previousElementSibling;
+        pl && pl.classList.contains("pfold") ? pl.click() : a.classList.remove("closed");
+      }
+      if (a.classList && a.classList.contains("plab") && a.classList.contains("pfold")) {
+        var sb = a.nextElementSibling;
+        sb && sb.classList.contains("closed") && a.click();
+      }
+      if (a.classList && a.classList.contains("gx") && !a.classList.contains("on")) {
+        var gl = a.previousElementSibling;
+        gl && gl.classList.contains("gl") ? gl.click() : a.classList.add("on");
+      }
+    }
+    if (!shown(el)) {
+      var card = el.closest(".coa.slim"),
+        fr = card && card.querySelector(".tafull");
+      fr && fr.click();
+    }
+  }
+  function light(el) {
+    var x = el;
+    while (x && !shown(x)) x = x.parentElement;
+    if (!x) return;
+    "SUMMARY" === x.tagName && x.parentElement && (x = x.parentElement);
+    x.classList.remove("gsmsr-hit");
+    void x.offsetWidth;
+    x.classList.add("gsmsr-hit");
+    setTimeout(function () {
+      x.classList.remove("gsmsr-hit");
+    }, 2600);
+    var j = document.getElementById("gsm-jump"),
+      top = x.getBoundingClientRect().top + window.pageYOffset - (j ? j.getBoundingClientRect().height + 24 : 80);
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+    try {
+      x.matches("textarea,input,select,button,a") && x.focus({ preventScroll: !0 });
+    } catch (e) {}
+    return x;
+  }
+  function go(e, w) {
+    var nav = window.gsmNav,
+      snap = function () {
+        return [window.gsmTabGet && window.gsmTabGet(), window.gsmCStepGet && window.gsmCStepGet(), window.gsmMStepGet && window.gsmMStepGet()].join(",");
+      },
+      before = snap(),
+      y = window.pageYOffset;
+    close();
+    if (e.ln) {
+      var ln = document.getElementById("gsm-lnav");
+      ln && ln._on && (ln._on(e.ln, ""), nav && nav.page());
+      return;
+    }
+    if (null != e.tab && !e.el) {
+      window.gsmTab && window.gsmTab(e.tab);
+      setTimeout(function () {
+        var h = document.getElementById({ 5: "gsm-start", 0: "gsm-a-ctx", 1: "gsm-a-chg", 2: "gsm-a-pat", 4: "gsm-pat" }[e.tab]);
+        window.scrollTo({ top: h && shown(h) ? Math.max(0, h.getBoundingClientRect().top + window.pageYOffset - 90) : 0 });
+      }, 60);
+      return;
+    }
+    var el = w ? whereEl(w) : e.el || (e.sel && document.querySelector(e.sel)) || (e.row && "act" === e.k ? actEl(e.row) : null);
+    if (!el && "term" === e.k) for (var i = 0; !el && i < e.row[3].length; i++) el = whereEl(e.row[3][i]);
+    if (!el && "act" === e.k && null != e.row[4]) return go({ tab: e.row[4] });
+    if (!el) return;
+    reveal(el);
+    setTimeout(function () {
+      light(el);
+      /* same page, same step: one Back entry of our own brings you back to where you were */
+      setTimeout(function () {
+        before === snap() &&
+          nav &&
+          nav.push("search", function () {
+            window.scrollTo(0, y);
+          });
+      }, 40);
+    }, 80);
+  }
+
+  /* ---- the box ---- */
+  var CSS =
+    ".gsmsr{position:fixed;inset:0;z-index:2147483100;background:rgba(20,20,20,.28);display:flex;justify-content:center;align-items:flex-start;padding:9vh 12px 12px;font-family:'Questrial',sans-serif;color:#222}" +
+    ".gsmsr .sbx{width:min(640px,100%);max-height:78vh;display:flex;flex-direction:column;background:#fff;border:1.5px solid #222;box-shadow:0 10px 34px rgba(0,0,0,.22)}" +
+    ".gsmsr .srow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #222}" +
+    ".gsmsr .srow svg{flex:0 0 18px}" +
+    ".gsmsr input{flex:1;min-width:0;border:0;outline:0;font:17px 'Questrial',sans-serif;color:#111;background:none;padding:4px 0}" +
+    ".gsmsr .sx{border:1.5px solid #222;background:#fff;color:#222;font:12.5px 'Questrial',sans-serif;letter-spacing:.04em;padding:5px 11px;cursor:pointer}" +
+    ".gsmsr .sx:hover{background:#222;color:#fff}" +
+    ".gsmsr .sres{overflow:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch}" +
+    ".gsmsr .sg{font-size:10.5px;letter-spacing:.16em;font-weight:700;color:#555;padding:12px 16px 4px}" +
+    ".gsmsr .si{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:7px 16px 7px 13px;font:14.5px/1.4 'Questrial',sans-serif;color:#222;cursor:pointer}" +
+    ".gsmsr .si.on,.gsmsr .si:hover{background:#f1efe9;border-left-color:#222}" +
+    ".gsmsr .si b{font-weight:700}" +
+    ".gsmsr .si .ss{display:block;font-size:12.5px;color:#666;margin-top:1px}" +
+    ".gsmsr .si mark{background:#efe6c8;color:inherit;padding:0 1px}" +
+    ".gsmsr .swh{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 1px}" +
+    ".gsmsr .swh span{border:1px solid #999;border-radius:14px;padding:2px 9px;font-size:12px;color:#333;cursor:pointer;background:#fff}" +
+    ".gsmsr .swh span:hover{border-color:#222;background:#222;color:#fff}" +
+    ".gsmsr .snone{padding:14px 16px;font-size:14px;color:#666}" +
+    ".gsmsr .sfoot{border-top:1px solid #e4e4e4;padding:7px 14px;font-size:11.5px;color:#888;display:flex;gap:14px;flex-wrap:wrap}" +
+    "@media(max-width:620px){.gsmsr{padding:8px}.gsmsr .sbx{max-height:calc(100vh - 16px)}.gsmsr .sfoot .kb{display:none}.gsmsr .si{padding:10px 14px 10px 11px}}" +
+    ".gsmsr-hit{outline:3px solid #222!important;outline-offset:3px;animation:gsmsrhit 2.6s ease-out}" +
+    "@keyframes gsmsrhit{0%,45%{outline-color:#222;background-color:#f4f1e6}100%{outline-color:transparent}}" +
+    "#gsm-sfab{display:none;position:fixed;right:14px;bottom:18px;z-index:1150;width:46px;height:46px;border-radius:50%;border:1.5px solid #222;background:#fff;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;padding:0;align-items:center;justify-content:center}" +
+    "#gsm-sfab:active{background:#222;color:#fff}#gsm-sfab svg{display:block;margin:auto}" +
+    "@media (hover:none),(pointer:coarse),(max-width:760px){#gsm-sfab{display:flex}}" +
+    "html.gsm-privon #gsm-sfab,html.gsmsr-open #gsm-sfab{display:none!important}" +
+    "@media print{#gsm-sfab,.gsmsr{display:none!important}}";
+  var ICON = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  /* mark the words that matched what was typed, near misses too; the text is escaped first */
+  function hl(s, Q) {
+    var e = esc(s);
+    if (!Q || !Q.t.length) return e;
+    return e.replace(/&[a-z#0-9]+;|[A-Za-z0-9\u00C0-\u024F]+/g, function (w) {
+      if ("&" === w.charAt(0)) return w;
+      var n = norm(w);
+      if (!n || n.length < 2) return w;
+      for (var i = 0; i < Q.t.length; i++)
+        for (var a = 0; a < Q.t[i].alt.length; a++) if (Q.t[i].alt[a].length >= 2 && wq(Q.t[i].alt[a], n, Q.t[i].last) >= 0.55) return "<mark>" + w + "</mark>";
+      return w;
+    });
+  }
+  /* a snippet of a long text around the first word that matched */
+  function cut(s, Q, n) {
+    n = n || 150;
+    if (s.length <= n) return s;
+    var at = -1,
+      re = /[A-Za-z0-9\u00C0-\u024F]+/g,
+      m;
+    while (Q && at < 0 && (m = re.exec(s))) {
+      var w = norm(m[0]);
+      for (var i = 0; at < 0 && i < Q.t.length; i++)
+        for (var a = 0; a < Q.t[i].alt.length; a++)
+          if (Q.t[i].alt[a].length >= 2 && wq(Q.t[i].alt[a], w, Q.t[i].last) >= 0.55) {
+            at = m.index;
+            break;
+          }
+    }
+    if (at < 50) return s.slice(0, n).replace(/\s+\S*$/, "") + "…";
+    var a0 = s.lastIndexOf(" ", at - 40);
+    return "…" + s.slice(a0 + 1, a0 + 1 + n).replace(/\s+\S*$/, "") + "…";
+  }
+  var box = null,
+    inp = null,
+    res = null,
+    IDX = null,
+    sel = 0,
+    shownList = [];
+  function build() {
+    var P = proj();
+    IDX = {
+      page: heads(),
+      act: rows(D.act, "act").filter(function (e) {
+        return !!actEl(e.row) || (null != e.row[4] && !dash());
+      }),
+      term: rows(D.term, "term"),
+      own: own(),
+      P: P,
+    };
+  }
+  /* where a term shows: a chip per place found on this workbook's pages, named by its section and page */
+  function chips(r) {
+    var seen = {};
+    return r[3]
+      .map(function (w, wi) {
+        var el = whereEl(w);
+        if (!el) return "";
+        var t = tabOf(el),
+          nm = "h:" === w.slice(0, 2) ? w.slice(2) : secOf(el) || (t === 1 ? "The map" : TABN[t] || "Here");
+        nm = nm + (null != t && TABN[t] && nm !== TABN[t] ? " \u00b7 " + TABN[t] : "");
+        if (seen[nm]) return "";
+        seen[nm] = 1;
+        return '<span data-w="' + wi + '">' + esc(nm) + "</span>";
+      })
+      .join("");
+  }
+  var GR = [
+    ["page", "PAGES AND SECTIONS", 6],
+    ["act", "THINGS YOU CAN DO", 4],
+    ["term", "BCM TERMS", 4],
+    ["own", "", 8],
+  ];
+  function render() {
+    var q = inp.value,
+      Q = prep(q),
+      h = "",
+      n = 0;
+    shownList = [];
+    if (!Q.t.length) {
+      res.innerHTML =
+        '<div class="snone">Search pages and sections, things you can do, BCM terms, and ' +
+        (IDX.P ? "the respondents’ notes and the stories the project tells" : "your notes and the stories your workbook tells") +
+        ". Any words, in any order.</div>";
+      return;
+    }
+    GR.forEach(function (g) {
+      var L = (IDX[g[0]] || [])
+        .map(function (e) {
+          return [score(Q, e), e];
+        })
+        .filter(function (x) {
+          return x[0] >= 18;
+        })
+        .sort(function (a, b) {
+          return b[0] - a[0];
+        });
+      /* a strong match leaves out the weak ones in its group */
+      L = L.filter(function (x) {
+        return x[0] >= 0.4 * L[0][0];
+      }).slice(0, g[2]);
+      if (!L.length) return;
+      var lab = g[1] || (IDX.P ? "THE RESPONDENTS’ NOTES AND STORIES" : "YOUR NOTES AND STORIES");
+      h += '<div class="sg">' + lab + "</div>";
+      L.forEach(function (x) {
+        var e = x[1],
+          i = n++;
+        shownList.push(e);
+        var sub = "";
+        if ("term" === e.k) {
+          sub = '<span class="ss">' + esc(e.s) + "</span>";
+          e._wh == null && (e._wh = chips(e.row));
+          e._wh && (sub += '<span class="swh">' + e._wh + "</span>");
+        } else if ("own" === e.k) sub = '<span class="ss">' + hl(cut(e.s, Q), Q) + "</span>";
+        else sub = e.s ? '<span class="ss">' + esc(e.s) + "</span>" : "";
+        h += '<button type="button" class="si' + (i === sel ? " on" : "") + '" data-i="' + i + '"><b>' + hl(e.t, Q) + "</b>" + sub + "</button>";
+      });
+    });
+    res.innerHTML = h || '<div class="snone">Nothing matches “' + esc(q) + "”. Try fewer words, or other words for the same thing.</div>";
+    sel >= shownList.length && (sel = Math.max(0, shownList.length - 1));
+  }
+  function mark() {
+    res.querySelectorAll(".si").forEach(function (b) {
+      var on = +b.getAttribute("data-i") === sel;
+      b.classList.toggle("on", on);
+      on && b.scrollIntoView({ block: "nearest" });
+    });
+  }
+  function open() {
+    if (box || document.documentElement.classList.contains("gsm-privon") || !document.getElementById("gsm")) return;
+    build();
+    box = document.createElement("div");
+    box.className = "gsmsr";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Search the workbook");
+    box.innerHTML =
+      '<div class="sbx"><div class="srow">' + ICON +
+      '<input type="text" enterkeyhint="search" placeholder="Search this workbook…" aria-label="Search this workbook" autocomplete="off" spellcheck="false"><button type="button" class="sx">Close</button></div><div class="sres" role="listbox"></div><div class="sfoot"><span class="kb">↑ ↓ to choose, Enter to go, Esc to close</span><span class="kb">Ctrl+F again for the browser’s own find</span><span>Nothing you type leaves this device.</span></div></div>';
+    document.body.appendChild(box);
+    document.documentElement.classList.add("gsmsr-open");
+    inp = box.querySelector("input");
+    res = box.querySelector(".sres");
+    sel = 0;
+    render();
+    inp.addEventListener("input", function () {
+      sel = 0;
+      render();
+    });
+    inp.addEventListener("keydown", function (e) {
+      if ("ArrowDown" === e.key) (e.preventDefault(), (sel = Math.min(shownList.length - 1, sel + 1)), mark());
+      else if ("ArrowUp" === e.key) (e.preventDefault(), (sel = Math.max(0, sel - 1)), mark());
+      else if ("Enter" === e.key) (e.preventDefault(), shownList[sel] && go(shownList[sel]));
+    });
+    box.addEventListener("mousedown", function (e) {
+      e.target === box && close();
+    });
+    box.querySelector(".sx").addEventListener("click", close);
+    res.addEventListener("click", function (e) {
+      var w = e.target.closest("[data-w]"),
+        b = e.target.closest(".si");
+      if (!b) return;
+      var en = shownList[+b.getAttribute("data-i")];
+      en && go(en, w ? en.row[3][+w.getAttribute("data-w")] : null);
+    });
+    setTimeout(function () {
+      inp && inp.focus();
+    }, 0);
+  }
+  function close() {
+    if (!box) return;
+    box.parentNode && box.parentNode.removeChild(box);
+    box = inp = res = null;
+    document.documentElement.classList.remove("gsmsr-open");
+  }
+  document.addEventListener(
+    "keydown",
+    function (e) {
+      var k = (e.key || "").toLowerCase();
+      if (box && "escape" === k) {
+        e.preventDefault();
+        e.stopPropagation();
+        return close();
+      }
+      if ("f" !== k || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      if (box) return void close(); /* the second press: the browser's own find runs */
+      if (document.documentElement.classList.contains("gsm-privon") || !document.getElementById("gsm")) return;
+      e.preventDefault();
+      open();
+    },
+    !0,
+  );
+  function start() {
+    if (!document.getElementById("gsm")) return !1;
+    if (!document.getElementById("gsm-srchcss")) {
+      var st = document.createElement("style");
+      st.id = "gsm-srchcss";
+      st.textContent = CSS;
+      (document.head || document.documentElement).appendChild(st);
+    }
+    if (!document.getElementById("gsm-sfab")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = "gsm-sfab";
+      b.setAttribute("aria-label", "Search this workbook");
+      b.title = "Search this workbook";
+      b.innerHTML = ICON;
+      b.addEventListener("click", open);
+      document.body.appendChild(b);
+    }
+    return !0;
+  }
+  var tries = 0,
+    tm = setInterval(function () {
+      (start() || ++tries > 240) && clearInterval(tm);
+    }, 250);
+  window.gsmSearch = { open: open, close: close, prep: prep, score: score, index: function () { build(); return IDX; }, go: go, isOpen: function () { return !!box; } };
 })();
