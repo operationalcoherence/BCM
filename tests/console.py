@@ -1,4 +1,6 @@
-"""v434: fails if the last LOOKING AHEAD page says nothing about neighbors (either notes that may follow them, or that none is
+"""v436: fails if a stop does not name WORKS WITHIN and CHANGES (epistemology amendment 6), or if the walk says
+"will", "leads to", "led to" or "it causes" outside quote marks.
+v434: fails if the last LOOKING AHEAD page says nothing about neighbors (either notes that may follow them, or that none is
 disposed to). Pages with no forecast (place maps) are left out.
 v433: fails if LOOKING AHEAD says notes in indifference may follow their neighbors but does not show which notes
 (each with its words and its move).
@@ -76,6 +78,16 @@ with sync_playwright() as p:
             if 'LOOKING AHEAD' not in s['ta'] and 'intervention here' in s['tx'] and s['br'] != 'START FROM/BRIDGE/ASK/LEAVE OUT': f.append('no story to bring at ' + s['ta'])
             if re.search(r'\b[NP]\d+\b|undefined|\bmood\b', s['brt']): f.append('note ID, undefined, or mood in the story to bring at ' + s['ta'])
             if 'LOOKING AHEAD' in s['ta'] and re.search(r'STEP \d|[Ss]tep \d', s['ta'] + s['tx']): f.append('numbered step in ' + s['ta'])
+            # v436 check (amendment 6, kickoff item 1): every stop names the conditions it works within and the one it changes
+            if re.search(r'STOP \d+ OF \d+', s['ta']) and 'THE GOAL' not in s['ta']:
+                wc = pg.evaluate("()=>[].map.call(document.querySelectorAll('.tourcap .tx .wcd'),e=>e.textContent).join(' ')")
+                if 'WORKS WITHIN' not in wc or 'CHANGES' not in wc: f.append('stop without WORKS WITHIN / CHANGES: ' + s['ta'])
+            # v436 check (kickoff item 2): no cause-and-effect certainty in the walk's own words (quotes left out)
+            wt = re.sub(r'“[^”]*”', ' ', s['tx'])
+            # what people fear or ask, in their terms, is not BCM's forecast (same allowlist as conditions_words.py)
+            wt = re.sub(r'what the change will ask of them|who will be blamed|what it will cost them|who each person will be|say plainly that it will not|what it will take|WHAT IT WILL TAKE', ' ', wt)
+            for m in re.finditer(r"\b(?:[Ww]ill|[Ll]eads? to|led to|(?:it|this|that|which|what) causes)\b", wt):
+                f.append('certainty in the walk at ' + s['ta'] + ': …' + wt[max(0, m.start() - 50):m.end() + 30] + '…'); break
             # v433 check: the notes that moved because their neighbors did are shown, each with its move and words
             if 'LOOKING AHEAD' in s['ta'] and re.search(r'may follow (its|their) neighbors', s['tx']):
                 pulls += 1

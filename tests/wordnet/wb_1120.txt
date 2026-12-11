@@ -20,7 +20,7 @@ The system isn’t resisting the change itself, and it isn’t protecting one th
 THE BARE LANDSCAPE
 figure
 −
-Your questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes you wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows. Each emotion is a constraint: acceptance permits change toward the goal, indifference neither permits nor prohibits it, and distrust, aggression, and defiance prohibit it. Aimed at what hinders the goal, they work the other way. They change only when the conditions that give rise to them change (Poerksen, 2004; Maturana & Poerksen, 2011).
+Your questions and notes are the data set, and the data set drives this landscape. Here it is with the notes and questions taken off: only the emotions in the notes you wrote, shaping the land where they sit. Where there are no notes there is no data, so the land is left as hinterlands of trees, grass, and soil. Before reading what anyone said, read what the landscape is doing: where the force sits, which way it leans, and what it allows. Each emotion is a sign of the conditions it is about: where it is acceptance, those conditions permit change toward the goal; where it is indifference, they neither permit nor prohibit it; where it is distrust, aggression, or defiance, they prohibit it. Aimed at what hinders the goal, this reverses. The emotions change only when those conditions change (Poerksen, 2004; Maturana & Poerksen, 2011).
 Legend
 LEGEND
 Acceptance: the highest ground
@@ -44,11 +44,11 @@ Tap the landscape or a color in the bar above to read it.
 
 Acceptance carries the most (37%), then aggression (22%). Of all of it, 43% leans toward the goal and 57% against it: close to even, so neither side is likely to give way on its own.
 
-What holds it in place. 28% of the force sits on the hindering side as acceptance, distrust, or defiance. The largest part of that is distrust on the hindering side (13%): it will not move quickly, and it is much of what keeps the situation in its historic state.
+What holds it in place. 28% of the force sits on the hindering side as acceptance, distrust, or defiance. The largest part of that is distrust on the hindering side (13%): it is unlikely to move quickly, and it is much of what keeps the situation in its historic state.
 
 What can move now. 50%: acceptance on the helping side and the ridge of indifference. The ridge holds 17% of the force, and 75% of that tilts against the goal. That is ground that can still be explored and possibly constructively engaged with, and it is the crossing most other moves have to use.
 
-What is less likely. 35% sits on distrust and aggression, which will not move in the short or medium term. 30% of the aggression is pointed at what hinders the goal, so some of that energy is already working for it.
+What is less likely. 35% sits on distrust and aggression, which is unlikely to move in the short or medium term. 30% of the aggression is pointed at what hinders the goal, so some of that energy is already working for it.
 
 What is presently out of reach. Defiance holds 11%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
 
@@ -63,7 +63,7 @@ Support for the goal already exists, and what you would reinforce already feeds 
 The notes behind it
 WHO STANDS WHERE
 
-What you would do turns on leadership, yet distrust is aimed at it where things hinder. The change rests on the people it is least trusted with: until that trust moves, whatever they design will be read through it.
+What you would do turns on leadership, yet distrust is aimed at it where things hinder. The change rests on the people it is least trusted with: until that trust moves, whatever they design is likely to be read through it.
 
 The notes behind it
 A LOOP BETWEEN GROUPS
@@ -89,7 +89,7 @@ Which ways stay?
 1 and 2 both stay
 Only 1 stays
 Only 2 stays
-What your answer changes. Both stay: this card turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, The switch, that checks whether what you would design answers it. Only 1 or only 2: this card names the way that has to change and what that will cost, and Taking Action adds a row, The way that stays. You can change your answer at any time.
+What your answer changes. Both stay: this card turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, The switch, that checks whether what you would design answers it. Only 1 or only 2: this card names the way that has to change and what that may cost, and Taking Action adds a row, The way that stays. You can change your answer at any time.
 The notes behind it
 RISK AFTER THE GOAL
 
@@ -104,9 +104,9 @@ Arrival here can't be read from what is announced. Decide early what the goal lo
 The notes behind it
 ONE EMOTION, SEVERAL TARGETS
 
-Distrust here is not one thing. It is aimed at the leadership, the transformation, the transition to a complex adaptive system, the organization, and the subordinates, and the leadership draws the most of it. Distrust aimed at people moves with what those people are seen to do; aimed at an idea or a thing, it moves with what people see of it at work. So no single answer to distrust will reach it: there are five things to answer, each where it points.
+Distrust here is not one thing. It is aimed at the leadership, the transformation, the transition to a complex adaptive system, the organization, and the subordinates, and the leadership draws the most of it. Distrust aimed at people moves with what those people are seen to do; aimed at an idea or a thing, it moves with what people see of it at work. So no single answer to distrust is likely to reach it: there are five things to answer, each where it points.
 
-Aggression here is not one thing. It is aimed at the change, those who are defiant (among supporters), the transition to a complex adaptive system, and the supporters. So no single answer to aggression will reach it: there are four things to answer, each where it points.
+Aggression here is not one thing. It is aimed at the change, those who are defiant (among supporters), the transition to a complex adaptive system, and the supporters. So no single answer to aggression is likely to reach it: there are four things to answer, each where it points.
 
 The notes behind it
 1 · LOOKING IN
@@ -145,7 +145,7 @@ Q.6
 Q.7
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.4 (conditions): 3 of its 4 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 8 of its 13 notes carry aggression or defiance. Three notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: two carry defiance and one carries aggression N23, N24, and N27. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there will respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Eight of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
+Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.4 (conditions): 3 of its 4 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 8 of its 13 notes carry aggression or defiance. Three notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: two carry defiance and one carries aggression N23, N24, and N27. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there may respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Eight of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
 LEGEND
 Acceptance: the highest ground
 Indifference: a ridge
@@ -171,7 +171,7 @@ The complexity philosophy and science is a condition the goal needs, and nothing
 
 The same idea sits on both sides of the line: helping in one place and hindering in another, so where you act decides which, and the real question is who it helps and who it hurts. Six notes sit on the other side of the line from where their questions usually do.
 
-The same thing is a reason for the goal and a reason against it. People use the same words to pull the work two ways, so whoever settles what it means will tip the work. Settle it with the people involved, not for them.
+The same thing is a reason for the goal and a reason against it. People use the same words to pull the work two ways, so whoever settles what it means may tip the work. Settle it with the people involved, not for them.
 
 The complex adaptive system idea runs through your answers and notes as one idea, so a change there moves all of them at once. That makes it your biggest single risk.
 
@@ -289,7 +289,7 @@ Which notes
 WHERE THE READING SPLITS
 THE HIDDEN CHANNELS The same thing carries one emotion where the situation is described (Q.1 to Q.4) and another in what you would design (Q.5 to Q.7), so the design may meet more, or less, resistance than it expects.
 PLACED ONE WAY, TIED THE OTHER A note placed on one side of the help and hinder line is tied, by its words or its links, to notes on the other side. Check which is right before acting on it.
-What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the transition to a complex adaptive system and the organizational transformation with aggression and distrust, while what you would design carries them as acceptance and indifference. What you would design expects an easier road than the ground it will land on, so try it small there before you scale it. One note placed in the low ground speaks the language of the high ground: it may be a foothold for the crossing rather than part of what holds the situation back. One note placed where things help is tied to aggression, so it may give way under pressure: check before a course of action leans on it. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
+What you would design (Q.5 to Q.7) and the context you described (Q.1 to Q.4) do not carry the same emotions toward everything. The context meets the transition to a complex adaptive system and the organizational transformation with aggression and distrust, while what you would design carries them as acceptance and indifference. What you would design expects an easier road than the ground it lands on, so try it small there before you scale it. One note placed in the low ground speaks the language of the high ground: it may be a foothold for the crossing rather than part of what holds the situation back. One note placed where things help is tied to aggression, so it may give way under pressure: check before a course of action leans on it. Each course of action below says, under WHERE THE READING SPLITS, which of these runs through it.
 Which notes
 WHAT EACH PART OF A CARD DOES
 NOTHING YOU WOULD DO ANSWERS THESE YET
@@ -305,7 +305,7 @@ THE CONDITION THIS CHANGES The relationship with leadership: the distrust in two
 WHY THIS HELPS THE GOAL These parts hold each other up against the goal. Changing one condition under them moves more than arguing with any one of them. Each part of it protects something of its own, so each part has to be met where it forms, with what it protects provided another way there.
 A strategy, because it works in the low ground, mostly aggression, where every crossing is uncertain and the course has to change as people respond. Make it a program
 WHAT IT WILL TAKE Moderate effort. Start in the distrust, cross the ridge of indifference, and climb from there to acceptance; leave the defiance for last.
-WHAT TO WATCH FOR What you would design takes the distrust more lightly than your notes on the context do. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context say it will.
+WHAT TO WATCH FOR What you would design takes the distrust more lightly than your notes on the context do. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
 LOOKING AHEAD
 WHO PUSHES BACK The push-back here is mostly aggression. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
 IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the aggression, so they are more likely to drift away from the goal than toward it. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
@@ -329,7 +329,7 @@ WHY THIS HELPS THE GOAL The goal names hierarchical organization. What you would
 A strategy, because it is pulled both ways, and 1 other thing points the same way. Make it a program
 WHAT IT WILL TAKE The way to the goal switches between helping and hindering 11 times and is 6.1 times as long as a straight line.
 TIPPING POINT Among this card's notes, two undecided notes decide it. If two settle into resistance, resistance outweighs acceptance; if one reaches acceptance first, it holds even if the rest turn.
-WHAT TO WATCH FOR What you would design expects the organizational transformation to go more smoothly than your notes on the context say it will. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context say it will.
+WHAT TO WATCH FOR What you would design expects the organizational transformation to go more smoothly than your notes on the context suggest. It also expects the transition to a complex adaptive system to go more smoothly than your notes on the context suggest.
 LOOKING AHEAD
 WHO PUSHES BACK The push-back here is mostly aggression. The defiance is the lowest part of this landscape, with no ridge up to acceptance: leave it for last, and don't press it first (Vigneaux, 2026).
 IF NOTHING CHANGES The distrust confirms itself: each thing that goes wrong reads as proof, and it can settle deeper, toward aggression or defiance. The undecided tip toward whatever reaches them first; here the nearest is the acceptance. The acceptance doesn't hold on its own: left without care, it slips back toward indifference (Vigneaux, 2026).
