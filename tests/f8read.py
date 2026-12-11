@@ -95,7 +95,10 @@ with sync_playwright() as p:
     print('analysis has 3D canvas:', pg.evaluate("document.querySelectorAll('#gsm canvas').length"), '| words', len(txt.split()))
     i = txt.find('Landscape Analysis'); print(txt[:0])
     pg.screenshot(path=OUT + '_together.png')
-    pg.click('#gsm-rbar a.lnk'); pg.wait_for_selector('#gsm', timeout=25000); pg.wait_for_timeout(800)
+    # since v365 a leader leaves the reading copy by the leader's menu (the bar's own link is hidden then)
+    if pg.locator('#gsm-lnav [data-n=close]').count(): pg.click('#gsm-lnav [data-n=close]')
+    else: pg.click('#gsm-rbar a.lnk')
+    pg.wait_for_selector('#gsm', timeout=25000); pg.wait_for_timeout(800)
     print('--- back: own restored:', json.loads(pg.evaluate("localStorage.getItem('groundsmith-web-v1')")).get('goal') == json.loads(own).get('goal') and len(json.loads(pg.evaluate("localStorage.getItem('groundsmith-web-v1')"))['m']) == len(json.loads(own)['m']),
           '| read copy dropped:', pg.evaluate("localStorage.getItem('groundsmith-web-f8read')") is None,
           '| bar gone:', pg.evaluate("!document.getElementById('gsm-rbar')"), '| cur gone:', pg.evaluate("localStorage.getItem('groundsmith-web-f8cur')") is None)
