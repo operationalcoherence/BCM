@@ -70,7 +70,7 @@ with sync_playwright() as p:
     # v321: opens on Project at a glance, with AT A GLANCE, the ground in 3D and the story, read in a frame of its own
     t0 = __import__('time').time()
     try:
-        pg.wait_for_selector('#gsm-lpeek .pkstory details', state='attached', timeout=60000)
+        pg.wait_for_selector('#gsm-lstory .lsb', state='attached', timeout=60000)
         pg.wait_for_timeout(1500)
         print('--- glance read in %.1fs' % (__import__('time').time() - t0))
     except Exception as e: print('--- glance NOT READ', str(e)[:200])
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     hs=[]
     for i in range(12): hs.append(pg.evaluate("()=>{const f=document.querySelector('#gsm-lpeek iframe');return f?f.style.height+'/'+Math.round(document.getElementById('gsm-ldash').getBoundingClientRect().top+scrollY):'-'}")); pg.wait_for_timeout(500)
     print('heights after reopen:', hs)
-    pg.wait_for_selector('#gsm-lpeek .pkstory details', state='attached', timeout=60000); pg.wait_for_timeout(1000)
+    pg.wait_for_selector('#gsm-lstory .lsb', state='attached', timeout=60000); pg.wait_for_timeout(1000)
     print('reopen debug:', pg.evaluate("()=>{const f=document.querySelector('#gsm-lpeek iframe');const d=f.contentDocument;const r=d&&d.querySelector('.gtbare .grel');const bx=r&&r.parentNode;return [f.isConnected, f.getBoundingClientRect().width, !!r, bx&&bx.getBoundingClientRect().height, bx&&getComputedStyle(bx).display, d&&d.querySelectorAll('canvas').length, d && d.body.innerText.slice(0,200)]}"))
     print('after reopen, frame height:', pg.evaluate("()=>document.querySelector('#gsm-lpeek iframe').style.height"))
     print('reopens on:', pg.inner_text('#gsm-lnav .lnr .on')); pg.click('#gsm-lnav [data-n=people]'); pg.wait_for_timeout(300)

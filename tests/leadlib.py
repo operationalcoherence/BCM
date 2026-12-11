@@ -34,7 +34,7 @@ def boot(JS, W, H=900, wait=True):
     if wait:
         t0 = time.time()
         try:
-            pg.wait_for_selector('#gsm-lpeek .pkstory details', state='attached', timeout=90000); pg.wait_for_timeout(3000)
+            pg.wait_for_selector('#gsm-lstory .lsb', state='attached', timeout=90000); pg.wait_for_timeout(3000)
             print('glance read in %.1fs' % (time.time() - t0))
         except Exception as e: print('glance not read', str(e)[:120])
     return pw, b, pg, errs

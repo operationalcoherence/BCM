@@ -2197,6 +2197,241 @@ window.gsmWhose = function (yours, project, person) {
     return Object.keys(o).sort();
   }
   var GSMFINDS = {}, GSMFINDQ = [], GSMSMETA = null;
+  /* v437: told stories (Gregory, 11 Dec 2026, after mockups: "you could tell a better story"). Written only from the
+     story's parts in the method's own words (GSMSMETA.tell) and the emotion counts by voice, so nothing anyone wrote can
+     appear: one story for a workbook or a project (gsmTellOne), and one across many workbooks (gsmTellAcross). His
+     style: a systems thinker telling what holds, what already moves, and where it may go; "may", never "will". */
+  var GSMT = {
+    inv: {
+      legit: "the standing of the present arrangement as the right one",
+      ident: "its present identity: people remaining recognizable to themselves and to one another",
+      order: "its present order of control: who decides, what counts as good work, and who is safe when things go wrong",
+      trad: "a way of seeing and doing things that has stood for a long time",
+      liv: "the livelihoods built around the present way",
+      fear: "safety from blame",
+      expect: "what the public and those in power expect to see",
+    },
+    inva: {
+      legit: "the standing of the present arrangement as the right one", ident: "a present identity people recognize themselves in",
+      order: "a present order of control: who decides, what counts as good work, and who is safe when things go wrong",
+      trad: "a way of seeing and doing things that has stood for a long time", liv: "the livelihoods built around the present way",
+      fear: "safety from blame", expect: "what the public and those in power expect to see",
+    },
+    why: {
+      legit: "That standing is not a mistake to be corrected; without it, every decision would have to be fought for again",
+      ident: "That identity is not a mistake to be corrected; it carries the pride and competence of people's work",
+      order: "That order is not a mistake to be corrected; it is how these systems coordinate under pressure",
+      trad: "That way is not a mistake to be corrected; it is what people rely on without thinking",
+      liv: "That work is not a mistake to be corrected; people have earned it",
+      fear: "That safety is not a mistake to be corrected; without it, each person would carry the risk of every failure alone",
+      expect: "Those expectations are not a mistake to be corrected; those in charge answer for anything that looks like failure",
+    },
+    part: {
+      legit: "the present arrangement's standing", ident: "identity", trust: "who may decide", work: "control of the routines", place: "each person's place",
+      practice: "the old practice under a new name", order: "the present order of control", trad: "tradition", liv: "livelihoods", fear: "safety from blame",
+      expect: "what the public and those in power expect", look: "how the place looks", risk: "a risk that shows no cost while waiting", cost: "cost",
+      worth: "doubt that the work is worth it", loop: "a loop that feeds itself",
+    },
+    keep: {
+      acc: "the present arrangement still passes for common sense, so any alternative has to argue against it",
+      agg: "each side reads the other's response as proof of its own fears",
+      mid: "their rewards are tied to the places they hold",
+      goal: "the change is judged by what is declared rather than by what is done",
+      trad: "a long tradition makes the present way look like the only sensible one",
+      liv: "their jobs, money, and standing are built around the present way",
+      fear: "when something goes wrong, someone is asked who was responsible",
+      expect: "what the public and those in power expect keeps rewarding the present way",
+      loop: "the present way feeds itself, each round leaving conditions that call for more of the same",
+      none: "nothing in the change yet alters what they are trusted, protected, or rewarded for",
+    },
+    keepa: {
+      acc: "the present arrangement passes for common sense", agg: "each side reads the other's response as proof of its own fears",
+      mid: "rewards stay tied to the places people already hold", goal: "change is judged by what is declared rather than by what is done",
+      trad: "long tradition makes the present way look like the only sensible one", liv: "jobs, money, and standing are built around the present way",
+      fear: "fear of blame makes holding back the safer choice", expect: "what the public and those in power expect keeps rewarding the present way",
+      loop: "the present way feeds itself",
+    },
+    succa: {
+      legit: "a new arrangement can be held as legitimately as the old one", ident: "people can recognize themselves in the new way",
+      order: "the new order is as predictable as the old one", trad: "the new way can come to be taken for granted, as the old one was",
+      liv: "people's work and standing are kept", fear: "taking the risk no longer leaves one person to carry the blame",
+      expect: "people can see results they come to expect instead",
+    },
+    around: {
+      talk: "open talk about the change", learn: "learning", try: "trying the change out before it is settled", respond: "meeting the unexpected better",
+      design: "how the work could be designed", together: "taking part", gain: "what people stand to gain",
+    },
+    keeps: {
+      talk: "the room to talk stays open", learn: "there is time and the means to learn", try: "small trials are allowed to run and be seen",
+      respond: "better responses are noticed and kept", design: "the new design keeps being worked on", together: "everyone keeps being asked to take part",
+      gain: "what it promises keeps arriving",
+    },
+    wh: { start: "near the start", mid: "partway to the goal", goal: "close to the goal", place: "on the map" },
+    emo: ["aggression", "acceptance", "distrust", "indifference", "defiance"],
+    num: ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
+  };
+  function gsmTList(L) {
+    L = L.filter(Boolean);
+    var semi = L.some(function (x) { return /[,:]/.test(x); }) && L.length > 2;
+    return L.length < 2 ? L[0] || "" : L.length === 2 ? L[0] + (/,/.test(L[0] + L[1]) ? ", and " : " and ") + L[1] : L.slice(0, -1).join(semi ? "; " : ", ") + (semi ? "; and " : ", and ") + L[L.length - 1];
+  }
+  function gsmTCap(t) {
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+  /* a voice as a reader would name it: "Residents" is "the residents", a name with capitals of its own stays as written */
+  function gsmTVoice(v) {
+    v = String(v || "").trim().replace(/^other\s*:\s*/i, "");
+    if (/^the\s/i.test(v)) return "the " + v.slice(4);
+    if (/[A-Z]/.test(v.slice(1))) return v;
+    return "the " + v.charAt(0).toLowerCase() + v.slice(1);
+  }
+  function gsmTPlural(v) {
+    var w = String(v || "").trim().split(/\s+/).pop() || "";
+    return /[^s]s$/i.test(w) || /people$/i.test(w);
+  }
+  /* emotion counts by voice, from the notes themselves (voice in [7], emotion in [5]); line maps also count what sits on
+     the side that hinders the goal */
+  function gsmTVoices() {
+    var D = window.gsmData ? window.gsmData() : C,
+      L = ((D && D.m) || []).map(function (n) { return [n, 1]; }).concat(((C && C.p && C.p.m) || []).map(function (n) { return [n, 0]; })),
+      V = {};
+    L.forEach(function (x) {
+      var n = x[0];
+      if (!Array.isArray(n) || n[5] == null || !GSMT.emo[n[5]] || !String(n[3] || "").trim()) return;
+      var v = String(n[7] || "").trim();
+      if (!v) return;
+      var o = (V[v] = V[v] || { v: v, c: [0, 0, 0, 0, 0], hin: [0, 0, 0, 0, 0], line: 0 });
+      o.c[n[5]]++;
+      x[1] && (o.line++, !(n[2] < 118) && o.hin[n[5]]++);
+    });
+    return Object.keys(V).map(function (k) { return V[k]; });
+  }
+  /* who carries what: the resistance (aggression, distrust, defiance), the acceptance, and the middle */
+  function gsmTWho(VS, names, whose) {
+    var V = (VS || []).map(function (o) {
+      var n = o.c.reduce(function (a, b) { return a + b; }, 0), r = o.c[0] + o.c[2] + o.c[4];
+      return { v: o.v, n: n, r: r, a: o.c[1], i: o.c[3], c: o.c, hr: o.hin[0] + o.hin[2] + o.hin[4], line: o.line };
+    }).filter(function (o) { return o.n >= 2; });
+    if (V.length < 2) return null;
+    var R = V.reduce(function (a, o) { return a + o.r; }, 0), A = V.reduce(function (a, o) { return a + o.a; }, 0), N = V.reduce(function (a, o) { return a + o.n; }, 0),
+      byR = V.slice().sort(function (a, b) { return b.r - a.r || b.n - a.n; }), top = byR[0], sec = byR[1],
+      most = top.r * 2 > R,
+      conc = R >= 3 && (most || top.r >= 1.4 * sec.r),
+      nm = function (o) { return names ? gsmTVoice(o.v) : ""; },
+      accs = V.filter(function (o) { return o !== (conc ? top : null) && o.a / o.n >= A / N && o.a >= 2; }).sort(function (a, b) { return b.a - a.a; }).slice(0, 2),
+      accSum = accs.reduce(function (a, o) { return a + o.a; }, 0),
+      betw = V.filter(function (o) { return o !== top && accs.indexOf(o) < 0 && o.a / o.n >= 0.4 && o.r / o.n >= 0.2; }).slice(0, 1),
+      every = V.every(function (o) { return o.i > 0; }),
+      lowE = function (o) { var L = [0, 2, 4].filter(function (e) { return o.c[e]; }).sort(function (a, b) { return o.c[b] - o.c[a]; }); return L.filter(function (e, i) { return i < 2 && o.c[e] * 2 >= o.c[L[0]]; }).map(function (e) { return GSMT.emo[e]; }); },
+      S = [], X = [];
+    if (!R) S.push("None of the voices carries resistance yet: what is marked so far is acceptance and indifference.");
+    else if (conc) {
+      var side = top.line && top.hr >= 0.6 * top.r;
+      S.push("The resistance is not spread evenly.");
+      S.push((most ? "Most of it" : "The largest share of it") + " sits with " + nm(top) + ", whose " + gsmTList(lowE(top)) + " gather" + (side ? " on the side that hinders the goal" : "") +
+        (accs.length ? ", while " + gsmTList(accs.map(nm)) + " carry " + (accSum * 2 >= A ? "most" : "much") + " of the acceptance." : "."));
+      X.push("The " + whose + " is not divided evenly. " + gsmTCap(GSMT.num[1] || "one") + " voice of " + (GSMT.num[V.length] || V.length) + " carries " + (most ? "most" : "the largest share") + " of the resistance" + (accs.length ? ", while the others hold most of the acceptance." : "."));
+    } else {
+      S.push("The resistance is spread across the voices: no one of them carries most of it." + (accs.length ? " " + gsmTCap(gsmTList(accs.map(nm))) + (accs.length > 1 || gsmTPlural(accs[0].v) ? " carry" : " carries") + " the most acceptance." : ""));
+      X.push("The resistance is spread across the " + whose + "'s voices rather than held by one of them.");
+    }
+    betw.length && R &&
+      S.push(gsmTCap(nm(betw[0])) + (gsmTPlural(betw[0].v) ? " stand" : " sits") + " between them: largely accepting, but with " + gsmTList(lowE(betw[0])) + " of " + (gsmTPlural(betw[0].v) ? "their" : "its") + " own.");
+    var ind = V.filter(function (o) { return o.i; }).sort(function (a, b) { return b.i - a.i; });
+    every ? S.push("The middle ground of indifference belongs to every voice, which is why it is where a bridge across the " + whose + " may form.")
+      : ind.length && S.push("The middle ground of indifference sits mostly with " + nm(ind[0]) + ", so a bridge across the " + whose + " may have to be built through them.");
+    return { named: S.join(" "), split: X.join(" "), every: every, n: V.length };
+  }
+  /* one told story: three paragraphs (what holds it, what already moves and the middle, where it may go) */
+  function gsmTellOne(meta, o) {
+    o = o || {};
+    if (!meta) return null;
+    var T = meta.tell || { K: "", parts: String(meta.protects || "").split(" ").filter(function (k) { return k && "none" !== k; }), mk: [], shape: "", pos: null, lv: [], no: [], succ: "" },
+      whose = o.whose || "workbook", subj = "This " + whose,
+      W = gsmTWho(meta.voices, !!o.names, whose),
+      P1 = [], P2 = [], P3 = [];
+    var keep = gsmTList((T.mk || []).filter(function (k) { return GSMT.keep[k]; }).slice(0, 3).map(function (k) { return GSMT.keep[k]; }));
+    if (T.K && GSMT.inv[T.K]) {
+      P1.push(subj + " is held in place by a familiar bargain.");
+      P1.push("The system protects " + GSMT.inv[T.K] + ".");
+      keep && P1.push("The people inside it have good reason to keep it: " + keep + ".");
+    } else {
+      var PT = (T.parts || []).filter(function (k, i, L) { return GSMT.part[k] && L.indexOf(k) === i; }).map(function (k) { return GSMT.part[k]; });
+      P1.push(subj + " is held in place by more than one bargain.");
+      P1.push((PT.length ? "Each part of the resistance protects something of its own: " + gsmTList(PT) : "Each part of the resistance protects something of its own") + ".");
+      keep && P1.push("The people inside it have good reason to keep each one: " + keep + ".");
+    }
+    var WH = (T.wh || []).filter(function (w, i, L) { return GSMT.wh[w] && L.indexOf(w) === i; }).map(function (w) { return GSMT.wh[w]; });
+    var FEAR = (T.mk || []).indexOf("fear") >= 0;
+    FEAR && T.shape !== "closer" && P1.push("Holding back is the safer choice.");
+    T.shape === "closer"
+      ? P1.push((FEAR ? "Holding back is the safer choice, and every" : "Every") + " step the change takes may bring the resistance closer to each person and further out of sight" + (T.hasGoal ? ", until the change looks adopted while the old order goes on inside it." : "."))
+      : T.shape === "meets" && WH.length
+        ? P1.push("The resistance meets the change " + gsmTList(WH) + ", in a different form each time" + (T.hasGoal ? ", until the change looks adopted while the old order goes on inside it." : "."))
+        : T.shape && P1.push("Each time the change takes a step, the resistance may take the shape the change has reached" + (T.hasGoal ? ", until the change looks adopted while the old order goes on inside it." : "."));
+    P1.push(T.loop ? "The present way also feeds itself, so the longer it runs, the more it may be needed." : "So the resistance recreates itself: each push that fails may become one more reason to hold on.");
+    W && !o.names && P2.push(W.split);
+    if (T.pos) {
+      var AT = (T.pos.at || []).filter(function (w) { return GSMT.wh[w]; }).map(function (w) { return GSMT.wh[w]; }),
+        AR = (T.pos.around || []).filter(function (k) { return GSMT.around[k]; });
+      var GA = AR.length ? ", gathered around " + gsmTList(AR.map(function (k) { return GSMT.around[k]; })) : "";
+      P2.push(W && !o.names && AT.length ? "The acceptance sits " + gsmTList(AT) + GA + "." : (AT.length ? gsmTCap(gsmTList(AT)) + ", " : "") + "acceptance is already in place" + GA + ".");
+      P2.push("It does not hold on its own (Vigneaux, 2026): it lasts only as long as " + (AR.length ? gsmTList(AR.slice(0, 2).map(function (k) { return GSMT.keeps[k]; })) : "it is given attention") + ".");
+    } else P2.push("Little yet moves toward the goal on its own, so whatever is designed may have nothing already in place to build on.");
+    var every = W && W.every;
+    if (T.wideMid) {
+      P2.push("Between the support and the resistance lies a wide middle of indifference" + (every ? " that belongs to every voice" : "") + ".");
+      P2.push(T.pos && T.pos.bridge
+        ? "That middle is the " + whose + "'s real opening: where the acceptance reaches across it toward the low ground, the " + whose + " may change without anyone being overcome."
+        : T.pos ? "That middle may lean either way; the acceptance does not yet reach across it." : "That middle may lean either way, and nothing yet draws it toward the goal.");
+    } else if (T.pos && T.pos.bridge) P2.push("Because the acceptance sits close to the low ground, with indifference between them, it is where a bridge may form.");
+    if (T.K && GSMT.inv[T.K]) P3.push("The story points to one route, providing what the system protects in a new form" + (T.succ ? ": " + T.succ : "") + ".");
+    else P3.push("The story points to more than one route: each part may give way only where what it protects is provided another way, there.");
+    (T.lv || []).length && P3.push((whose === "project" ? "The respondents' own answers" : "The answers") + " already reach part of this: " + gsmTList(T.lv) + ".");
+    (T.no || []).length && P3.push("Nothing designed yet answers " + gsmTList(T.no) + ".");
+    P3.push("Where it ends without that, the system may keep its shape, and pressing or outlasting the resistance may only teach it new forms.");
+    return { paras: [P1.join(" "), P2.join(" "), P3.join(" ")], who: W ? W.named : "" };
+  }
+  /* across many workbooks: what most protect, what keeps it, what already moves, where change looks possible. The counts
+     behind it are returned for the research export; the page shows only the story. */
+  function gsmTellAcross(metas) {
+    var M = (metas || []).filter(Boolean), N = M.length,
+      q = function (k) { return k >= N ? "all" : k >= 0.6 * N ? "most" : k >= 0.4 * N ? "about half" : k >= 0.2 * N ? "some" : k > 0 ? "a few" : "none"; },
+      tally = function (f) { var o = {}; M.forEach(function (m) { (f(m.tell || {}) || []).forEach(function (k) { k && (o[k] = (o[k] || 0) + 1); }); }); return o; },
+      top = function (o, n, min) { return Object.keys(o).filter(function (k) { return o[k] >= (min || 1); }).sort(function (a, b) { return o[b] - o[a]; }).slice(0, n); };
+    if (!N) return { paras: [], counts: { workbooks_with_a_story: 0 } };
+    var KC = tally(function (t) { return t.K ? [t.K] : []; }), MC = tally(function (t) { return (t.mk || []).filter(function (k) { return GSMT.keepa[k]; }); }),
+      PC = M.filter(function (m) { return m.tell && m.tell.pos; }), ST = PC.filter(function (m) { return (m.tell.pos.at || []).indexOf("start") >= 0; }),
+      BR = PC.filter(function (m) { return m.tell.pos.bridge; }), AC = {}, MID = M.filter(function (m) { return m.tell && m.tell.hasMid; }).length,
+      LOOP = M.filter(function (m) { return m.tell && m.tell.loop; }).length;
+    PC.forEach(function (m) { (m.tell.pos.around || []).forEach(function (k) { AC[k] = (AC[k] || 0) + 1; }); });
+    var K = top(KC, 1)[0], kq = K ? KC[K] : 0, P1 = [], P2 = [], P3 = [];
+    P1.push("Across the workbooks, the systems people are trying to change rarely resist because they are against the goal. They resist because they are holding something together.");
+    if (K && kq * 2 >= N) {
+      P1.push(gsmTCap(q(kq)) + " protect " + GSMT.inva[K] + ".");
+      P1.push(GSMT.why[K] + (MID * 2 >= N ? ", and the people inside them have built their places, skills, and livelihoods on it." : "."));
+    } else {
+      var KS = top(KC, 3);
+      P1.push(KS.length > 1 ? "What they protect differs from one workbook to the next: " + gsmTList(KS.map(function (k) { return GSMT.part[k]; })) + "." : "What they protect differs from one workbook to the next.");
+      P1.push("None of it is a mistake to be corrected; it is how these systems coordinate under pressure.");
+    }
+    var MK = top(MC, 2, N > 2 ? 2 : 1);
+    P1.push("So the resistance recreates itself. " + gsmTCap(gsmTList(MK.map(function (k) { return GSMT.keepa[k]; }).concat(["each failed push may become one more reason to hold on"]))) + ".");
+    if (PC.length) {
+      PC.length * 2 >= N && P2.push("What the workbooks also show, and what is easy to miss, is that the change is rarely starting from nothing.");
+      var AR = top(AC, 3);
+      P2.push("In " + q(PC.length) + " of them, acceptance is already in place" + (ST.length === PC.length ? ", near the start" : ST.length * 2 >= PC.length ? ", usually near the start" : "") + (AR.length ? ", gathered around " + gsmTList(AR.map(function (k) { return GSMT.around[k]; })) : "") + ".");
+      P2.push("It does not hold on its own (Vigneaux, 2026)" + (BR.length * 2 >= PC.length ? ", and it sits close to the low ground, which makes it both fragile and the likeliest place for a bridge to form through the indifference between them." : ", and it rarely yet reaches the low ground."));
+    } else P2.push("Little in the workbooks yet moves toward the goal on its own, so whatever is designed may have nothing already in place to build on.");
+    P3.push("Read together, the stories point the same way. Where change looks possible at all, it is not by overcoming the resistance but by providing what the system protects another way" + (K && kq * 2 >= N && GSMT.succa[K] ? ", so that " + GSMT.succa[K] : "") + ".");
+    P3.push("Where a story ends without that, the system may keep its shape, and the resistance may find new forms" + (LOOP * 2 >= N ? ", all the more because the present way feeds itself" : "") + ".");
+    return {
+      paras: [P1.join(" "), P2.join(" "), P3.join(" ")],
+      counts: { workbooks_with_a_story: N, protects: KC, keeps_it_going: MC, acceptance_already_in_place: PC.length, acceptance_near_start: ST.length, acceptance_near_low_ground: BR.length, acceptance_gathered_around: AC, rewards_tied_to_places: MID, feeds_itself: LOOP },
+    };
+  }
+  window.gsmTellOne = gsmTellOne;
+  window.gsmTellAcross = gsmTellAcross;
   /* F1 S4 (v402): the story is put into gsmFind.story where its box is made (intro, summary, and chapters as the
      builder wrote them, plus the summary metadata); the PDF and the admin read it here, not off the page */
   function gsmFindStory(box) {
@@ -2207,7 +2442,7 @@ window.gsmWhose = function (yours, project, person) {
       stories: [].map.call(box.querySelectorAll(".story1"), function (x) {
         return { title: h(x.querySelector(".s1h")), text: [].map.call(x.querySelectorAll(".s1p > p"), h) };
       }),
-      meta: GSMSMETA ? JSON.parse(JSON.stringify(GSMSMETA)) : null,
+      meta: GSMSMETA ? (function (m) { try { m.voices = gsmTVoices(); } catch (e) {} return m; })(JSON.parse(JSON.stringify(GSMSMETA))) : null,
     }, "inferred");
   }
   /* F1 S4 step 2 (v403): the other sections the PDF reports go into the record when the page finishes them. The
@@ -8190,11 +8425,11 @@ window.gsmWhose = function (yours, project, person) {
         (hasGoal ? ", until the change looks adopted while the old order goes on inside it." : ".") +
         (wideMid ? " Between support and resistance lies a wide middle, neither for nor against, waiting to see which way things go." : ""),
     );
-    var M = [];
-    anyAcc && M.push("the present arrangement is still accepted as the right one, so any alternative has to argue against common sense");
-    helpAgg && M.push("each side reads the other's response as proof of its own fears");
-    hasMid && M.push("the rewards people can count on are tied to the places they hold now");
-    hasGoal && M.push("the change is judged by what is declared rather than by what is done");
+    var M = [], MKS = [];
+    anyAcc && (M.push("the present arrangement is still accepted as the right one, so any alternative has to argue against common sense"), MKS.push("acc"));
+    helpAgg && (M.push("each side reads the other's response as proof of its own fears"), MKS.push("agg"));
+    hasMid && (M.push("the rewards people can count on are tied to the places they hold now"), MKS.push("mid"));
+    hasGoal && (M.push("the change is judged by what is declared rather than by what is done"), MKS.push("goal"));
     var MC = {
       trad: "a long tradition makes the present way look like the only sensible one",
       liv: "jobs, money, and standing are built around the present way, so changing it costs real people something",
@@ -8205,9 +8440,9 @@ window.gsmWhose = function (yours, project, person) {
     var MK = {};
     MK[K] = 1;
     ["trad", "liv", "fear", "expect", "loop"].forEach(function (k) {
-      HAS(k) && M.length < 4 && (M.push(MC[k]), (MK[k] = 1));
+      HAS(k) && M.length < 4 && (M.push(MC[k]), (MK[k] = 1), MKS.push(k));
     });
-    M.length < 2 && M.push("nothing in the change yet alters what people are trusted, protected, or rewarded for");
+    M.length < 2 && (M.push("nothing in the change yet alters what people are trusted, protected, or rewarded for"), MKS.push("none"));
     EP.push(
       (saidInfo
         ? "A lack of knowledge is among the reasons you gave, but the notes point more strongly elsewhere: "
@@ -8334,6 +8569,19 @@ window.gsmWhose = function (yours, project, person) {
         (NO.length ? " Nothing " + gsmWhose("you", "they", "they") + " would design yet answers " + gsmMeanList(NO) + "." : "") +
         " Pressing or outlasting the resistance only teaches it new forms.",
     );
+    /* v437: the parts of the story in the method's own words only (keys and the method's phrases, never a note), so a
+       told story can be written from them for the project leader and the admin page (gsmTellOne, gsmTellAcross) */
+    try {
+      var TCP = chap.filter(function (c) { return c.pos; }), TAT = [], TAL = TCP.length ? posRead(POS) : [];
+      TCP.forEach(function (c) { TAT.indexOf(c.wh) < 0 && TAT.push(c.wh); });
+      GSMSMETA && (GSMSMETA.tell = {
+        K: K || "", parts: CH.map(function (c) { return c.key; }), wh: CH.map(function (c) { return c.wh; }), mk: MKS.slice(),
+        shape: CH.length >= 2 && CH.some(function (c) { return "place" === c.key || "practice" === c.key; }) ? "closer" : CH.length >= 2 ? "meets" : "again",
+        hasGoal: !!hasGoal, hasMid: !!hasMid, wideMid: !!wideMid, loop: !!HAS("loop"),
+        pos: TCP.length ? { at: TAT, around: TAL.map(function (d) { return d[0]; }), bridge: TCP.some(function (c) { return c.pnear; }) } : null,
+        lv: LV.slice(), no: NO.slice(), succ: SUCC,
+      });
+    } catch (e) {}
     try {
       gsmTensApply();
     } catch (e) {}
@@ -39878,6 +40126,9 @@ var qrcode = function() {
     "#gsm-lead details.rfold[data-k=cmp]>summary{text-decoration:none;font-weight:700;letter-spacing:.12em;font-size:11.5px;margin-top:14px}#gsm-lead details.rfold[data-k=cmp]>summary::after{content:' +';font-weight:400}#gsm-lead details.rfold[data-k=cmp][open]>summary::after{content:' \\2212'}" +
     "#gsm-lead .etake{margin:8px 0 12px;align-items:center}" +
     "#gsm-lead .pkwait{border:1.5px dashed #9a9a9a;background:#faf9f6;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;margin:8px 0;animation:gsmpk 1.6s ease-in-out infinite alternate}" +
+    "#gsm-lead .lstory{margin:6px 0 16px}#gsm-lead .lstory>.rh{margin-top:6px}#gsm-lead .lstory .lsub{margin:0 0 8px}#gsm-lead .lstory .lsp p{font-size:15.5px;line-height:1.6;color:#111;margin:0 0 10px}" +
+    "#gsm-lead .lstory .lwho{margin-top:6px}#gsm-lead .lsb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}#gsm-lead .lstd{margin:8px 0 4px;padding:2px 0 0 12px;border-left:3px solid #111}" +
+    "#gsm-lead .lpill{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #222;border-radius:18px;padding:5px 13px 5px 11px;background:#fff;color:#111;font:13.5px 'Questrial',sans-serif;cursor:pointer}#gsm-lead .lpill:hover{background:#f1efe9}#gsm-lead .lpill i{font-style:normal;font-weight:700;width:10px;text-align:center}" +
     "#gsm-lead .pkwait.pstw{min-height:110px}#gsm-lead .pstb{margin:4px 0 10px}#gsm-lead .pstb .stories>.stsn{margin-top:0}" +
     "#gsm-lead .pkwait b{letter-spacing:.04em}#gsm-lead .pkwait span{font-size:13px;color:#666}@keyframes gsmpk{from{background:#faf9f6}to{background:#efece4}}" +
     "@media (max-width:600px){#gsm-lead .gtiles{grid-template-columns:1fr 1fr}#gsm-lead .gti:last-child{grid-column:1 / -1}#gsm-lead .evg{grid-template-columns:1fr}}" +
@@ -40535,6 +40786,9 @@ var qrcode = function() {
     peek.voice = dash.voice || "";
     peek.want = 0;
     peek.n = rows.length;
+    peek.told = undefined;
+    peek.storyHtml = "";
+    lstoryPaint();
     clearInterval(peek.timer);
     var priv = {};
     ["solo", "join", "lead", "live"].forEach(function (k) {
@@ -40548,7 +40802,7 @@ var qrcode = function() {
     K.innerHTML =
       '<div class="pkst lh" role="status"></div>' +
       /* v340: a plain box where the story and the landscape will be, while they are read */
-      '<div class="pkwait"><b>Reading ' + (dash.voice ? esc(dash.voice) : "everyone") + "’s workbooks together…</b><span>The story and the landscape in 3D appear here in about 10 to 15 seconds.</span></div>" +
+      '<div class="pkwait"><b>Reading ' + (dash.voice ? esc(dash.voice) : "everyone") + "’s workbooks together…</b><span>The landscape in 3D appears here in about 10 to 15 seconds.</span></div>" +
       '<div class="pkstory"></div><div class="rh pkgh" style="display:none">THE LANDSCAPE THEY MAKE TOGETHER</div>' +
       '<iframe class="pkfr" title="The landscape they make together, in 3D" style="display:block;width:100%;height:0;border:0" tabindex="0"></iframe>';
     var fr = K.querySelector("iframe");
@@ -40583,6 +40837,8 @@ var qrcode = function() {
     if (!gl) {
       st0.innerHTML = "The landscape and the story couldn’t be read here. Open everyone’s workbooks together in full to see them. " + '<button type="button" class="lnk sm" data-l="pkre">Try again</button>';
       fr.style.display = "none";
+      peek.told = null;
+      lstoryPaint();
       return;
     }
     st0.innerHTML = "Read from " + peek.n + (peek.n === 1 ? " workbook" : " workbooks") + (peek.voice ? " (" + esc(peek.voice) + ")" : "") + " at " + esc(when) + '. <button type="button" class="lnk sm" data-l="pkre">Read again</button>';
@@ -40680,12 +40936,52 @@ var qrcode = function() {
       while (sc.firstChild) dv.appendChild(sc.firstChild);
       sc = dv;
       sc.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); });
-      var sh = document.createElement("div");
-      sh.className = "rh";
-      sh.textContent = "THE STORY SO FAR";
-      K.querySelector(".pkstory").appendChild(sh);
-      K.querySelector(".pkstory").appendChild(sc);
+      /* v437: the story Landscape Analysis wrote goes into READ THE STORY IN GREATER DETAIL at the top */
+      peek.storyHtml = sc.outerHTML;
     }
+    /* v437: THE PROJECT'S STORY, told from the story's parts in the method's words, and WHO CARRIES IT by voice */
+    var TM = null;
+    try {
+      var sv = fr.contentWindow.gsmFind().story;
+      TM = sv && sv.v && sv.v.meta;
+    } catch (e) {}
+    try {
+      peek.told = TM && window.gsmTellOne ? window.gsmTellOne(TM, { names: true, whose: "project" }) : null;
+    } catch (e) {
+      peek.told = null;
+    }
+    lstoryPaint();
+  }
+  /* v437: THE PROJECT'S STORY at the top of Project at a glance (Gregory, 11 Dec 2026: a told story, "not a summary
+     pasted together"), read from the combined copy the frame below reads */
+  function lstoryHtml(rows) {
+    rows = rows || vrows();
+    var nn = rows.reduce(function (a, r) { return a + (r.notes || 0); }, 0), V = {};
+    rows.forEach(function (r) { r.voice && (V[r.voice] = 1); });
+    var nv = Object.keys(V).length, n = rows.length,
+      sub = (dash.voice ? "Read from the " + n + " " + esc(dash.voice) + (n === 1 ? " respondent’s" : " respondents’") + " notes together" : "Read from all " + n + (n === 1 ? " respondent’s" : " respondents’") + " notes together") +
+        " (" + nn + (nn === 1 ? " note" : " notes") + (nv && !dash.voice ? ", " + nv + (nv === 1 ? " voice" : " voices") : "") + "). It changes as respondents keep working.",
+      h = '<div id="gsm-lstory" class="lstory"><div class="rh">THE PROJECT’S STORY</div><div class="lh lsub">' + sub + "</div>",
+      fresh = peek.pid === dash.pid && peek.voice === (dash.voice || "") && !peek.want;
+    if (!fresh || peek.told === undefined) return h + '<div class="pkwait pstw"><b>Reading ' + (dash.voice ? esc(dash.voice) : "everyone") + "’s workbooks together…</b><span>The story appears here in about 10 to 15 seconds.</span></div></div>";
+    var T = peek.told;
+    if (!T) h += '<div class="lh">The project doesn’t hold a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div>';
+    else {
+      h += '<div class="lsp">' + T.paras.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>";
+      T.who && (h += '<div class="rh lwho">WHO CARRIES IT</div><div class="lsp"><p>' + esc(T.who) + "</p></div>");
+    }
+    h += '<div class="lsb">' +
+      (peek.storyHtml ? '<button type="button" class="lpill" data-l="lmore" aria-expanded="' + !!peek.more + '"><i aria-hidden="true">' + (peek.more ? "−" : "+") + "</i>Read the story in greater detail</button>" : "") +
+      '<button type="button" class="lpill" data-l="lsee"><i aria-hidden="true">↓</i>See everyone’s landscape together</button></div>' +
+      (peek.storyHtml && peek.more ? '<div class="lstd">' + peek.storyHtml + "</div>" : "");
+    return h + "</div>";
+  }
+  function lstoryPaint() {
+    var E = document.getElementById("gsm-lstory");
+    if (!E) return;
+    var t = document.createElement("div");
+    t.innerHTML = lstoryHtml();
+    E.parentNode.replaceChild(t.firstChild, E);
   }
   /* v366: one respondent's stories (THEIR STORY SO FAR), read from their workbook alone in a hidden frame of its own, as
      AT A GLANCE reads everyone's. Kept until their workbook changes. Gregory, 4 Dec 2026: "I would also like to be able to
@@ -41470,6 +41766,7 @@ var qrcode = function() {
     vs.length > 1 &&
       (h += '<div class="vfl" role="group" aria-label="Voice"><button type="button" data-l="rvoice" data-v=""' + (dash.voice ? "" : ' class="on" aria-pressed="true"') + ">Every voice</button>" +
         vs.map(function (v) { return '<button type="button" data-l="rvoice" data-v="' + esc(v) + '"' + (dash.voice === v ? ' class="on" aria-pressed="true"' : "") + ">" + esc(v) + "</button>"; }).join("") + "</div>");
+    nq === 7 && (h += lstoryHtml(rows));
     h += tilesHtml(rows) + "</div>";
     h +=
       nq === 7
@@ -41685,6 +41982,13 @@ var qrcode = function() {
     } else if (k === "dback") ((dash.who = ""), (dash.ask = ""), (dash.msg = ""), drawDash());
     else if (k === "dtab") ((dash.tab = b.getAttribute("data-v") || "glance"), (dash.who = ""), (dash.ask = ""), drawDash());
     else if (k === "pkre") ((peek.want = 1), drawDash());
+    else if (k === "lmore") ((peek.more = !peek.more), lstoryPaint());
+    else if (k === "lsee") {
+      var LG = document.querySelector("#gsm-lpeek .pkgh") || document.getElementById("gsm-lpeek");
+      try {
+        LG && LG.scrollIntoView({ block: "start", behavior: "smooth" });
+      } catch (e) {}
+    }
     else if (k === "dmore") ((dash.more[b.getAttribute("data-g")] = 1), drawDash());
     else if (k === "rme") {
       var mr = rowOf(b.getAttribute("data-u"));
@@ -42186,7 +42490,7 @@ var qrcode = function() {
   }
   function bareHtml() {
     if (!st.P.length) return "";
-    var h = '<div class="ash">BARE LANDSCAPES</div><div class="lh">Each landscape with the notes and questions removed: only the emotions. Nothing anyone wrote is shown or saved here, and respondents are numbered, not named. ' +
+    var h = '<div class="ash">BARE LANDSCAPES</div>' + acHtml() + '<div class="lh">Each landscape with the notes and questions removed: only the emotions. Nothing anyone wrote is shown or saved here, and respondents are numbered, not named. ' +
       'A saved record is dated, so records saved over time show how a landscape moves.</div>' +
       '<label class="arc"><input type="checkbox" data-a="rsch"' + (st.research ? " checked" : "") + "> Only respondents who said yes to research (" + st.W.filter(function (w) { return w.rc === "yes"; }).length + " of " + st.W.length + ")</label>" +
       '<div class="lrow"><button type="button" class="btn" data-a="csv">Save all as a spreadsheet (CSV)</button><button type="button" class="btn" data-a="json">Save all as data (JSON)</button>' +
@@ -42207,7 +42511,6 @@ var qrcode = function() {
   }
   /* the 3D bare landscape, built by the workbook itself in a frame of its own (as on the lead's At a glance): the frame's
      storage is a plain object, so nothing is saved on this device, and only THE BARE LANDSCAPE is built */
-  var b3 = { el: null, timer: 0, cur: null, fs: false };
   function together(p, ws, who) {
     var W = { goal: p.goal || (ws.map(function (r) { return String((r.w && r.w.goal) || "").trim(); }).filter(Boolean)[0] || ""), a: ["", "", "", "", "", "", ""], m: [], p: { m: [] }, voices: [], links: [], others: [], who: who, log: [], decisions: {} };
     if (p.map && p.map.kind === "place" && p.map.p)
@@ -42237,41 +42540,49 @@ var qrcode = function() {
     W.view = W.p.loc && W.p.m.length && !W.m.length ? "place" : "line";
     return W;
   }
-  function b3Open(pid, i) {
+  /* v437: the 3D bare landscape can be open in two places at once (on its own, and beside a story), so each place keeps
+     its own state, keyed by its box's id */
+  var B3 = {};
+  function b3Open(pid, i, kid, wsIn) {
     var p = st.P.filter(function (x) { return x.id === pid; })[0], R = respOf(pid);
+    kid = kid || "gsm-a3d";
     if (!p || !R.length) return;
-    var ws = i < 0 ? R : [R[i]], who = i < 0 ? "" : "Respondent " + (i + 1),
-      sc = document.querySelector('script[src*="gsm-preview.js"]'), src = sc ? sc.src : "";
-    if (!src) return;
-    b3Close();
-    b3.cur = { p: p, i: i, who: who || "Everyone together", ws: ws };
-    var K = document.getElementById("gsm-a3d");
+    var ws = wsIn || (i < 0 ? R : [R[i]]), who = i < 0 ? "" : "Respondent " + (i + 1),
+      sc = document.querySelector('script[src*="gsm-preview.js"]'), src = sc ? sc.src : "",
+      side = kid !== "gsm-a3d";
+    if (!src || !ws.length) return;
+    b3Close(kid);
+    var K = document.getElementById(kid);
     if (!K) return;
+    var S = (B3[kid] = { timer: 0, cur: { p: p, i: i, who: who || "Everyone together", ws: ws }, fs: false, doc: null, K: K });
     var priv = {};
     ["solo", "join", "lead", "live"].forEach(function (k) { priv[k] = { v: "9999", at: null }; });
-    window.__gsmAdminPeek = {
+    var gk = "__gsmAdminPeek_" + kid.replace(/\W/g, "");
+    window[gk] = {
       pid: pid,
       meta: { name: p.name, voice: "", who: who, n: ws.length, at: Date.now() },
       store: { "groundsmith-web-v1": JSON.stringify(together(p, ws, who || "Everyone")), "groundsmith-web-welcomed": "1", "groundsmith-web-privacy": JSON.stringify(priv) },
     };
     K.innerHTML =
-      '<div class="a3h"><span><b>' + esc(String(p.name).toUpperCase()) + "</b> · " + esc(String(b3.cur.who).toUpperCase()) + "</span>" +
-      '<span class="a3b"><button type="button" class="btn" data-a="bimg" disabled>Save image</button><button type="button" class="btn" data-a="brec">Save record</button><button type="button" class="lnk sm" data-a="bx">Close</button></span></div>' +
+      '<div class="a3h"><span>' + (side ? "<b>THE BARE LANDSCAPE</b>" : "<b>" + esc(String(p.name).toUpperCase()) + "</b> · " + esc(String(S.cur.who).toUpperCase())) + "</span>" +
+      '<span class="a3b"><button type="button" class="btn" data-a="bimg" data-k="' + kid + '" disabled>Save image</button>' +
+      (side ? "" : '<button type="button" class="btn" data-a="brec" data-k="' + kid + '">Save record</button><button type="button" class="lnk sm" data-a="bx" data-k="' + kid + '">Close</button>') + "</span></div>" +
       '<div class="lh a3s" role="status">Building the bare landscape… about 10 to 15 seconds.</div>' +
       '<iframe title="The bare landscape in 3D" style="display:block;width:100%;height:0;border:0"></iframe>';
     K.style.display = "";
     var fr = K.querySelector("iframe");
     fr.srcdoc =
       '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#fff}</style></head><body><div id="gsm-mount"></div>' +
-      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent.__gsmAdminPeek;<\/script>" +
+      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent." + gk + ";<\/script>" +
       '<script src="' + esc(src) + '"><\/script></body></html>';
-    try {
-      K.scrollIntoView({ block: "start", behavior: "smooth" });
-    } catch (e) {}
+    if (!side)
+      try {
+        K.scrollIntoView({ block: "start", behavior: "smooth" });
+      } catch (e) {}
     var tries = 0;
-    b3.timer = setInterval(function () {
+    S.timer = setInterval(function () {
       tries++;
-      if (!K.isConnected || !b3.cur) return void clearInterval(b3.timer);
+      if (!K.isConnected || B3[kid] !== S) return void clearInterval(S.timer);
       var d = null;
       try {
         d = fr.contentDocument;
@@ -42279,7 +42590,7 @@ var qrcode = function() {
       var bare = d && d.querySelector("#gsm-pat .gtbare"),
         cv = bare && bare.querySelector(".grel canvas");
       if (!cv && tries < 80) return;
-      clearInterval(b3.timer);
+      clearInterval(S.timer);
       var s0 = K.querySelector(".a3s");
       if (!cv) {
         s0.textContent = "The bare landscape couldn’t be built here. Try again, or on a computer.";
@@ -42295,7 +42606,7 @@ var qrcode = function() {
       var gs = d.getElementById("gsm");
       gs && ((gs.style.padding = "0 0 0 2px"), (gs.style.maxWidth = "none"));
       var fit = function () {
-        if (b3.fs) return;
+        if (S.fs) return;
         hide();
         fr.style.height = Math.ceil(bare.getBoundingClientRect().height) + 14 + "px";
       };
@@ -42303,8 +42614,8 @@ var qrcode = function() {
         var rel = bare.querySelector(".grel"), keep = "";
         new fr.contentWindow.MutationObserver(function () {
           var on = rel.classList.contains("fs");
-          if (on === b3.fs) return;
-          b3.fs = on;
+          if (on === S.fs) return;
+          S.fs = on;
           if (on) {
             keep = fr.style.cssText;
             fr.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;border:0;display:block;background:#fff";
@@ -42324,13 +42635,16 @@ var qrcode = function() {
       }
       var bi = K.querySelector('[data-a="bimg"]');
       bi && (bi.disabled = false);
-      b3.doc = d;
+      S.doc = d;
     }, 500);
   }
   /* v366: the stories Landscape Analysis writes, read for research with nothing anyone wrote in them (Gregory, 4 Dec
      2026: "maybe just show to admin a summary (no notes …) or the meta-data of each story"). The workbook writes the
      story in a hidden frame of its own; only the method's own prose and what each story is made of come back. */
-  var ast = { cur: null, fr: null, timer: 0, q: null };
+  var ast = { cur: null, q: null, cache: {}, seq: 0, live: 0 };
+  function astKey(p, ws) {
+    return p.id + "|" + ws.map(function (w) { return w.uid + "@" + (w.at || 0); }).sort().join(",");
+  }
   var PROT = {
     legit: "the present arrangement's standing as the right one", ident: "identity", trust: "who may decide", work: "control of the routines",
     place: "each person's place", practice: "the old practice under a new name", order: "the present order of control", trad: "tradition",
@@ -42381,11 +42695,13 @@ var qrcode = function() {
   function astRead(p, ws, who, done) {
     var sc = document.querySelector('script[src*="gsm-preview.js"]'), src = sc ? sc.src : "";
     if (!src || !ws.length) return done(null);
-    clearInterval(ast.timer);
-    ast.fr && ast.fr.parentNode && ast.fr.parentNode.removeChild(ast.fr);
-    var priv = {};
+    /* v437: kept for the session, so the story across all workbooks and each one opened read a workbook once */
+    var ck = astKey(p, ws);
+    if (ck in ast.cache) return void setTimeout(function () { done(ast.cache[ck]); }, 0);
+    var priv = {}, gk = "__gsmAdminStory" + ++ast.seq, timer = 0;
     ["solo", "join", "lead", "live"].forEach(function (k) { priv[k] = { v: "9999", at: null }; });
-    window.__gsmAdminStory = {
+    ast.live++;
+    window[gk] = {
       pid: p.id,
       meta: { name: p.name, voice: "", who: who, n: ws.length, at: Date.now() },
       store: { "groundsmith-web-v1": JSON.stringify(together(p, ws, who || "Everyone")), "groundsmith-web-welcomed": "1", "groundsmith-web-privacy": JSON.stringify(priv) },
@@ -42396,12 +42712,11 @@ var qrcode = function() {
     fr.style.cssText = "position:absolute;left:-12000px;top:0;width:1000px;height:900px;border:0;visibility:hidden";
     fr.srcdoc =
       '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount"></div>' +
-      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent.__gsmAdminStory;<\/script>" +
+      "<script>window.GSM_ESRI_KEY=" + JSON.stringify(String(window.GSM_ESRI_KEY || "")).replace(/</g, "\\u003c") + ";window.GSM_PEEK=parent." + gk + ";<\/script>" +
       '<script src="' + esc(src) + '"><\/script></body></html>';
     document.body.appendChild(fr);
-    ast.fr = fr;
     var tries = 0, G = astGrams(ws);
-    ast.timer = setInterval(function () {
+    timer = setInterval(function () {
       tries++;
       var d = null;
       try {
@@ -42413,7 +42728,7 @@ var qrcode = function() {
         SR = SR && SR.v ? JSON.parse(JSON.stringify(SR.v)) : null;
       } catch (e) {}
       if (!SR && tries < 50) return;
-      clearInterval(ast.timer);
+      clearInterval(timer);
       var cut = { n: 0 }, out = null;
       if (SR) {
         /* F1 S4 (v402): from gsmFind.story; parsed inert, text only */
@@ -42429,7 +42744,9 @@ var qrcode = function() {
         };
       }
       fr.parentNode && fr.parentNode.removeChild(fr);
-      ast.fr = null;
+      delete window[gk];
+      ast.live--;
+      SR && (ast.cache[ck] = out);
       done(out);
     }, 400);
   }
@@ -42447,29 +42764,51 @@ var qrcode = function() {
       (s.protects ? " · protects: " + esc(String(s.protects).split(" ").map(function (k) { return PROT[k] || k; }).join(", ")) : "")
     );
   }
+  /* v437: one story, told (Gregory, 11 Dec 2026). A small row of what it rests on, the told story with THE BARE
+     LANDSCAPE beside it, and the story Landscape Analysis wrote folded under them. Nothing anyone wrote is in any of it. */
+  function astRow(c, r) {
+    var b = bareOf(c.ws.map(function (w) { return w.w; })), V = {}, M = (r && r.meta) || {}, gr = c.i < 0 ? c.p.goalRevs : deepOf([c.ws[0].w], true).goalRevs;
+    c.ws.forEach(function (w) { w.voice && (V[w.voice] = 1); });
+    var nv = Object.keys(V).length, nc = r && r.stories ? r.stories.length : 0,
+      em = EORD.filter(function (k) { return b.by[k].n; }).sort(function (x, y) { return b.by[y].n - b.by[x].n; }).slice(0, 3)
+        .map(function (k) { return EMN[k].toLowerCase() + " " + Math.round((100 * b.by[k].n) / b.n) + "%"; }),
+      it = [
+        "<b>" + esc(c.p.name) + " · " + esc(c.who) + "</b>",
+        (M.map || b.map) === "place" ? "place map" : "line map",
+        b.notes + (b.notes === 1 ? " note" : " notes") + " · " + c.ws.length + (c.ws.length === 1 ? " respondent" : " respondents") + (nv ? " · " + nv + (nv === 1 ? " voice" : " voices") : ""),
+        nc + (nc === 1 ? " chapter" : " chapters"),
+        em.join(", "),
+        c.p.goal || (c.ws[0] && c.ws[0].w && String(c.ws[0].w.goal || "").trim()) ? "goal set" + (gr ? ", revised " + gr + (gr === 1 ? " time" : " times") : "") : "no goal yet",
+      ];
+    return '<div class="astr">' + barHtml(b) + "<span>" + it.filter(Boolean).join('<i aria-hidden="true">·</i>') + "</span></div>";
+  }
+  function astTold(c, r) {
+    var T = null, G = astGrams(c.ws), cut = { n: 0 };
+    try {
+      T = window.gsmTellOne && window.gsmTellOne(r.meta, { whose: c.i < 0 ? "project" : "workbook" });
+    } catch (e) {}
+    return T ? T.paras.map(function (x) { return astClean(x, G, cut); }).filter(Boolean) : [];
+  }
   function astHtml(c, r) {
     var h = '<div class="a3h"><span><b>' + esc(String(c.p.name).toUpperCase()) + "</b> · " + esc(String(c.who).toUpperCase()) + " · THE STORY, WITHOUT ANYONE’S WORDS</span>" +
       '<span class="a3b"><button type="button" class="btn" data-a="strec"' + (r ? "" : " disabled") + '>Save story</button><button type="button" class="lnk sm" data-a="stx">Close</button></span></div>';
     if (r === undefined) return h + '<div class="lh" role="status">Landscape Analysis is writing the story… about 10 to 15 seconds.</div>';
-    if (!r) return h + '<div class="lh" role="status">This landscape doesn’t hold a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div>';
-    var M = r.meta || {};
-    h += '<div class="astp">' + (r.intro ? "<p>" + esc(r.intro) + "</p>" : "") + "</div>";
-    M.stories &&
-      (h += '<div class="asl">WHAT EACH STORY IS MADE OF</div>' +
-        M.stories.map(function (s) { return '<div class="astm">Story ' + s.n + ": " + astMetaTxt(s) + "</div>"; }).join("") +
-        '<div class="astm">Across the landscape: ' + M.hollows + (M.hollows === 1 ? " low ground" : " low grounds") + " · protects: " + esc(String(M.protects || "").split(" ").map(function (k) { return PROT[k] || k; }).join(", ")) +
-        " · a loop that feeds itself: " + (M.loop ? "yes" : "no") + " · support answering resistance in kind: " + (M.answeredInKind ? "yes" : "no") + "</div>");
-    r.summary.length && (h += '<div class="asl">THE STORY, SUMMARIZED</div><div class="astp">' + r.summary.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>");
-    r.stories.forEach(function (s) {
-      h += '<div class="ast1"><div class="s1h">' + esc(s.title) + "</div>" + s.text.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
-    });
-    r.left_out && (h += '<div class="lh">' + r.left_out + (r.left_out === 1 ? " sentence was" : " sentences were") + " left out because it shared words with what a respondent wrote.</div>");
+    var bareBox = bareOf(c.ws.map(function (w) { return w.w; })).ready ? '<div class="astb" id="gsm-astb"></div>' : "";
+    if (!r) return h + astRow(c, r) + '<div class="astg' + (bareBox ? "" : " one") + '"><div class="astt"><div class="lh" role="status">This landscape doesn’t hold a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div></div>' + bareBox + "</div>";
+    var told = (c.told = astTold(c, r));
+    h += astRow(c, r) + '<div class="astg' + (bareBox ? "" : " one") + '"><div class="astt"><div class="asl">THE STORY</div>' + told.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" + bareBox + "</div>";
+    var d = (r.intro ? '<div class="astp"><p>' + esc(r.intro) + "</p></div>" : "") +
+      (r.summary.length ? '<div class="asl">THE STORY, SUMMARIZED</div><div class="astp">' + r.summary.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" : "") +
+      r.stories.map(function (s) { return '<div class="ast1"><div class="s1h">' + esc(s.title) + "</div>" + s.text.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>"; }).join("") +
+      (r.left_out ? '<div class="lh">' + r.left_out + (r.left_out === 1 ? " sentence was" : " sentences were") + " left out because it shared words with what a respondent wrote.</div>" : "");
+    d && (h += '<details class="astd"><summary>Read the story in greater detail</summary>' + d + "</details>");
     return h;
   }
   function astOpen(pid, i) {
     var p = st.P.filter(function (x) { return x.id === pid; })[0], ws = astWs(pid, i), K = document.getElementById("gsm-ast");
     if (!p || !K) return;
     if (!ws.length) return ((st.msg = "No respondent in this project has said yes to research yet."), draw());
+    b3Close("gsm-astb");
     var c = (ast.cur = { p: p, i: i, who: i < 0 ? "Everyone together" : "Respondent " + (i + 1), ws: ws, r: undefined });
     K.innerHTML = astHtml(c);
     K.style.display = "";
@@ -42480,6 +42819,7 @@ var qrcode = function() {
       if (ast.cur !== c) return;
       c.r = r;
       K.innerHTML = astHtml(c, r);
+      document.getElementById("gsm-astb") && b3Open(pid, i, "gsm-astb", ws);
     });
   }
   function astRec(c, r) {
@@ -42487,13 +42827,11 @@ var qrcode = function() {
       recorded: new Date().toISOString(), project: c.p.name, project_id: c.p.id, respondent: c.who, respondents: c.ws.length,
       research_consent: c.i < 0 ? (st.research ? "yes (only those who said yes)" : "mixed") : c.ws[0].rc || "",
       last_saved: new Date(Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at || 0; })))).toISOString(),
-      story: r ? { intro: r.intro, summary: r.summary, stories: r.stories, made_of: r.meta, sentences_left_out: r.left_out } : null,
+      story: r ? { told: c.told || astTold(c, r), intro: r.intro, summary: r.summary, stories: r.stories, made_of: r.meta, sentences_left_out: r.left_out } : null,
     };
   }
   function astClose() {
-    clearInterval(ast.timer);
-    ast.fr && ast.fr.parentNode && ast.fr.parentNode.removeChild(ast.fr);
-    ast.fr = null;
+    b3Close("gsm-astb");
     ast.cur = null;
     var K = document.getElementById("gsm-ast");
     K && ((K.innerHTML = ""), (K.style.display = "none"));
@@ -42539,7 +42877,8 @@ var qrcode = function() {
           });
         });
         ast.q = null;
-        saveBlob(name + ".json", "application/json", JSON.stringify({ about: "Stories Landscape Analysis wrote, with nothing anyone wrote in them.", records: q.out }, null, 1));
+        var AX = acTell(q.out.filter(function (o) { return o.respondent !== "Everyone together" && o.story; }).map(function (o) { return o.story.made_of; }));
+        saveBlob(name + ".json", "application/json", JSON.stringify({ about: "Stories Landscape Analysis wrote, with nothing anyone wrote in them.", across_all_workbooks: AX ? { story: AX.paras, counts: AX.counts } : null, records: q.out }, null, 1));
         var H = Object.keys(rows[0]),
           cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
         setTimeout(function () {
@@ -42559,17 +42898,78 @@ var qrcode = function() {
     };
     next();
   }
-  function b3Close() {
-    clearInterval(b3.timer);
-    b3.cur = null;
-    b3.doc = null;
-    b3.fs = false;
-    document.documentElement.style.overflow = "";
-    var K = document.getElementById("gsm-a3d");
-    K && ((K.innerHTML = ""), (K.style.display = "none"));
+  /* v437: ACROSS ALL WORKBOOKS, the story the respondents' workbooks tell together (Gregory, 11 Dec 2026). Each workbook
+     is read once in a hidden frame (kept for the session); the counts behind the story go only into the research export. */
+  var ac = { key: "", busy: false, done: 0, L: [], metas: [], res: null };
+  function acReset() {
+    ac = { key: "", busy: false, done: 0, L: [], metas: [], res: null };
   }
-  function b3Img() {
-    var d = b3.doc, c = b3.cur, bare = d && d.querySelector("#gsm-pat .gtbare"), url = "";
+  function acList() {
+    var L = [];
+    st.P.forEach(function (p) {
+      respOf(p.id).forEach(function (w, i) {
+        (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
+      });
+    });
+    return L;
+  }
+  function acTell(metas) {
+    try {
+      return window.gsmTellAcross ? window.gsmTellAcross(metas.filter(Boolean)) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function acHtml() {
+    var h = '<div id="gsm-acr" class="acr">';
+    if (!ac.L.length) return h + '<div class="asl">ACROSS ALL WORKBOOKS</div><div class="lh">No workbook' + (st.research ? " whose respondent said yes to research" : "") + " has emotions marked yet, so there is no story across them.</div></div>";
+    if (ac.busy) return h + '<div class="asl">ACROSS ALL WORKBOOKS</div><div class="lh" role="status">Reading the stories… ' + ac.done + " of " + ac.L.length + ". Each workbook takes about 10 to 15 seconds the first time.</div></div>";
+    var n = ac.metas.length;
+    if (!ac.res || !n) return h + '<div class="asl">ACROSS ALL WORKBOOKS</div><div class="lh">No workbook holds a story yet. Landscape Analysis writes one once there are enough notes with emotions marked.</div></div>';
+    return h + '<div class="asl">ACROSS ALL WORKBOOKS (' + n + " WITH A STORY)</div>" + '<div class="astp">' + ac.res.paras.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div></div>";
+  }
+  function acPaint() {
+    var E = document.getElementById("gsm-acr");
+    if (!E) return;
+    var t = document.createElement("div");
+    t.innerHTML = acHtml();
+    E.parentNode.replaceChild(t.firstChild, E);
+  }
+  function acRun() {
+    var L = acList(), k = (st.research ? "y:" : "a:") + L.map(function (c) { return astKey(c.p, c.ws); }).join(";");
+    if (k === ac.key) return;
+    var me0 = (ac = { key: k, busy: L.length > 0, done: 0, L: L, metas: [], res: null });
+    acPaint();
+    var next = function () {
+      if (ac !== me0) return;
+      if (me0.done >= L.length) {
+        me0.busy = false;
+        me0.res = acTell(me0.metas);
+        return acPaint();
+      }
+      var c = L[me0.done];
+      astRead(c.p, c.ws, c.who, function (r) {
+        if (ac !== me0) return;
+        r && r.meta && me0.metas.push(r.meta);
+        me0.done++;
+        acPaint();
+        next();
+      });
+    };
+    L.length ? next() : acPaint();
+  }
+  function b3Close(kid) {
+    (kid ? [kid] : Object.keys(B3)).forEach(function (k) {
+      var S = B3[k];
+      S && (clearInterval(S.timer), S.fs && (document.documentElement.style.overflow = ""));
+      delete B3[k];
+      var K = document.getElementById(k);
+      K && ((K.innerHTML = ""), k === "gsm-a3d" && (K.style.display = "none"));
+    });
+  }
+  function b3Img(kid) {
+    var S = B3[kid || "gsm-a3d"], d = S && S.doc, c = S && S.cur, bare = d && d.querySelector("#gsm-pat .gtbare"), url = "";
+    if (!c) return;
     try {
       url = bare && bare._rel && bare._rel.snap();
     } catch (e) {}
@@ -42582,8 +42982,8 @@ var qrcode = function() {
     if (!url) return;
     saveBlob("BCM bare landscape " + fileSafe(c.p.name) + " " + c.who + " " + stamp() + ".jpg", "image/jpeg", url);
   }
-  function b3Rec() {
-    var c = b3.cur;
+  function b3Rec(kid) {
+    var S = B3[kid || "gsm-a3d"], c = S && S.cur;
     if (!c) return;
     var o = recOf({ p: c.p, who: c.who, voice: c.i < 0 ? "" : c.ws[0].voice, at: Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at; }))), b: bareOf(c.ws.map(function (w) { return w.w; })), k: c.ws.length });
     saveBlob("BCM bare landscape " + fileSafe(c.p.name) + " " + c.who + " " + stamp() + ".json", "application/json", JSON.stringify(o, null, 1));
@@ -42698,6 +43098,7 @@ var qrcode = function() {
         '<div class="lrow" style="margin:4px 0 10px"><span class="lh">' + (st.busy ? "Reading…" : st.at ? "Updated " + ago(st.at) : "") +
         ' · <button type="button" class="lnk sm" data-a="ref">Refresh</button></span></div>';
       st.at && (h += viewData() + bareHtml());
+      var runAc = !!(st.at && st.P.length);
       h +=
         '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. Nobody answering is named, and no answers or notes are shown here. ' +
         "The solo version is not counted: those workbooks stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
@@ -42706,6 +43107,7 @@ var qrcode = function() {
     var D = document.getElementById("gsm-adraw");
     D ? (D.innerHTML = h) : (box.innerHTML = h);
     if (!isAdmin()) b3Close();
+    else runAc && acRun();
   }
   function onClick(ev) {
     var b = ev.target.closest("[data-a]");
@@ -42722,15 +43124,15 @@ var qrcode = function() {
           st.msg = errText(e);
           draw();
         });
-    else if (k === "out") window.gsmF8.signOut().then(function () { st.at = 0; st.P = []; st.W = []; b3Close(); draw(); });
-    else if (k === "ref") load();
+    else if (k === "out") window.gsmF8.signOut().then(function () { st.at = 0; st.P = []; st.W = []; b3Close(); astClose(); acReset(); draw(); });
+    else if (k === "ref") (acReset(), load());
     else if (k === "csv" || k === "json") saveAll(k);
     else if (k === "chg" || k === "ovt") saveMore(k);
     else if (k === "rsch") ((st.research = !!b.checked), draw());
     else if (k === "b3d") b3Open(b.getAttribute("data-p"), +b.getAttribute("data-i"));
-    else if (k === "bx") b3Close();
-    else if (k === "bimg") b3Img();
-    else if (k === "brec") b3Rec();
+    else if (k === "bx") b3Close(b.getAttribute("data-k") || "gsm-a3d");
+    else if (k === "bimg") b3Img(b.getAttribute("data-k"));
+    else if (k === "brec") b3Rec(b.getAttribute("data-k"));
     else if (k === "bst") astOpen(b.getAttribute("data-p"), +b.getAttribute("data-i"));
     else if (k === "stx") astClose();
     else if (k === "strec") astSave();
@@ -42761,6 +43163,12 @@ var qrcode = function() {
     "#gsm-admin .ast1{border-left:3px solid #111;padding:2px 0 2px 12px;margin:12px 0}#gsm-admin .ast1 .s1h{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin-bottom:4px}#gsm-admin .ast1 p,#gsm-admin .astp p{font-size:15px;line-height:1.6;color:#111;margin:0 0 8px}" +
     "#gsm-admin .astm{font-size:13px;color:#444;margin:4px 0 8px}#gsm-admin .astm b{font-weight:700;color:#111}#gsm-admin .asl{font-size:11px;font-weight:700;letter-spacing:.16em;color:#444;margin:14px 0 4px}" +
     "@media(max-width:620px){#gsm-admin .abr{grid-template-columns:1fr auto}#gsm-admin .abr .bbar,#gsm-admin .abr>.ev{grid-column:1/-1}#gsm-admin details.abp>summary{grid-template-columns:1fr auto}#gsm-admin details.abp>summary .bbar{grid-column:1/-1}}" +
+    "#gsm-admin .acr{margin:6px 0 14px;padding:4px 0 2px 12px;border-left:3px solid #111}#gsm-admin .acr .asl{margin-top:4px}#gsm-admin .acr .astp p:last-child{margin-bottom:2px}" +
+    "#gsm-admin .astr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 4px;font-size:12.5px;color:#555}#gsm-admin .astr>span:not(.bbar){display:flex;flex-wrap:wrap;gap:2px 7px;align-items:center}#gsm-admin .astr i{font-style:normal;color:#aaa}#gsm-admin .astr b{color:#111}#gsm-admin .astr .bbar{width:120px;min-width:120px;height:10px}" +
+    "#gsm-admin .astg{display:grid;grid-template-columns:1fr;gap:6px 24px;align-items:start;margin-top:6px}#gsm-admin .astt .astp,#gsm-admin .astt p{font-size:15px;line-height:1.6;color:#111;margin:0 0 9px}#gsm-admin .astb{border-top:1px solid #ddd;padding-top:8px;min-height:60px}" +
+    "#gsm-admin details.astd{margin:8px 0 2px}#gsm-admin details.astd>summary{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #222;border-radius:18px;padding:5px 13px 5px 11px;margin:6px 0 4px;font-size:13.5px;cursor:pointer;list-style:none}#gsm-admin details.astd>summary::-webkit-details-marker{display:none}#gsm-admin details.astd>summary:before{content:'+';font-weight:700}#gsm-admin details.astd[open]>summary:before{content:'\\2212'}" +
+    "@media(min-width:960px){#gsm-admin #gsm-ast{width:min(1180px,calc(100vw - 40px));position:relative;left:50%;margin-left:calc(min(1180px,calc(100vw - 40px)) / -2);background:#fff;padding-left:16px;padding-right:16px;box-sizing:border-box;border:1.5px solid #222}" +
+    "#gsm-admin .astg:not(.one){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#gsm-admin .astb{border-top:0;padding-top:0}}" +
     "@media print{#gsm-admin{display:none}}";
   function start() {
     var host = document.getElementById("gsm"),
