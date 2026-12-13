@@ -28681,7 +28681,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v442"); /* bump with every version */
+        t && (t.textContent = "v443"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -46235,25 +46235,37 @@ var qrcode = function() {
     if (res4) return "There is no indifference in the notes, so any move from resistance to acceptance is a climb with no resting place on the way. The conditions behind the resistance have to change first.";
     return "Little on the map prohibits change, so the conditions to establish are the ones that let what already helps spread further.";
   }
-  /* what you would design for it: a verdict against the central test */
-  function des(R, q) {
-    var A = R.N, Q = A.filter(function (n) { return n.q === q; });
+  /* what you would design for it: a verdict against the central test. v443 (Gregory, 12 Dec 2026, comparing it with
+     AT A GLANCE): each row reads its own question, so Q.5, Q.6, and Q.7 never say the same sentence. Q.5 what is needed,
+     Q.6 the change named (aimed at what hinders, or not), Q.7 what you build on (accepted ground on the hinder side
+     also holds the old way). A row that stands on the same footing as an earlier one says so. */
+  var LEAD = ["What you say is needed", "The change you name", "What you build on"];
+  function des(R, q, prev) {
+    var A = R.N, Q = A.filter(function (n) { return n.q === q; }), lead = LEAD[q - 5];
     if (!Q.length) return { t: "no notes", c: "n", s: "No notes are placed for this design yet, so BCM can’t test whether it meets the landscape." };
-    var r = resOf(Q), acc = Q.filter(function (n) { return n.em === 1; }).length,
+    var r = resOf(Q), acc = Q.filter(function (n) { return n.em === 1; }), ind = Q.filter(function (n) { return n.em === 3; }),
       lateRes = R.line && resOf(A.filter(function (n) { return n.hin && n.late; })).length >= 2,
-      reaches = Q.some(function (n) { return n.late; });
+      reaches = Q.some(function (n) { return n.late; }),
+      hin = R.line ? Q.filter(function (n) { return n.hin; }) : [], hinAcc = acc.filter(function (n) { return n.hin; }),
+      key = [acc.length, ind.length, names(r).join(), hin.length, reaches].join("|");
     if (r.length >= Math.max(1, Q.length / 3))
-      return { t: "heads into low ground", c: "d", s: "Part of this design rests on ground that prohibits change: its notes carry " + list(names(r)) + ". Change the conditions those notes are about before relying on it." };
+      return { k: key, t: "heads into low ground", c: "d", s: lead + " rests on ground that prohibits change in part: " + share(r.length, Q.length) + " of its notes carry " + list(names(r)) + ". Change the conditions those notes are about before relying on it." };
     if (lateRes && !reaches)
-      return { t: "a gap", c: "w", s: "This design starts where the landscape already moves, but none of it reaches the low ground near the goal, where resistance gathers late." };
-    var s = acc ? "This design stands mostly on acceptance, where change toward the goal is permitted" : "This design stands mostly on indifference: it won’t be resisted, but it won’t carry itself either";
-    if (R.line && acc) {
+      return { k: key, t: "a gap", c: "w", s: lead + " starts where the landscape already moves, but none of it reaches the low ground near the goal, where resistance gathers late." };
+    var s = acc.length ? lead + " rests on acceptance in " + share(acc.length, Q.length) + " of its notes, where change toward the goal is permitted" : lead + " rests mostly on indifference: it won’t be resisted, but it won’t carry itself either";
+    if (R.line && acc.length) {
       var lt = Q.filter(function (n) { return n.late; }).length, er = Q.filter(function (n) { return n.early; }).length;
-      s += lt && er ? ", and it runs the whole way, from the start to close to the goal" : lt ? ", and it reaches close to the goal" : er === Q.length ? ", though all of it sits near the start" : "";
+      s += lt && er ? ", from the start to close to the goal" : lt ? ", reaching close to the goal" : er === Q.length ? ", though all of it sits near the start" : "";
     }
     s += ".";
+    if (R.line) {
+      if (q === 6) s += hin.length ? (hin.length === Q.length ? " All of it is aimed at what hinders the goal, which is where a change has to land." : " Part of it is aimed at what hinders the goal; the rest adds to what already helps.") : " None of it is aimed at what hinders the goal, so it adds to what helps without changing what holds the old way.";
+      else if (q === 7) s += hinAcc.length ? " Some of that accepted ground sits on the hinder side, where it also holds the old way in place, so building there strengthens both." : " All of that accepted ground is on the help side, so building on it doesn’t also strengthen the old way.";
+      else if (hin.length && hin.length < Q.length) s += " It reaches both sides of the line, toward what helps and what hinders.";
+    }
     if (r.length) s += " Watch the " + list(names(r)) + " beside it, which " + (r.length > 1 ? "pull" : "pulls") + " the other way.";
-    return { t: "meets it", c: "m", s: s };
+    for (var p = 0; p < prev.length; p++) if (prev[p].k === key) { s += " It stands on the same footing as Q." + prev[p].q + ", so the two lean on the same conditions."; break; }
+    return { k: key, t: "meets it", c: "m", s: s };
   }
   function build() {
     var R = read();
@@ -46265,7 +46277,7 @@ var qrcode = function() {
     }).join("") + '</div><div class="sqkey">' + ORD.filter(function (e) { return c[e]; }).map(function (e) {
       return cap(EN[e]) + " " + Math.round(100 * c[e] / tot) + "%";
     }).join(" · ") + "</div>" : "";
-    var h = "<h4>THE SEVEN QUESTIONS, ANSWERED</h4>" + bar + '<div class="sqh">THE CONTEXT YOU’VE GRASPED</div>';
+    var h = bar + '<div class="sqh">THE CONTEXT YOU’VE GRASPED</div>', prev = [];
     for (var q = 1; q <= 7; q++) {
       if (q === 5) h += '<div class="sqh">WHAT YOU WOULD DESIGN FOR IT</div>';
       var Q = R.N.filter(function (n) { return n.q === q; }), tag = "", s;
@@ -46273,7 +46285,9 @@ var qrcode = function() {
         s = ctx(R, q);
         split(Q) && (tag = '<span class="sqt s">reading splits</span>');
       } else {
-        var d = des(R, q);
+        var d = des(R, q, prev);
+        d.q = q;
+        prev.push(d);
         s = d.s;
         tag = '<span class="sqt ' + d.c + '">' + d.t + "</span>";
       }
@@ -46283,7 +46297,7 @@ var qrcode = function() {
     el.innerHTML = h;
     return el;
   }
-  var css = "#gsm .sevq{border:1.5px solid #222;padding:12px 14px;margin:14px 0 6px}#gsm .sevq h4{margin:0 0 8px;font:700 12px 'Questrial',sans-serif;letter-spacing:.16em}" +
+  var css = "#gsm .sevq{border:1.5px solid #222;border-top:0;padding:4px 14px 12px;margin:0 0 6px}#gsm .glance.sqtop{border-bottom:0;margin-bottom:0;padding-bottom:6px}#gsm .sevq h4{margin:0 0 8px;font:700 12px 'Questrial',sans-serif;letter-spacing:.16em}" +
     "#gsm .sqbar{display:flex;height:10px;overflow:hidden;margin:2px 0 4px}#gsm .sqbar span{display:block;height:100%}#gsm .sqkey{font-size:12px;color:#555;margin-bottom:4px}" +
     "#gsm .sqh{font-size:11px;letter-spacing:.14em;font-weight:700;color:#444;margin:14px 0 2px}#gsm .sqr{border-top:1px solid #eee;padding:8px 0}" +
     "#gsm .sqq{font-size:12.5px;color:#555;margin-bottom:2px}#gsm .sqa{margin:0;font-size:14.5px;line-height:1.5;color:#222}" +
@@ -46304,13 +46318,18 @@ var qrcode = function() {
       if (busy) return;
       var g = P.querySelector(".glance");
       if (!g) return;
-      var prev = g.previousElementSibling;
-      if (prev && prev.classList.contains("sevq") && prev.dataset.k === key()) return;
+      var prev = g.nextElementSibling, h4 = g.querySelector("h4"), T = "THE SEVEN QUESTIONS, ANSWERED";
+      if (prev && prev.classList.contains("sevq") && prev.dataset.k === key() && h4 && h4.textContent === T) return;
       busy = true;
       try {
-        prev && prev.classList.contains("sevq") && prev.parentNode.removeChild(prev);
+        P.querySelectorAll(".sevq").forEach(function (x) { x.parentNode.removeChild(x); });
         var el = build();
-        el && ((el.dataset.k = key()), g.parentNode.insertBefore(el, g));
+        if (el) {
+          el.dataset.k = key();
+          g.parentNode.insertBefore(el, g.nextSibling);
+          g.classList.add("sqtop");
+          h4 && h4.textContent !== T && (h4.textContent = T);
+        }
       } catch (e) {}
       busy = false;
     }
