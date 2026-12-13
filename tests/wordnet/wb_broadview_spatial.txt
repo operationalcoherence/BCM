@@ -50,6 +50,7 @@ Q.7 What do you build on?meets it
 
 What you build on rests on acceptance in all of its notes, where change toward the goal is permitted. It stands on the same footing as Q.5, so the two lean on the same conditions.
 
+WHAT IT RESTS ON Of your 18 notes, 4 were seen firsthand, 12 are assumed, and 2 do not say yet. They are all in your own voice, apart from four that have no voice yet, so no one else's view is here yet.
 THE BARE LANDSCAPE
 figure
 −
@@ -84,8 +85,6 @@ What is less likely. 29% sits on distrust and aggression, which is unlikely to m
 
 What is presently out of reach. Defiance holds 12%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
 
-Where understanding turns into doing. In what you have grasped (Q.1–Q.4), 46% of the force leans toward the goal; in what you would design (Q.5–Q.7), 100%. What you would design carries less resistance than the context does (0% against 54% on distrust, aggression, or defiance), so expect the actions to meet less resistance than the context holds.
-
 Force here means how much of what was written carries each emotion. One note carries no emotion and is not counted. A landscape that rests on a few notes rests on little.
 
 WHY IT BEHAVES THIS WAY
@@ -114,8 +113,9 @@ Underneath, one thing stays the same. The system protects home as people know it
 Change succeeds here not when people are argued out of their reasons but when the work stops costing them what they protect: work that keeps the place looking like itself, a risk people can see for themselves, and help with the cost and the labor. Your own answers already reach part of this: changing how people see where the risk is, changing how the place is understood once the work is done, building the services and support that make the work possible, letting the work already being done show what it changes, and building on the people already doing it. Information on its own is unlikely to do it, because each of these reasons answers a real cost, not a gap in what people know.
 
 Your story in greater detail
-The whole workbook read as one story
-Your own words, in the order the method asks for them
+
+On Taking Action: start with the program “Scale the alternative that already exists: mitigation work”: it already stands in acceptance and asks for no crossing.
+
 Show
 All notes
 Q.1
@@ -127,7 +127,7 @@ Q.6
 Q.7
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. Acceptance belongs mostly to Q.1 (why it has not taken root): 1 of its 1 notes carry acceptance. Aggression and defiance belong mostly to Q.2 (opposition): 5 of its 6 notes carry aggression or defiance. Three of your notes carry indifference, the step most moves between emotions pass through. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there.
+Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there.
 LEGEND
 Acceptance
 Indifference
@@ -144,32 +144,6 @@ Note (white: no emotion marked)
 1
 What stands out, read below
 Phrase loop (when highlighted)
-WHAT STANDS OUT
-+
-
-The property and the wildfire risk are a reason for the goal and a reason against it, on the map as well as in your answers. People use the same words to pull the work two ways, so whoever settles what they mean may tip the work. Settle it with the people involved, not for them.
-
-The right education and the services run from why the goal has not taken root, through the conditions it needs, to what you would design, so they hold the workbook together.
-
-The mitigation work runs through your answers and notes as one idea, so a change there moves all of them at once. That makes it your strongest lever.
-
-The training and education programs run through your answers and notes as one idea, so a change there moves all of them at once. That makes them your strongest lever.
-
-The wildfire risk is part of the opposition and already on your redesign list, which turns resistance into material to work with rather than a wall.
-
-Something comes up both in what you would design and in what you would redesign: decide whether it is built new or rebuilt from what is there.
-
-The mitigation work is both part of why the goal has not taken root and a condition it needs, so working on it works on the root.
-
-Several of these findings keep pointing at the same few places. Five of them touch your answer on the conditions the goal needs, and four touch your answer on what you would design. That may be where your thinking is most connected, so it is a good place to start.
-
-Which notes
-IN THE WORDS
-+
-
-Your answer on what you would reinforce is much shorter than the others: 12 words against about 48. It may be settled, or it may be the one you have not got to yet.
-
-Which notes
 STILL OPEN
 1 item
 −
@@ -201,24 +175,6 @@ For and against (4): mitigation work (N3, N8, and N15); wildfire risk (N1, N6, a
 Unused support (1): house: “Had a house in another location burn down from wildfire, but is unsure that…” (place N15). It is support or work already happening that Q.5–Q.7 do not draw on yet.
 
 View details (2 more)
-WHAT IT RESTS ON
-+
-
-Of your 18 notes, 4 were seen firsthand, 12 are assumed, and 2 do not say yet. More than half rests on what was told or assumed, so check it before you lean on it.
-
-They are all in your own voice, apart from four that have no voice yet, so no one else's view is here yet.
-
-Which notes
-WHAT YOU LINKED
-+
-
-You drew two links, and both join things that share no words, so only your reading shows those ties.
-
-Sixteen of your 18 notes have no link yet.
-
-Nine notes share no thread with anything the words can find. They may say something new, or belong somewhere you can see and the words cannot, so link them where you see a tie.
-
-Which notes
 Next: Taking Action →
 ← Back: Mapping Landscape
 Export as PDF

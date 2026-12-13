@@ -51,6 +51,7 @@ Q.7 What do you build on?no notes
 
 No notes are placed for this design yet, so BCM can’t test whether it meets the landscape.
 
+WHAT IT RESTS ON Of your 4 notes, 1 was seen firsthand and 3 do not say yet. They are all in your own voice, apart from one that has no voice yet, so no one else's view is here yet.
 THE BARE LANDSCAPE
 figure
 −
@@ -110,7 +111,7 @@ Q.2
 Q.3
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.3 (support): 1 of its 1 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 1 of its 1 notes carry aggression or defiance. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
+Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
 LEGEND
 Acceptance: the highest ground
 Indifference: a ridge
@@ -130,27 +131,12 @@ What stands out, read below
 Phrase loop (when highlighted)
 WHAT THE NUMBERS ON THE MAP SAY
 YOUR PLACE IN 3D
-WHAT STANDS OUT
-+
-
-Your answer on the support runs through your answers and notes as one idea, so a change there moves all of them at once.
-
-Which notes
 STILL OPEN
 1 item
 −
 NOT ON THE MAP
 What you wrote about why the goal has not taken root rests on your answer alone, with no note on the map, so treat it as a lead to check before you build on it.
 The words and notes
-WHAT SHAPE THE LINE MAP MAKES
-figure
-−
-HELP ↑
-1
-×1
-HINDER ↓
-1
-×1
 SCALE
 1 item
 +
@@ -173,14 +159,6 @@ For and against (1): Broad Street. It is both resisted and supported. This may b
 
 Aggression and defiance are as strong as acceptance, or stronger. Vigneaux (2026) describes two ways of working with emotion. Emotions first suits acceptance and indifference: connect people to acceptance, or something close to it, then tie that acceptance to what needs doing. Behaviors first suits aggression, distrust, and defiance: introduce the behavior itself, without its label, in a form that fits the emotions already there, and let a small shift in emotion follow over time. Here, behaviors first may fit.
 
-WHAT IT RESTS ON
-+
-
-Of your 4 notes, 1 was seen firsthand and 3 do not say yet.
-
-They are all in your own voice, apart from one that has no voice yet, so no one else's view is here yet.
-
-Which notes
 Next: Taking Action →
 ← Back: Mapping Landscape
 Export as PDF

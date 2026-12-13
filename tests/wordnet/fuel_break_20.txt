@@ -27,7 +27,7 @@ The present way is held in place mainly by resistance: what hinders the goal is 
 
 Q.2 What opposes it?
 
-The opposition runs in layers of distrust, aggression, and defiance. Defiance is among it: the lowest ground, and the longest road to acceptance (Vigneaux, 2026). It gathers at both ends: near the start, and again close to the goal, so the risk may return after the change is declared.
+The opposition runs in layers of distrust, aggression, and defiance. Defiance is among it: the lowest ground, and the longest road to acceptance (Vigneaux, 2026). It gathers at both ends: near the start, and again close to the goal, so the risk may return after the change is declared. It is strongest near the start, so the first moves may meet the most of it.
 
 Q.3 What supports it?
 
@@ -50,6 +50,7 @@ Q.7 What do you build on?meets it
 
 What you build on rests on acceptance in more than half of its notes, where change toward the goal is permitted, reaching close to the goal. All of that accepted ground is on the help side, so building on it doesn’t also strengthen the old way. Watch the distrust beside it, which pull the other way.
 
+WHAT IT RESTS ON Of your 200 notes, 44 were seen firsthand, 71 were told, 42 come from a document or record, and 43 are assumed. Four voices are heard about equally: Residents, Fire crews, Land managers, and School board. The upper canyon reads differently by voice: for Residents it leans toward aggression and for Fire crews, Land managers, and School board toward acceptance. The same thing is not the same thing to everyone, so test what it means with each group.
 THE BARE LANDSCAPE
 figure
 −
@@ -85,8 +86,6 @@ What can move now. 68%: acceptance on the helping side and the ridge of indiffer
 What is less likely. 29% sits on distrust and aggression, which is unlikely to move in the short or medium term. All of the aggression is pointed against the goal.
 
 What is presently out of reach. Defiance holds 4%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
-
-Where understanding turns into doing. In what you have grasped (Q.1–Q.4), 31% of the force leans toward the goal; in what you would design (Q.5–Q.7), 70%. What you would design sits on higher ground than the context does (12% against 43% on distrust, aggression, or defiance), so expect the actions to meet less resistance than the context holds.
 
 Force here means how much of what was written carries each emotion. A landscape that rests on a few notes rests on little.
 
@@ -128,8 +127,9 @@ Alongside the resistance, something already moves toward the goal. Near the star
 Change succeeds here not when the resistance is overcome but when what it protects is provided another way: a new order as predictable as the old one. Your own answers already reach part of this: keeping the order people rely on available when conditions call for it, changing what people are expected and rewarded for, and lowering the risk people carry when they try it. Pressing or outlasting the resistance only teaches it new forms.
 
 Your story in greater detail
-The whole workbook read as one story
-Your own words, in the order the method asks for them
+
+On Taking Action: start with the program “Scale the support the school board and the Fire crews already show”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps last spring's plan, evacuation route, and outside agencies in place”, crossing where it is cheapest, through the ridge.
+
 Show
 All notes
 Q.1
@@ -141,7 +141,7 @@ Q.6
 Q.7
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.5 (design): 25 of its 27 notes carry acceptance. The lowest ground belongs to Q.2 (opposition): 23 of its 38 notes carry aggression or defiance. Nine notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: one carries aggression and eight carry distrust N19, N40, N88, N112, N127, and 4 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there may respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Forty-six of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
+Nine notes on what you would redesign and reinforce (Q.6 and Q.7) sit in hard ground: one carries aggression and eight carry distrust N19, N40, N88, N112, N127, and 4 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there may respond, not only for the result. Tap Q.6 or Q.7 above the map to see them. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
 LEGEND
 Acceptance: the highest ground
 Indifference: a ridge
@@ -160,40 +160,6 @@ Note (white: no emotion marked)
 What stands out, read below
 Phrase loop (when highlighted)
 WHAT THE NUMBERS ON THE MAP SAY
-WHAT STANDS OUT
-+
-
-The houses sit on both sides of the line: helping in one place and hindering in another, so where you act decides which, and the real question is who they help and who they hurt. Twenty notes sit on the other side of the line from where their questions usually do.
-
-The school is already helping the goal, and nothing you would design builds on it, so it is the cheapest place to start. Acceptance does not hold on its own, so leaving it alone is a risk too.
-
-The fire crew and the shaded fuel break are conditions the goal needs that also turn up where things hinder it, so setting them up may first mean dealing with what holds people back there.
-
-Other patterns turned up too, but each rests on one person’s notes and falls away without them, so they are left out.
-
-Several of these findings keep pointing at the same few places. Three of them touch a note on the support that carries indifference, and three touch a note on what you would redesign that carries acceptance. That may be where your thinking is most connected, so it is a good place to start.
-
-Which notes
-WHAT SHAPE THE LINE MAP MAKES
-figure
-−
-HELP ↑
-90
-×17
-×1
-×21
-×25
-×12
-×14
-HINDER ↓
-110
-×15
-×37
-×11
-×25
-×2
-×12
-×8
 NOW AND LATER
 1 item
 +
@@ -224,22 +190,6 @@ For and against (15): canyon road (N34, N84, and N147); work: “Bus routes migh
 Unused support (7): last spring's plan (N4, N8, and N131); smoky days (N50, N160, and N166); meetings: “I can host a meeting in my barn” (N87); slope: “Fire behaviour modelling shows the break slows a run up the slope” (N93); and 3 more. They are support or work already happening that Q.5–Q.7 do not draw on yet.
 
 View details (3 more)
-WHAT IT RESTS ON
-+
-
-Of your 200 notes, 44 were seen firsthand, 71 were told, 42 come from a document or record, and 43 are assumed. Counted by person, more than half rests on what was told or assumed, so check it before you lean on it.
-
-Four voices are heard about equally: Residents, Fire crews, Land managers, and School board.
-
-The upper canyon reads differently by voice: for Residents it leans toward aggression and for Fire crews, Land managers, and School board toward acceptance. The same thing is not the same thing to everyone, so test what it means with each group.
-
-Which notes
-WHAT YOU LINKED
-+
-
-In all, 114 notes share no thread with anything the words can find. They may say something new, or belong somewhere you can see and the words cannot, so link them where you see a tie.
-
-Which notes
 Next: Taking Action →
 ← Back: Mapping Landscape
 Export as PDF

@@ -27,7 +27,7 @@ The present way is held up by acceptance as well as resistance. Some of what hin
 
 Q.2 What opposes it?reading splits
 
-The opposition runs in layers of aggression, distrust, and defiance. Defiance is among it: the lowest ground, and the longest road to acceptance (Vigneaux, 2026). It gathers at both ends: near the start, and again close to the goal, so the risk may return after the change is declared.
+The opposition runs in layers of aggression, distrust, and defiance. Defiance is among it: the lowest ground, and the longest road to acceptance (Vigneaux, 2026). It gathers at both ends: near the start, and again close to the goal, so the risk may return after the change is declared. Decide early what the goal looks like in how people work, and count it reached only when that shows.
 
 Q.3 What supports it?reading splits
 
@@ -50,6 +50,7 @@ Q.7 What do you build on?heads into low ground
 
 What you build on rests on ground that prohibits change in part: more than half of its notes carry aggression, distrust, and defiance. Change the conditions those notes are about before relying on it.
 
+WHAT IT RESTS ON Of your 200 notes, 77 were seen firsthand, 76 were told, and 47 do not say yet. Two voices are heard about equally: Them and your own. Fifty-seven notes have no voice yet.
 THE BARE LANDSCAPE
 figure
 −
@@ -85,23 +86,12 @@ What is less likely. 47% sits on distrust and aggression, which is unlikely to m
 
 What is presently out of reach. Defiance holds 18%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
 
-Where understanding turns into doing. In what you have grasped (Q.1–Q.4), 51% of the force leans toward the goal; in what you would design (Q.5–Q.7), 45%. What you would design sits on lower ground than the context does (71% against 60% on distrust, aggression, or defiance), so expect friction where the actions begin.
-
 Force here means how much of what was written carries each emotion. Forty notes carry no emotion and are not counted. A landscape that rests on a few notes rests on little.
 
 WHY IT BEHAVES THIS WAY
 −
 THE OPPORTUNITY
 Support for the goal already exists, around data training, policy outreach, and referral policy, and what you would reinforce already feeds it. But it is fed where it already stands, and here support tends to answer resistance in kind: each side hardens the other. The work is to let support reach across the line, not just grow stronger on its own side.
-The notes behind it
-RISK AFTER THE GOAL
-
-Close to the goal, on the side that hinders, the ground drops into distrust, aggression, and defiance. This is where the change would already count as done, so it can be undone after it looks finished: distrust holds back from it, or leaves, once it has arrived, aggression pushes the change back once it has arrived, and defiance keeps the old way going in practice under the new name.
-
-Nothing you would do reaches them yet, so the plan stops where they begin.
-
-Arrival here can't be read from what is announced. Decide early what the goal looks like in how people work, and count it reached only when that shows.
-
 The notes behind it
 1 · LOOKING IN
 Analysis: the pieces, one at a time.
@@ -126,8 +116,9 @@ Alongside the resistance, something already moves toward the goal. Near the star
 Change succeeds here not when the resistance is overcome but when what it protects is provided another way: a new arrangement people can hold as legitimately as the old one. Your own answers already reach part of this: changing what people are expected and rewarded for. Nothing you would design yet answers how the order people rely on is kept while the change goes in. Pressing or outlasting the resistance only teaches it new forms.
 
 Your story in greater detail
-The whole workbook read as one story
-Your own words, in the order the method asks for them
+
+On Taking Action: start with the program “Scale the alternative that already exists: data training, policy outreach, and referral policy”: it stands on high ground and asks for no crossing. Then take up the strategy “Change what keeps transport access, training equity, and access housing in place”, crossing where it is cheapest, through the ridge.
+
 Show
 All notes
 Q.1
@@ -139,7 +130,7 @@ Q.6
 Q.7
 Building the landscape…
 WHAT THIS SUGGESTS
-Each question's notes sit somewhere on this landscape, and where they sit says how that part of your thinking feels. The high ground belongs mostly to Q.1 (why it has not taken root): 8 of its 21 notes carry acceptance. The lowest ground belongs to Q.3 (support): 13 of its 22 notes carry aggression or defiance. Fifty-two notes on what you would design, redesign, and reinforce (Q.5, Q.6, and Q.7) sit in hard ground: 13 carry defiance, 23 carry aggression, and 16 carry distrust N90, N104, N139, N144, N171, and 47 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there may respond, not only for the result. Tap Q.5, Q.6, or Q.7 above the map to see them. Thirty-one of your notes carry indifference: the ridge, where most moves between emotions cross. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
+Fifty-two notes on what you would design, redesign, and reinforce (Q.5, Q.6, and Q.7) sit in hard ground: 13 carry defiance, 23 carry aggression, and 16 carry distrust N90, N104, N139, N144, N171, and 47 more. Whatever is put in place there meets that emotion first, before it reaches the goal, so plan for how people there may respond, not only for the result. Tap Q.5, Q.6, or Q.7 above the map to see them. Tap a question above the map to see only its notes. With all notes shown, tap the landscape to read what gathers there. The numbers mark what stands out on the landscape; tap one, or open the list under the map.
 LEGEND
 Acceptance: the highest ground
 Indifference: a ridge
@@ -158,20 +149,6 @@ Note (white: no emotion marked)
 What stands out, read below
 Phrase loop (when highlighted)
 WHAT THE NUMBERS ON THE MAP SAY
-WHAT STANDS OUT
-+
-
-The staffing shuttle training and the transport funding access run from why the goal has not taken root, through the conditions it needs, to what you would design, so they hold the workbook together.
-
-Which notes
-IN THE WORDS
-+
-
-“shuttle”, “intake”, and “access” are each in most of your answers and notes, so on their own they say little: they are what the whole workbook is about, and what each means changes with the words beside it. Patterns reads those pairings as separate ideas from here on.
-
-Your answers on why the goal has not taken root and on the opposition say much the same thing. If they are one thing to you, one of them may be doing the other's work.
-
-Which notes
 WORDS THAT MAKE THE WORLD
 1 item
 +
@@ -186,27 +163,6 @@ STILL OPEN
 −
 EMOTION NOT YET READ
 N24, N67, N108 are opposition notes without an emotion.
-WHAT SHAPE THE LINE MAP MAKES
-figure
-−
-HELP ↑
-101
-×14
-×10
-×11
-×19
-×17
-×13
-×17
-HINDER ↓
-99
-×16
-×12
-×17
-×11
-×16
-×13
-×14
 SCALE
 5 items
 +
@@ -228,20 +184,6 @@ Aggression and defiance are as strong as acceptance, or stronger. Vigneaux (2026
 
 N1 (support, defiance), N2 (already doing, defiance), N8 (reinforce, defiance), N12 (opposition, acceptance), N16 (support, defiance), N17 (reinforce, aggression), N26 (reinforce, aggression), N27 (support, aggression), N36 (support, aggression), N39 (opposition, acceptance), N41 (reinforce, aggression), N50 (support, aggression), N56 (reinforce, aggression), N58 (support, aggression), N61 (reinforce, aggression), N77 (reinforce, aggression), N78 (support, aggression), N88 (opposition, acceptance), N95 (reinforce, aggression), N101 (support, defiance), N106 (already doing, aggression), N107 (already doing, aggression), N117 (support, defiance), N126 (already doing, defiance), N128 (reinforce, defiance), N129 (support, defiance), N135 (reinforce, defiance), N143 (support, aggression), N155 (opposition, acceptance), N169 (already doing, aggression), N174 (support, aggression), N176 (reinforce, aggression), N180 (already doing, defiance), N182 (support, aggression), N184 (reinforce, aggression), N189 (already doing, defiance), N190 (already doing, defiance) pair a symbol and an emotion that pull in different directions. Worth a second look.
 
-WHAT IT RESTS ON
-+
-
-Of your 200 notes, 77 were seen firsthand, 76 were told, and 47 do not say yet.
-
-Two voices are heard about equally: Them and your own. Fifty-seven notes have no voice yet.
-
-Which notes
-WHAT YOU LINKED
-+
-
-Sixty-eight notes share no thread with anything the words can find. They may say something new, or belong somewhere you can see and the words cannot, so link them where you see a tie.
-
-Which notes
 Next: Taking Action →
 ← Back: Mapping Landscape
 Export as PDF
