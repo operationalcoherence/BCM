@@ -47,6 +47,7 @@ const CSS = `
 .grel .recb{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;background:#b3261e;color:#fff;font:bold 12px Helvetica,Arial,sans-serif;letter-spacing:.08em;padding:5px 12px;border-radius:14px;display:none}.grel.recording .recb{display:block}
 .grbrand{text-align:right;margin:5px 2px 0;font:12px Questrial,Helvetica,Arial,sans-serif;letter-spacing:.12em;color:#333}.grbrand b{font-weight:700}
 .grel .attr{position:absolute;left:6px;bottom:4px;z-index:3;font:10px Helvetica,Arial,sans-serif;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;pointer-events:none}.grel .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font:13px Questrial,Helvetica,Arial,sans-serif}
+.grel .rtog{display:inline-flex;padding:0!important;overflow:hidden;border-radius:14px}.grel .rtog button{border:0;background:#fff;color:#111;font:12px Questrial,Helvetica,Arial,sans-serif;padding:4px 10px;cursor:pointer;white-space:nowrap}.grel .rtog button+button{border-left:1px solid #222}.grel .rtog button.on{background:#111;color:#fff;font-weight:700;cursor:default}.grel .rbar{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}@media(max-width:560px){.grel .rbar .bt{font-size:11px;padding:3px 7px}.grel .rtog button{font-size:11px;padding:4px 8px}}
 .grleg{margin:8px 0 2px;font-size:12.5px;line-height:1.45;color:#333}
 .grleg .r{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
 .grleg i{flex:0 0 26px;height:12px;border-radius:2px;margin-top:2px;border:1px solid #ccc}
@@ -68,10 +69,13 @@ function vivid(c, deep) { let [r, g, b] = c.map(v => v / 255); const mx = Math.m
   return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; }
 
 const CACHE = new Map();
-function landKey(D) { let s = 0; for (let q = 0; q < D.hn.length; q += 97) s += D.hn[q] * (q + 1); return D.VX + ',' + D.VY + ',' + D.notes.length + ',' + s.toFixed(4) + ',' + D.notes.map(n => n.k + ':' + n.e + ':' + Math.round(n.x) + ':' + Math.round(n.y)).join(';'); }
+function landKey(D) { let s = 0; for (let q = 0; q < D.hn.length; q += 97) s += D.hn[q] * (q + 1); return (D.dataView && D.place ? 'dv|' : '') + D.VX + ',' + D.VY + ',' + D.notes.length + ',' + s.toFixed(4) + ',' + D.notes.map(n => n.k + ':' + n.e + ':' + Math.round(n.x) + ':' + Math.round(n.y)).join(';'); }
 function mount(host, D) {
   if (!document.getElementById('gsm-relcss')) { const s = document.createElement('style'); s.id = 'gsm-relcss'; s.textContent = CSS; document.head.appendChild(s); }
-  const VX = D.VX, VY = D.VY, CX = D.CX, CY = D.CY, W = (VX - 1) * CX, H = (VY - 1) * CY, HS = 58, ALPHA = 0.45, PL = D.place || null;
+  const VX = D.VX, VY = D.VY, CX = D.CX, CY = D.CY, W = (VX - 1) * CX, H = (VY - 1) * CY, HS = 58, ALPHA = 0.45, PLX = D.place || null, PL = PLX && !D.dataView ? PLX : null, DV = !!(PLX && !PL);
+  /* v447: "Your landscape" on a place map (Gregory, 13 Dec 2026, option A): the notes stay where they were pinned and the land is the
+     emotion relief the notes build, drawn as on a line map (PL null); PLX keeps what belongs to the place (its name, START, no
+     HELP/HINDER or PRESENT/FUTURE, the legend's pins, the credit). Roads and place names lie over it for finding your way. */
   const wrap = document.createElement('div'); wrap.className = 'grel pnet'; host.appendChild(wrap);
   const lbs = document.createElement('div'); lbs.className = 'lbs'; wrap.appendChild(lbs);
   const attr = document.createElement('div'); attr.className = 'attr'; attr.style.display = 'none'; attr.textContent = 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Powered by Esri'; wrap.appendChild(attr);
@@ -345,6 +349,18 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       .replace('uniform sampler2D rockMask;', 'uniform sampler2D rockMask; uniform float hazeN; uniform float hazeF;');
     sh.uniforms.hazeN = HAZE.n; sh.uniforms.hazeF = HAZE.f; }; }
   const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; terrain.userData.fix = 1; scene.add(terrain);
+  /* v447: in Your landscape, the place's roads and names (Esri reference layers, loaded in prep) and the areas drawn on the
+     place map lie over the land the notes build, on the terrain's own surface, so a walk's repaint carries them along */
+  let REFA = null;
+  if (DV) { const R0 = PLX.ref, rc = document.createElement('canvas'); rc.width = R0 ? R0.width : 1600; rc.height = R0 ? R0.height : Math.round(1600 * H / W); const rx = rc.getContext('2d');
+    if (R0) try { rx.drawImage(R0, 0, 0); } catch (e) {}
+    try { const im = rx.getImageData(0, 0, rc.width, rc.height).data, A = new Uint8Array(rc.width * rc.height); let any = 0; for (let q = 0; q < A.length; q++) { A[q] = im[4 * q + 3]; if (A[q] > 60) any = 1; } if (any) REFA = { A, w: rc.width, h: rc.height }; } catch (e) {}
+    (PLX.areas || []).forEach(A => { if (!A.pts || A.pts.length < 3) return; const sx = rc.width / W, sy = rc.height / H; rx.beginPath(); A.pts.forEach((p, i) => rx[i ? 'lineTo' : 'moveTo'](p[0] * sx, p[1] * sy)); rx.closePath();
+      const col = A.e == null ? [255, 255, 255] : EMOC[A.e]; rx.lineJoin = 'round'; rx.lineWidth = 6; rx.strokeStyle = 'rgba(255,255,255,0.9)'; rx.stroke(); rx.lineWidth = 3; rx.strokeStyle = `rgb(${col.map(v => v * 0.7 | 0).join(',')})`; rx.setLineDash([10, 6]); rx.stroke(); rx.setLineDash([]); });
+    const rt = new THREE.CanvasTexture(rc); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 8;
+    const rm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); rm.renderOrder = 1; rm.receiveShadow = true; scene.add(rm);
+    attr.textContent = 'Roads and place names © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community · Powered by Esri'; if (R0) attr.style.display = ''; }
+  const refAt = (x, y) => { if (!REFA) return 0; const i = Math.max(0, Math.min(REFA.w - 1, Math.round(x / W * (REFA.w - 1)))), j = Math.max(0, Math.min(REFA.h - 1, Math.round(y / H * (REFA.h - 1)))); return REFA.A[j * REFA.w + i] / 255; };
   /* v344: the forest encroaches (Gregory, 29 Nov 2026: "more tree encroachment"): on lightly colored land, thinning as
      the color strengthens, and on land far from every note (20 to 40 units out), where the color has only spread; rock
      faces, steep ground and the ways stay clear.
@@ -360,6 +376,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     for (let y = 3; y < H - 3; y += STEP) for (let x = 3; x < W - 3; x += STEP) {
       const jx = x + (hash(x * 7 | 0, y * 13 | 0) - 0.5) * STEP, jy = y + (hash(y * 11 | 0, x * 5 | 0) - 0.5) * STEP;
       const [, st, gap, rb] = emoMix(jx, jy); if (gap > 0.03 || rb > 0.03) continue;
+      /* v447: no tree or tall grass on a road or a place name in Your landscape */
+      if (REFA && Math.max(refAt(jx, jy), refAt(jx + 1.5, jy), refAt(jx - 1.5, jy), refAt(jx, jy + 1.5), refAt(jx, jy - 1.5)) > 0.2) continue;
       let nd = 1e9; for (const n of D.notes || []) { const d = Math.hypot(n.x - jx, n.y - jy); if (d < nd) nd = d; }
       const far = 0; if (st > 0.34) continue;
       if (Math.hypot(jx - D.GOAL.x, jy - D.GOAL.y) < 24 || Math.hypot(jx - D.START.x, jy - D.START.y) < 12 || KEEP.some(p => Math.hypot(p[0] - jx, p[1] - jy) < 7)) continue;
@@ -460,7 +478,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const fl = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 0.6), blk); fl.position.set(X(Q.x) + 3.2, h + 16.4, Z(Q.y)); fl.castShadow = true; scene.add(fl); lab('Q.' + Q.q, 'ql', Q.x, Q.y, 16.4, 2, -4, -10, { head: 'Q.' + Q.q + (Q.title ? ' · ' + Q.title : ''), body: Q.ans || 'No answer written yet.', sm: Q.n ? 'Placed at the middle of its ' + Q.n + ' note' + (Q.n > 1 ? 's' : '') + '.' : 'No notes yet; placed on the line between present and goal.' }); });
   { const s = D.START, h = gH(s.x, s.y), p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 22, 6), blk); p.position.set(X(s.x), h + 11, Z(s.y)); p.castShadow = true; scene.add(p);
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 11), new THREE.MeshStandardMaterial({ color: 0x2e9b45, roughness: 0.55 })); f.position.set(X(s.x), h + 18.5, Z(s.y) + 5.5); f.castShadow = true; scene.add(f);
-    lab('START', 'pl', s.x, s.y, 24, 3, -30, -24, PL ? { head: 'START', body: 'The note farthest from the goal. The ways run from here to the goal.' } : { head: 'START', body: 'Where things stand now. The landscape runs from here toward the goal.' }); }
+    lab('START', 'pl', s.x, s.y, 24, 3, -30, -24, PLX ? { head: 'START', body: 'The note farthest from the goal. The ways run from here to the goal.' } : { head: 'START', body: 'Where things stand now. The landscape runs from here toward the goal.' }); }
   const ringAt = (cx, cy, r) => { const p = []; for (let k = 0; k <= 64; k++) { const a = k / 64 * Math.PI * 2, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; p.push(new THREE.Vector3(X(x), gH(x, y) + 0.5, Z(y))); } return p; };
   const RINGP = []; [22, 14, 6].forEach(r => { const q = ringAt(D.GOAL.x, D.GOAL.y, r); for (let k = 0; k < 64; k += (r > 10 ? 2 : 4)) RINGP.push(q[k]); });
   [22, 14, 6].forEach(r => { const c = new THREE.CatmullRomCurve3(ringAt(D.GOAL.x, D.GOAL.y, r), true); scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 80, 1.0, 6, true), new THREE.MeshStandardMaterial({ color: 0xffffff }))); scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 80, 0.5, 6, true), blk)); });
@@ -469,7 +487,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const ck = document.createElement('canvas'); ck.width = 96; ck.height = 64; { const c = ck.getContext('2d'); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#111111' : '#ffffff'; c.fillRect(i * 16, j * 16, 16, 16); } }
     const ctex = new THREE.CanvasTexture(ck); ctex.colorSpace = THREE.SRGBColorSpace; ctex.magFilter = THREE.NearestFilter;
     const st = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8, 12), new THREE.MeshStandardMaterial({ map: ctex, roughness: 0.6 })); st.position.set(X(g.x), hh + 20, Z(g.y) + 6); st.castShadow = true; scene.add(st); lab('GOAL', 'pl', g.x, g.y, 25, 3, -22, -22, { head: 'GOAL', body: D.goalText || 'No goal written yet.' }); }
-  if (!PL) { let nm = -1e9; for (let k = 0; k <= 60; k++) nm = Math.max(nm, gH(0, k / 60 * 20)); const o = lab('↑ HELP', 'side', 0, 2, 0, 4, -104, -10); o.rt = 1; o.v.set(X(-6), nm + 4, Z(2));
+  if (!PLX) { let nm = -1e9; for (let k = 0; k <= 60; k++) nm = Math.max(nm, gH(0, k / 60 * 20)); const o = lab('↑ HELP', 'side', 0, 2, 0, 4, -104, -10); o.rt = 1; o.v.set(X(-6), nm + 4, Z(2));
     const o2 = lab('↓ HINDER', 'side hd', 0, H - 2, 0, 4, -128, -10); o2.rt = 1; o2.v.set(X(-6), (gH(0, H - 2) + BASE) / 2, Z(H));
     const o3 = lab('← PRESENT', 'side ax', 0, H, 0, 4, 0, 10); o3.v.set(X(0), BASE, Z(H) + 4);
     const o4 = lab('FUTURE →', 'side ax', W, H, 0, 4, -120, 10); o4.rt = 1; o4.v.set(X(W), BASE, Z(H) + 4); }
@@ -585,12 +603,12 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   function hoverWay(k) { if (k === hovWay) return; hovWay = k; showWays(); if (D.onWay) D.onWay(k); }
   /* ---------- legend ---------- */
   const sw = c => `rgb(${c.map(v => v | 0).join(',')})`, order = [[0, 'the highest ground'], [1, 'a ridge'], [2, 'low ground'], [3, 'lower ground'], [4, 'the lowest ground']];
-  leg.innerHTML = '<b>LEGEND</b>' + order.map(([rk, t]) => { const k = RANK.indexOf(rk); return k < 0 ? '' : `<div class="r"><i style="background:${sw(EMOC[k])}"></i><span>${D.emo[k][0]}${PL ? '' : ': ' + t}</span></div>`; }).join('') + (PL ? '<div class="r"><i style="background:linear-gradient(#cfc8b8,#7d7566)"></i><span>The ground is the real terrain, ' + VXT + '. Emotion shows only as color.</span></div>' : '') +
+  leg.innerHTML = '<b>LEGEND</b>' + order.map(([rk, t]) => { const k = RANK.indexOf(rk); return k < 0 ? '' : `<div class="r"><i style="background:${sw(EMOC[k])}"></i><span>${D.emo[k][0]}${PL ? '' : ': ' + t}</span></div>`; }).join('') + (PL ? '<div class="r"><i style="background:linear-gradient(#cfc8b8,#7d7566)"></i><span>The ground is the real terrain, ' + VXT + '. Emotion shows only as color.</span></div>' : DV ? '<div class="r"><i style="background:linear-gradient(90deg,rgb(42,157,143),rgb(233,196,106),rgb(178,34,34))"></i><span>Your landscape: the land is built from your notes’ emotions, not from the real land. Each note stays where you pinned it. Roads and place names are kept so you can find your way. Choose Real land to see the ground as it is.</span></div>' : '') +
     (PL ? '<div class="r"><i style="background:rgba(120,160,120,.45);border:2px solid #2a9d8f"></i><span>Shaded patches: areas you drew on the place map, in their emotion’s color.</span></div><div class="r"><i style="background:#8a8577"></i><span>The hinterlands: satellite image without color. No notes are near, so there is no information here.</span></div>' : '<div class="r"><i style="background:rgb(140,135,127)"></i><span>Bare rock face: two distant emotions meet with no ridge of indifference between them, so getting across is a climb. A big move takes energy either way; most moves go through indifference.</span></div><div class="r"><i style="background:linear-gradient(90deg,rgb(42,157,143),rgb(27,42,143))"></i><span>How high or deep a note’s ground goes follows its own words: strong ones (“never”, “furious”, “everyone”) go further, soft ones (“a little”, “some”, “for now”) less. Each emotion keeps its place in the order above.</span></div>' +
     '<div class="r"><i style="background:rgb(116,122,74)"></i><span>The hinterlands: trees, tall grass, and soil with no color. Your questions and notes are the data set that drives this landscape; no notes are near here, so the data set says nothing about this land.</span></div>') +
     (D.routes && D.routes.length ? D.routes.map(R => `<div class="r"><i style="background:${RC[R.key]};border-color:#111;height:6px;margin-top:5px"></i><span><b style="display:inline;letter-spacing:0;font-size:12.5px">${R.key}</b> · ${R.name.replace(/[<>&]/g, '')}</span></div>`).join('') : '') +
     (D.spokes ? '<div class="r"><i style="background:#222;height:2px;margin-top:7px"></i><span>Thin lines: from each question’s flag to its notes.</span></div>' : '') + ((D.read || []).length ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Numbered: what the landscape says' + (D.spokes ? ' (from Pattern Synthesis). Hover or tap a number to read it.' : ', read above the map.') + '</span></div><div class="r"><i style="background:#3a1f0c;height:6px;margin-top:5px;border:1px solid #fff;box-shadow:0 0 0 1px #bbb"></i><span>A brown line: a pattern you ticked under PATTERNS THAT RUN THROUGH IT.</span></div>' : '') +
-    (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PL ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a pathway stop by stop to see what may change along it.</span></div>' : PL ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PL.name ? PL.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
+    (BARE ? '<div class="r"><span>Notes and questions are left off this map: the landscape and the ways only. The green flag is ' + (PLX ? 'the start' : 'the present') + '; the checkered flag is the goal. Walk a pathway stop by stop to see what may change along it.</span></div>' : PLX ? '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color, where you placed them; black flags are questions. The green flag (START) is the note farthest from the goal; the checkered flag is the goal, at ' + (PLX.name ? PLX.name.replace(/[<>&]/g, '') : 'your location') + '. North is at the back.</span></div>' : '<div class="r"><i style="background:#111;border-radius:50%"></i><span>Pins are notes in their emotion’s color; black flags are questions. The green flag is the present; the checkered flag is the goal. ← PRESENT and FUTURE → run along the front; ↑ HELP and ↓ HINDER run back to front.</span></div>') +
     (CL ? '<div class="r"><i style="background:#fff;border:2px dashed #111;border-radius:50%"></i><span>A dashed ring: a cluster, notes from three or more people with the same emotion about the same thing. A faint dot: a note in no cluster. Tap a tag to read it; the list is under the map.</span></div>' : '') +
     '<div class="r"><span style="color:#666">Drag to turn, scroll or pinch to zoom. ' + (BARE ? 'Hover or tap the goal or a way to read it.' : 'Hover or tap a note, question, the goal, a number, or a way to read it.') + '</span></div>';
 
@@ -611,7 +629,12 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const tbar = document.createElement('div'); tbar.className = 'tourbar'; tbar.appendChild(bPrev); tbar.appendChild(bPlay); tbar.appendChild(bNext); tbar.appendChild(bEnd); wrap.appendChild(tbar);
   const TL = (D.intro || []).concat(D.read || []), NI = (D.intro || []).length;
   const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3'; [bReset, bFs].forEach(b => { b.style.position = 'static'; bar.appendChild(b); });
-  const barW = bar;
+  const barW = bar; bar.classList.add('rbar');
+  /* v447: Real land | Your landscape, on every 3D place map; the wrapper (mountT) remounts with the other view */
+  if (D.__tog) { const tg = document.createElement('div'); tg.className = 'bt rtog'; tg.style.position = 'static'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Which land to show');
+    [['Real land', false], ['Your landscape', true]].forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; const on = v === DV; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = v ? 'The land your notes build: their emotions shape it, as on a line map. Your pins stay where you put them.' : 'The real ground at this place, with your notes pinned on it.';
+      b.onclick = ev => { ev.stopPropagation(); if (!on) D.__tog(v); }; tg.appendChild(b); }); bar.insertBefore(tg, bar.firstChild); }
   if (D.card || TL.length < 2) tbar.style.display = 'none'; if (D.card) bFs.style.display = 'none'; wrap.appendChild(bar);
   /* v347: Download (Gregory, 1 Dec 2026: every image and video downloadable, with a legend and a watermark). A picture of
      the view as it is now, or, where the map has a tour, a video of the tour. Both carry the section's name, the labels
@@ -642,7 +665,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
         c.fillStyle = '#333'; c.textBaseline = 'top'; c.font = `${12.5 * s}px Helvetica,Arial,sans-serif`; o.L.forEach((l, j) => c.fillText(l, x + (o.r.c ? 36 * s : 0), yy + j * lh)); }
       colH[col] += o.L.length * lh + 6 * s; });
     y = Math.max(colH[0], colH[1]) + 30 * s;
-    const cred = [(PL ? attr.textContent + '. ' : '') + 'Landscape after Vigneaux (2026) and Juarrero (2023).', 'The Bear Canyon Method is free to use; attribution to Operational Coherence is required. operationalcoherence.com/bcm · ' + new Date().toISOString().slice(0, 10)];
+    const cred = [(PLX ? attr.textContent + '. ' : '') + 'Landscape after Vigneaux (2026) and Juarrero (2023).', 'The Bear Canyon Method is free to use; attribution to Operational Coherence is required. operationalcoherence.com/bcm · ' + new Date().toISOString().slice(0, 10)];
     c.font = `${11 * s}px Helvetica,Arial,sans-serif`; const CL = []; cred.forEach(t => wrapTxt(c, t, Wd - pad * 2).forEach(l => CL.push(l)));
     if (draw) { c.fillStyle = '#222'; c.font = `bold ${11 * s}px Helvetica,Arial,sans-serif`; c.textBaseline = 'top'; c.fillText('LEGEND', pad, 10 * s); c.fillStyle = '#666'; c.font = `${11 * s}px Helvetica,Arial,sans-serif`; CL.forEach((l, j) => c.fillText(l, pad, y + j * 15 * s)); }
     return y + CL.length * 15 * s + 14 * s; }
@@ -1056,11 +1079,12 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       if (!OWN) { const cp = c => { if (!c) return null; const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; };
         OWN = { tcv: cp(tex.image), ncv: tmat.normalMap ? cp(tmat.normalMap.image) : null, mcv: tmat.userData.mt ? cp(tmat.userData.mt.image) : null };
         tex.image = OWN.tcv; if (OWN.ncv) tmat.normalMap.image = OWN.ncv; if (OWN.mcv) tmat.userData.mt.image = OWN.mcv; }
-      try { G = mount(document.createElement('div'), Object.assign({}, D2, { __ground: 1, __into: OWN, __prev: { hGrid, EF }, __hneu: HNEU })); } catch (e) { G = null; }
+      try { G = mount(document.createElement('div'), Object.assign({}, D2, { dataView: D.dataView, __ground: 1, __into: OWN, __prev: { hGrid, EF }, __hneu: HNEU })); } catch (e) { G = null; }
       if (!G || !G.hGrid || G.hGrid.length !== hGrid.length) return res(false); regrind(G, D2, D2.__quick); res(true); };
       setTimeout(run, 30); }); }
   function focusQ(q) { NOBJ.forEach(o => { const on = !q || o.q === q; o.st.visible = o.hd.visible = on; if (o.sp) o.sp.visible = on; o.lo.off = !on; o.lo.el.style.opacity = on ? '' : '0'; o.lo.el.style.pointerEvents = on ? '' : 'none'; }); dirty = true; }
   return { emo, cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
+    _isFs() { return wrap.classList.contains('fs'); }, _fsClose() { if (wrap.classList.contains('fs')) bFs.onclick(); }, _fsOpen() { if (!wrap.classList.contains('fs')) bFs.click(); },
     repaint, snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
 }
 
@@ -1071,7 +1095,25 @@ function prep(P) {
   if (!P || P.elev !== undefined) return Promise.resolve();
   const key = [P.X0, P.Y0, P.k].map(v => (+v).toFixed(7)).join('|');
   if (!ELC.has(key)) ELC.set(key, loadElev(P));
-  return ELC.get(key).then(f => { P.elev = f; }, () => { P.elev = null; });
+  /* v447: the roads and place names too, for Your landscape (the real land draws its own, sharper, in placeGround) */
+  if (!REFC.has(key)) REFC.set(key, loadRef(P));
+  return Promise.all([ELC.get(key).then(f => { P.elev = f; }, () => { P.elev = null; }), REFC.get(key).then(c => { P.ref = c; }, () => { P.ref = null; })]);
+}
+const REFC = new Map();
+function loadRef(P) {
+  const FW = 340, FH = 230, TW = 1600, TH = Math.round(TW * FH / FW), span = FW / P.k;
+  let z = Math.max(1, Math.min(18, Math.round(Math.log2(TW * 1.3 / span)))), a, b, c, d;
+  const rng = () => { const n = 2 ** z; a = Math.floor(P.X0 * n / 256); b = Math.floor((P.X0 + span) * n / 256); c = Math.floor(P.Y0 * n / 256); d = Math.floor((P.Y0 + FH / P.k) * n / 256); };
+  rng(); while ((b - a + 1) * (d - c + 1) > 64 && z > 1) { z--; rng(); }
+  const n = 2 ** z, fx = TW / (span * n), fy = TH / (FH / P.k * n), E = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
+  const layer = url => new Promise(res => { const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const cx = cv.getContext('2d');
+    let left = (b - a + 1) * (d - c + 1), ok = 0, fin = false; const done = () => { if (!fin && --left <= 0) { fin = true; res(ok ? cv : null); } };
+    setTimeout(() => { if (!fin) { fin = true; res(ok ? cv : null); } }, 12000);
+    for (let tx = a; tx <= b; tx++) for (let ty = c; ty <= d; ty++) { const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => { try { cx.drawImage(im, (tx * 256 - P.X0 * n) * fx, (ty * 256 - P.Y0 * n) * fy, 256 * fx + 1, 256 * fy + 1); ok++; } catch (e) {} done(); };
+      im.onerror = done; im.src = E + url + '/MapServer/tile/' + z + '/' + ty + '/' + tx; } });
+  return Promise.all([layer('World_Transportation'), layer('World_Boundaries_and_Places')]).then(([rd, nm]) => { if (!rd && !nm) return null;
+    const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const cx = cv.getContext('2d'); [rd, nm].forEach(L => { if (L) cx.drawImage(L, 0, 0); }); return cv; });
 }
 function loadElev(P) {
   const FW = 340, FH = 230, span = FW / P.k;
@@ -1098,4 +1140,23 @@ function loadElev(P) {
       im.src = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/' + z + '/' + tx + '/' + ty + '.png'; }
   });
 }
-window.gsmRelief = { mount, prep, version: 'r2' };
+/* v447: a place map can show the real land or the landscape its notes build (Gregory, 13 Dec 2026). mountT mounts as
+   before and, on a toggle, remounts into the same spot with D.dataView flipped; callers keep one handle (a Proxy that
+   always points at the map now showing), what they set on it (the selected way, a focused question, clusters, loops)
+   is set again on the new map, full screen opens again if it was open, and the choice holds for the rest of the visit. */
+let DVPREF = false;
+const REPLAY = ['setWay', 'focusQ', 'cluster', 'loops', 'hoses'];
+function mountT(host, D) {
+  if (!D || !D.place || D.__ground) return mount(host, D);
+  const box = document.createElement('div'); host.appendChild(box);
+  const last = {}; let cur = null, dead = false;
+  const swap = dv => { if (dead || !cur || !!dv === !!D.dataView) return; DVPREF = !!dv; const fs = cur._isFs(); if (fs) cur._fsClose();
+    cur.dispose(); box.innerHTML = ''; D.dataView = !!dv;
+    Promise.resolve(dv ? prep(D.place) : null).then(() => { if (dead) return; cur = mount(box, D); if (D.__after) try { D.__after(box); } catch (e) {}
+      REPLAY.forEach(k => { if (last[k] && cur[k]) try { cur[k](...last[k]); } catch (e) {} }); if (fs) cur._fsOpen(); }); };
+  D.__tog = swap; D.dataView = DVPREF; cur = mount(box, D);
+  return new Proxy({}, { get(_, k) { if (k === 'dispose') return () => { dead = true; if (cur) cur.dispose(); };
+    if (REPLAY.includes(k)) return (...a) => { last[k] = a; return cur[k](...a); };
+    const v = cur[k]; return typeof v === 'function' ? v.bind(cur) : v; }, has(_, k) { return k in cur; } });
+}
+window.gsmRelief = { mount: mountT, prep, version: 'r3' };

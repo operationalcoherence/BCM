@@ -37478,16 +37478,21 @@ window.gsmWhose = function (yours, project, person) {
               snapImg = null;
             }
             try {
-              host._rel = window.gsmRelief.mount(box, data());
-              BAREH && BAREAFTER && BAREAFTER(box);
-              ANH &&
-                !BAREH &&
-                !PAR &&
-                box.querySelectorAll(".grleg .r span").forEach(function (sp) {
-                  /^Numbered: what the landscape says/.test(sp.textContent) &&
-                    (sp.textContent = "Numbered: what the landscape says. Hover or tap a number to read it; the list is under the map.");
-                  /^A brown line: a pattern you ticked/.test(sp.textContent) && sp.parentNode.parentNode.removeChild(sp.parentNode);
-                });
+              /* v447: the legend's touch-ups run again when a place map switches between Real land and Your landscape */
+              var DD = data();
+              DD.__after = function (bx) {
+                BAREH && BAREAFTER && BAREAFTER(bx);
+                ANH &&
+                  !BAREH &&
+                  !PAR &&
+                  bx.querySelectorAll(".grleg .r span").forEach(function (sp) {
+                    /^Numbered: what the landscape says/.test(sp.textContent) &&
+                      (sp.textContent = "Numbered: what the landscape says. Hover or tap a number to read it; the list is under the map.");
+                    /^A brown line: a pattern you ticked/.test(sp.textContent) && sp.parentNode.parentNode.removeChild(sp.parentNode);
+                  });
+              };
+              host._rel = window.gsmRelief.mount(box, DD);
+              DD.__after(box);
               if (!ANH && !PAR && !CARDH) {
                 window.gsmSynRel = host._rel;
                 window.gsmSynHost = host;
