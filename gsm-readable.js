@@ -28681,7 +28681,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v441"); /* bump with every version */
+        t && (t.textContent = "v442"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -46130,4 +46130,203 @@ var qrcode = function() {
       (start() || ++tries > 240) && clearInterval(tm);
     }, 250);
   window.gsmSearch = { open: open, close: close, prep: prep, score: score, index: function () { build(); return IDX; }, go: go, isOpen: function () { return !!box; } };
+})();
+/* v442 (Gregory, 12 Dec 2026: "Shouldn't the one answer screen correspond to the initial 7 questions"): THE SEVEN
+   QUESTIONS, ANSWERED, at the top of Landscape Analysis, above AT A GLANCE. The user asked seven questions, so the
+   landscape answers the same seven, in his two halves: Q.1–Q.4 the context grasped, Q.5–Q.7 what you would design for
+   it. Each row reads the notes placed for that question against the landscape (emotion, help or hinder, how near the
+   goal); it never repeats what the user wrote. The design rows carry a verdict against the central test, "Does what
+   you would design meet the ground?" A first version: the sentences are built from the notes' emotions and places,
+   not from what the words mean. */
+(function () {
+  var EN = ["aggression", "acceptance", "distrust", "indifference", "defiance"],
+    EC = ["rgb(200,53,46)", "rgb(42,157,143)", "rgb(164,143,208)", "rgb(230,190,79)", "rgb(27,42,143)"],
+    ORD = [1, 3, 2, 0, 4],
+    RES = [0, 2, 4],
+    QS = ["Why hasn’t the goal taken root?", "What opposes it?", "What supports it?", "What conditions must change?",
+      "What is needed?", "What has to change?", "What do you build on?"];
+  function list(L) {
+    L = L.filter(Boolean);
+    return L.length < 3 ? L.join(" and ") : L.slice(0, -1).join(", ") + ", and " + L[L.length - 1];
+  }
+  function share(n, of) {
+    if (!of || !n) return "none";
+    var f = n / of;
+    return f === 1 ? "all" : f >= 0.75 ? "most" : f > 0.5 ? "more than half" : f >= 0.4 ? "about half" : f >= 0.2 ? "some" : "a few";
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function read() {
+    var D = window.gsmData ? window.gsmData() : null;
+    if (!D) return null;
+    var place = !!D.place,
+      N = (D.m || []).filter(function (r) {
+        return r && typeof r[5] === "number" && r[5] >= 0 && r[5] < 5 && (String(r[3] || "").trim() || place);
+      }).map(function (r) {
+        var line = !place && typeof r[2] === "number";
+        return { q: +r[0] || 0, em: r[5], hin: line ? r[2] > 118 : null, late: line && typeof r[1] === "number" ? r[1] > 190 : null, early: line && typeof r[1] === "number" ? r[1] < 110 : null };
+      });
+    return { goal: String(D.goal || "").trim(), a: D.a || [], N: N, line: !place };
+  }
+  function emos(L) {
+    var c = [0, 0, 0, 0, 0];
+    L.forEach(function (n) { c[n.em]++; });
+    return c;
+  }
+  function resOf(L) { return L.filter(function (n) { return RES.indexOf(n.em) >= 0; }); }
+  function names(L) {
+    var c = emos(L);
+    return ORD.filter(function (e) { return c[e]; }).sort(function (a, b) { return c[b] - c[a]; }).map(function (e) { return EN[e]; });
+  }
+  function split(L) {
+    if (!L.length || L[0].hin === null) return false;
+    return [0, 1, 2, 3, 4].some(function (e) {
+      return L.some(function (n) { return n.em === e && n.hin; }) && L.some(function (n) { return n.em === e && n.hin === false; });
+    });
+  }
+  /* the context you've grasped */
+  function ctx(R, q) {
+    var A = R.N, Q = A.filter(function (n) { return n.q === q; }),
+      hin = A.filter(function (n) { return n.hin; }), help = A.filter(function (n) { return n.hin === false; }),
+      none = "No notes are placed for this question yet, so the landscape can’t answer it. Add notes to Q." + q + " on Mapping Landscape.";
+    if (q === 1) {
+      if (!A.length) return none;
+      var hAcc = hin.filter(function (n) { return n.em === 1; }).length, hRes = resOf(hin).length, ind = A.filter(function (n) { return n.em === 3; }).length, s;
+      if (!R.line) {
+        var r1 = resOf(A).length;
+        s = r1 > A.length / 2 ? "The present way is held in place mainly by resistance: most of the notes carry distrust, aggression, or defiance." : "The present way is not held mainly by resistance: most of the notes carry acceptance or indifference, so what holds it may be habit and the conditions people already accept.";
+      } else if (hAcc && hRes)
+        s = "The present way is held up by acceptance as well as resistance. Some of what hinders the goal is accepted, not just tolerated, so the old way sits on high ground of its own, and pushing on the resistance alone won’t move it.";
+      else if (hAcc)
+        s = "The present way is held up by acceptance more than resistance: what hinders the goal is accepted, so the old way sits on high ground of its own.";
+      else if (hRes)
+        s = "The present way is held in place mainly by resistance: what hinders the goal is met with " + list(names(resOf(hin))) + ", not accepted.";
+      else s = "Your notes don’t yet show anything that hinders the goal, so what holds the present way in place is still unmapped.";
+      if (ind >= Math.max(2, A.length / 4)) s += " Much of the landscape rests on indifference, people moved neither toward the goal nor against it.";
+      return s;
+    }
+    if (q === 2) {
+      var opp = R.line ? resOf(hin) : resOf(A);
+      if (!opp.length) return A.length ? "Your notes show no distrust, aggression, or defiance against the goal. Either the opposition is quiet, or it hasn’t been mapped yet." : none;
+      var nm = names(opp), late = opp.filter(function (n) { return n.late; }).length, early = opp.filter(function (n) { return n.early; }).length,
+        s2 = nm.length > 1 ? "The opposition runs in layers of " + list(nm) + "." : "The opposition is " + nm[0] + ".";
+      if (emos(opp)[4]) s2 += nm.length > 1 ? " Defiance is among it: the lowest ground, and the longest road to acceptance (Vigneaux, 2026)." : " It is the lowest ground, and the longest road to acceptance (Vigneaux, 2026).";
+      if (R.line && late >= 2 && early >= 2) s2 += " It gathers at both ends: near the start, and again close to the goal, so the risk may return after the change is declared.";
+      else if (R.line && late > early && late >= 2) s2 += " Its lowest ground lies close to the goal, so the greatest risk may come after the change is declared, not before.";
+      else if (R.line && early > late && early >= 2) s2 += " It is strongest near the start, so the first moves will meet the most of it.";
+      return s2;
+    }
+    if (q === 3) {
+      if (!R.line) {
+        var ac = A.filter(function (n) { return n.em === 1; }).length;
+        return !A.length ? none : ac ? cap(share(ac, A.length)) + " of the notes carry acceptance, the ground where an idea can take root and spread." : "None of the notes carry acceptance yet, so nothing on the map shows the goal taking root.";
+      }
+      var sup = help;
+      if (!sup.length) return A.length ? "Nothing on the map helps the goal yet. Support may exist, but it isn’t in the notes." : none;
+      var acc = sup.filter(function (n) { return n.em === 1; }).length, agg = sup.filter(function (n) { return n.em === 0; }).length,
+        s3 = cap(share(acc, sup.length)) + " of what helps the goal is acceptance, where an idea can take root and spread.";
+      if (R.line && hin.length > sup.length * 1.5) s3 = "Support is real but thin beside what hinders the goal. " + s3;
+      if (agg) s3 += " Part of the support meets resistance with aggression, which may harden the opposition it means to shrink.";
+      return s3;
+    }
+    var ind4 = A.filter(function (n) { return n.em === 3; }).length, res4 = resOf(A).length;
+    if (!A.length) return none;
+    if (ind4 && res4)
+      return "The cheapest crossing runs through indifference. Most transitions pass through it (Vigneaux, 2026), and this landscape has a ridge of it to work with: moving " + list(names(resOf(A))).replace(/ and /, " or ").replace(/, and /, ", or ") + " to indifference is a far smaller climb than moving it to acceptance.";
+    if (res4) return "There is no indifference in the notes, so any move from resistance to acceptance is a climb with no resting place on the way. The conditions behind the resistance have to change first.";
+    return "Little on the map prohibits change, so the conditions to establish are the ones that let what already helps spread further.";
+  }
+  /* what you would design for it: a verdict against the central test */
+  function des(R, q) {
+    var A = R.N, Q = A.filter(function (n) { return n.q === q; });
+    if (!Q.length) return { t: "no notes", c: "n", s: "No notes are placed for this design yet, so BCM can’t test whether it meets the landscape." };
+    var r = resOf(Q), acc = Q.filter(function (n) { return n.em === 1; }).length,
+      lateRes = R.line && resOf(A.filter(function (n) { return n.hin && n.late; })).length >= 2,
+      reaches = Q.some(function (n) { return n.late; });
+    if (r.length >= Math.max(1, Q.length / 3))
+      return { t: "heads into low ground", c: "d", s: "Part of this design rests on ground that prohibits change: its notes carry " + list(names(r)) + ". Change the conditions those notes are about before relying on it." };
+    if (lateRes && !reaches)
+      return { t: "a gap", c: "w", s: "This design starts where the landscape already moves, but none of it reaches the low ground near the goal, where resistance gathers late." };
+    var s = acc ? "This design stands mostly on acceptance, where change toward the goal is permitted" : "This design stands mostly on indifference: it won’t be resisted, but it won’t carry itself either";
+    if (R.line && acc) {
+      var lt = Q.filter(function (n) { return n.late; }).length, er = Q.filter(function (n) { return n.early; }).length;
+      s += lt && er ? ", and it runs the whole way, from the start to close to the goal" : lt ? ", and it reaches close to the goal" : er === Q.length ? ", though all of it sits near the start" : "";
+    }
+    s += ".";
+    if (r.length) s += " Watch the " + list(names(r)) + " beside it, which " + (r.length > 1 ? "pull" : "pulls") + " the other way.";
+    return { t: "meets it", c: "m", s: s };
+  }
+  function build() {
+    var R = read();
+    if (!R) return null;
+    var c = emos(R.N), tot = R.N.length, el = document.createElement("div");
+    el.className = "sevq";
+    var bar = tot ? '<div class="sqbar">' + ORD.map(function (e) {
+      return c[e] ? '<span style="width:' + (100 * c[e] / tot).toFixed(1) + "%;background:" + EC[e] + '"></span>' : "";
+    }).join("") + '</div><div class="sqkey">' + ORD.filter(function (e) { return c[e]; }).map(function (e) {
+      return cap(EN[e]) + " " + Math.round(100 * c[e] / tot) + "%";
+    }).join(" · ") + "</div>" : "";
+    var h = "<h4>THE SEVEN QUESTIONS, ANSWERED</h4>" + bar + '<div class="sqh">THE CONTEXT YOU’VE GRASPED</div>';
+    for (var q = 1; q <= 7; q++) {
+      if (q === 5) h += '<div class="sqh">WHAT YOU WOULD DESIGN FOR IT</div>';
+      var Q = R.N.filter(function (n) { return n.q === q; }), tag = "", s;
+      if (q < 5) {
+        s = ctx(R, q);
+        split(Q) && (tag = '<span class="sqt s">reading splits</span>');
+      } else {
+        var d = des(R, q);
+        s = d.s;
+        tag = '<span class="sqt ' + d.c + '">' + d.t + "</span>";
+      }
+      if (!String(R.a[q - 1] || "").trim()) { s = "Not answered yet. Answer Q." + q + " on Mapping Context."; tag = ""; }
+      h += '<div class="sqr"><div class="sqq">Q.' + q + " " + QS[q - 1] + tag + '</div><p class="sqa">' + s + "</p></div>";
+    }
+    el.innerHTML = h;
+    return el;
+  }
+  var css = "#gsm .sevq{border:1.5px solid #222;padding:12px 14px;margin:14px 0 6px}#gsm .sevq h4{margin:0 0 8px;font:700 12px 'Questrial',sans-serif;letter-spacing:.16em}" +
+    "#gsm .sqbar{display:flex;height:10px;overflow:hidden;margin:2px 0 4px}#gsm .sqbar span{display:block;height:100%}#gsm .sqkey{font-size:12px;color:#555;margin-bottom:4px}" +
+    "#gsm .sqh{font-size:11px;letter-spacing:.14em;font-weight:700;color:#444;margin:14px 0 2px}#gsm .sqr{border-top:1px solid #eee;padding:8px 0}" +
+    "#gsm .sqq{font-size:12.5px;color:#555;margin-bottom:2px}#gsm .sqa{margin:0;font-size:14.5px;line-height:1.5;color:#222}" +
+    "#gsm .sqt{display:inline-block;font-size:11px;letter-spacing:.04em;padding:1px 7px;margin-left:8px;border:1px solid #888;color:#444;vertical-align:1px}" +
+    "#gsm .sqt.m{border-color:rgb(42,157,143);color:#1d6f65}#gsm .sqt.w{border-color:#b8860b;color:#7a5a06}#gsm .sqt.d{border-color:rgb(200,53,46);color:#9a2620}#gsm .sqt.n{border-style:dashed}" +
+    "#gsm:not(.onan) .sevq{display:none}@media print{#gsm .sevq{break-inside:avoid}}";
+  function place() {
+    var P = document.getElementById("gsm-pat");
+    if (!P) return false;
+    if (!document.getElementById("gsm-sevq-css")) {
+      var st = document.createElement("style");
+      st.id = "gsm-sevq-css";
+      st.textContent = css;
+      document.head.appendChild(st);
+    }
+    var busy = false;
+    function sync() {
+      if (busy) return;
+      var g = P.querySelector(".glance");
+      if (!g) return;
+      var prev = g.previousElementSibling;
+      if (prev && prev.classList.contains("sevq") && prev.dataset.k === key()) return;
+      busy = true;
+      try {
+        prev && prev.classList.contains("sevq") && prev.parentNode.removeChild(prev);
+        var el = build();
+        el && ((el.dataset.k = key()), g.parentNode.insertBefore(el, g));
+      } catch (e) {}
+      busy = false;
+    }
+    function key() {
+      try {
+        var D = window.gsmData();
+        return String((D.m || []).length) + "|" + JSON.stringify(D.a).length + "|" + JSON.stringify((D.m || []).map(function (r) { return [r[0], r[1], r[2], r[5]]; })).length;
+      } catch (e) { return ""; }
+    }
+    new MutationObserver(sync).observe(P, { childList: true, subtree: true });
+    sync();
+    return true;
+  }
+  var tries = 0,
+    tm = setInterval(function () {
+      (place() || ++tries > 240) && clearInterval(tm);
+    }, 250);
+  window.gsmSevenQ = { build: build, read: read };
 })();
