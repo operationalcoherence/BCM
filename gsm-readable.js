@@ -1117,7 +1117,7 @@ window.gsmWhose = function (yours, project, person) {
      workbook (C.ls); it leaves the device only where the workbook does (a shared project, or a saved file). */
   function gsmLSrec() {
     Array.isArray(C.ls) || (C.ls = []);
-    var has = function (r) { return Array.isArray(r) && String(r[3] || "").trim(); },
+    var has = function (r) { return Array.isArray(r) && (String(r[3] || "").trim() || "number" == typeof r[5]); },
       L = (C.m || []).filter(has),
       pl = !L.length,
       R = pl ? ((C.p && C.p.m) || []).filter(has) : L,
@@ -1915,7 +1915,7 @@ window.gsmWhose = function (yours, project, person) {
               if (gsmPplOn()) {
                 var pp = {};
                 C.m.concat((C.p && C.p.m) || []).forEach(function (r, i) {
-                  if (!r || !String(r[3] || "").trim()) return;
+                  if (!r || !(String(r[3] || "").trim() || "number" == typeof r[5])) return;
                   var w = gsmWho(r) || "\u0000" + i,
                     o = pp[w] || (pp[w] = [0, 0, 0]);
                   o[0]++;
@@ -2297,7 +2297,7 @@ window.gsmWhose = function (yours, project, person) {
       V = {};
     L.forEach(function (x) {
       var n = x[0];
-      if (!Array.isArray(n) || n[5] == null || !GSMT.emo[n[5]] || !String(n[3] || "").trim()) return;
+      if (!Array.isArray(n) || n[5] == null || !GSMT.emo[n[5]] || !(String(n[3] || "").trim() || "number" == typeof n[5])) return;
       var v = String(n[7] || "").trim();
       if (!v) return;
       var o = (V[v] = V[v] || { v: v, c: [0, 0, 0, 0, 0], hin: [0, 0, 0, 0, 0], line: 0 });
@@ -3509,10 +3509,10 @@ window.gsmWhose = function (yours, project, person) {
     var pv = !!gsmPlaceView(),
       notes = [];
     (C.m || []).forEach(function (t, i) {
-      (t[3] || "").trim() && "number" == typeof t[5] && notes.push({ id: "note " + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: null != t[2] && t[2] > 118, bar: !pv, help: t[2] < 118 });
+      (String(t[3] || "").trim() || "number" == typeof t[5]) && "number" == typeof t[5] && notes.push({ id: "note " + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: null != t[2] && t[2] > 118, bar: !pv, help: t[2] < 118 });
     });
     ((C.p && C.p.m) || []).forEach(function (t, i) {
-      (t[3] || "").trim() && "number" == typeof t[5] && notes.push({ id: "P" + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: 2 === t[0], bar: pv, help: !(t[0] <= 2) });
+      (String(t[3] || "").trim() || "number" == typeof t[5]) && "number" == typeof t[5] && notes.push({ id: "P" + (i + 1), txt: String(t[3]).trim(), em: t[5], hinder: 2 === t[0], bar: pv, help: !(t[0] <= 2) });
     });
     var conds = (gsmFindCond() || []).map(function (x) { return { name: x.name, ids: (x.ids || []).slice() }; }),
       F = gsmFind(),
@@ -5198,7 +5198,7 @@ window.gsmWhose = function (yours, project, person) {
       out = [];
     /* v299: place notes too (P5 or "place note 5"), labelled the way the page labels them */
     var LM = (C.m || []).filter(function (t) {
-        return Array.isArray(t) && String(t[3] || "").trim();
+        return Array.isArray(t) && (String(t[3] || "").trim() || "number" == typeof t[5]);
       }).length ? C.m : [],
       PM = (C.p && C.p.m) || [],
       both = LM.length && PM.length;
@@ -5272,7 +5272,7 @@ window.gsmWhose = function (yours, project, person) {
   function gsmPlaceOnly() {
     return (
       !(C.m || []).some(function (t) {
-        return Array.isArray(t) && String(t[3] || "").trim();
+        return Array.isArray(t) && (String(t[3] || "").trim() || "number" == typeof t[5]);
       }) && !!((C.p && C.p.m) || []).length
     );
   }
@@ -5280,7 +5280,7 @@ window.gsmWhose = function (yours, project, person) {
   function gsmStnLabels(html) {
     var both =
       (C.m || []).some(function (t) {
-        return Array.isArray(t) && String(t[3] || "").trim();
+        return Array.isArray(t) && (String(t[3] || "").trim() || "number" == typeof t[5]);
       }) && ((C.p && C.p.m) || []).length;
     return String(html || "").replace(/(<span class="stn">)([^<]*)(<\/span>)/g, function (z, a, b, e) {
       return a + b.replace(/\bP(\d+)\b/g, function (y, n) {
@@ -5512,7 +5512,7 @@ window.gsmWhose = function (yours, project, person) {
     var d = window.gsmData ? window.gsmData() : null;
     if (!d) return;
     var all = (d.m || []).concat((d.p && d.p.m) || []),
-      worded = all.filter(function (n) { return String(n[3] || "").trim(); }).length;
+      worded = all.filter(function (n) { return (String(n[3] || "").trim() || "number" == typeof n[5]); }).length;
     if (worded) return;
     var bare = all.length,
       el = document.createElement("div");
@@ -5520,9 +5520,9 @@ window.gsmWhose = function (yours, project, person) {
     el.style.cssText = "border:1.5px solid #222;padding:12px 14px;margin:6px 0 14px;font-size:15px;line-height:1.5;background:#fff";
     el.innerHTML =
       '<div style="font-weight:700;letter-spacing:.14em;font-size:12px;margin:0 0 6px">NO LANDSCAPE YET</div>' +
-      "<div>Landscape Analysis reads the landscape your notes make, and no note has words yet." +
+      "<div>Landscape Analysis reads the landscape your notes make, and no note has words or an emotion yet." +
       (bare
-        ? " " + bare + (bare === 1 ? " symbol is" : " symbols are") + " placed on the map without words. Write what each one is, and the landscape builds from them."
+        ? " " + bare + (bare === 1 ? " symbol is" : " symbols are") + " placed on the map without words or an emotion. Give each one an emotion, or write what it is, and the landscape builds from them."
         : " Place a symbol on Mapping Landscape and write what it is, and the landscape builds from it.") +
       " Until then, what follows reads your answers only.</div>" +
       '<button type="button" class="btn" style="width:auto;margin-top:10px">Go to Mapping Landscape</button>';
@@ -6124,8 +6124,9 @@ window.gsmWhose = function (yours, project, person) {
     });
   }
   function gsmPlaceView(force) {
+    /* v448: a note with an emotion counts, with or without words */
     var has = function (t) {
-      return Array.isArray(t) && String(t[3] || "").trim();
+      return Array.isArray(t) && (String(t[3] || "").trim() || (null != t[5] && t[5] !== ""));
     };
     if (!force && C.m.some(has)) return null;
     var P = (C.p && C.p.m) || [];
@@ -6281,7 +6282,7 @@ window.gsmWhose = function (yours, project, person) {
   window.gsmPlaceData = function () {
     if (
       !C.m.some(function (t) {
-        return Array.isArray(t) && String(t[3] || "").trim();
+        return Array.isArray(t) && (String(t[3] || "").trim() || (null != t[5] && t[5] !== ""));
       })
     )
       return null;
@@ -7913,6 +7914,19 @@ window.gsmWhose = function (yours, project, person) {
       });
     return u.length ? ' <span class="srnb">' + u.slice(0, 8).map(gsmStRef).join(", ") + (u.length > 8 ? ", and " + (u.length - 8) + " more" : "") + "</span>" : "";
   }
+  /* v448: the notes behind a reading quote only notes with words; the rest are counted, by emotion */
+  function gsmStNoW(L) {
+    var c = [0, 0, 0, 0, 0], n = 0;
+    L.forEach(function (p) {
+      !String(p.txt || "").trim() && null != p.em && (c[p.em]++, n++);
+    });
+    if (!n) return "";
+    var E = GSMEMO, parts = [];
+    [1, 3, 2, 0, 4].forEach(function (e) {
+      c[e] && parts.push(gsmFsN(c[e]) + " " + E[e]);
+    });
+    return "<div><i>Also " + gsmFsN(n) + (1 === n ? " note" : " notes") + " with an emotion and no words: " + phList(parts) + ".</i></div>";
+  }
   function gsmStQ(n, txt, key) {
     var w = String(txt || n.txt).replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").split(" "),
       a = 0;
@@ -7977,7 +7991,7 @@ window.gsmWhose = function (yours, project, person) {
     var pts = [],
       E = GSMEMO;
     (C.m || []).forEach(function (t, i) {
-      if (!t || !String(t[3] || "").trim() || "number" != typeof t[1] || "number" != typeof t[2]) return;
+      if (!t || !(String(t[3] || "").trim() || "number" == typeof t[5]) || "number" != typeof t[1] || "number" != typeof t[2]) return;
       pts.push({
         x: t[1],
         y: t[2],
@@ -8568,10 +8582,14 @@ window.gsmWhose = function (yours, project, person) {
           '</div><details class="more"><summary>The notes behind this reading</summary><div class="srev">' +
           g.n
             .concat(PH)
+            .filter(function (p) {
+              return String(p.txt || "").trim();
+            })
             .map(function (p) {
               return "<div>" + gsmStRef(p) + " <i>" + (null != p.em ? E[p.em] : "no emotion marked") + "</i>: " + gsmStQ(p).replace(/ \(<a[^)]*<\/a>\)$/, "") + "</div>";
             })
             .join("") +
+          gsmStNoW(g.n.concat(PH)) +
           "</div></details></div>",
       );
     });
@@ -9369,9 +9387,12 @@ window.gsmWhose = function (yours, project, person) {
       "</p><p>" +
       Gt(S.slice(3).join(" ")) +
       '</p></div><details class="more"><summary>The notes behind this reading</summary><div class="srev">' +
-      NB.map(function (p) {
+      NB.filter(function (p) {
+        return String(p.txt || "").trim();
+      }).map(function (p) {
         return "<div>" + gsmStRef(p) + " <i>" + E[p.em] + "</i>: " + gsmStQ(p).replace(/ \(<a[^)]*<\/a>\)$/, "") + "</div>";
       }).join("") +
+      gsmStNoW(NB) +
       "</div></details></div></details>";
     gsmFindStory(box);
     /* AT A GLANCE says what the system is doing */
@@ -18107,7 +18128,7 @@ window.gsmWhose = function (yours, project, person) {
               rows = (D.m || []).map(function (r, i) {
                 return { r: r, i: i };
               }).filter(function (x) {
-                return Array.isArray(x.r) && String(x.r[3] || "").trim() && null != x.r[5] && isFinite(+x.r[1]) && isFinite(+x.r[2]);
+                return Array.isArray(x.r) && (String(x.r[3] || "").trim() || "number" == typeof x.r[5]) && null != x.r[5] && isFinite(+x.r[1]) && isFinite(+x.r[2]);
               }),
               pert = [];
             rows.forEach(function (x) {
@@ -18479,7 +18500,7 @@ window.gsmWhose = function (yours, project, person) {
             })());
           var K = m.filter(function (t) {
             return !C.m.some(function (e) {
-              return e[0] === t + 1 && (e[3] || "").trim();
+              return e[0] === t + 1 && (String(e[3] || "").trim() || "number" == typeof e[5]);
             });
           });
           return (
@@ -18500,7 +18521,7 @@ window.gsmWhose = function (yours, project, person) {
               if (!(C.m.length < 6)) {
                 var t = {};
                 (C.m.forEach(function (e) {
-                  (e[3] || "").trim() && (t[e[0]] = (t[e[0]] || 0) + 1);
+                  (String(e[3] || "").trim() || "number" == typeof e[5]) && (t[e[0]] = (t[e[0]] || 0) + 1);
                 }),
                   (function () {
                     var e = Object.keys(t);
@@ -18522,7 +18543,7 @@ window.gsmWhose = function (yours, project, person) {
                             t[r] +
                             " of your " +
                             C.m.filter(function (t) {
-                              return (t[3] || "").trim();
+                              return (String(t[3] || "").trim() || "number" == typeof t[5]);
                             }).length +
                             " notes, far more than any other question. Your mapping leans on it, and the others may be thinner than they look.",
                         );
@@ -19501,7 +19522,7 @@ window.gsmWhose = function (yours, project, person) {
                 "</ul>"
               : "")),
             (ye += window.gsmData().m.some(function (t) {
-              return (t[3] || "").trim();
+              return (String(t[3] || "").trim() || "number" == typeof t[5]);
             })
               ? ((window.gsmTD = window.gsmData()),
                 '<div class="gterr-host"></div><div class="gtold" style="display:none" aria-hidden="true">' +
@@ -20348,7 +20369,7 @@ window.gsmWhose = function (yours, project, person) {
           }
           function Hn() {
             return C.m.some(function (t) {
-              return (t[3] || "").trim();
+              return (String(t[3] || "").trim() || "number" == typeof t[5]);
             });
           }
           var ESM = null;
@@ -22904,7 +22925,7 @@ window.gsmWhose = function (yours, project, person) {
             return x;
           })() +
           (window.gsmData().m.some(function (t) {
-            return (t[3] || "").trim() && null != t[5];
+            return (String(t[3] || "").trim() || "number" == typeof t[5]) && null != t[5];
           })
             ? '<div class="plab">THE BARE LANDSCAPE</div><div class="gterr-host" data-an="1" data-bare="1"></div>'
             : "") +
@@ -22912,7 +22933,7 @@ window.gsmWhose = function (yours, project, person) {
           we +
           '<div class="part">1 · LOOKING IN<span>Analysis: the pieces, one at a time.</span></div>' +
           (window.gsmData().m.some(function (t) {
-            return (t[3] || "").trim();
+            return (String(t[3] || "").trim() || "number" == typeof t[5]);
           })
             ? '<div class="plab">' + gsmWhose("YOUR", "THE", "THE") + ' LANDSCAPE, ONE QUESTION AT A TIME</div><div class="gterr-host" data-an="1"></div>' +
               (window.gsmPlaceFold ? window.gsmPlaceFold() : "")
@@ -23385,7 +23406,7 @@ window.gsmWhose = function (yours, project, person) {
           })() +
           Ot +
           (C.m.some(function (t) {
-            return (t[3] || "").trim();
+            return (String(t[3] || "").trim() || "number" == typeof t[5]);
           })
             ? '<div class="gtold" style="display:none" aria-hidden="true">' + (fe ? Oe(U) : Oe(U, "goal")) + "</div>"
             : fe
@@ -25460,7 +25481,7 @@ window.gsmWhose = function (yours, project, person) {
       b = {};
     ([C.m, C.p.m].forEach(function (t) {
       t.forEach(function (t) {
-        (t[3] || "").trim() && (m[t[0]] = (m[t[0]] || 0) + 1);
+        (String(t[3] || "").trim() || "number" == typeof t[5]) && (m[t[0]] = (m[t[0]] || 0) + 1);
       });
     }),
       [
@@ -26087,7 +26108,7 @@ window.gsmWhose = function (yours, project, person) {
                 var e = 0;
                 return (
                   C.m.concat(C.p.m).forEach(function (n) {
-                    (n[3] || "").trim() && u(n).indexOf(t) >= 0 && e++;
+                    (String(n[3] || "").trim() || "number" == typeof n[5]) && u(n).indexOf(t) >= 0 && e++;
                   }),
                   [t, e]
                 );
@@ -26501,7 +26522,7 @@ window.gsmWhose = function (yours, project, person) {
                   var n = 0;
                   return (
                     C.m.concat(C.p.m).forEach(function (e) {
-                      (e[3] || "").trim() && u(e).indexOf(t) >= 0 && n++;
+                      (String(e[3] || "").trim() || "number" == typeof e[5]) && u(e).indexOf(t) >= 0 && n++;
                     }),
                     '<button type="button" class="vtb' +
                       (Jt[e] ? " off" : "") +
@@ -26545,7 +26566,7 @@ window.gsmWhose = function (yours, project, person) {
           ) +
           ((j = [0, 0, 0, 0, 0]),
           C.m.concat(C.p.m).forEach(function (t) {
-            (t[3] || "").trim() && null != t[5] && o[t[5]] && j[t[5]]++;
+            (String(t[3] || "").trim() || "number" == typeof t[5]) && null != t[5] && o[t[5]] && j[t[5]]++;
           }),
           j.some(Boolean)
             ? '<div class="ek" style="justify-content:center;margin-top:8px">' +
@@ -26569,7 +26590,7 @@ window.gsmWhose = function (yours, project, person) {
               e = [0, 0, 0, 0];
             if (
               (C.m.concat(C.p.m).forEach(function (n) {
-                (n[3] || "").trim() && null != n[6] && n[6] >= 0 && n[6] < 4 && (e[n[6]]++, (t = !0));
+                (String(n[3] || "").trim() || "number" == typeof n[5]) && null != n[6] && n[6] >= 0 && n[6] < 4 && (e[n[6]]++, (t = !0));
               }),
               Kt < 2 && !t)
             )
@@ -26898,17 +26919,17 @@ window.gsmWhose = function (yours, project, person) {
   function be(t) {
     var e = /^Q\.([1-7])$/.exec(t),
       n = C.m.some(function (t) {
-        return (t[3] || "").trim();
+        return (String(t[3] || "").trim() || "number" == typeof t[5]);
       }),
       o = C.p.m.some(function (t) {
-        return (t[3] || "").trim();
+        return (String(t[3] || "").trim() || "number" == typeof t[5]);
       });
     if ("GOAL" === t) return (C.goal || "").trim() ? "the goal" : null;
     if (e) return (Q()[+e[1] - 1] || "").trim() ? t : null;
     for (var r = 0; r < C.m.length; r++)
-      if (C.m[r][8] === t && (C.m[r][3] || "").trim()) return "N" + (r + 1) + (n && o ? " (line)" : "");
+      if (C.m[r][8] === t && (String(C.m[r][3] || "").trim() || "number" == typeof C.m[r][5])) return "N" + (r + 1) + (n && o ? " (line)" : "");
     for (var i = 0; i < C.p.m.length; i++)
-      if (C.p.m[i][8] === t && (C.p.m[i][3] || "").trim()) return "N" + (i + 1) + (n && o ? " (place)" : "");
+      if (C.p.m[i][8] === t && (String(C.p.m[i][3] || "").trim() || "number" == typeof C.p.m[i][5])) return "N" + (i + 1) + (n && o ? " (place)" : "");
     return null;
   }
   function Ee() {
@@ -28696,7 +28717,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v446"); /* bump with every version */
+        t && (t.textContent = "v448"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -29489,11 +29510,13 @@ window.gsmWhose = function (yours, project, person) {
     function prep(raw) {
       var notes = [];
       raw.forEach(function (n, i) {
-        if (!Array.isArray(n) || !String(n[3] || "").trim()) return;
+        if (!Array.isArray(n)) return;
+        var e = n[5] != null && EMO[n[5]] ? n[5] : null;
+        /* v448: a note with an emotion and a place counts, with or without words */
+        if (!String(n[3] || "").trim() && null == e) return;
         var x = +n[1],
           y = +n[2];
         if (!isFinite(x) || !isFinite(y)) return;
-        var e = n[5] != null && EMO[n[5]] ? n[5] : null;
         notes.push({
           k: i + 1,
           q: n[0],
@@ -30120,7 +30143,8 @@ window.gsmWhose = function (yours, project, person) {
     function members(notes, qpos) {
       var M = [];
       notes.forEach(function (n) {
-        M.push({ id: NP + n.k, x: n.x, y: n.y, t: n.t });
+        /* v448: themes are read from words; a note with none has nothing to give them */
+        String(n.t || "").trim() && M.push({ id: NP + n.k, x: n.x, y: n.y, t: n.t });
       });
       qpos.forEach(function (Q) {
         if (Q && (ANSWERS[Q.q - 1] || "").trim())
@@ -33960,6 +33984,7 @@ window.gsmWhose = function (yours, project, person) {
         ctx.lineWidth = 2.6;
         ctx.lineJoin = "round";
         pinScreen.forEach(function (p) {
+          if (!String(p.n.t || "").trim()) return; /* v448: no N label on a note with no words */
           ctx.strokeStyle = "rgba(255,255,255,.9)";
           ctx.strokeText(NP + p.n.k, p.x + 8 * TS, p.y + 4 * TS);
           ctx.fillStyle = "#222";
@@ -34109,7 +34134,7 @@ window.gsmWhose = function (yours, project, person) {
       if (n) {
         var t = document.createElement("div");
         t.className = "small";
-        t.textContent = "“" + n.t + "”";
+        t.textContent = String(n.t || "").trim() ? "“" + n.t + "”" : "No words on this note.";
         box.appendChild(t);
         var r = document.createElement("div");
         mean(r, readNote(n));
@@ -35291,7 +35316,7 @@ window.gsmWhose = function (yours, project, person) {
       b.textContent =
         NP + n.k + " · " + (n.e == null ? "no emotion marked" : EMO[n.e][0].toUpperCase()) + " · Q." + n.q;
       tip.appendChild(b);
-      tip.appendChild(document.createTextNode(n.t));
+      tip.appendChild(document.createTextNode(String(n.t || "").trim() ? n.t : "No words on this note."));
       tip.style.display = "block";
       var st = $("stage").getBoundingClientRect();
       tip.style.left = Math.min(cssW - 290, Math.max(4, x + 12)) + "px";
@@ -35357,7 +35382,7 @@ window.gsmWhose = function (yours, project, person) {
             return { r: r, id: NP + (i + 1) };
           })
           .filter(function (o) {
-            return String(o.r[3] || "").trim();
+            return (String(o.r[3] || "").trim() || "number" == typeof o.r[5]);
           }),
         has = [0, 0, 0, 0, 0, 0, 0, 0];
       rows.forEach(function (o) {
@@ -35716,15 +35741,21 @@ window.gsmWhose = function (yours, project, person) {
                   ? " Nothing you would design is placed here yet, so nothing yet uses this high ground."
                   : " Nothing you would design is placed here yet, and people here can still tip either way.")
             : (t += " Only what you would design sits here. No note of the context you have grasped is placed nearby to test it against.");
-        var sm =
-          near
+        /* v448: quote only notes with words; count the rest */
+        var nearW = near.filter(function (o) {
+            return String(o.n.t || "").trim();
+          }),
+          nW = near.length - nearW.length,
+          sm =
+          nearW
             .slice(0, 4)
             .map(function (o) {
               var tx = String(o.n.t).replace(/\s+/g, " ").trim();
               tx.length > 70 && (tx = tx.slice(0, 70).replace(/\s+\S*$/, "") + "\u2026");
               return NP + o.n.k + (null != o.n.e ? " (" + EN[o.n.e] + ")" : "") + ": " + tx;
             })
-            .join(" \u00b7 ") + (near.length > 4 ? " \u00b7 and " + (near.length - 4) + " more" : "");
+            .join(" \u00b7 ") + (nearW.length > 4 ? " \u00b7 and " + (nearW.length - 4) + " more" : "") +
+          (nW ? (nearW.length ? " \u00b7 " : "") + gsmFsN(nW) + (1 === nW ? " note" : " notes") + " here with an emotion and no words" : "");
         return { head: "WHAT GATHERS HERE", body: t, sm: sm, long: 1 };
       };
       var sy = document.createElement("div");
@@ -35853,7 +35884,7 @@ window.gsmWhose = function (yours, project, person) {
           RK[k] = r;
         });
         var rows = (data.m || []).filter(function (r) {
-            return String(r[3] || "").trim();
+            return String(r[3] || "").trim() || null != r[5];
           }),
           EN = rows.filter(function (r) {
             return null != r[5];
@@ -36058,7 +36089,7 @@ window.gsmWhose = function (yours, project, person) {
                   ? " " +
                     pc(by[bG].help, by[bG].n) +
                     "% of the aggression is pointed at what hinders the goal" +
-                    (bUns.ag ? "." : ", so " + (by[bG].help >= by[bG].hinder ? "much" : "some") + " of that energy is already working for it.")
+                    (bUns.ag ? "." : pc(by[bG].help, by[bG].n) < 10 ? ", so little of that energy is working for it yet." : ", so " + (by[bG].help >= by[bG].hinder ? "much" : "some") + " of that energy is already working for it.")
                   : " All of the aggression is pointed against the goal."
                 : "") +
               "</p>",
@@ -36093,7 +36124,7 @@ window.gsmWhose = function (yours, project, person) {
           );
         }
         R.push(
-          '<p class="nt">Force here means how much of what was written carries each emotion.' +
+          '<p class="nt">Force here means how many notes carry each emotion, with or without words.' +
             (NONE ? " " + NONE + (1 === NONE ? " note carries" : " notes carry") + " no emotion and " + (1 === NONE ? "is" : "are") + " not counted." : "") +
             " A landscape that rests on a few notes rests on little.</p>",
         );
@@ -37304,7 +37335,8 @@ window.gsmWhose = function (yours, project, person) {
           (I.nt || []).forEach(function (q) {
             var t = q.t.replace(/\s+/g, " ").trim();
             t.length > 320 && (t = t.slice(0, 310).replace(/\s+\S*$/, "") + "…");
-            t && (said += '<div class="wnq"><b>' + cwEsc(q.id) + "</b>" + (q.emo ? '<span class="wne" style="background:' + q.rgb + '"></span>' + q.emo + " · " : "") + "“" + cwEsc(t) + "”</div>");
+            /* v448: a note with an emotion and no words is still a stop; say so in place of its words */
+            said += '<div class="wnq"><b>' + cwEsc(q.id) + "</b>" + (q.emo ? '<span class="wne" style="background:' + q.rgb + '"></span>' + q.emo + " · " : "") + (t ? "“" + cwEsc(t) + "”" : "No words on this note.") + "</div>";
           });
         return { story: "<p>" + P.join(" ") + "</p>" + cwCondHtml(I) + said + cwTold(I, top[0], v.hin) + cwBringHtml(v.key, B), blocks: [], said: !!said };
 
@@ -37412,7 +37444,7 @@ window.gsmWhose = function (yours, project, person) {
           mvd +=
             '<div class="wnq wnp"><b>' + cwEsc(lb ? "N" + lb[1] : q.n.id) + "</b>" +
             '<span class="wne" style="background:' + rgb(q.a) + '"></span>' + CWN[q.a] + " to " +
-            '<span class="wne" style="background:' + rgb(q.z) + '"></span>' + CWN[q.z] + " · “" + cwEsc(t) + "”</div>";
+            '<span class="wne" style="background:' + rgb(q.z) + '"></span>' + CWN[q.z] + " · " + (t ? "“" + cwEsc(t) + "”" : "no words on this note") + "</div>";
         });
         pulled.length > 6 && (mvd += '<div class="wnq wnp">and ' + cwNum(pulled.length - 6) + " more on the same conditions</div>");
         var b0 = R.bar[0],
@@ -40800,7 +40832,7 @@ var qrcode = function() {
     r.qa = [];
     for (var i = 0; i < 7; i++) (r.qa[i] = !!String(a[i] || "").trim()) && r.answered++;
     r.list = (Array.isArray(w.m) ? w.m : []).concat(w.p && Array.isArray(w.p.m) ? w.p.m : []).filter(function (n) {
-      return Array.isArray(n) && String(n[3] || "").trim();
+      return Array.isArray(n) && (String(n[3] || "").trim() || "number" == typeof n[5]);
     });
     r.list.forEach(function (n) {
       r.notes++;
@@ -40907,7 +40939,7 @@ var qrcode = function() {
     r.list.forEach(function (n, j) {
       var e = n[5] != null && EMOS[n[5]] ? EMOS[n[5]] : null;
       h +=
-        '<div class="eq"><b>' + (j + 1) + '.</b><span>' + esc(n[3]) +
+        '<div class="eq"><b>' + (j + 1) + '.</b><span>' + (String(n[3] || "").trim() ? esc(n[3]) : '<span class="egray">No words on this note.</span>') +
         '<span class="ev">' + (e ? '<span class="esw" style="background:' + e[1] + '"></span>' + e[0] : "No emotion marked") + (n[7] ? " · " + esc(n[7]) : "") + "</span></span></div>";
     });
     if (bare) return h + "</div>";
@@ -41558,6 +41590,7 @@ var qrcode = function() {
     for (var i = 0; i < 7; i++) String(a[i] || "").trim() && L.push({ r: r, q: i, t: String(a[i]), side: QSIDE[i] || "", e: null });
     var line = Array.isArray(r.w.m) ? r.w.m : [];
     r.list.forEach(function (n) {
+      if (!String(n[3] || "").trim()) return; /* v448: what was said needs words */
       var onLine = line.indexOf(n) >= 0;
       L.push({ r: r, q: -1, t: String(n[3]), side: onLine && n[2] != null ? (n[2] < 118 ? "help" : n[2] > 118 ? "hinder" : "") : "", e: n[5] != null && EMOS[n[5]] ? n[5] : null, place: !onLine, src: n[6] });
     });
@@ -42545,7 +42578,7 @@ var qrcode = function() {
     if (!w || typeof w !== "object") return r;
     for (var i = 0; i < 7; i++) String((w.a || [])[i] || "").trim() && r.answered++;
     (Array.isArray(w.m) ? w.m : []).concat(w.p && Array.isArray(w.p.m) ? w.p.m : []).forEach(function (n) {
-      Array.isArray(n) && String(n[3] || "").trim() && r.notes++;
+      Array.isArray(n) && (String(n[3] || "").trim() || "number" == typeof n[5]) && r.notes++;
     });
     return r;
   }
@@ -42568,7 +42601,7 @@ var qrcode = function() {
     EORD = [1, 3, 2, 0, 4],
     SRC = ["saw", "told", "record", "assumed"];
   function hasT(n) {
-    return Array.isArray(n) && String(n[3] || "").trim();
+    return Array.isArray(n) && (String(n[3] || "").trim() || "number" == typeof n[5]);
   }
   /* the numbers of one landscape; ws = parsed workbooks (one, or a whole project together) */
   function bareOf(ws) {
@@ -46218,7 +46251,7 @@ var qrcode = function() {
     if (!D) return null;
     var place = !!D.place,
       N = (D.m || []).filter(function (r) {
-        return r && typeof r[5] === "number" && r[5] >= 0 && r[5] < 5 && (String(r[3] || "").trim() || place);
+        return r && typeof r[5] === "number" && r[5] >= 0 && r[5] < 5; /* v448: a note with an emotion counts, with or without words */
       }).map(function (r) {
         var line = !place && typeof r[2] === "number";
         return { q: +r[0] || 0, em: r[5], hin: line ? r[2] > 118 : null, late: line && typeof r[1] === "number" ? r[1] > 190 : null, early: line && typeof r[1] === "number" ? r[1] < 110 : null };

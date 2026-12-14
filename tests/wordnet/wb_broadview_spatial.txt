@@ -70,26 +70,26 @@ The hinterlands: trees, grass, and soil with no color. No notes are near, so the
 START
 Start: where things stand now. The landscape runs from here, at the present, to the goal
 Goal (hover for the full goal)
-Acceptance 41%
-Indifference 18%
-Distrust 6%
-Aggression 24%
-Defiance 12%
+Acceptance 16%
+Indifference 8%
+Distrust 7%
+Aggression 61%
+Defiance 7%
 WHAT THIS LANDSCAPE IS DOING
 
 Tap the landscape or a color in the bar above to read it.
 
-Most of the force on this landscape is high (59% on acceptance or indifference). Acceptance carries the most (41%), then aggression (24%). Of all of it, 59% leans toward the goal and 41% against it: the landscape already favors the goal.
+Most of the force on this landscape is low (76% on distrust, aggression, or defiance). Aggression carries the most (61%), then acceptance (16%). Of all of it, 14% leans toward the goal and 86% against it: the landscape favors the present state.
 
-What holds it in place. 24% of the force sits on the hindering side as acceptance, distrust, or defiance. The largest part of that is defiance on the hindering side (12%): the hardest of it, and the slowest to change.
+What holds it in place. 20% of the force sits on the hindering side as acceptance, distrust, or defiance. The largest part of that is distrust on the hindering side (7%): it is unlikely to move quickly, and it is much of what keeps the situation in its historic state.
 
-What can move now. 53%: acceptance on the helping side and indifference. Indifference holds 18% of the force, and 0% of that tilts against the goal. That can still be explored and possibly constructively engaged with, and it is the step most other moves have to pass through.
+What can move now. 18%: acceptance on the helping side and indifference. Indifference holds 8% of the force, and 57% of that tilts against the goal. That can still be explored and possibly constructively engaged with, and it is the step most other moves have to pass through.
 
-What is less likely. 29% sits on distrust and aggression, which is unlikely to move in the short or medium term. 25% of the aggression is pointed at what hinders the goal, so some of that energy is already working for it.
+What is less likely. 69% sits on distrust and aggression, which is unlikely to move in the short or medium term. 2% of the aggression is pointed at what hinders the goal, so little of that energy is working for it yet.
 
-What is presently out of reach. Defiance holds 12%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
+What is presently out of reach. Defiance holds 7%. It is the longest road back to acceptance, and pushing it turns resistance into rebellion.
 
-Force here means how much of what was written carries each emotion. One note carries no emotion and is not counted. A landscape that rests on a few notes rests on little.
+Force here means how many notes carry each emotion, with or without words. One note carries no emotion and is not counted. A landscape that rests on a few notes rests on little.
 
 WHY IT BEHAVES THIS WAY
 −
