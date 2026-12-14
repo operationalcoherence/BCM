@@ -1,12 +1,12 @@
 # BCM_TASK_QUEUE.md
-Rev 46 · 2026-12-12 (v446) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 47 · 2026-12-14 (v449) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
 Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-12 21:57 · UI/F8: leader view gets the seven questions (his ask: "Add 1 to the task queue")
-- [ ] Project at a glance (the leader's opening screen) gets THE SEVEN QUESTIONS, ANSWERED, with v446's meaning lines and full-story folds, and the v445 cuts, so the leader reads the project the way a solo user reads a workbook. About a session. Check with leadwalk.py and proofread.py --lead.
+- ✔v449 Project at a glance (the leader's opening screen) gets THE SEVEN QUESTIONS, ANSWERED, with v446's meaning lines and full-story folds, and the v445 cuts, so the leader reads the project the way a solo user reads a workbook. About a session. Check with leadwalk.py and proofread.py --lead.
 - ✔v445 cut audit on Landscape Analysis (solo and the leader's project copy). ✔v446 meaning lines and full-story folds in the seven rows.
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")

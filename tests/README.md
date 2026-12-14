@@ -31,6 +31,7 @@ Kept here because every previous harness lived in a sandbox that was lost.
 | `privacy.py JSFILE WORKBOOK.json WIDTH OUTPREFIX` | The privacy screen (v318): solo screen on first open, can't be got past, full page, footer link, asked again on a new version, live screen on an invite link, acknowledgement in the workbook record. `privacy_lead.py` (same arguments) checks Lead a project asks first and the project record. Every other script sets the acknowledgement at start-up. |
 | `f8cmp.py JSFILE WORKBOOK.json WIDTH OUTPREFIX` | COMPARE TWO (v317): people, voices, an overlap, the voice filter. |
 | `leadwalk.py JSFILE WIDTH OUTPREFIX [gpat]` | The project leader screens on the 20-person sample (v339): At a glance, People, the project's Pattern Analysis and Taking Action; screenshot and text of each. Start-up shared in `leadlib.py`. |
+| `v449lead.py JSFILE WIDTH OUTPREFIX` | THE SEVEN QUESTIONS, ANSWERED on the leader's Project at a glance (v449), sample project: the box, its wording (no you/your), folds as buttons that stay open, the voice filter, overflow. PASS/FAIL lines. |
 | `ev.py JSFILE WORKBOOK.json TAB 'JS'` | Opens a tab and prints the JSON of one JavaScript expression evaluated in the page (v249). |
 | `stop.txt` | Obsolete (pre-v102, 362 entries). `tok.js` no longer reads it. |
 

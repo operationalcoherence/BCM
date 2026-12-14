@@ -28717,7 +28717,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v448"); /* bump with every version */
+        t && (t.textContent = "v449"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -40528,7 +40528,7 @@ var qrcode = function() {
     "#gsm-lead .etake{margin:8px 0 12px;align-items:center}" +
     "#gsm-lead .pkwait{border:1.5px dashed #9a9a9a;background:#faf9f6;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;margin:8px 0;animation:gsmpk 1.6s ease-in-out infinite alternate}" +
     "#gsm-lead .lstory{margin:6px 0 16px}#gsm-lead .lstory>.rh{margin-top:6px}#gsm-lead .lstory .lsub{margin:0 0 8px}#gsm-lead .lstory .lsp p{font-size:15.5px;line-height:1.6;color:#111;margin:0 0 10px}" +
-    "#gsm-lead .lstory .lwho{margin-top:6px}#gsm-lead .lsb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}#gsm-lead .lstd{margin:8px 0 4px;padding:2px 0 0 12px;border-left:3px solid #111}" +
+    "#gsm-lead .lsqh{margin-top:16px}#gsm #gsm-lead .sevq.lsq{display:block;border:1.5px solid #222;padding:8px 14px 10px;margin:4px 0 8px}#gsm-lead .lstory .lwho{margin-top:6px}#gsm-lead .lsb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}#gsm-lead .lstd{margin:8px 0 4px;padding:2px 0 0 12px;border-left:3px solid #111}" +
     "#gsm-lead .lpill{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #222;border-radius:18px;padding:5px 13px 5px 11px;background:#fff;color:#111;font:13.5px 'Questrial',sans-serif;cursor:pointer}#gsm-lead .lpill:hover{background:#f1efe9}#gsm-lead .lpill i{font-style:normal;font-weight:700;width:10px;text-align:center}" +
     "#gsm-lead .pkwait.pstw{min-height:110px}#gsm-lead .pstb{margin:4px 0 10px}#gsm-lead .pstb .stories>.stsn{margin-top:0}" +
     "#gsm-lead .pkwait b{letter-spacing:.04em}#gsm-lead .pkwait span{font-size:13px;color:#666}@keyframes gsmpk{from{background:#faf9f6}to{background:#efece4}}" +
@@ -41189,6 +41189,7 @@ var qrcode = function() {
     peek.n = rows.length;
     peek.told = undefined;
     peek.storyHtml = "";
+    peek.sevq = null;
     lstoryPaint();
     clearInterval(peek.timer);
     var priv = {};
@@ -41351,7 +41352,37 @@ var qrcode = function() {
     } catch (e) {
       peek.told = null;
     }
+    /* v449: THE SEVEN QUESTIONS, ANSWERED for the project, read from the same combined copy (as data; built here) */
+    try {
+      var SQ = fr.contentWindow.gsmSevenQ;
+      peek.sevq = SQ && SQ.rows ? SQ.rows({ proj: 1 }) : null;
+      peek.sevqCss = (SQ && SQ.css) || peek.sevqCss || "";
+    } catch (e) {
+      peek.sevq = null;
+    }
     lstoryPaint();
+  }
+  /* v449 (Gregory, 12 Dec 2026, task queue rev 46): Project at a glance answers the seven questions as Landscape
+     Analysis does for one workbook: the emotion bar, each row's answer and meaning line, and its full story behind a
+     button. Silent rows stay silent (the frame's box leaves them out). */
+  function lsevqHtml() {
+    var S = peek.sevq;
+    if (!S || !S.rows || !S.rows.length) return "";
+    if (!document.getElementById("gsm-sevq-css") && peek.sevqCss) {
+      var st0 = document.createElement("style");
+      st0.id = "gsm-sevq-css";
+      st0.textContent = peek.sevqCss;
+      document.head.appendChild(st0);
+    }
+    var h = '<div class="rh lsqh">THE SEVEN QUESTIONS, ANSWERED</div><div class="sevq lsq">', half = "";
+    S.bar.length && (h += '<div class="sqbar">' + S.bar.map(function (b) { return '<span style="width:' + b.w.toFixed(1) + "%;background:" + b.c + '"></span>'; }).join("") + "</div>" + (S.key ? '<div class="sqkey">' + esc(S.key) + "</div>" : ""));
+    S.rows.forEach(function (r) {
+      r.half !== half && ((half = r.half), (h += '<div class="sqh">' + esc(half) + "</div>"));
+      h += '<div class="sqr"><div class="sqq">' + esc(r.q) + (r.tag ? '<span class="sqt' + (/^[mwdns]$/.test(r.tc) ? " " + r.tc : "") + '">' + esc(r.tag) + "</span>" : "") + '</div><p class="sqa">' + esc(r.answer) + "</p>" +
+        (r.full.length ? '<details class="more sqf" data-q="' + (r.n || 0) + '"' + (peek.sqOpen && peek.sqOpen[r.n] ? " open" : "") + '><summary>The full story</summary><div class="sqfb">' + r.full.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div></details>" : "") +
+        "</div>";
+    });
+    return h + "</div>";
   }
   /* v437: THE PROJECT'S STORY at the top of Project at a glance (Gregory, 11 Dec 2026: a told story, "not a summary
      pasted together"), read from the combined copy the frame below reads */
@@ -41374,12 +41405,16 @@ var qrcode = function() {
     h += '<div class="lsb">' +
       (peek.storyHtml ? '<button type="button" class="lpill" data-l="lmore" aria-expanded="' + !!peek.more + '"><i aria-hidden="true">' + (peek.more ? "−" : "+") + "</i>Read the story in greater detail</button>" : "") +
       '<button type="button" class="lpill" data-l="lsee"><i aria-hidden="true">↓</i>See everyone’s landscape together</button></div>' +
-      (peek.storyHtml && peek.more ? '<div class="lstd">' + peek.storyHtml + "</div>" : "");
+      (peek.storyHtml && peek.more ? '<div class="lstd">' + peek.storyHtml + "</div>" : "") +
+      lsevqHtml();
     return h + "</div>";
   }
   function lstoryPaint() {
     var E = document.getElementById("gsm-lstory");
     if (!E) return;
+    /* v449: a repaint keeps the seven questions' open folds open */
+    var O = (peek.sqOpen = {});
+    E.querySelectorAll("details.sqf[open]").forEach(function (x) { O[x.dataset.q] = 1; });
     var t = document.createElement("div");
     t.innerHTML = lstoryHtml();
     E.parentNode.replaceChild(t.firstChild, E);
@@ -46451,12 +46486,32 @@ var qrcode = function() {
       else if (q === 7) s += hinAcc.length ? " Some of that accepted ground sits on the hinder side, where it also holds the old way in place, so building there strengthens both." : " All of that accepted ground is on the help side, so building on it doesn’t also strengthen the old way.";
       else if (hin.length && hin.length < Q.length) s += " It reaches both sides of the line, toward what helps and what hinders.";
     }
-    if (r.length) s += " Watch the " + list(names(r)) + " beside it, which " + (r.length > 1 ? "pull" : "pulls") + " the other way.";
+    if (r.length) s += " Watch the " + list(names(r)) + " beside it, which " + (names(r).length > 1 ? "pull" : "pulls") + " the other way.";
     for (var p = 0; p < prev.length; p++) if (prev[p].k === key) { s += " It stands on the same footing as Q." + prev[p].q + ", so the two lean on the same conditions."; break; }
     return { k: key, t: "meets it", c: "m", s: s };
   }
-  function build() {
-    var R = read();
+  /* v449: the box in a copy that isn't the user's own says "the", not "your" (rule 29 Nov 2026). opt.proj: the project
+     leader's Project at a glance, read in the combined frame, where the owner isn't set; a project copy (owner "")
+     does the same; a respondent's copy (owner named) says "they". */
+  function whose(opt) {
+    if (opt && opt.proj) return "p";
+    var o = window.gsmOwner ? window.gsmOwner() : null;
+    return o == null ? "y" : o ? "o" : "p";
+  }
+  function theirs(t, w) {
+    if (w === "y") return t;
+    var who = w === "p" ? "the respondents" : "they", Who = cap(who);
+    return String(t)
+      .replace(/THE CONTEXT YOU’VE GRASPED/g, w === "p" ? "THE CONTEXT THE RESPONDENTS HAVE GRASPED" : "THE CONTEXT THEY’VE GRASPED")
+      .replace(/WHAT YOU WOULD DESIGN FOR IT/g, w === "p" ? "WHAT THE RESPONDENTS WOULD DESIGN FOR IT" : "WHAT THEY WOULD DESIGN FOR IT")
+      .replace(/\bWhat you say is needed/g, "What " + who + " say is needed").replace(/\bwhat you say is needed/g, "what " + who + " say is needed")
+      .replace(/\bThe change you name/g, "The change " + who + " name").replace(/\bthe change you name/g, "the change " + who + " name")
+      .replace(/\bWhat you build on/g, "What " + who + " build on").replace(/\bwhat you build on/g, "what " + who + " build on")
+      .replace(/No notes are placed for this question yet, so the landscape can’t answer it\. Add notes to Q\.\d on Mapping Landscape\./g, w === "p" ? "No respondent has placed a note yet, so the landscape can’t answer it." : "No notes are placed yet, so the landscape can’t answer it.")
+      .replace(/\bYour own answers\b/g, "The answers").replace(/\bYour\b/g, "The").replace(/\byour\b/g, "the");
+  }
+  function build(opt) {
+    var R = read(), W = whose(opt);
     if (!R) return null;
     var c = emos(R.N), tot = R.N.length, el = document.createElement("div");
     el.className = "sevq";
@@ -46484,10 +46539,10 @@ var qrcode = function() {
       var MN = Q.length ? mean(q) : { row: "", fold: [] }, fd = ""; /* no notes for the question: nothing to read */
       MN.row && (s += " " + MN.row);
       MN.fold.length && (fd = '<details class="more sqf"><summary>The full story</summary><div class="sqfb">' + MN.fold.map(function (p) { return "<p>" + p.replace(/[&<>]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }) + "</p>"; }).join("") + "</div></details>");
-      if (!String(R.a[q - 1] || "").trim()) { s = "Not answered yet. Answer Q." + q + " on Mapping Context."; tag = ""; fd = ""; }
-      h += '<div class="sqr"><div class="sqq">Q.' + q + " " + QS[q - 1] + tag + '</div><p class="sqa">' + s + "</p>" + fd + "</div>";
+      if (!String(R.a[q - 1] || "").trim()) { s = W === "p" ? "No respondent has answered Q." + q + " yet." : W === "o" ? "Not answered yet." : "Not answered yet. Answer Q." + q + " on Mapping Context."; tag = ""; fd = ""; }
+      h += '<div class="sqr" data-q="' + q + '"><div class="sqq">Q.' + q + " " + QS[q - 1] + tag + '</div><p class="sqa">' + s + "</p>" + fd + "</div>";
     }
-    el.innerHTML = h;
+    el.innerHTML = theirs(h, W);
     el.dataset.u = (window.gsm445 && window.gsm445.unmet) || "";
     return el;
   }
@@ -46542,7 +46597,29 @@ var qrcode = function() {
     tm = setInterval(function () {
       (place() || ++tries > 240) && clearInterval(tm);
     }, 250);
-  window.gsmSevenQ = { build: build, read: read };
+  /* v449: the box as data, for the project leader's Project at a glance (read in the combined frame, rebuilt and
+     escaped in the leader's page, since respondents' words reach it) */
+  function rows(opt) {
+    var el = build(opt);
+    if (!el) return null;
+    var T = function (x) { return String((x && x.textContent) || "").replace(/\s+/g, " ").trim(); }, out = { bar: [], key: T(el.querySelector(".sqkey")), rows: [] }, half = "";
+    [].forEach.call(el.querySelectorAll(".sqbar span"), function (b) {
+      var w = parseFloat(b.style.width) || 0, c = /^rgb\(\d+,\s*\d+,\s*\d+\)$/.test(b.style.background) ? b.style.background : "#999";
+      w > 0 && out.bar.push({ w: w, c: c });
+    });
+    [].forEach.call(el.children, function (c) {
+      if (c.classList.contains("sqh")) half = T(c);
+      else if (c.classList.contains("sqr")) {
+        var qq = c.querySelector(".sqq"), tg = qq && qq.querySelector(".sqt"), tt = T(tg);
+        out.rows.push({
+          half: half, n: +c.dataset.q || 0, q: T(qq).replace(tt, "").trim(), tag: tt, tc: tg ? (/\bsqt (\w)\b/.exec(tg.className) || [])[1] || "" : "",
+          answer: T(c.querySelector(".sqa")), full: [].map.call(c.querySelectorAll(".sqfb p"), T).filter(Boolean),
+        });
+      }
+    });
+    return out;
+  }
+  window.gsmSevenQ = { build: build, read: read, rows: rows, css: css };
 })();
 
 /* v445 (Gregory, 12 Dec 2026, "Yes" to the cut audit, claude/cut_audit_2026-12-12_v444.md): with THE SEVEN
