@@ -1,5 +1,5 @@
 # BCM_TASK_QUEUE.md
-Rev 47 · 2026-12-14 (v449) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
+Rev 48 · 2026-12-14 (v450) · Source: 11-17 review, then the 11-18 review plan · ✔ = shipped (version)
 
 Categories: BUG · UI · VIZ · ENG · CONTENT · NARR · ARCH · RES · FUT
 Page keys: GLB (all) · MAP (Mapping Landscape) · PA (Pattern Analysis) · PAR (In Parallel) · PS (Pattern Synthesis) · TA (Taking Action)
@@ -7,7 +7,7 @@ Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-12 21:57 · UI/F8: leader view gets the seven questions (his ask: "Add 1 to the task queue")
 - ✔v449 Project at a glance (the leader's opening screen) gets THE SEVEN QUESTIONS, ANSWERED, with v446's meaning lines and full-story folds, and the v445 cuts, so the leader reads the project the way a solo user reads a workbook. About a session. Check with leadwalk.py and proofread.py --lead.
-- ✔v445 cut audit on Landscape Analysis (solo and the leader's project copy). ✔v446 meaning lines and full-story folds in the seven rows.
+- ✔v445 cut audit on Landscape Analysis (solo and the leader's project copy). ✔v446 meaning lines and full-story folds in the seven rows. ✔v450 WHY IT BEHAVES THIS WAY off the page (his yes 12-14 14:37), kept hidden as data; TWO WAYS OF RUNNING asked under Q.6. Open: PDF section 2 still has it.
 
 ## Added 12-06 11:32 · LIGHT BUILDS before Tuesday (his ask: "group together all the low-token intensive builds")
 Plan and order: claude/kickoff_2026-12-07_light_builds.md in the Claude project. Done today: ✔v384 Part A (time phrases, tour.py, earlier copies, phone map downloads); ✔v385 the last mile (goal in the hinterlands) and change the conditions, not the people (Maturana & Poerksen, 2011; epistemology amendment 1). ✔v386 W: his 13:35/13:40 wording (qualified for the both-sides rule; Poerksen, 2004 cited and referenced; Start Here box replaced). ✔v387 L1–L6, L8, L9 (L7 built, off, moved to F1). ✔v388 Start Here box in his 14:26 wording. ✔v389 qualification back in the box (14:31).

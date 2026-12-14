@@ -11005,7 +11005,7 @@ window.gsmWhose = function (yours, project, person) {
           }).join(""),
         );
     } catch (e) {}
-    return R.length >= 1 ? '<div class="plab">WHY IT BEHAVES THIS WAY</div><div class="sreads">' + R.join("") + "</div>" : "";
+    return R.length >= 1 ? '<div class="plab whyx">WHY IT BEHAVES THIS WAY</div><div class="sreads">' + R.join("") + "</div>" : "";
   }
   window.gsmSaveP = P;
   function P() {
@@ -28717,7 +28717,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v449"); /* bump with every version */
+        t && (t.textContent = "v450"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -45709,7 +45709,7 @@ var qrcode = function() {
     return !!(g && g.classList.contains("lproj"));
   }
   /* never offered: parts kept out of view on purpose */
-  var NEVER = ".gtold,.gsm-oldfig,.pdfonly,[hidden],.gsmsr,script,style,.ptip,.tourcap,#gsm-welcome,.confirm,.backbtn,.srev,.fsev";
+  var NEVER = ".whyx,.whyx+.secb,.gtold,.gsm-oldfig,.pdfonly,[hidden],.gsmsr,script,style,.ptip,.tourcap,#gsm-welcome,.confirm,.backbtn,.srev,.fsev";
   function never(el) {
     return !!(el.closest && el.closest(NEVER));
   }
@@ -46373,11 +46373,14 @@ var qrcode = function() {
         T5 && T5.lv && T5.lv.length && fold.push("Your own answers already reach part of what the resistance protects: " + list(T5.lv) + ".");
       } else if (q === 6) {
         var md = why("TWO WAYS OF RUNNING");
-        if (md) {
+        if (md && !/Which ways stay\?/.test(md)) {
+          row = "Your answers describe the organization running in two ways.";
+          fold.push(sents(md, 3));
+        } else if (md) {
           row = "Your answers describe the organization running in two ways, so what has to change depends on which ways stay.";
           var mdr = md.replace(/Which ways stay\?[\s\S]*$/, "").split("”").pop().trim(),
             w12 = /Way 1 (.+?)\s*Way 2 (.+?)\s*“/.exec(md);
-          mdr && fold.push((w12 ? "Way 1 runs " + w12[1].replace(/[.\s]+$/, "") + ", and way 2 " + w12[2].replace(/[.\s]+$/, "") + ". " : "") + mdr);
+          mdr && fold.push(mdr); /* v450: the two ways show above the question */
         }
         var T6 = FV("test");
         md && T6 && T6.first && fold.push(plain(T6.first)); /* without two ways, the first move goes under Q.7 */
@@ -46510,6 +46513,28 @@ var qrcode = function() {
       .replace(/No notes are placed for this question yet, so the landscape can’t answer it\. Add notes to Q\.\d on Mapping Landscape\./g, w === "p" ? "No respondent has placed a note yet, so the landscape can’t answer it." : "No notes are placed yet, so the landscape can’t answer it.")
       .replace(/\bYour own answers\b/g, "The answers").replace(/\bYour\b/g, "The").replace(/\byour\b/g, "the");
   }
+  /* v450: WHY IT BEHAVES THIS WAY is off the page (kept hidden as data), so TWO WAYS OF RUNNING's question sits
+     under the Q.6 row: the buttons and what each answer changes, or the answer given and a way to change it */
+  function ask6() {
+    try {
+      var c = [].filter.call(document.querySelectorAll("#gsm-pat .sread"), function (x) {
+        var l = x.querySelector(".srl");
+        return l && l.textContent.trim() === "TWO WAYS OF RUNNING";
+      })[0];
+      if (!c) return "";
+      var b = c.querySelector(".emo");
+      if (b) {
+        var fx = c.querySelector(".twfx");
+        var tw = c.querySelector(".twl"), fxh = fx ? fx.outerHTML.replace(/this card (turns|names)/g, "this row $1") : "";
+        return '<div class="sqask">' + (tw ? tw.outerHTML : "") + '<p class="sqaq"><b>Which ways stay?</b></p>' + b.outerHTML + fxh + "</div>";
+      }
+      var a = c.querySelector(".srnb a");
+      if (!a) return "";
+      var t = c.textContent, m = /You said only way (\d) stays/.exec(t),
+        said = m ? "You said only way " + m[1] + " stays" : /both ways stay/.test(t) ? "You said both ways stay" : "You answered which ways stay";
+      return '<p class="sqask sqasn">' + said + '. <a href="#" onclick="' + a.getAttribute("onclick").replace(/"/g, "&quot;") + '">Change your answer</a></p>';
+    } catch (e) { return ""; }
+  }
   function build(opt) {
     var R = read(), W = whose(opt);
     if (!R) return null;
@@ -46540,7 +46565,7 @@ var qrcode = function() {
       MN.row && (s += " " + MN.row);
       MN.fold.length && (fd = '<details class="more sqf"><summary>The full story</summary><div class="sqfb">' + MN.fold.map(function (p) { return "<p>" + p.replace(/[&<>]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }) + "</p>"; }).join("") + "</div></details>");
       if (!String(R.a[q - 1] || "").trim()) { s = W === "p" ? "No respondent has answered Q." + q + " yet." : W === "o" ? "Not answered yet." : "Not answered yet. Answer Q." + q + " on Mapping Context."; tag = ""; fd = ""; }
-      h += '<div class="sqr" data-q="' + q + '"><div class="sqq">Q.' + q + " " + QS[q - 1] + tag + '</div><p class="sqa">' + s + "</p>" + fd + "</div>";
+      h += '<div class="sqr" data-q="' + q + '"><div class="sqq">Q.' + q + " " + QS[q - 1] + tag + '</div><p class="sqa">' + s + "</p>" + (q === 6 ? ask6() : "") + fd + "</div>";
     }
     el.innerHTML = theirs(h, W);
     el.dataset.u = (window.gsm445 && window.gsm445.unmet) || "";
@@ -46553,7 +46578,9 @@ var qrcode = function() {
     "#gsm .sqt{display:inline-block;font-size:11px;letter-spacing:.04em;padding:1px 7px;margin-left:8px;border:1px solid #888;color:#444;vertical-align:1px}" +
     "#gsm .sqt.m{border-color:rgb(42,157,143);color:#1d6f65}#gsm .sqt.w{border-color:#b8860b;color:#7a5a06}#gsm .sqt.d{border-color:rgb(200,53,46);color:#9a2620}#gsm .sqt.n{border-style:dashed}" +
     "#gsm .sqf{margin:2px 0 0}#gsm .sqf>summary{margin:6px 0 2px!important;font-size:12.5px!important;padding:3px 11px 3px 9px!important}#gsm .sqfb{border-left:2px solid #ddd;padding:2px 0 2px 10px;margin:4px 0 2px}#gsm .sqfb p{margin:0 0 7px;font-size:14px;line-height:1.5;color:#333}" +
-    "#gsm:not(.onan) .sevq{display:none}@media print{#gsm .sevq{break-inside:avoid}}";
+    "#gsm:not(.onan) .sevq{display:none}@media print{#gsm .sevq{break-inside:avoid}}" +
+    "#gsm .plab.whyx,#gsm .plab.whyx+.secb{display:none!important}" +
+    "#gsm .sqask{margin:8px 0 2px;padding:8px 10px;background:#f7f7f4;border-left:2px solid #222}#gsm .sqask .sqaq{margin:0 0 4px;font-size:14px}#gsm .sqask .emo{margin:4px 0}#gsm .sqask .twfx{font-size:12.5px;margin:6px 0 0}#gsm p.sqasn{font-size:13px;color:#444}";
   function place() {
     var P = document.getElementById("gsm-pat");
     if (!P) return false;
