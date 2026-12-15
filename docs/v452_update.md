@@ -1,6 +1,6 @@
 # v452 (15 Dec 2026): Taking Action takes full advantage of the engine, Part 1
 
-STATUS: built and checked. HELD on branch v452-held for his yes on the card wording; main is still v451.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (08:09) on the card wording.
 
 ## What changed (only lines the cards already have; every reading is silent when absent)
 - Several targets: THE CONDITION THIS CHANGES says the condition is one of N things the emotion is aimed at, which draws
@@ -35,5 +35,6 @@ Correction to the kickoff: on 11-20 it is the DISTRUST that has five targets, le
 
 Read from the code rather than run: project mode, place-map distance, emotion-only, dynamics, walk and forecast.
 
-## To ship after his yes
-tools/checks.sh --save (wordnet is the only expected change), commit, merge the branch to main, push.
+## Next
+1. TWO WAYS answered: every card should follow "only way 1" or "only way 2" (recommended first; his call).
+2. Part 2 of claude/kickoff_2026-12-15_TA_full_engine.md, order to pick with him. Then F4.
