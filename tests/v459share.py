@@ -40,6 +40,13 @@ def fakedb(op, p, d):
 bad = []
 def ok(n, c): print(('PASS ' if c else 'FAIL ') + n); c or bad.append(n)
 wb = json.load(open(WB)); wb = wb.get('data', wb); wb['wid'] = 'wTEST1'; wb['who'] = 'Pat Tester'; wb['others'] = []
+wb['a'][0] += ' Sarah Johnson of 1352 Marys Lake Rd, Estes Park called (303) 555-1212 and wrote to sarah@quaker.org about the Ember Trust.'
+wb['voices'] = ['Mine', 'Mayor Quimby']; wb['log'] = [{'w': 'Pat Tester', 't': '2026-12-01T10:00:00.000Z', 'k': 'note+', 'i': 'n1', 'd': 'note 1 (Q1) Sarah'}]
+for L in (wb['m'], wb['p']['m']):
+    if L: L[0][7] = 'Mayor Quimby'; L[0][3] = 'Pat says the Tester family will not move from Bluebell.'
+PII = ['Pat', 'Tester', 'Sarah', 'Johnson', 'Marys', 'Estes', '555-1212', 'quaker', 'Ember', 'Quimby', 'Bluebell', '40.35', '105.5', 'wTEST1', 'Greg']
+import re
+def leaks(x): return [p for p in PII if re.search(r'(?<![A-Za-z])' + re.escape(p), x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))]
 gets = []
 def route(r):
     u = r.request.url; gets.append(u)
@@ -79,8 +86,12 @@ with sync_playwright() as p:
     pg.click('[data-pv=back]'); ok('Back keeps the tick', pg.is_checked('#gsm-pvrc'))
     pg.uncheck('#gsm-pvrc'); pg.click('[data-pv=ok]'); pg.wait_for_timeout(1200)
     R = DB.get('solo/anon12345') or {}
-    ok('the workbook is sent', json.loads(R['data']['json'])['a'] == wb['a'] and R['name'] == 'Pat Tester' and sorted(R) == ['data', 'name', 'saved', 'started', 'uid'])
+    ok('the workbook is sent', len([x for x in json.loads(R['data']['json'])['a'] if x.strip()]) == 7 and R['name'] == '' and sorted(R) == ['data', 'name', 'saved', 'started', 'uid'])
+    print('leaks sent:', leaks(R)); ok('nothing that identifies anyone leaves the device', not leaks(R) and '▮▮▮' in R['data']['json'] and 'Voice 1' in R['data']['json'])
+    ok('their own workbook is not changed', 'Sarah Johnson' in LS('groundsmith-web-v1') and 'Quimby' in LS('groundsmith-web-v1'))
+    pg.click('.shsee > summary'); pg.wait_for_timeout(200); sv = txt('.shout'); ok('See what is sent shows the cleaned words', '▮▮▮' in sv and 'Q.1' in sv and not leaks(sv)); pg.screenshot(path=OUT + '_seen.png'); pg.click('.shsee > summary')
     ok('research: no, as left', R['data']['privacy']['rc'] == 0 and R['data']['privacy']['v'])
+    ok('the workbook number is shown', pg.inner_text('#gsm-shnum') == 'anon12')
     ok('bar shows saved; card gone', 'Saved to Operational Coherence just now' in txt('#gsm-sharebar') and not pg.is_visible('#gsm-share'))
     pg.screenshot(path=OUT + '_bar.png')
     ok('the save line says a copy is shared', 'a copy is shared' in pg.text_content('#gsm .savehint'))
@@ -108,19 +119,27 @@ with sync_playwright() as p:
     pg.goto('http://t.local/'); pg.wait_for_timeout(2500); ready(); tab(5)
     # admin, in another browser
     ad = fresh("localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9'}}))")
-    DB['projects/PA'] = {'name': 'Clinic', 'lead': 'l1', 'leadName': 'Lee', 'goal': wb['goal'], 'created': {'seconds': 1790000000}}
-    DB['projects/PA/workbooks/q1'] = {'uid': 'q1', 'name': 'SECRETNAME', 'voice': 'V', 'saved': {'seconds': 1790000000}, 'data': {'json': json.dumps(wb), 'privacy': {'rc': 1}}}
+    DB['projects/PA'] = {'name': 'Quaker Clinic', 'lead': 'l1', 'leadName': 'Quimby Lee', 'goal': wb['goal'], 'created': {'seconds': 1790000000}}
+    DB['projects/PB'] = {'name': 'My own project', 'lead': 'adm1', 'leadName': 'G', 'goal': 'x', 'created': {'seconds': 1790000000}}
+    DB['solo/oldcopy9'] = {'uid': 'oldcopy9', 'name': 'Pat Tester', 'started': '2026-12-15T20:00:00.000Z', 'saved': {'seconds': 1790000000}, 'data': {'json': json.dumps(wb), 'privacy': {'v': 'x', 'rc': 1}}}
+    DB['projects/PA/workbooks/q1'] = {'uid': 'q1', 'name': 'SECRETNAME', 'voice': 'Mayor Quimby', 'saved': {'seconds': 1790000000}, 'data': {'json': json.dumps(wb), 'privacy': {'rc': 1}}}
     FAIL['col solo'] = 'permission-denied'
     ad.goto('http://t.local/#bcmadmin'); ad.wait_for_selector('[data-a=in]', timeout=25000); ad.click('[data-a=in]'); ad.wait_for_timeout(1500)
-    t = ad.inner_text('#gsm-admin'); ok('before the rules are published, projects still show', 'Clinic' in t and 'Couldn’t read these' in t)
+    t = ad.inner_text('#gsm-admin'); ok('before the rules are published, projects still show', 'Project PA' in t and 'Couldn’t read these' in t)
     FAIL['col solo'] = ''; ad.click('[data-a=ref]'); ad.wait_for_timeout(1500)
     t = ad.inner_text('#gsm-admin'); i = t.index('SHARED SOLO'); print(t[:i + 900])
-    ok('admin lists the shared workbook by name', 'Pat Tester' in t and 'Solo workbook anon1' in t and '7 of 7' in t)
-    ok('project counts leave it out', ad.inner_text('.agrid').split()[:2] == ['1', 'project'] and 'SECRETNAME' not in t)
-    with ad.expect_download() as d: ad.click('[data-a=sfile]')
-    f = json.load(open(d.value.path())); ok('Save as a file holds the workbook', f['app'] == 'groundsmith' and f['data']['goal'] == 'Mine again' and f['data']['a'] == wb['a'])
+    ok('admin lists the shared workbook by name', 'Solo workbook anon12' in t and '7 of 7' in t)
+    ok('project counts leave it out', ad.inner_text('.agrid').split()[:2] == ['2', 'projects'] and 'SECRETNAME' not in t)
+    print('leaks admin:', leaks(t)); ok('admin page: nothing that identifies anyone, own project named', not leaks(t) and 'My own project' in t)
+    with ad.expect_download() as d: ad.locator('[data-a=sfile]').first.click()
+    f = json.load(open(d.value.path())); ok('Save as a file holds the workbook', f['app'] == 'groundsmith' and f['data']['goal'] == 'Mine again' and not leaks(f))
+    ok('file name carries no name', not leaks(d.value.suggested_filename))
     with ad.expect_download() as d: ad.click('[data-a=csv]')
-    c = open(d.value.path(), encoding='utf-8-sig').read(); ok('research export: one solo row, no name', c.count('Solo workbook anon1') == 1 and 'Pat Tester' not in c and 'Mine again' not in c)
+    c = open(d.value.path(), encoding='utf-8-sig').read(); ok('research export: one solo row, no name', c.count('Solo workbook anon12') == 1 and not leaks(c) and 'Mine again' not in c and 'My own' not in c); print(leaks(c))
+    with ad.expect_download() as d: ad.click('[data-a=json]')
+    ok('data export is clean', not leaks(open(d.value.path(), encoding='utf-8').read()))
+    ad.evaluate("()=>document.querySelectorAll('details.abp').forEach(d=>d.open=true)"); ad.locator('details.abp .abr [data-a=bst]').first.click(); ad.wait_for_timeout(25000); st = ad.inner_text('#gsm-ast'); ok('a story is told, and is clean', len(st) > 400 and not leaks(st) and '▮' not in st); print(st[:700])
+    ad.locator('details.abp .abr [data-a=b3d]').first.click(); ad.wait_for_timeout(22000); g3 = ad.inner_text('#gsm-a3d'); ok('3D is built', 'Drag to turn' in g3); ad.screenshot(path=OUT + '_3d.png')
     ad.evaluate("()=>document.querySelectorAll('details.abp').forEach(d=>d.open=true)"); ad.wait_for_timeout(200); ad.screenshot(path=OUT + '_admin.png', full_page=True)
     ok('admin: no sideways scroll', ad.evaluate('()=>document.documentElement.scrollWidth<=innerWidth+1'))
     # stop
