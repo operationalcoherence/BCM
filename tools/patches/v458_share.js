@@ -92,6 +92,12 @@
     bar.style.display = me || st.msg ? "" : "none";
     bar.innerHTML = (me ? viewBar() : "") + (st.msg ? '<div class="jmsg" role="status">' + esc(st.msg) + "</div>" : "");
     card.style.display = me ? "none" : "";
+    /* the line by Save workbook says the work stays on this device: not the whole truth while sharing */
+    var hint = document.querySelector("#gsm .savehint");
+    if (hint) {
+      hint.gsmOwn == null && (hint.gsmOwn = hint.innerHTML);
+      hint.innerHTML = me ? hint.gsmOwn.replace("Your work stays on this device.", me.paused ? "Your work is kept on this device. Sharing is paused, and the copy already shared stays with Operational Coherence until you stop sharing." : "Your work is kept on this device, and a copy is shared with Operational Coherence.") : hint.gsmOwn;
+    }
   }
   function tick() {
     var l = document.getElementById("gsm-shline");

@@ -44874,7 +44874,7 @@ var qrcode = function() {
       return { p: p, ws: ws, last: last };
     }).sort(function (a, b) { return b.last - a.last; });
     h +=
-      '<table class="ewb"><thead><tr><th>PROJECT</th><th>STARTED</th><th>RESPONDENTS</th><th>COMPLETE</th><th>NOTES</th><th>EXPORTS</th><th>LAST CHANGE</th></tr></thead><tbody>' +
+      '<div class="ash">PROJECTS</div><table class="ewb"><thead><tr><th>PROJECT</th><th>STARTED</th><th>RESPONDENTS</th><th>COMPLETE</th><th>NOTES</th><th>EXPORTS</th><th>LAST CHANGE</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var live = r.ws.some(function (w) { return w.at && now - w.at < NOWMS; });
         return (
@@ -45760,6 +45760,12 @@ var qrcode = function() {
     bar.style.display = me || st.msg ? "" : "none";
     bar.innerHTML = (me ? viewBar() : "") + (st.msg ? '<div class="jmsg" role="status">' + esc(st.msg) + "</div>" : "");
     card.style.display = me ? "none" : "";
+    /* the line by Save workbook says the work stays on this device: not the whole truth while sharing */
+    var hint = document.querySelector("#gsm .savehint");
+    if (hint) {
+      hint.gsmOwn == null && (hint.gsmOwn = hint.innerHTML);
+      hint.innerHTML = me ? hint.gsmOwn.replace("Your work stays on this device.", me.paused ? "Your work is kept on this device. Sharing is paused, and the copy already shared stays with Operational Coherence until you stop sharing." : "Your work is kept on this device, and a copy is shared with Operational Coherence.") : hint.gsmOwn;
+    }
   }
   function tick() {
     var l = document.getElementById("gsm-shline");
@@ -46225,7 +46231,9 @@ var qrcode = function() {
     var w = document.getElementById("gsm");
     w && (w.inert = true);
     var ok = gate.querySelector(".pvok") || gate.querySelector(".pvb");
-    ok && ok.focus();
+    ok && ok.focus({ preventScroll: true });
+    /* v458: a long notice opens at its top, not at its button */
+    gate.querySelector(".pvb").scrollTop = 0;
   }
   document.addEventListener("keydown", trap, true);
   window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc, drop: drop };

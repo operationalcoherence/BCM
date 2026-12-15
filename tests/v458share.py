@@ -70,6 +70,7 @@ with sync_playwright() as p:
     pg.locator('#gsm-share').scroll_into_view_if_needed(); pg.screenshot(path=OUT + '_card.png')
     pg.click('#gsm-share [data-s=go]'); pg.wait_for_timeout(200)
     print(txt('#gsm-priv')); pg.screenshot(path=OUT + '_notice.png')
+    ok('the notice opens at its top', pg.evaluate("()=>document.querySelector('#gsm-priv .pvb').scrollTop===0"))
     ok('research box starts unticked', not pg.is_checked('#gsm-pvrc'))
     pg.click('[data-pv=close]'); pg.wait_for_timeout(300)
     ok('Not now: nothing sent, Google never loaded', not LOG and not any('firebase' in u for u in gets) and LS('groundsmith-web-share') is None)
@@ -82,6 +83,7 @@ with sync_playwright() as p:
     ok('research: no, as left', R['data']['privacy']['rc'] == 0 and R['data']['privacy']['v'])
     ok('bar shows saved; card gone', 'Saved to Operational Coherence just now' in txt('#gsm-sharebar') and not pg.is_visible('#gsm-share'))
     pg.screenshot(path=OUT + '_bar.png')
+    ok('the save line says a copy is shared', 'a copy is shared' in pg.text_content('#gsm .savehint'))
     pg.click('#gsm-sharebar [data-s=rc]'); pg.wait_for_timeout(700)
     ok('research yes is sent', DB['solo/anon12345']['data']['privacy']['rc'] == 1)
     n = len(LOG); hide = "()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"
@@ -101,9 +103,9 @@ with sync_playwright() as p:
     pg.reload(); ready(); pg.wait_for_timeout(1000)
     ok('carries on after a reload, with no notice', json.loads(DB['solo/anon12345']['data']['json'])['goal'] == 'Mine again' and not pg.is_visible('#gsm-priv'))
     # an invite link: the solo copy must not take the project's workbook
-    n = len(LOG); pg.goto('http://t.local/#bcmjoin=PID1.' + 'K' * 24); pg.reload(); pg.wait_for_timeout(3000)
+    n = len(LOG); pg.goto('http://t.local/#bcmjoin=PID1.' + 'K' * 24); pg.wait_for_timeout(3000)
     ok('silent while answering an invite', not any(x.startswith('set solo') for x in LOG[n:]) and not pg.query_selector('#gsm-sharebar'))
-    pg.goto('http://t.local/'); pg.reload(); ready(); tab(5)
+    pg.goto('http://t.local/'); pg.wait_for_timeout(2500); ready(); tab(5)
     # admin, in another browser
     ad = fresh("localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9'}}))")
     DB['projects/PA'] = {'name': 'Clinic', 'lead': 'l1', 'leadName': 'Lee', 'goal': wb['goal'], 'created': {'seconds': 1790000000}}
