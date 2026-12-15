@@ -28,6 +28,10 @@ the liability".
   the same for research on projects. Version 2026-12-15.2 (sharers asked again; solo, respondents, and leads are not).
   **Goes to the lawyer with the rest.**
 
+## The privacy notice and Begin on my own
+- He saw nothing to agree to in an incognito window. The notice shows on opening until it is agreed, and incognito windows share that
+  until all are closed. Now the ON MY OWN card says when it was agreed, with Read it, and the opening buttons ask if it was not.
+
 ## Limits
 - Fixed rules cannot catch everything: an uncommon name in lowercase or opening a sentence, or a description only one person fits.
 - Live projects still hold names and full text in the database, because their leads need them. The admin account can open

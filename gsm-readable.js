@@ -46424,6 +46424,7 @@ var qrcode = function() {
       if (k === "ok") {
         mark(kind);
         close();
+        kind === "solo" && soloLine();
         done && done();
       } else if (k === "full") {
         var bx = gate.querySelector(".pvb");
@@ -46456,6 +46457,24 @@ var qrcode = function() {
     gate.querySelector(".pvb").scrollTop = 0;
   }
   document.addEventListener("keydown", trap, true);
+  /* v460 (Gregory, 15 Dec 2026: nothing to agree to "when i select Begin on my own"): the notice comes up on opening, and once
+     agreed it is not asked again in that browser. So the buttons ask too if it has not been agreed, and the ON MY OWN card
+     says when it was, with the notice one press away. */
+  function soloLine() {
+    var b = document.getElementById("gsm-wsolo"), r = get().solo, d = document.getElementById("gsm-pvline");
+    if (!b || need("solo")) return void (d && d.remove());
+    if (!d) ((d = document.createElement("div")), (d.id = "gsm-pvline"), (d.style.cssText = "font-size:12.5px;line-height:1.4;color:#666;margin:0 0 10px"), b.parentNode.insertBefore(d, b));
+    d.innerHTML = "You agreed to the privacy notice" + (r && r.at ? " on " + esc(new Date(r.at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) : "") + '. <button type="button" class="lnk sm" id="gsm-pvread">Read it</button>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest && e.target.closest("#gsm-wsolo,#gsm-wcomb,#gsm-begin,#gsm-pvread");
+    if (!t || gate) return;
+    if (t.id === "gsm-pvread") return void show("solo");
+    if (window.gsmJoin || window.gsmRead || ADMIN || !need("solo")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    show("solo", function () { t.click(); });
+  }, true);
   window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc, drop: drop };
   function start() {
     var w = document.getElementById("gsm");
@@ -46483,6 +46502,7 @@ var qrcode = function() {
     }
     var kind = window.gsmRead ? "lead" : "solo";
     need(kind) && show(kind);
+    kind === "solo" && soloLine();
     return true;
   }
   var n = 0,
