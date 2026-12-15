@@ -1,5 +1,7 @@
 # v457 (15 Dec 2026): what a card sets off, and the forecast following the TWO WAYS answer
 
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (12:49) on the wording.
+
 Taking Action, Part 2, build 4. No new section, row, or button: the lines go into LOOKING AHEAD and THE PATHWAYS.
 
 ## What a card sets off (gsmTASets; gsmFind.sets, inferred, a loop placed)
