@@ -13,7 +13,14 @@ SRC = open(sys.argv[1], 'rb').read()
 KEY = json.load(open(os.path.join(HERE, 'takey.json')))
 HTML = b'<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount">L</div><script>window.GSM_ESRI_KEY="";var t=document.createElement("script");t.src="http://t.local/gsm-preview.js";document.body.appendChild(t);</script></body></html>'
 GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>{const o={t:(c.querySelector('.taact')||{}).textContent||''};
-for(const k of ['tafmr','tacond','tawy','tawatch','tagoalr']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
+for(const k of ['tafmr','tacond','tawy','tawatch','tagoalr','tatime']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
+ORDER = """()=>{const O=(window.gsmFind().order||{}).v;if(!O)return 'no order';const E=O.links,out=[];
+const loop=(x,s)=>s.includes(x)||E.some(e=>e.before===x&&loop(e.after,s.concat(x)));
+E.some(e=>loop(e.before,[]))&&out.push('loop');
+E.some(e=>e.after===O.first)&&out.push('a card ahead of the first move');
+const C=[...document.querySelectorAll('#gsm-pat .coa')],by=i=>C.find(c=>+c.getAttribute('data-fc')===i);
+const S=c=>/STRATEG/i.test((c.querySelector('.hd .mode')||{}).textContent||'');
+E.forEach(e=>{const a=by(e.before),b=by(e.after);if(!a||!b)out.push('a card that is not on the page');else if(a.parentNode===b.parentNode&&S(a)===S(b)&&C.indexOf(a)>C.indexOf(b))out.push(e.why+' '+e.before+'>'+e.after)});return out.join('; ')}"""
 ok = n = 0; errs = []
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -27,7 +34,9 @@ with sync_playwright() as p:
         pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
         pg.goto('http://t.local/'); pg.wait_for_selector('#gsm', timeout=20000); pg.wait_for_timeout(1000)
         pg.evaluate('window.gsmTab(4)'); pg.wait_for_timeout(1500)
-        C = pg.evaluate(GET); TST = pg.evaluate("()=>((document.querySelector('#gsm-pat .tatst')||{}).textContent||'')"); TST = re.sub(r'\s+', ' ', TST); pg.close()
+        C = pg.evaluate(GET); TST = pg.evaluate("()=>((document.querySelector('#gsm-pat .tatst')||{}).textContent||'')"); TST = re.sub(r'\s+', ' ', TST); ORD = pg.evaluate(ORDER); pg.close()
+        # v455: the order never loops, never goes ahead of THE CHEAPEST FIRST MOVE, and the page follows it within each list
+        n += 1; ok += not ORD; ORD and print('MISS', w, '- order:', ORD)
         at = lambda rx: next((i for i, c in enumerate(C) if re.search(rx, c['t'])), None)
         for k in checks:
             n += 1

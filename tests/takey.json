@@ -80,6 +80,54 @@
    "why": "one sign is not enough to question the goal",
    "page": 1,
    "mustnot": "readings point to the goal"
+  },
+  {
+   "why": "the design waits for the card that works on the trust",
+   "card": "^Design the educational",
+   "line": "tafmr",
+   "must": "Change what keeps command and control in place” works on that distrust"
+  },
+  {
+   "why": "the redesign names the card that builds the trust",
+   "card": "^Redesign the leadership",
+   "line": "tafmr",
+   "must": "Build the trust first, with “Change what keeps command"
+  },
+  {
+   "why": "a sequence waits for its design, across the two lists",
+   "card": "^Set a sequence for the educational",
+   "line": "tafmr",
+   "must": "^FIRST MOVE Wait for the strategy “Design the educational program"
+  },
+  {
+   "why": "the lesser target names the card to answer first",
+   "card": "organizational transformation initiative",
+   "line": "tacond",
+   "must": "answer that first, with “Change what keeps"
+  },
+  {
+   "why": "the broad card is taken in the story's order",
+   "card": "^Change what keeps",
+   "line": "tawy",
+   "must": "every part of the story, so take it one part at a time: first the start"
+  },
+  {
+   "why": "the support sits at the start of the story",
+   "card": "^Scale the support",
+   "line": "tawy",
+   "must": "acts at the start of the story"
+  },
+  {
+   "why": "the cheapest first move waits for nothing",
+   "card": "^Scale the support",
+   "line": "tafmr",
+   "mustnot": "Take up “|Wait for"
+  },
+  {
+   "why": "too few notes for a chapter, so nothing is said",
+   "card": "^Design the educational",
+   "line": "tawy",
+   "mustnot": "of the story|close to the goal"
   }
  ],
  "fuel_break_20.json": [
@@ -131,6 +179,18 @@
    "why": "a few stray notes are not a gap",
    "page": 1,
    "mustnot": "What no card reaches"
+  },
+  {
+   "why": "a card the broad one mostly does waits for it",
+   "card": "^Start where people support the fire crews",
+   "line": "tafmr",
+   "must": "^FIRST MOVE Take up “Change what keeps"
+  },
+  {
+   "why": "help that asks for no crossing waits for no strategy",
+   "card": "^Build on the help",
+   "line": "tafmr",
+   "mustnot": "Take up “"
   }
  ],
  "wb_clinic.json": [
@@ -157,6 +217,12 @@
    "why": "nothing to say, so silent",
    "page": 1,
    "mustnot": "What no card reaches|What one card carries alone|readings point to the goal"
+  },
+  {
+   "why": "no story and no link, so no order or chapter",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "of the story"
   }
  ],
  "wb_big.json": [
@@ -171,6 +237,13 @@
    "card": "^Build on what already helps",
    "line": "tawatch",
    "must": "lasts only as long as"
+  },
+  {
+   "why": "the strategy the first move names leads the strategies",
+   "before": [
+    "^Change what keeps",
+    "^Keep the defiance"
+   ]
   }
  ],
  "wb_broadview_spatial.json": [
@@ -190,6 +263,24 @@
    "why": "resistance on no card",
    "page": 1,
    "must": "Four of the six notes (with words )?that resist the goal are on no card"
+  },
+  {
+   "why": "a place map has no start or partway, so no chapter",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "of the story"
+  },
+  {
+   "why": "the cheapest first move does not wait for the strategies",
+   "card": "^Scale the",
+   "line": "tatime",
+   "must": "need not wait for the strategies"
+  },
+  {
+   "why": "nothing has to come before what here",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "Take up “|Wait for"
   }
  ],
  "wb_1120.json#Q2=1": [
