@@ -11,7 +11,7 @@ Source: repo operationalcoherence/BCM (attached 2026-11-17).
 
 ## Added 12-15 · TA: Taking Action follows the engine (claude/kickoff_2026-12-15_TA_full_engine.md in the project)
 - ✔v452 Part 1, the engine's unused readings on the cards. ✔v453 (his yes 12-15 08:49) TWO WAYS OF RUNNING answered: the cards follow the answer (gsmModeWays, gsmTAMode). Part 2, order agreed 12-15 08:55:
-  1. v454 goal check + coverage (held for his yes). 2. Order + chapter per card. 3. Who carries it + who backs it.
+  1. ✔v454 goal check + coverage (his yes 12-15 09:57). 2. Order + chapter per card. 3. Who carries it + who backs it.
   4. What a card sets off (with it: the walk and forecast follow the TWO WAYS answer). 5. Source strength. Then F4.
 
 ## Added 12-14 16:31 · F8 finish (his ask)

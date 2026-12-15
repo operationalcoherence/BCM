@@ -1,6 +1,6 @@
 # v454 (15 Dec 2026): the goal check and coverage (Taking Action, Part 2, build 1)
 
-STATUS: built and checked. HELD on branch v454-held for his yes on the wording; main is still v453.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (09:57) on the wording.
 
 ## What changed (THE TEST on Taking Action; no new section or button; silent when there is nothing to say)
 - Coverage (gsmTACover, gsmFind.coverage), under "What holds it":
