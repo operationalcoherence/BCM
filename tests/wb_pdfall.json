@@ -1,0 +1,309 @@
+{
+ "app": "groundsmith",
+ "v": 1,
+ "saved": "2026-11-07T00:00:00Z",
+ "data": {
+  "goal": "To have the Broad Street clinic open five days a week within a year, with primary care for residents who now drive 40 minutes.",
+  "a": [
+   "The clinic lost its anchor tenant and the lease rose. Residents drive 40 minutes for primary care.",
+   "The hospital board opposes a satellite site. They say it splits referrals.",
+   "The school nurse already refers families and that works.",
+   "A stable lease and a standing shuttle would change it.",
+   "Design a shuttle route and a shared intake form.",
+   "Redesign the referral path so the school nurse can book directly.",
+   "Reinforce the school nurse relationship with paid hours."
+  ],
+  "m": [
+   [
+    2,
+    30,
+    150,
+    "Hospital board sees the satellite clinic as a threat to referrals.",
+    null,
+    3,
+    1,
+    "Mine",
+    "c1"
+   ],
+   [
+    2,
+    70,
+    170,
+    "Residents distrust a clinic that may close again.",
+    null,
+    null,
+    null,
+    null,
+    "c2"
+   ],
+   [
+    3,
+    60,
+    60,
+    "School nurse refers families already. Señora Novák said Łódź did it first.",
+    null,
+    1,
+    0,
+    "Mine",
+    "c3"
+   ],
+   [
+    3,
+    120,
+    70,
+    "Pharmacy owner offers space.",
+    null,
+    1,
+    null,
+    null,
+    "c4"
+   ],
+   [
+    4,
+    180,
+    80,
+    "A stable lease would let staff be hired.",
+    null,
+    1,
+    null,
+    null,
+    "c5"
+   ],
+   [
+    5,
+    220,
+    70,
+    "Design a shuttle route with the senior center.",
+    null,
+    1,
+    null,
+    "Mine",
+    "c6"
+   ],
+   [
+    6,
+    250,
+    90,
+    "Redesign intake so the school nurse books directly.",
+    null,
+    1,
+    null,
+    null,
+    "c7"
+   ],
+   [
+    2,
+    200,
+    180,
+    "Lease renewal is month to month.",
+    null,
+    3,
+    null,
+    null,
+    "c8"
+   ],
+   [
+    4,
+    120,
+    60,
+    "",
+    null,
+    1,
+    null,
+    null,
+    "cblank"
+   ]
+  ],
+  "p": {
+   "m": [
+    [
+     2,
+     40.35863,
+     -105.54682,
+     "Plainly uninterested,  believes wildfire risk is low and limited to areas not concerning their property. ",
+     null,
+     4,
+     0,
+     "Mine",
+     "nrcbyvg",
+     "Dana Reyes",
+     [
+      "Neighbors"
+     ]
+    ],
+    [
+     2,
+     40.359111,
+     -105.547317,
+     "Disagrees with modifying the \"natural\" environment. ",
+     null,
+     0,
+     3,
+     null,
+     "n8ucdan",
+     "Luis Ortega"
+    ],
+    [
+     2,
+     40.358494,
+     -105.545917,
+     "Has heard many stories of homes that mitigated risk that were lost anyways. Cited having insurance as a mechanism of reducing risk to livelihood. ",
+     null,
+     0,
+     3,
+     null,
+     "nr45ycm"
+    ],
+    [
+     2,
+     40.360157,
+     -105.544174,
+     "Cited financial reasons. ",
+     null,
+     0,
+     3,
+     "Mine",
+     "n6618p1"
+    ],
+    [
+     1,
+     40.35814,
+     -105.540717,
+     "Property owner removed beetle-killed trees by themselves.  ",
+     null,
+     1,
+     0,
+     "Mine",
+     "nltwk16"
+    ],
+    [
+     6,
+     40.35777,
+     -105.542028,
+     "Change perception of where wildfire risk exists in town. ",
+     null,
+     1,
+     3,
+     "Mine",
+     "n4ub5rb"
+    ],
+    [
+     6,
+     40.358399,
+     -105.555062,
+     "Redesign the road linking all of the Broadview roads  together for safer evacuation and fire apparatus access. ",
+     null,
+     1,
+     0,
+     "Mine",
+     "nsnx0h0"
+    ],
+    [
+     4,
+     40.358252,
+     -105.541674,
+     "Incentivize building a marketplace for mitigation work locally or regionally. ",
+     null,
+     1,
+     0,
+     "Mine",
+     "n8ndjmt"
+    ],
+    [
+     7,
+     40.357876,
+     -105.54074,
+     "Reinforce work already taking place by inquiring what their needs are to continue it, and ask if they know of more people interested in home mitigation who may just need support throughout the process. ",
+     null,
+     1,
+     null,
+     null,
+     "n0s1rft"
+    ]
+   ],
+   "loc": {
+    "name": "1352 Marys Lake Rd, Estes Park, Colorado, 80517",
+    "lat": 40.358104305509,
+    "lng": -105.54086484273,
+    "bb": null
+   },
+   "name": "1352 Marys Lake Rd, Estes Park, Colorado, 80517",
+   "c": [
+    40.36116,
+    -105.57235,
+    16
+   ],
+   "reach": 15
+  },
+  "voices": [
+   "Mine"
+  ],
+  "links": [
+   {
+    "f": "c1",
+    "t": "GOAL",
+    "r": 1,
+    "w": "the board said so"
+   },
+   {
+    "f": "Q.1",
+    "t": "Q.4",
+    "r": 2,
+    "w": ""
+   }
+  ],
+  "decisions": {
+   "STRATEGY|An older card": {
+    "d": 0,
+    "w": "It fits the budget cycle."
+   }
+  },
+  "others": [
+   {
+    "name": "Luis Ortega",
+    "goal": "Open the clinic by June with a night shift.",
+    "a": [
+     "Because the board never met with night staff.",
+     "",
+     "The nurses’ union backs it.",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "at": "2026-12-10",
+    "wid": null
+   }
+  ],
+  "who": "Dana Reyes",
+  "fig": {},
+  "log": [],
+  "asks": {
+   "cons|c1": "The bylaws give the board a veto over outside referrals."
+  },
+  "acts": [
+   {
+    "k": "STRATEGY|An older card",
+    "t": "2026-12-12T10:00:00Z",
+    "w": "Dana Reyes",
+    "x": "Met the board chair; she asked for referral numbers.",
+    "n": [
+     "c1"
+    ],
+    "l": [
+     "N1"
+    ],
+    "c": [
+     {
+      "id": "c1",
+      "lab": "N1",
+      "x": "The bylaws give the board a veto over outside referrals."
+     }
+    ]
+   }
+  ],
+  "remap": {
+   "c1": "2026-12-12T10:00:00Z"
+  }
+ }
+}
