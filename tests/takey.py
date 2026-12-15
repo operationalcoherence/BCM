@@ -4,7 +4,7 @@ order, and stay silent where a reading is absent? Expectations are in takey.json
     python3 takey.py ../gsm-preview.js          # prints each miss and "TAKING ACTION KEY n of m"
 
 A check is one of: card + line + must / mustnot (a pattern over that line on the matching cards; "." is every card),
-before (the first card comes ahead of the second on the page), nocard (no card title matches).
+before (the first card comes ahead of the second on the page), nocard (no card title matches), page (must / mustnot over THE TEST, v454).
 A workbook named "file.json#Q2=1" has TWO WAYS OF RUNNING answered (1, 2, or y for both) on that question (v453)."""
 import json, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -27,11 +27,12 @@ with sync_playwright() as p:
         pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
         pg.goto('http://t.local/'); pg.wait_for_selector('#gsm', timeout=20000); pg.wait_for_timeout(1000)
         pg.evaluate('window.gsmTab(4)'); pg.wait_for_timeout(1500)
-        C = pg.evaluate(GET); pg.close()
+        C = pg.evaluate(GET); TST = pg.evaluate("()=>((document.querySelector('#gsm-pat .tatst')||{}).textContent||'')"); TST = re.sub(r'\s+', ' ', TST); pg.close()
         at = lambda rx: next((i for i, c in enumerate(C) if re.search(rx, c['t'])), None)
         for k in checks:
             n += 1
-            if 'nocard' in k: good = bool(C) and at(k['nocard']) is None
+            if 'page' in k: good = bool(TST) and (re.search(k['must'], TST) is not None if 'must' in k else not re.search(k['mustnot'], TST))
+            elif 'nocard' in k: good = bool(C) and at(k['nocard']) is None
             elif 'before' in k:
                 i, j = at(k['before'][0]), at(k['before'][1]); good = i is not None and j is not None and i < j
             else:

@@ -70,6 +70,16 @@
    "card": ".",
    "line": "tafmr",
    "mustnot": "only one way stays|both ways stay"
+  },
+  {
+   "why": "what only the broad card takes up",
+   "page": 1,
+   "must": "takes up the resistance to the transition to a complex adaptive system"
+  },
+  {
+   "why": "one sign is not enough to question the goal",
+   "page": 1,
+   "mustnot": "readings point to the goal"
   }
  ],
  "fuel_break_20.json": [
@@ -106,6 +116,21 @@
    "card": ".",
    "line": "tacond",
    "mustnot": "things the .* is aimed at"
+  },
+  {
+   "why": "most resistance on one card, and what nothing else takes up",
+   "page": 1,
+   "must": "No other card takes up the resistance to the thinning near the houses"
+  },
+  {
+   "why": "an empty last mile alone does not question the goal",
+   "page": 1,
+   "mustnot": "readings point to the goal"
+  },
+  {
+   "why": "a few stray notes are not a gap",
+   "page": 1,
+   "mustnot": "What no card reaches"
   }
  ],
  "wb_clinic.json": [
@@ -127,6 +152,11 @@
     "^Redesign the referral path",
     "^Scale the support"
    ]
+  },
+  {
+   "why": "nothing to say, so silent",
+   "page": 1,
+   "mustnot": "What no card reaches|What one card carries alone|readings point to the goal"
   }
  ],
  "wb_big.json": [
@@ -155,6 +185,11 @@
    "card": "^Scale the",
    "line": "tawatch",
    "must": "lasts only as long as"
+  },
+  {
+   "why": "resistance on no card",
+   "page": 1,
+   "must": "Four of the six notes (with words )?that resist the goal are on no card"
   }
  ],
  "wb_1120.json#Q2=1": [
@@ -169,6 +204,11 @@
    "card": ".",
    "line": "tafmr",
    "mustnot": "Say plainly that the hierarchical"
+  },
+  {
+   "why": "two signs, so the goal is questioned",
+   "page": 1,
+   "must": "Two readings point to the goal.*First, the way of working you said stays"
   }
  ],
  "wb_1120.json#Q2=2": [
@@ -241,6 +281,19 @@
   {
    "why": "no card starts from the way that goes",
    "nocard": "^Start where people support the normal days"
+  }
+ ],
+ "wb_goalcheck.json": [
+  {
+   "why": "empty last mile and resistance aimed at the goal",
+   "page": 1,
+   "must": "The goal itself ?Two readings point to the goal"
+  },
+  {
+   "why": "each card's goal line says so",
+   "card": ".",
+   "line": "tagoalr",
+   "must": "Two readings point to revising the goal"
   }
  ]
 }

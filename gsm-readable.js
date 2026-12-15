@@ -5091,6 +5091,148 @@ window.gsmWhose = function (yours, project, person) {
     else if (GSM_TAM_KEEP.test(ttl) && names(L) && !names(K))
       gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "Support here is tied to " + way(L) + ", which you said goes, so expect some of it to cool once that is clear.");
   }
+  /* v454 (Gregory, 15 Dec 2026, Part 2 of the Taking Action build): COVERAGE and the GOAL CHECK. Coverage: what resists the
+     goal, or has to be true for it (Q.4), that no card carries, or that only the broad card ("Change what keeps ...")
+     carries. The goal check speaks only when two readings or more point at the goal itself. Both are put in gsmFind and
+     said in THE TEST; both are silent when there is nothing to say. Run again whenever the page or the story is. */
+  function gsmTACover() {
+    var R = gsmPatCards(), src = gsmMeanSrc().filter(function (n) { return n.note; });
+    if (!R.length) return null;
+    var CT = R.map(function (c) {
+        var r = gsmFcRow(c) || {};
+        return { c: c, ids: gsmTAIds(c), sys: "sys" === r.seed };
+      }),
+      on = function (ref, f) {
+        ref = gsmTANorm(String(ref));
+        return CT.some(function (x) { return (!f || f(x)) && x.ids[ref]; });
+      },
+      narrow = function (x) { return !x.sys; },
+      res = src.filter(function (n) { return n.side < 0 && GSM_LA_RES.indexOf(+n.em) >= 0 && null != n.em; }),
+      need = src.filter(function (n) { return 4 === +n.k; }),
+      /* answered in Q.5 to Q.7: an answer or a design note sharing two or more of its words (the engine's own reach test),
+         so writing one clears the gap even before a card is made of it; a note that itself resists never answers one */
+      LB = function (q) { return /^P/.test(q) ? q.replace(/^P/, "N") + " (place)" : q.replace(/^note /, "N"); },
+      bad = {},
+      said = function (n) {
+        var NR = window.gsmNR, q = gsmTANorm(String(n.ref)), me = LB(q);
+        return !!(NR && NR.t) && NR.t.some(function (x) {
+          return x.lab === me && ("yes" === x.ak || "y" === x.ak || x.lk || (x.bys || []).some(function (b) { return !bad[b]; }));
+        });
+      },
+      off = function (n) { return !on(n.ref) && !said(n); },
+      sys = CT.filter(function (x) { return x.sys; })[0] || null;
+    res.forEach(function (n) { bad[LB(gsmTANorm(String(n.ref)))] = 1; });
+    var
+      one = sys ? res.filter(function (n) { return on(n.ref) && !on(n.ref, narrow); }) : [],
+      /* conditions the resistance is aimed at that the broad card alone carries; one inside another is said once */
+      cd = !sys ? [] : (gsmFindCond() || []).filter(function (x) {
+        return "about" === x.from && x.ids.filter(function (i) { return sys.ids[gsmTANorm(String(i))]; }).length >= 2 &&
+          !x.ids.some(function (i) { return on(i, narrow); });
+      }).sort(function (a, b) { return b.ids.length - a.ids.length || b.name.length - a.name.length; }),
+      names = [];
+    cd.forEach(function (x) {
+      var k = " " + gsmWhoKey(x.name) + " ";
+      names.some(function (y) { var q = " " + gsmWhoKey(y) + " "; return q.indexOf(k) >= 0 || k.indexOf(q) >= 0; }) || names.push(x.name);
+    });
+    return { res: res, resOff: res.filter(off), need: need, needOff: need.filter(off), sys: sys && sys.c, one: one, names: names.slice(0, 4) };
+  }
+  function gsmPatCards() {
+    var P = document.getElementById("gsm-pat");
+    return P ? [].slice.call(P.querySelectorAll(".coa")) : [];
+  }
+  /* the resistance that names what it is aimed at, and how much of that is aimed at the change the goal asks for:
+     its end state, or, when the goal moves from one thing to another, the change itself */
+  function gsmGoalAimed(res) {
+    var g = String(C.goal || "").toLowerCase().replace(/\s+/g, " ").trim(),
+      v = (/^(?:to\s+)?([a-z]{4,})\b/.exec(g) || [])[1] || "",
+      mv = /\bfrom\b.+\bto\b/.test(g),
+      E = gsmGoalEnds(),
+      L = res.map(function (n) { return { n: n, t: gsmTarget(n) }; }).filter(function (x) { return x.t && x.t.show; }),
+      at = L.filter(function (x) {
+        var t = " " + String(x.t.show).toLowerCase().replace(/[^a-z\- ]/g, " ").trim() + " ", k = x.t.key[x.t.key.length - 1];
+        return E.some(function (e) { return t.indexOf(" " + e + " ") >= 0; }) ||
+          (mv && (k === v || /^(change|changes|transition|transformation)$/.test(k)));
+      });
+    return { named: L.length, at: at.map(function (x) { return x.n; }) };
+  }
+  function gsmGoalCheck(V) {
+    var S = [], T = null, A = gsmGoalAimed(V.res), M = gsmTAModeOf();
+    try { T = gsmFind().tension; T = T && T.v; } catch (e) {}
+    M && M.keep && "from" === M.ways[0].end && S.push({ k: "way", t: "the way of working you said stays is the one the goal moves away from" });
+    gsmFindLM() && S.push({ k: "mile", t: "no notes sit near the goal, so nothing yet shows how the last stretch could be reached" });
+    A.at.length >= 2 && A.at.length * 3 >= A.named && S.push({ k: "aim", t: "much of the resistance is aimed at the change the goal asks for, not only at how it is being made" });
+    V.needOff.length >= 2 && V.needOff.length * 2 >= V.need.length
+      ? S.push({ k: "need", t: "most of what has to be true for the goal (Q.4) is on no card" })
+      : V.resOff.length >= 3 && V.resOff.length * 2 >= V.res.length && S.push({ k: "reach", t: "most of what resists the goal is on no card" });
+    T && T.K && T.no.length && T.no.length >= T.lv.length &&
+      S.push({ k: "protect", t: "what the system may protect would be given up, with little in place of it" });
+    return { signs: S, on: S.length >= 2 };
+  }
+  function gsmTAGoal() {
+    var P = document.getElementById("gsm-pat"), tst = P && P.querySelector(".tatst");
+    if (!tst) return;
+    [].slice.call(P.querySelectorAll(".tacov,.tagck")).forEach(function (x) {
+      var r = x.parentNode;
+      r.removeChild(x);
+      r.classList.contains("tatr") && 1 === r.children.length && r.parentNode.removeChild(r);
+    });
+    var V = gsmTACover();
+    if (!V) return;
+    /* notes with an emotion and no words can't be on a card (14 Dec rule), so the counts say they are of notes with words */
+    var ww = [].concat((C.m || []).map(function (t) { return [t, t && t[2] > 118]; }), ((C.p && C.p.m) || []).map(function (t) { return [t, t && 2 === t[0]]; })).some(function (x) {
+      return x[1] && !String(x[0][3] || "").trim() && "number" == typeof x[0][5] && GSM_LA_RES.indexOf(x[0][5]) >= 0;
+    }) ? " with words" : "";
+    var G = gsmGoalCheck(V), N = function (n) { return GSM_NUMW[n] || n; },
+      rowOf = function (lab, before) {
+        var r = [].slice.call(tst.querySelectorAll(".tatr")).filter(function (x) {
+          var l = x.querySelector(".tatl");
+          return l && l.textContent.trim().toLowerCase() === lab.toLowerCase();
+        })[0];
+        if (r) return r;
+        r = document.createElement("div");
+        r.className = "tatr";
+        r.innerHTML = '<div class="tatl">' + lab + "</div>";
+        tst.insertBefore(r, before || null);
+        return r;
+      },
+      line = function (cls, lab, v, t, notes) {
+        var d = document.createElement("div");
+        d.className = cls;
+        d.innerHTML = (lab ? "<i>" + lab + "</i> " : "") + (v ? '<span class="tav tav-' + v.replace(" ", "") + '">' + v.toUpperCase() + "</span> " : "") + Gt(t) +
+          (notes && notes.length ? '<details class="more"><summary>What they say</summary>' + notes.slice(0, 8).map(function (n) { return "<div>" + Gt(String(n.txt).trim()) + "</div>"; }).join("") + (notes.length > 8 ? "<div>And " + (notes.length - 8) + " more.</div>" : "") + "</details>" : "");
+        return d;
+      },
+      first = tst.querySelector(".tatr");
+    gsmFindPut("coverage", { res: V.res.length, off: V.resOff.map(function (n) { return n.ref; }), need: V.need.length, needOff: V.needOff.map(function (n) { return n.ref; }), one: V.one.length, names: V.names }, "placed");
+    gsmFindPut("goalCheck", { on: G.on, signs: G.signs.map(function (x) { return x.k; }) }, "inferred");
+    if (V.resOff.length >= 2 && V.resOff.length * 4 >= V.res.length) {
+      var all = V.resOff.length === V.res.length, E = [0, 0, 0, 0, 0];
+      V.resOff.forEach(function (n) { E[+n.em]++; });
+      var em = [0, 2, 4].filter(function (e) { return E[e]; }).sort(function (a, b) { return E[b] - E[a]; }).map(function (e) { return GSMEMO[e]; });
+      rowOf("What holds it", first).appendChild(line("tacov", "What no card reaches", "not yet",
+        gsmTCap(all ? (2 === V.res.length ? "neither" : "none") + " of the " + N(V.res.length) + " notes" + ww + " that resist the goal is on a card" : N(V.resOff.length) + " of the " + N(V.res.length) + " notes" + ww + " that resist the goal are on no card") +
+          ", and nothing in Q.5 to Q.7 answers them. They carry " + gsmMeanList(em) + ". Whatever the cards change, the conditions behind these stay as they are, so this resistance is likely to stay too. Say in Q.5 or Q.6 what you would design or redesign for each, in the words these notes use.", V.resOff));
+    }
+    if (V.sys && (V.names.length || (V.one.length >= 4 && V.one.length * 2 >= V.res.length))) {
+      var ti = ((V.sys.querySelector(".hd .taact") || {}).textContent || "").trim().replace(/[“”]/g, ""),
+        big = V.one.length >= 4 && V.one.length * 2 >= V.res.length, nm = V.names.map(gsmFsThe);
+      rowOf("What holds it", first).appendChild(line("tacov", "What one card carries alone", "",
+        (big ? "Most of the resistance" + (ww && " written in words") + " is on one card only, “" + ti + ".”" + (nm.length ? " No other card takes up the resistance to " + gsmMeanList(nm).replace(/ and (?=[^,]*$)/, " or ") + "." : "")
+             : "Only one card, “" + ti + ",” takes up the resistance to " + gsmMeanList(nm) + ".") +
+          " If that card stalls, nothing else reaches " + (nm.length > 1 ? "them" : nm.length ? "it" : "most of it") + ", so " + (nm.length > 1 ? "start it on one of these rather than on all of them at once." : nm.length ? "start that card there." : "start it on one part of what it covers rather than on all of it at once.")));
+    }
+    if (!G.on) return;
+    var ed = gsmGoalEditable(), n = N(G.signs.length),
+      at = [].slice.call(tst.querySelectorAll(".tatr")).filter(function (x) { return /^where the reading splits$/i.test((x.querySelector(".tatl") || {}).textContent || ""); })[0];
+    rowOf("The goal itself", at).appendChild(line("tagck", "", "",
+      gsmTCap(n) + " readings point to the goal, not only to the cards. " + G.signs.map(function (x, i) { return ["First", "Second", "Third", "Fourth", "Fifth"][i] + ", " + x.t; }).join(". ") +
+        ". The starting goal may not be the ending goal. Before starting the cards, ask those who resist it what they would want in its place, and whether a nearer goal would open the way."));
+    ed && gsmPatCards().forEach(function (c) {
+      var h = c.querySelector(".bd > .tastrip > .tagoalr .tagoalh");
+      h && !/^You said only/.test(h.textContent) &&
+        (h.textContent = gsmTCap(n) + " readings point to revising the goal before starting this card (The goal itself, in THE TEST). Rewrite it here and every course of action and map is read again.");
+    });
+  }
   function gsmTAOrder(cards) {
     var P = [];
     /* v438: every card run, including those too thin for LOOKING AHEAD */
@@ -6239,6 +6381,9 @@ window.gsmWhose = function (yours, project, person) {
     try {
       gsmTensApply0();
     } finally {
+      try {
+        gsmTAGoal(); /* v454 */
+      } catch (e) {}
       gsmFindTA();
     }
   }
@@ -29029,7 +29174,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v453"); /* bump with every version */
+        t && (t.textContent = "v454"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
