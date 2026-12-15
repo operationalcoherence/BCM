@@ -1,6 +1,6 @@
 # v458 (15 Dec 2026): source strength
 
-STATUS: HELD on branch v458-source-strength until Gregory's yes on the wording.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (13:56) on the wording and on CHECK FIRST showing under FIRST MOVE.
 
 Taking Action, Part 2, build 5. No new section or button. CHECK FIRST (v382) is rebuilt as a finding.
 
