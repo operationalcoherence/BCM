@@ -28717,7 +28717,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v450"); /* bump with every version */
+        t && (t.textContent = "v451"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -40526,6 +40526,7 @@ var qrcode = function() {
     "#gsm-lead details.rfold{margin:10px 0 0}#gsm-lead details.rfold>summary{cursor:pointer;font-size:13.5px;text-decoration:underline;margin:4px 0}" +
     "#gsm-lead details.rfold[data-k=cmp]>summary{text-decoration:none;font-weight:700;letter-spacing:.12em;font-size:11.5px;margin-top:14px}#gsm-lead details.rfold[data-k=cmp]>summary::after{content:' +';font-weight:400}#gsm-lead details.rfold[data-k=cmp][open]>summary::after{content:' \\2212'}" +
     "#gsm-lead .etake{margin:8px 0 12px;align-items:center}" +
+    "#gsm-lead .eadd{margin:14px 0 4px;align-items:center}#gsm-lead .eaddf{border:1px solid #ccc;padding:10px 12px;margin:14px 0 4px}#gsm-lead .eaddf label{display:block;margin:8px 0 0}#gsm-lead .eaddf input[type=text],#gsm-lead .eaddf select{display:block;margin-top:3px;font:inherit;font-size:15px;padding:6px 8px;width:100%;max-width:340px;box-sizing:border-box}" +
     "#gsm-lead .pkwait{border:1.5px dashed #9a9a9a;background:#faf9f6;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;margin:8px 0;animation:gsmpk 1.6s ease-in-out infinite alternate}" +
     "#gsm-lead .lstory{margin:6px 0 16px}#gsm-lead .lstory>.rh{margin-top:6px}#gsm-lead .lstory .lsub{margin:0 0 8px}#gsm-lead .lstory .lsp p{font-size:15.5px;line-height:1.6;color:#111;margin:0 0 10px}" +
     "#gsm-lead .lsqh{margin-top:16px}#gsm #gsm-lead .sevq.lsq{display:block;border:1.5px solid #222;padding:8px 14px 10px;margin:4px 0 8px}#gsm-lead .lstory .lwho{margin-top:6px}#gsm-lead .lsb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}#gsm-lead .lstd{margin:8px 0 4px;padding:2px 0 0 12px;border-left:3px solid #111}" +
@@ -40845,6 +40846,95 @@ var qrcode = function() {
       });
     return r;
   }
+  /* v451 (F8 finish; the file route, his question 3 since 26 Nov, decided in the build): a respondent who won't share
+     live can hand the lead a saved workbook. The lead adds it here. It stays on the lead's device only: never sent to the
+     project or to Google, so no rule change; it counts in Respondents, Project at a glance, and everyone together. */
+  var FK = function (pid) { return "groundsmith-web-f8files-" + pid; };
+  function filesOf(pid) {
+    try {
+      var a = JSON.parse(localStorage.getItem(FK(pid)) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function putFiles(pid, a) {
+    try {
+      a.length ? localStorage.setItem(FK(pid), JSON.stringify(a)) : localStorage.removeItem(FK(pid));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function fileRows(pid) {
+    return filesOf(pid).map(function (x) {
+      var r = readWb(x);
+      r.file = 1;
+      r.at = x.added || r.at;
+      return r;
+    });
+  }
+  function addFileAsk(f) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var x = null, w = null;
+      try {
+        x = JSON.parse(rd.result);
+        w = x && x.app && x.data ? x.data : x;
+      } catch (e) {}
+      var ok = w && typeof w === "object" && (Array.isArray(w.a) || Array.isArray(w.m) || (w.p && Array.isArray(w.p.m)));
+      if (!ok) {
+        dash.add = null;
+        dash.err = "That file isn’t a Bear Canyon workbook. Choose a workbook saved with Save, or Save as a file.";
+        return drawDash();
+      }
+      dash.err = "";
+      dash.msg = "";
+      dash.add = { json: JSON.stringify(w), name: String(w.who || "").trim().slice(0, 60), voice: String(w.voice || ""), fname: f.name };
+      drawDash();
+    };
+    rd.readAsText(f);
+  }
+  function addFileHtml() {
+    var a = dash.add, vs = (st.cur && st.cur.voices) || [];
+    if (!a)
+      return (
+        '<div class="lrow eadd"><button type="button" class="pbtn" data-l="dadd">Add a saved workbook</button>' +
+        '<span class="lh">For a respondent who would rather send you a file than share as they work.</span>' +
+        '<input type="file" accept=".json,application/json" id="gsm-dfile" hidden></div>'
+      );
+    return (
+      '<div class="eaddf"><div class="ewh">ADD A SAVED WORKBOOK</div><div class="lh">From ' + esc(a.fname) + ". Add only a workbook its author gave you to add. " +
+      "It stays on this device: it is not sent to the project, and it shows only here, in this browser.</div>" +
+      '<label class="lh">Their name <input type="text" id="gsm-dfn" maxlength="60" value="' + esc(a.name) + '"></label>' +
+      '<label class="lh">Their voice <select id="gsm-dfv"><option value="">No voice</option>' +
+      vs.map(function (v) { return '<option' + (v === a.voice ? " selected" : "") + ">" + esc(v) + "</option>"; }).join("") +
+      "</select></label>" +
+      '<div class="lrow"><button type="button" class="btn" data-l="daddyes">Add it</button><button type="button" class="btn alt" data-l="daddno">Cancel</button></div></div>'
+    );
+  }
+  function addFileDo() {
+    var p = st.cur, a = dash.add;
+    if (!p || !a) return;
+    var nm = (document.getElementById("gsm-dfn") || {}).value, vc = (document.getElementById("gsm-dfv") || {}).value;
+    nm = String(nm == null ? a.name : nm).trim();
+    if (!nm) {
+      dash.err = "Give their name, so their notes are told apart from everyone else’s.";
+      return drawDash();
+    }
+    var L = filesOf(p.id), id = "file-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    L.push({ id: id, name: nm, voice: vc || "", data: { json: a.json }, added: Date.now() });
+    if (!putFiles(p.id, L)) {
+      dash.err = "This device has no room to keep that workbook.";
+      return drawDash();
+    }
+    dash.add = null;
+    dash.err = "";
+    var rr = fileRows(p.id).filter(function (x) { return x.uid === id; })[0];
+    rr && (dash.rows = dash.rows.concat([rr]).sort(function (x, y) { return y.at - x.at; }));
+    dash.msg = nm + "’s workbook was added, on this device only.";
+    drawDash();
+  }
   function loadDash(quiet) {
     var p = st.cur;
     if (!p || !p.id || dash.busy) return;
@@ -40890,7 +40980,7 @@ var qrcode = function() {
           var x = d.data();
           x.id = d.id;
           return readWb(x);
-        });
+        }).concat(fileRows(pid)); /* v451: workbooks added from a file, on this device only */
         dash.rows.sort(function (a, b) {
           return b.at - a.at;
         });
@@ -40954,7 +41044,7 @@ var qrcode = function() {
       h = '<div class="dash" id="gsm-ldash"><div class="ll" style="font-weight:700;letter-spacing:.12em;font-size:11.5px">EVERY WORKBOOK</div>';
     if (!p || dash.pid !== p.id || (dash.busy && !dash.at)) return h + '<div class="lh">Loading…</div></div>';
     var rows = dash.rows,
-      now = rows.filter(function (r) { return r.at && Date.now() - r.at < NOWMS; }).length;
+      now = rows.filter(isNow).length;
     /* v365: one respondent's page opens on them, not on the whole project's counts */
     if (rows.length && dash.who && rowOf(dash.who)) return '<div class="dash" id="gsm-ldash">' + (dash.err ? '<div class="lmsg" role="status">' + esc(dash.err) + "</div>" : "") + (dash.msg ? '<div class="lmsg lok" role="status">' + esc(dash.msg) + "</div>" : "") + personHtml(rowOf(dash.who)) + "</div>";
     h +=
@@ -40964,11 +41054,11 @@ var qrcode = function() {
     h += '<div class="lh">' + (dash.taking ? "Taking answers. Each respondent’s workbook is sent to you as they work. “Working now” means saved in the last 5 minutes." : "<b>Not taking answers.</b> Respondents can still open their workbooks, but nothing new is sent to you.") + "</div>";
     if (dash.err) h += '<div class="lmsg" role="status">' + esc(dash.err) + "</div>";
     if (dash.msg) h += '<div class="lmsg lok" role="status">' + esc(dash.msg) + "</div>";
-    if (!rows.length) h += '<div class="lh" style="margin-top:6px">Send the invite link below. Each respondent who opens it and chooses Begin shows up here.</div>' + takeHtml();
+    if (!rows.length) h += '<div class="lh" style="margin-top:6px">Send the invite link below. Each respondent who opens it and chooses Begin shows up here.</div>' + takeHtml() + (p.sample ? "" : addFileHtml());
     else {
       var wr = dash.who ? rowOf(dash.who) : null;
       dash.who && !wr && (dash.who = "");
-      h += wr ? personHtml(wr) : (window.gsmLeadNav ? "" : tabsHtml()) + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : takeHtml() + peopleHtml(rows));
+      h += wr ? personHtml(wr) : (window.gsmLeadNav ? "" : tabsHtml()) + (dash.tab === "glance" ? readHtml() || '<div class="lh" style="margin-top:8px">Nothing to read yet: no workbook here could be read.</div>' : takeHtml() + peopleHtml(rows) + (p.sample ? "" : addFileHtml()));
     }
     return h + "</div>";
   }
@@ -40983,7 +41073,7 @@ var qrcode = function() {
   var GRPS = [["WORKING NOW", "saved in the last 5 minutes"], ["STILL GOING", "started, not finished"], ["FINISHED", "all 7 questions answered"]],
     GMAX = 9;
   function isNow(r) {
-    return !!(r.at && Date.now() - r.at < NOWMS);
+    return !r.file && !!(r.at && Date.now() - r.at < NOWMS);
   }
   function tabsHtml() {
     return (
@@ -41003,6 +41093,11 @@ var qrcode = function() {
     return h + "</div>";
   }
   function delAsk(r) {
+    if (r.file)
+      return (
+        '<div class="warn">Remove ' + esc(r.name) + "’s workbook from this project? It was added from a file and kept only on this device. The file itself is not touched.</div>" +
+        '<div class="lrow"><button type="button" class="btn" data-l="ddelyes" data-u="' + esc(r.uid) + '">Remove it</button><button type="button" class="btn alt" data-l="ddelno">Keep it</button></div>'
+      );
     return (
       '<div class="warn">Delete ' + esc(r.name) + "’s workbook from this project? It can’t be undone. Their copy on their own device is kept" +
       (dash.taking ? ", and if they keep working it is sent again. To stop that, stop taking answers first." : ".") +
@@ -41014,12 +41109,12 @@ var qrcode = function() {
       h =
         '<div class="ecard"><div class="ecth"><button type="button" class="ecn" data-l="dopen" data-u="' + u + '">' + esc(r.name) + "</button>" +
         (isNow(r) ? '<span class="enow">NOW</span>' : "") + '<span class="ect">' + esc(agoT(r.at)) + "</span></div>" +
-        '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + "</div>";
+        '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + (r.file ? " · added from a file, on this device only" : "") + "</div>";
     h += r.ok
       ? stepsHtml(r) + '<div class="lh">' + r.answered + " of 7 questions answered · " + r.notes + (r.notes === 1 ? " note" : " notes") + '</div><div class="eemo"><span class="lh">Main emotion:</span> ' + emoCell(r) + "</div>"
       : '<div class="lh">This workbook couldn’t be read. It may have been saved by a newer or older version of the workbook.</div>';
     h +=
-      '<div class="eact"><button type="button" class="lnk" data-l="dopen" data-u="' + u + '">Open</button><a class="lnk" href="' + esc(remindHref(r)) + '">Remind</a></div>';
+      '<div class="eact"><button type="button" class="lnk" data-l="dopen" data-u="' + u + '">Open</button>' + (r.file ? "" : '<a class="lnk" href="' + esc(remindHref(r)) + '">Remind</a>') + "</div>";
     return h + "</div>";
   }
   function peopleHtml(rows) {
@@ -41064,11 +41159,11 @@ var qrcode = function() {
       h = '<div class="eper"><button type="button" class="pback" data-l="dback">← All respondents</button>';
     h +=
       '<div class="eph"><b>' + esc(r.name) + "</b>" + (isNow(r) ? '<span class="enow">NOW</span>' : "") + "</div>" +
-      '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + " · last change " + esc(agoT(r.at)) + (r.ok ? " · " + r.notes + (r.notes === 1 ? " note" : " notes") : "") + "</div>";
+      '<div class="ev">' + (r.voice ? esc(r.voice) : "No voice") + (r.file ? " · added from a file " + esc(agoT(r.at)) + ", on this device only" : " · last change " + esc(agoT(r.at))) + (r.ok ? " · " + r.notes + (r.notes === 1 ? " note" : " notes") : "") + "</div>";
     h +=
       '<div class="lrow">' +
       (r.ok ? '<button type="button" class="pbtn on" data-l="rme" data-u="' + u + '">See their landscape →</button><button type="button" class="pbtn" data-l="dfile" data-u="' + u + '">Save as a file</button>' : "") +
-      '<a class="pbtn" href="' + esc(remindHref(r)) + '">Remind</a><button type="button" class="pdel" data-l="ddel" data-u="' + u + '">Delete their workbook</button></div>';
+      (r.file ? "" : '<a class="pbtn" href="' + esc(remindHref(r)) + '">Remind</a>') + '<button type="button" class="pdel" data-l="ddel" data-u="' + u + '">' + (r.file ? "Remove their workbook" : "Delete their workbook") + "</button></div>";
     dash.ask === r.uid && (h += delAsk(r));
     if (!r.ok) return h + '<div class="lh">This workbook couldn’t be read. It may have been saved by a newer or older version of the workbook.</div></div>';
     if (r.ok)
@@ -41524,6 +41619,15 @@ var qrcode = function() {
     var p = st.cur,
       r = rowOf(u);
     if (!p || !r) return;
+    if (r.file) {
+      putFiles(p.id, filesOf(p.id).filter(function (x) { return x.id !== u; }));
+      dash.rows = dash.rows.filter(function (x) { return x.uid !== u; });
+      dash.ask = "";
+      dash.open === u && (dash.open = "");
+      dash.who === u && (dash.who = "");
+      dash.msg = r.name + "’s workbook was removed from this device.";
+      return drawDash();
+    }
     dash.msg = "Deleting…";
     drawDash();
     window.gsmF8
@@ -42368,6 +42472,7 @@ var qrcode = function() {
           });
       })
       .then(function () {
+        putFiles(p.id, []); /* v451: workbooks added from a file go with the project */
         st.cur = null;
         st.busy = false;
         refresh().then(function () {
@@ -42390,7 +42495,7 @@ var qrcode = function() {
     if (!b || !box.contains(b)) return;
     var k = b.getAttribute("data-l"),
       i = +b.getAttribute("data-i");
-    if (st.cur && st.cur.sample && /^(ddel|ddelyes|dtake|save|del|delyes)$/.test(k)) {
+    if (st.cur && st.cur.sample && /^(ddel|ddelyes|dtake|save|del|delyes|dadd|daddyes)$/.test(k)) {
       dash.msg = "This is a sample project, so nothing in it can be changed.";
       return drawDash();
     }
@@ -42445,6 +42550,11 @@ var qrcode = function() {
     } else if (k === "ddel") ((dash.ask = b.getAttribute("data-u")), (dash.msg = ""), drawDash());
     else if (k === "ddelno") ((dash.ask = ""), drawDash());
     else if (k === "ddelyes") delWb(b.getAttribute("data-u"));
+    else if (k === "dadd") {
+      var fi = document.getElementById("gsm-dfile");
+      fi && fi.click();
+    } else if (k === "daddyes") addFileDo();
+    else if (k === "daddno") ((dash.add = null), (dash.err = ""), drawDash());
     else if (k === "dtake") setTaking(!dash.taking);
     else if (k === "rvoice") ((dash.voice = b.getAttribute("data-v") || ""), drawDash());
     else if (k === "rtog") openTogether();
@@ -42550,7 +42660,12 @@ var qrcode = function() {
     } catch (e) {}
     box.addEventListener("change", function (e) {
       var t = e.target;
+      t && t.id === "gsm-dfile" && t.files && t.files[0] && addFileAsk(t.files[0]);
+      t && t.id === "gsm-dfv" && dash.add && (dash.add.voice = t.value);
       t && t.matches && t.matches('select[data-l="cmp"]') && ((dash[t.getAttribute("data-k")] = t.value), drawDash());
+    });
+    box.addEventListener("input", function (e) {
+      e.target && e.target.id === "gsm-dfn" && dash.add && (dash.add.name = e.target.value);
     });
     box.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target && e.target.id === "gsm-lpv") {
@@ -44800,7 +44915,8 @@ var qrcode = function() {
         else if (c.classList.contains("sqr")) {
           var qq = c.querySelector(".sqq").cloneNode(true), tg = qq.querySelector(".sqt");
           tg && tg.parentNode.removeChild(tg);
-          R.sevq.push({ h: half, q: clean(qq.textContent), tag: tg ? clean(tg.textContent) : "", t: clean(c.querySelector(".sqa").textContent) });
+          R.sevq.push({ h: half, q: clean(qq.textContent), tag: tg ? clean(tg.textContent) : "", t: clean(c.querySelector(".sqa").textContent),
+            full: [].map.call(c.querySelectorAll(".sqfb p"), function (p) { return clean(p.textContent); }).filter(Boolean) }); /* v451: the fold, for section 2 */
         }
       });
     } catch (e) {
@@ -45255,12 +45371,15 @@ var qrcode = function() {
       R.placeImg && (y += 6, kicker("The place", { after: 8 }), picture(R.placeImg, 300, "The place map, with the notes where they were marked."));
     }
     /* WHY */
-    if (R.finds.length) {
-      h1("2", "Why it behaves this way", "What the landscape and the words show together: the patterns that hold the situation where it is.");
-      R.finds.forEach(function (f) {
+    /* v451 (his call 12-14): WHY IT BEHAVES THIS WAY left the page in v450, and the seven rows' full stories now say it,
+       so section 2 is those full stories, the PDF's stand-in for the page's folds. Silent rows stay silent. */
+    var SF = R.sevq.filter(function (r) { return r.full && r.full.length; });
+    if (SF.length) {
+      h1("2", "The seven questions, in full", "The full story behind each answer on the Summary page: why the situation behaves as it does.");
+      SF.forEach(function (r) {
         room(60);
-        kicker(f.k, { col: ACC, size: 8, after: 10 });
-        f.ps.forEach(function (p) {
+        kicker(r.q, { col: ACC, size: 8, after: 10 });
+        r.full.forEach(function (p) {
           para(p);
         });
         y += 6;

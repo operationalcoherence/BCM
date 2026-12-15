@@ -65,10 +65,14 @@ Estimate: 7 to 10 versions over several desktop sessions. Updated 26 Nov, 21:00,
 7. **v7, wrap-up:**
    - **Compare two people or voices: done in v317.** COMPARE TWO, last in READING THEM TOGETHER, shown with 3+ people. `tests/f8cmp.py`.
    - ~~take everyone to Taking Action~~ (covered by See everyone's ground together).
-   - a file route kept as a fallback ("Add it" link): waits on Gregory's answer to question 3 below.
-   - the full privacy page (needs his short legal look).
-   - App Check (console work in his Chrome).
-   - deploy the rules.
+   - **File route: done in v451** (decided in the build; Gregory can reverse). Respondents → "Add a saved workbook": the lead
+     picks a file a respondent gave them, confirms name and voice. Kept on the lead's device only (localStorage
+     groundsmith-web-f8files-<pid>), never sent to Firestore, so no rule change. Counts in Respondents, Project at a glance and
+     everyone together; no Remind, never "working now"; Remove on their page; cleared when the project is deleted.
+     `tests/f8file.py`.
+   - the full privacy page: built (v318, v319, v343, v366); **the lawyer's read is in progress** (as of 11 Dec).
+   - App Check (console work in his Chrome): **still open, his.**
+   - ~~deploy the rules~~ done 26 Nov 13:54.
 7b. **Lead dashboard in three levels: done in v320, v321** (Gregory chose mockup B, 26 Nov; design in
    claude/lead_dashboard_design_2026-11-26.md).
    - Tabs **Project at a glance** (opens first since v321) and **People** (cards in Working now, Still going, Finished; a
@@ -86,7 +90,7 @@ Estimate: 7 to 10 versions over several desktop sessions. Updated 26 Nov, 21:00,
 
 1. ~~Who may lead a project?~~ **Decided 26 Nov: anyone who signs in with Google.**
 2. ~~How long answers are kept, and who can delete them?~~ **Decided 26 Nov:** kept until the lead deletes the project; anyone can delete their own workbook; a lead can delete any workbook in their project. Anonymous Auto clean-up stays **off**.
-3. Does the file route stay for people who don't want to share live?
+3. ~~Does the file route stay?~~ **Built in v451 as device-only** (see 7). Reverse if unwanted.
 4. Which account owns the Firebase project long term? (Today: operationalcoherence@gmail.com.)
 5. ~~Admin account and solo counter~~ **Decided 26 Nov:** admin is operationalcoherence@gmail.com; no solo counter (see 5b).
 6. ~~Publish the rules again~~ **Done 26 Nov 13:54.**
