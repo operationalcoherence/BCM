@@ -1363,7 +1363,7 @@ window.gsmWhose = function (yours, project, person) {
     var st = document.createElement("style");
     st.id = "gsm-ta-css";
     st.textContent =
-      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tala{border-top:1px solid #ddd;margin-top:10px;padding-top:8px}#gsm .tastrip .tala-h{display:block;font-size:19px;letter-spacing:.1em;color:#111;margin-bottom:4px}#gsm .tastrip{font-size:14.5px}#gsm .tastrip .tsl{font-size:15.5px;letter-spacing:.06em;color:#111;margin-right:6px}#gsm .tastrip .tafmr{font-size:16px}#gsm .tastrip .tafmr .tsl{font-size:17px}#gsm .tastrip .tala-h.tsl{font-size:19px}#gsm .tastrip .coacall{font-size:14px}#gsm .tala-r{margin:3px 0}#gsm .tatip,#gsm .tatime{display:block}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}#gsm .coa.slim .tastrip>:not(.tafmr):not(.tawy):not(.taideal):not(.tagoalr):not(.tawh){display:none!important}#gsm .coa.slim .tawhy,#gsm .coa.slim .taev,#gsm .coa.slim .tamap .selbox,#gsm .coa.slim .gtcwl,#gsm .coa.slim .tamap .gtfsb,#gsm .coa.slim .tamap .grleg,#gsm .coa.slim .grel:not(.console) .bt:not(.wgo){display:none!important}#gsm .tafull{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;cursor:pointer}#gsm .tafull:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .coa:not(.slim) .tafull:before{content:'\\2212'}#gsm .tafull:hover{background:#f1efe9}";
+      "#gsm .tskl>div{margin:3px 0}#gsm .tskl .tskd{font-size:13px;color:#666;letter-spacing:0;text-transform:none;font-weight:400}#gsm .tatst{border:2px solid #111;background:#fff;padding:12px 18px 10px;margin:14px 0 18px}#gsm .tatq{font-size:12px;font-weight:700;letter-spacing:.16em;color:#444}#gsm .tatqq{font-size:19px;line-height:1.4;color:#111;margin:4px 0 4px}#gsm .tatsub{font-size:13px;color:#666;margin-bottom:8px}#gsm .tatr{border-top:1px solid #ddd;padding:8px 0 6px;font-size:15px;line-height:1.5}#gsm .tatr>div{margin:2px 0}#gsm .tatl{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#222;text-transform:uppercase}#gsm .tatr i{font-style:normal;font-weight:700}#gsm .tav{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:1px 6px;border:1px solid #111;margin:0 2px;vertical-align:1px}#gsm .tav-yes{background:#111;color:#fff}#gsm .tav-partly{background:#fff;color:#111}#gsm .tav-notyet{background:#fff;color:#b22;border-color:#b22;border-style:dashed}#gsm .tagrp{margin:26px 0 10px;border-top:3px solid #111;padding-top:10px}#gsm .tagh{font-size:15px;font-weight:700;letter-spacing:.18em;color:#111}#gsm .tags{font-size:14px;color:#555;margin:2px 0 6px}#gsm .tagrp .meta{margin:6px 0 4px}#gsm .coa .tasplit .tspl{margin:0 0 6px}#gsm .tsk{font-size:11px;font-weight:700;letter-spacing:.1em;color:#555;margin-right:6px}#gsm .fhelp{font-size:12.5px;color:#666;line-height:1.4;margin:4px 0 2px}#gsm .consq{margin:4px 0 8px;font-size:13px;color:#444}#gsm .consq .ech{font-size:12.5px;margin:3px 4px 0 0}#gsm .consq .ech[disabled]{opacity:.4;cursor:default}#gsm .ncons{font-size:13.5px;color:#333;line-height:1.45}#gsm .ncons:not(:empty){margin:6px 0 2px;padding:4px 0 4px 9px;border-left:3px solid #111}#gsm .ncons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .actcons{font-size:13.5px;color:#333;margin:4px 0 6px;padding-left:9px;border-left:2px solid #ddd}#gsm .actcons b{font-size:11px;letter-spacing:.12em;color:#555}#gsm .coa[data-seed] .phctx{color:#888}#gsm .tafirst{border-left:5px solid #111;padding:2px 0 4px 12px;margin:2px 0 14px}#gsm .tafm{font-size:18px;line-height:1.5;color:#111}#gsm .tafws{font-size:13.5px;color:#555;margin-top:4px}#gsm .tatst .tev{font-size:13.5px;color:#666}#gsm .tapn{font-size:13px;color:#666;background:none;border:0;padding:0}#gsm .tastrip{border-left:4px solid #111;padding:2px 0 2px 12px;margin:8px 0 10px;font-size:16px;line-height:1.5;color:#111}#gsm .tastrip>div{margin:3px 0}#gsm .tagoalr{margin:8px 0 2px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#gsm .tagoal,#gsm .tagsave,#gsm .tagcancel{font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px;cursor:pointer}#gsm .tagsave{background:#111;color:#fff}#gsm .tagoal:hover,#gsm .tagcancel:hover{background:#f2f2ef}#gsm .tagoalh{font-size:12.5px;color:#666;line-height:1.4;flex:1 1 220px}#gsm .tagoaled{flex:1 0 100%;margin:4px 0 2px}#gsm .tagoaled textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.45 Questrial,Helvetica,Arial,sans-serif;border:1.5px solid #222;padding:8px 10px;margin:4px 0 8px}#gsm .tagbtns{display:flex;gap:8px;flex-wrap:wrap}#gsm .tagdone{border:1.5px solid #111;background:#f7f5ef;padding:10px 14px;margin:10px 0 14px;font-size:15px}#gsm .tsl{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#555;margin-right:4px}#gsm .coa .hd{flex-wrap:wrap}#gsm .coa .taact{flex:1 0 100%;font-size:19px;font-weight:700;line-height:1.35;color:#111;margin:0}#gsm .coa .hdt.tactx{flex:1 1 0;min-width:0}#gsm .coa .hd > b.tactx{font-weight:400;font-size:12.5px;color:#888;flex:1 1 0}#gsm .coa .hd > .gids.tactx{flex:0 0 auto}#gsm .coa .hdt.tactx{font-size:12.5px;color:#888;line-height:1.4}#gsm .coa .hdt.tactx b{font-weight:400;color:#888}#gsm .coa .hdt.tactx .phctx{color:#999}#gsm .tastrip .tafmr{font-size:18px;line-height:1.45;margin-bottom:6px}#gsm .tawhy>summary,#gsm .taev>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;letter-spacing:.03em;text-decoration:none;list-style:none;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;background:#fff;color:#111}#gsm .tawhy>summary::-webkit-details-marker,#gsm .taev>summary::-webkit-details-marker{display:none}#gsm .tawhy>summary:after,#gsm .taev>summary:after{content:none!important}#gsm .tawhy>summary:before,#gsm .taev>summary:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .tawhy[open]>summary:before,#gsm .taev[open]>summary:before{content:'\\2212'}#gsm .tawhy>summary:hover,#gsm .taev>summary:hover{background:#f1efe9}#gsm .tawhy:not([open]),#gsm .taev:not([open]){display:inline-block;margin-right:8px}#gsm .tawhy[open]{border-left:1px solid #ddd;padding-left:10px}#gsm .taev{font-size:13px;color:#666}#gsm .taev>summary{color:#111}#gsm .tastrip .tawh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15px;margin:0 0 6px}#gsm .tawk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:700 12px Questrial,Helvetica,Arial,sans-serif;flex:none}#gsm .tawback,#gsm .tawpick{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:4px 13px 4px 5px;cursor:pointer;margin:4px 8px 4px 0}#gsm .tawback{padding:4px 13px;margin:0 0 0 auto}#gsm .tawback:hover,#gsm .tawpick:hover{background:#f1efe9}#gsm .tawcmp{font-size:14px;color:#444;margin:4px 0 2px}#gsm .tastrip .taideal{border-top:1px solid #ddd;padding-top:6px;margin-top:8px}#gsm .tastrip .coacall{background:none;border-left:0;padding:0;margin:3px 0;font-size:15px;color:#333}#gsm .taev[open]{border-left:1px solid #eee;padding-left:10px}#gsm .ccons.cempty .ccq,#gsm .ccons.cempty .consq{display:none}#gsm .ccons:not(.cempty) .tanb{display:none}#gsm .tala{border-top:1px solid #ddd;margin-top:10px;padding-top:8px}#gsm .tastrip .tala-h{display:block;font-size:19px;letter-spacing:.1em;color:#111;margin-bottom:4px}#gsm .tastrip{font-size:14.5px}#gsm .tastrip .tsl{font-size:15.5px;letter-spacing:.06em;color:#111;margin-right:6px}#gsm .tastrip .tafmr{font-size:16px}#gsm .tastrip .tafmr .tsl{font-size:17px}#gsm .tastrip .tala-h.tsl{font-size:19px}#gsm .tastrip .coacall{font-size:14px}#gsm .tala-r{margin:3px 0}#gsm .tatip,#gsm .tatime{display:block}#gsm .tameta>summary{font-size:13px;cursor:pointer;text-decoration:underline;color:#444}#gsm .coa.slim .tastrip>:not(.tafmr):not(.tachk):not(.tawy):not(.taideal):not(.tagoalr):not(.tawh){display:none!important}#gsm .coa.slim .tawhy,#gsm .coa.slim .taev,#gsm .coa.slim .tamap .selbox,#gsm .coa.slim .gtcwl,#gsm .coa.slim .tamap .gtfsb,#gsm .coa.slim .tamap .grleg,#gsm .coa.slim .grel:not(.console) .bt:not(.wgo){display:none!important}#gsm .tafull{display:inline-flex;align-items:center;gap:7px;font:13.5px Questrial,Helvetica,Arial,sans-serif;color:#111;background:#fff;border:1.5px solid #222;border-radius:18px;padding:5px 14px 5px 11px;margin:8px 0 4px;cursor:pointer}#gsm .tafull:before{content:'+';font-weight:700;width:10px;text-align:center}#gsm .coa:not(.slim) .tafull:before{content:'\\2212'}#gsm .tafull:hover{background:#f1efe9}";
     document.head.appendChild(st);
   }
   /* v358 (Gregory, 1 Dec 2026: "I don't want any of these fragmented things in my app. I want stories"): the folded
@@ -2516,15 +2516,16 @@ window.gsmWhose = function (yours, project, person) {
       var D = window.gsmData ? window.gsmData() : C,
         M = (D && D.m) || [],
         P = (C && C.p && C.p.m) || [],
-        byN = [0, 0, 0, 0],
+        byN = [0, 0, 0, 0, 0],
         byP = {},
         lm = null;
       M.concat(P).forEach(function (r) {
         if (!r) return;
-        var k = GSM_SRCN[gsmSrcOf(r)] ? gsmSrcOf(r) : 0,
+        /* v458: a note with no source is counted as that (the last place), no longer as seen */
+        var k = GSM_SRCN[gsmSrcOf(r)] ? gsmSrcOf(r) : 4,
           w = String(r[9] || "").trim() || "you";
         byN[k]++;
-        (byP[w] = byP[w] || [0, 0, 0, 0])[k]++;
+        (byP[w] = byP[w] || [0, 0, 0, 0, 0])[k]++;
       });
       try {
         lm = gsmLastMile();
@@ -3201,7 +3202,8 @@ window.gsmWhose = function (yours, project, person) {
     after ? bd.insertBefore(w, after.nextSibling) : bd.insertBefore(w, bd.firstChild);
     /* F3 S2b (Gregory, 9 Dec 2026, option 4): a slim card. Title, first move, why it helps, IDEAL OUTCOME, Revise goal,
        and the map with one button, "Walk through it and look ahead". THE PATHWAY, WHAT IT WILL TAKE, TIPPING POINT,
-       WHAT TO WATCH FOR, and WHO PUSHES BACK show in the walk, at the stop where they happen; everything else stays
+       WHAT TO WATCH FOR, and WHO PUSHES BACK show in the walk, at the stop where they happen; CHECK FIRST (v458) shows
+       where there is one, since it is for before the first move; everything else stays
        behind "The full reading". Your decision and what you did stay in view. */
     if (mapSec && !bd.querySelector(":scope > .tafull")) {
       c.classList.add("slim");
@@ -4571,6 +4573,70 @@ window.gsmWhose = function (yours, project, person) {
       gsmFindPut("sets", L, "inferred");
     } catch (e) {}
   }
+  /* v458 (replaces v382's line inside LOOKING AHEAD): SOURCE STRENGTH. How a card's notes are known: seen or on record, or told or
+     assumed, for the card as a whole and for the side it works from (the support a card builds on, the resistance it sets
+     out to change). CHECK FIRST speaks where the notes lean on what was told or assumed by a clear margin more than the
+     rest of the workbook, or wholly, so it is not the same line on every card. Silent under three notes with a source.
+     gsmFind.strength: the counts are stated (the source is marked on each note); who to ask is placed. */
+  function gsmTASrcMix(rows) {
+    var o = { of: 0, weak: 0, told: 0, assumed: 0, none: 0 };
+    rows.forEach(function (r) {
+      var s = gsmSrcOf(r);
+      if (!GSM_SRCN[s]) return void o.none++;
+      o.of++;
+      1 === s ? (o.told++, o.weak++) : 3 === s && (o.assumed++, o.weak++);
+    });
+    return o;
+  }
+  function gsmTAStrength(c) {
+    if (c._str) return;
+    var sp = c.querySelector(".bd > .tastrip"), R = gsmLARows(c);
+    if (!sp || R.length < 3) return;
+    var id = c.getAttribute("data-fc"), A = gsmTASrcMix(C.m.concat((C.p && C.p.m) || []).filter(Boolean)), base = A.weak / Math.max(1, A.of),
+      res = function (r) { return GSM_LA_RES.indexOf(+r[5]) >= 0; },
+      P = { all: R, support: R.filter(function (r) { return 1 === +r[5]; }), resistance: R.filter(res) },
+      M = {},
+      /* a side holds fewer notes than the card, so it needs the wider margin */
+      leans = function (k) { var m = M[k]; return m.of >= 3 && 2 * m.weak > m.of && (m.weak === m.of || m.weak / m.of > base + ("all" === k ? 0.1 : 0.2)); },
+      full = function (k) { return M[k].weak === M[k].of; },
+      ttl = ((c.querySelector(".hd .taact") || {}).textContent || "").trim(),
+      /* the side the card works from; a card that starts from support and then reaches those who resist works on both */
+      SD = GSM_TAM_KEEP.test(ttl) || /^Keep the .* on the helping side/.test(ttl) ? (/, then reach those who/.test(ttl) ? ["support", "resistance"] : ["support"]) : ["resistance"];
+    Object.keys(P).forEach(function (k) { M[k] = gsmTASrcMix(P[k]); });
+    if (!M.all.of) return;
+    /* one line: the whole card, or a side of it, where nothing there was seen or is on record; else whichever leans so, the card first */
+    var K = ["all"].concat(SD).filter(leans), on = K.filter(full)[0] || K[0] || "";
+    c._str = { card: null == id || "" === id ? null : +id, mix: M, leans: on, ask: [] };
+    if (!on) return;
+    var m = M[on], N = gsmLANum, whole = m.weak === m.of,
+      how = m.told && m.assumed ? "told or assumed" : m.told ? "told, not seen" : "assumed",
+      what = "all" === on ? "notes behind this card" : "notes of " + on + " on this card",
+      /* who to ask: a voice with two notes or more (from two people, when there are several). Of resistance, the voice that
+         holds what was told; otherwise, one with notes here that were seen firsthand. */
+      hold = "resistance" === on, F = {};
+    P[on].forEach(function (r, i) {
+      var v = (hold ? 0 !== gsmSrcOf(r) && !gsmTATold(r) : 0 === gsmSrcOf(r)) && gsmLAVoice(r[7]);
+      v && ((F[v] = F[v] || {})[gsmPplOn() ? gsmWho(r) || "#" + i : i] = 1);
+    });
+    c._str.ask = Object.keys(F).filter(function (v) { return Object.keys(F[v]).length >= 2; })
+      .sort(function (x, y) { return Object.keys(F[y]).length - Object.keys(F[x]).length || (x < y ? -1 : 1); }).slice(0, hold ? 1 : 2);
+    var who = gsmMeanList(c._str.ask.map(function (v) { return "the " + Gt(v); })),
+      t = (whole ? "All " : "") + (whole ? N(m.of) : gsmTCap(N(m.weak)) + " of the " + N(m.of)) + " " + what + (m.none ? " that have a source" : "") + " were " + how +
+        (whole ? ". " : ", more than in the workbook as a whole. ") +
+        (hold ? "Before the first move, hear it from those who hold it" + (who ? ", " + who + " first." : ".")
+          : ("support" === on ? "Before building on that support, find someone who has seen it firsthand" : "Before the first move, find someone who has seen it firsthand") +
+            (who ? ", starting with " + who + ", who saw some of it." : ".")),
+      d = document.createElement("div"),
+      at = sp.querySelector(":scope > .tasup") || sp.querySelector(":scope > .tacond") || sp.querySelector(":scope > .tafmr");
+    d.className = "tachk";
+    d.innerHTML = '<span class="tsl">CHECK FIRST</span> ' + t;
+    sp.insertBefore(d, at ? at.nextSibling : sp.firstChild);
+  }
+  /* one finding for the page: a row per card with a source on its notes; nothing when no note says where it comes from */
+  function gsmTAStrengthPut(cards) {
+    var L = cards.map(function (c) { return c._str; }).filter(Boolean);
+    L.length && gsmFindPut("strength", L, "stated");
+  }
   function gsmLookAhead(c, cards) {
     var sp = c.querySelector(".bd > .tastrip");
     if (!sp || sp.querySelector(".tala")) return;
@@ -4711,47 +4777,6 @@ window.gsmWhose = function (yours, project, person) {
       if (!t) return;
       var cs = sp.querySelector(":scope > .tacost");
       ins("tatip", "TIPPING POINT", t, cs ? cs.nextSibling : null);
-    })();
-    /* v382 CHECK FIRST: most of the card's notes with a source were told or assumed (three or more with a source) */
-    (function () {
-      var ks = R.filter(function (r) {
-          return null != r[6] && r[6] >= 0 && r[6] <= 3;
-        }),
-        hs = ks.filter(function (r) {
-          return 1 === r[6] || 3 === r[6];
-        });
-      if (ks.length < 3 || hs.length * 2 <= ks.length) return;
-      /* said on a card only where it leans on hearsay more than the workbook as a whole (by a clear margin) or wholly, so it is not the same line on every card */
-      var all = C.m.concat((C.p && C.p.m) || []).filter(function (r) {
-          return r && null != r[6] && r[6] >= 0 && r[6] <= 3;
-        }),
-        wh = all.filter(function (r) {
-          return 1 === r[6] || 3 === r[6];
-        }).length;
-      if (hs.length < ks.length && hs.length / ks.length <= wh / Math.max(1, all.length) + 0.1) return;
-      var tl = hs.some(function (r) {
-          return 1 === r[6];
-        }),
-        as = hs.some(function (r) {
-          return 3 === r[6];
-        }),
-        how = tl && as ? "was heard from someone else or assumed" : tl ? "was heard from someone else" : "is assumed",
-        t =
-          (hs.length === ks.length
-            ? "Everything this card rests on " + how
-            : gsmLANum(hs.length).replace(/^./, function (c) {
-                return c.toUpperCase();
-              }) +
-              " of the " +
-              gsmLANum(ks.length) +
-              " notes behind this card " +
-              how.replace(/^was /, "were ").replace(/^is /, "are ")) +
-          (hs.length === ks.length ? ", so it weighs" : ", more than across the rest of the workbook, so they weigh") +
-          " less here. Before the first move, find someone who has seen " +
-          (hs.length === ks.length ? "it" : "them") +
-          " for themselves.",
-        fm = sp.querySelector(":scope > .tafmr");
-      ins("tachk", "CHECK FIRST", t, fm ? fm.nextSibling : null);
     })();
     /* TIME CHECK: only when the goal states a time */
     (function () {
@@ -6970,7 +6995,13 @@ window.gsmWhose = function (yours, project, person) {
       try {
         gsmTAMode(c);
       } catch (e) {}
+      try {
+        gsmTAStrength(c); /* v458 */
+      } catch (e) {}
     });
+    try {
+      gsmTAStrengthPut(cards);
+    } catch (e) {}
     try {
       gsmTAWho(cards);
     } catch (e) {}
@@ -23272,10 +23303,12 @@ window.gsmWhose = function (yours, project, person) {
             if (opp.length >= 2) {
               var tO = TEST(opp, 1),
                 nO = (D.oppN || []).filter(function (w) { return !gsmTAFrag(w); }).slice(0, 3),
-                oS = String(opp[0].txt || "").replace(/\s+/g, " ").trim(),
+                /* v458: the note a first move begins with is one that was seen or is on record, where the card has one */
+                o1 = (1 === gsmTW(opp[0]) && opp[0]) || opp.filter(function (x) { var s = gsmSrcOf(x); return 0 === s || 2 === s; })[0] || opp[0],
+                oS = String(o1.txt || "").replace(/\s+/g, " ").trim(),
                 oF = oS.split(/(?<=[.!?])\s+/)[0],
                 oQ = oF.split(" ").length > 18 ? oF.split(" ").slice(0, 18).join(" ").replace(/[,;:]$/, "") + "\u2026" : oF,
-                mO = [(nO.length ? "Scale what already exists: " + Gt(gsmMeanList(nO)) + "." : oQ ? "Scale the support already standing." : "Scale the support already standing (" + opp.slice(0, 3).map(NB).join(", ") + (opp.length > 3 ? ", and " + (opp.length - 3) + " more" : "") + ").") + (oQ ? " Begin with the note that shows it (" + NB(opp[0]) + "): \u201c" + Gt(oQ) + "\u201d" : ""), "Ask the people doing it what they need to keep going, and to grow."];
+                mO = [(nO.length ? "Scale what already exists: " + Gt(gsmMeanList(nO)) + "." : oQ ? "Scale the support already standing." : "Scale the support already standing (" + opp.slice(0, 3).map(NB).join(", ") + (opp.length > 3 ? ", and " + (opp.length - 3) + " more" : "") + ").") + (oQ ? " Begin with the note that shows it (" + NB(o1) + "): \u201c" + Gt(oQ) + "\u201d" : ""), "Ask the people doing it what they need to keep going, and to grow."];
               mO.push(tO.not.length ? "Add " + LS(tO.not, 3) + " to Q.7, so what you would reinforce builds on " + (1 === tO.not.length ? "it" : "them") + "." : "Set who does what and when, and repeat it.");
               mO.push("Check back that the acceptance holds: it doesn’t keep on its own.");
               var sO = MIX(opp);
@@ -29893,7 +29926,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v457"); /* bump with every version */
+        t && (t.textContent = "v458"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -47160,7 +47193,7 @@ var qrcode = function() {
     var pat = g && document.getElementById("gsm-pat");
     pat &&
       /* v452: a card's own lines too (first move, condition, why, cost, what to watch for, looking ahead) */
-      pat.querySelectorAll("p,.srm,.tsstory,.gt,.tafm,.purp,.tastrip > .tafmr,.tastrip > .tacond,.tastrip > .tawy,.tastrip > .tacost,.tastrip > .tatip,.tastrip > .tawatch,.tala-r").forEach(function (p) {
+      pat.querySelectorAll("p,.srm,.tsstory,.gt,.tafm,.purp,.tastrip > .tafmr,.tastrip > .tachk,.tastrip > .tacond,.tastrip > .tawy,.tastrip > .tacost,.tastrip > .tatip,.tastrip > .tawatch,.tala-r").forEach(function (p) {
         if (never(p) || (p.closest(".taev") && !p.closest(".tala"))) return;
         if (p.parentNode && p.parentNode.closest && p.parentNode.closest(".srm,.tsstory,.tafm,.purp")) return;
         var s = txt(p);

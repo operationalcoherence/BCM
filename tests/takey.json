@@ -182,6 +182,12 @@
    "card": ".",
    "line": "taknow",
    "mustnot": "[Yy]ou said"
+  },
+  {
+   "why": "v458: nothing told or assumed, so nothing to check first",
+   "card": ".",
+   "line": "tachk",
+   "mustnot": "."
   }
  ],
  "fuel_break_20.json": [
@@ -323,6 +329,30 @@
    "card": "^Change what keeps",
    "line": "tapush",
    "mustnot": "runs past this card"
+  },
+  {
+   "why": "v458: the support this card builds on was never seen",
+   "card": "^Start from the support the Fire crews",
+   "line": "tachk",
+   "must": "All five notes of support on this card were told or assumed"
+  },
+  {
+   "why": "v458: resistance heard secondhand is checked with those who hold it",
+   "card": "^Start where people support the fire crews",
+   "line": "tachk",
+   "must": "notes of resistance.*hear it from those who hold it, the Residents first"
+  },
+  {
+   "why": "v458: a card near the workbook's own share says nothing",
+   "card": "^(Change what keeps|Build on the help|Scale the support)",
+   "line": "tachk",
+   "mustnot": "."
+  },
+  {
+   "why": "v458: the note to begin with was seen or is on record",
+   "card": "^Scale the support",
+   "line": "tafmr",
+   "must": "joint drill with the school"
   }
  ],
  "wb_clinic.json": [
@@ -355,6 +385,12 @@
    "card": ".",
    "line": "tawy",
    "mustnot": "of the story"
+  },
+  {
+   "why": "v458: too few sources, silent",
+   "card": ".",
+   "line": "tachk",
+   "mustnot": "."
   }
  ],
  "wb_big.json": [
@@ -388,6 +424,18 @@
    "card": ".",
    "line": "tawy",
    "mustnot": "back it|resist it"
+  },
+  {
+   "why": "v458: a card that changes resistance is not judged by its support",
+   "card": "^Change what keeps",
+   "line": "tachk",
+   "mustnot": "."
+  },
+  {
+   "why": "v458: notes with no source are not counted",
+   "card": "^Build on what already helps",
+   "line": "tachk",
+   "must": "All five notes of support on this card that have a source were told, not seen"
   }
  ],
  "wb_broadview_spatial.json": [
@@ -443,6 +491,18 @@
    "card": ".",
    "line": "tapush",
    "mustnot": "may harden|Off this card"
+  },
+  {
+   "why": "v458: wholly assumed, and the notes with no source said apart",
+   "card": "^Scale the alternative",
+   "line": "tachk",
+   "must": "All three notes behind this card that have a source were assumed"
+  },
+  {
+   "why": "v458: most of this workbook is assumed, so it is not said on every card",
+   "card": "^(Change perception|Bring both sides|Reinforce)",
+   "line": "tachk",
+   "mustnot": "."
   }
  ],
  "wb_1120.json#Q2=1": [
@@ -617,6 +677,14 @@
    "card": "^Change what keeps",
    "line": "taknow",
    "must": "working if, on this card’s notes, the distrust starts"
+  }
+ ],
+ "fuel_break_skew.json": [
+  {
+   "why": "v458: a voice that saw some of it is named",
+   "card": "^Start where people support the last survey crew",
+   "line": "tachk",
+   "must": "starting with the Fire crews, who saw some of it"
   }
  ]
 }

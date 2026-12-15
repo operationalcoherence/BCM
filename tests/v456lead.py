@@ -8,7 +8,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 from leadlib import boot
 JS = os.path.abspath(sys.argv[1]); SHOW = len(sys.argv) > 2
 S = "Crews were promised that the old plan stays in use on normal days, but a new plan will run during red flag weather."
-GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>({t:(c.querySelector('.hd .taact')||{}).textContent||'',x:[...c.querySelectorAll('.bd > .tastrip > .tafmr,.bd > .tastrip > .tawy,.bd > .tastrip > .tawatch,.bd > .tastrip > .tagoalr,.bd > .tastrip .tala-r')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()).join('\\n   ')}))"""
+GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>({t:(c.querySelector('.hd .taact')||{}).textContent||'',x:[...c.querySelectorAll('.bd > .tastrip > .tafmr,.bd > .tastrip > .tachk,.bd > .tastrip > .tawy,.bd > .tastrip > .tawatch,.bd > .tastrip > .tagoalr,.bd > .tastrip .tala-r')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()).join('\\n   ')}))"""
 bad = 0
 def check(ok, what):
     global bad
@@ -27,13 +27,15 @@ for run, ans in (('as it is', None), ('agree', ('1', '1')), ('disagree', ('1', '
     pw, b, pg, errs = boot(JS, 1280, sample=json.dumps(d).encode(), wait=False)
     pg.wait_for_timeout(2500); pg.click('#gsm-lnav button[data-n=t3]'); pg.wait_for_timeout(4000)
     pg.wait_for_selector('#gsm-lnav', timeout=30000); pg.click('#gsm-lnav button[data-n=t3]'); pg.wait_for_timeout(6000)
-    C = pg.evaluate(GET); F = pg.evaluate("()=>{const F=window.gsmFind(),M=F.structure.v.modes;return {carry:(F.carry||{}).v,back:(F.backing||{}).v,sets:(F.sets||{}).v,follow:(F.follow||{}).v,m:M&&{ask:M.ask,by:M.by,keep:M.keep,say:M.say.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ')}}}")
+    C = pg.evaluate(GET); F = pg.evaluate("()=>{const F=window.gsmFind(),M=F.structure.v.modes;return {carry:(F.carry||{}).v,back:(F.backing||{}).v,sets:(F.sets||{}).v,follow:(F.follow||{}).v,str:F.strength,m:M&&{ask:M.ask,by:M.by,keep:M.keep,say:M.say.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ')}}}")
     six = pg.evaluate("()=>[...document.querySelectorAll('.sqask')].map(e=>e.textContent).join(' | ')"); tst = pg.evaluate("()=>((document.querySelector('#gsm-pat .tatst')||{}).textContent||'')")
     T = '\n'.join(c['t'] + '\n   ' + c['x'] for c in C)
     if SHOW: print('=====', run); print(T); print('FOLLOW', F['follow']); print(F['m']); print(six); print([x for x in re.split(r'(?<=\.)\s', tst) if ' said ' in x])
     check(len(C) > 4 and F['carry'] and F['back'], run + ': cards are read with who carries and who backs')
     check(not re.search(r'\bPerson \d', T), run + ': no respondent is named on a card')
     check(F['sets'] and 'runs past this card' in T, run + ': what a card sets off is said (v457)')
+    L = [r for r in ((F['str'] or {}).get('v') or []) if r['leans']]
+    check(F['str'] and F['str']['g'] == 'stated' and T.count('CHECK FIRST') == len(L), run + ': how the notes are known is read, and said on %d cards (v458)' % len(L))
     if run == 'as it is': check(F['m'] is None and 'respondents said' not in T, run + ': no two ways, nothing said of them')
     if run == 'agree':
         check(F['m'] and F['m'].get('by') == 2 and F['m'].get('keep') == 1, run + ': the answer reaches the combined copy')
