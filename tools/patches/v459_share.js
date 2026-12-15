@@ -84,7 +84,7 @@
         '<div class="jrow">' +
         (k === "others" ? "" : '<button type="button" class="btn alt" data-s="' + (k === "notice" ? "notice" : k ? "resume" : "pause") + '">' + (k === "notice" ? "Read the notice" : k === "different" ? "Share this one instead" : k ? "Resume sharing" : "Pause sharing") + "</button>") +
         '<button type="button" class="lnk sm" data-s="stop">Stop sharing</button></div>' +
-        '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research (the emotions only, never my name or words)</label>";
+        '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research and publish anonymous results (the emotions only, never my name or words)</label>";
     return h;
   }
   function draw() {

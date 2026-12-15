@@ -45785,7 +45785,7 @@ var qrcode = function() {
         '<div class="jrow">' +
         (k === "others" ? "" : '<button type="button" class="btn alt" data-s="' + (k === "notice" ? "notice" : k ? "resume" : "pause") + '">' + (k === "notice" ? "Read the notice" : k === "different" ? "Share this one instead" : k ? "Resume sharing" : "Pause sharing") + "</button>") +
         '<button type="button" class="lnk sm" data-s="stop">Stop sharing</button></div>' +
-        '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research (the emotions only, never my name or words)</label>";
+        '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research and publish anonymous results (the emotions only, never my name or words)</label>";
     return h;
   }
   function draw() {
@@ -46097,11 +46097,11 @@ var qrcode = function() {
       L: [
         ["What is shared.", "Everything in your workbook: your goal, answers, notes, maps, what you do on Taking Action, when you made changes, and your name if you have written one. It is sent as you work, about every 30 seconds."],
         ["Who can read it.", "The BCM administrator at Operational Coherence, who can also save a copy as a file. Nobody else who uses BCM can see it."],
-        ["What it is for.", "To see how BCM is used and to improve it. We don’t publish it or pass it on."],
+        ["What it is for.", "To see how BCM is used, to improve it, and as a foundation for Operational Coherence’s next method. What we learn from it is used anonymously, with your name and anything else that could identify you removed. We don’t publish your workbook itself, sell it, or pass it on."],
         ["Where it is saved.", "In Google Firebase, a database service, in the United States. It stays there until you stop sharing. If you clear this browser’s data first, write to greg@operationalcoherence.com to have it deleted."],
         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
         ["Think about other people.", "Your notes may describe other people. Leave out names and private details you wouldn’t want us to read."],
-        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time."],
+        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026), and publish anonymous results, such as in a paper. It covers the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time; results already published can’t be taken back."],
         AI
       ]
     };
@@ -46159,7 +46159,7 @@ var qrcode = function() {
       '<div class="pvs">AI</div>' + list([AI]) +
       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
       '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p>" +
-      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it where you have shared your own workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
+      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it and developing our next method where you have shared your own workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +
       '<div class="pvs">QUESTIONS</div><p>Write to <a href="mailto:greg@operationalcoherence.com">greg@operationalcoherence.com</a>.</p>'
     );
@@ -46208,7 +46208,7 @@ var qrcode = function() {
     return (
       '<div class="pvh" id="gsm-privh">' + esc(T.h) + '</div><div class="pvd">' + esc(T.d) + "</div>" + list(T.L) +
       (T.x ? '<p class="pvx">' + esc(T.x) + "</p>" : "") +
-      (kind === "join" || kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research: the emotions only, never my name or words.</label>" : "") +
+      (kind === "join" || kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research" + (kind === "share" ? " and publish anonymous results" : "") + ": the emotions only, never my name or words.</label>" : "") +
       '<div class="pvr"><button type="button" class="pvok" data-pv="ok">' + (kind === "share" ? "Share my workbook" : "I understand") + "</button>" + (kind === "share" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button></div>'
     );
   }
