@@ -1,5 +1,6 @@
 rules_version = '2';
 // BCM F8 security rules (drafted 26 Nov 2026; published 26 Nov 2026, 12:12). v314 adds the admin read: publish again.
+// v458 (15 Dec 2026) adds solo/{uid}: publish again, before the page goes out.
 //
 // Layout:
 //   projects/{pid}                     lead only: name, goal, voices, due date, map, lead = the lead's uid
@@ -57,6 +58,24 @@ service cloud.firestore {
         // a person can delete their own workbook; the lead can delete any in their project
         allow delete: if signedIn() && (request.auth.uid == uid || isLead(pid));
       }
+    }
+
+    // v458: a solo workbook its author chose to share with Operational Coherence. Written, read and deleted only by
+    // them (anonymous sign-in); read, never written, by the admin. Nobody else can read or list these.
+    match /solo/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+                               && request.resource.data.keys().hasOnly(['uid', 'name', 'started', 'data', 'saved'])
+                               && request.resource.data.uid == uid
+                               && request.resource.data.name is string && request.resource.data.name.size() <= 60
+                               && request.resource.data.started is string && request.resource.data.started.size() <= 40
+                               && request.resource.data.saved == request.time
+                               && request.resource.data.data is map
+                               && request.resource.data.data.keys().hasOnly(['fmt', 'sv', 'json', 'privacy'])
+                               && request.resource.data.data.json is string
+                               && request.resource.data.data.privacy.v is string;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // the admin page reads every workbook at once (a collection group read); read only
