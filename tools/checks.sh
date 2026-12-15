@@ -26,6 +26,7 @@ grep -qi "pageerror\|fail" /tmp/check_leadwalk.log && FAIL="$FAIL leadwalk"; ech
 TAILN=0 run terrcards python3 terrcards.py $JS $SIX
 grep "=====" /tmp/check_terrcards.log | cut -c1-50
 grep -qi "pageerror\|Traceback" /tmp/check_terrcards.log && FAIL="$FAIL terrcards"
+TAILN=12 run takey python3 takey.py $JS
 TAILN=4 run shuffle python3 shuffle.py $JS
 TAILN=8 run condwords python3 conditions_words.py $JS $SIX
 TAILN=8 run console python3 -I console.py $JS $SIX wb_pull.json

@@ -1,0 +1,493 @@
+diff --git a/docs/v452_update.md b/docs/v452_update.md
+new file mode 100644
+index 0000000..0bdac82
+--- /dev/null
++++ b/docs/v452_update.md
+@@ -0,0 +1,39 @@
++# v452 (15 Dec 2026): Taking Action takes full advantage of the engine, Part 1
++
++STATUS: built and checked. HELD for his yes on the card wording; nothing pushed until then.
++
++## What changed (only lines the cards already have; every reading is silent when absent)
++- Several targets: THE CONDITION THIS CHANGES says the condition is one of N things the emotion is aimed at, which draws
++  the most, and the page puts that card ahead of the others of its kind (gsmTATarget, gsmTAOrder).
++- Trust: Design, Redesign, and Carry out cards that rest on a distrusted group say so in FIRST MOVE.
++- What keeps support: WHAT TO WATCH FOR names what the support lasts only as long as; HOW YOU'LL KNOW gives it as the
++  earlier sign; "Keep ... going" asks about those conditions in FIRST MOVE.
++- Where support gathers: FIRST MOVE names the gathering (or, if none, the voices it comes from). Titles that rest on a
++  stretch of time ("the last year") or a rating phrase ("highly succinct information") are replaced.
++- THE OPPORTUNITY answered in kind: the Scale card says to reach across. A LOOP BETWEEN GROUPS: the card for the
++  aggression on the helping side says what weakens it.
++- Read on each card's own notes with the story's own table (GSMPK, gsmPosRead), so cards differ from one another.
++- Ctrl+F finds the cards' own lines (it never did). The PDF carries THE CONDITION THIS CHANGES (it was missing).
++- tests/takey.py + takey.json: answer key for Taking Action, in tools/checks.sh. v451 scored 5 of 24; v452 24 of 24.
++  The key was written with this build, so it guards these gaps; it is not an independent measure of card quality.
++
++Correction to the kickoff: on 11-20 it is the DISTRUST that has five targets, leadership most; aggression has four, tied.
++
++## The "not yet audited" list, checked
++| Item | Finding |
++|---|---|
++| Project mode | GAP. A card names the voice that pushes back, and two-voice splits; it never says who backs it. The leader's WHERE THEY AGREE AND SPLIT does not reach the cards. (Part 2, backing by voice) |
++| Place maps | GAP. Cards and pathways work; the forecast runs on line maps only, and no card line uses distance or clusters on the place map. |
++| TWO WAYS answered | GAP. Answering "only way 1" or "only way 2" on 11-20 changed no card line at all. |
++| Emotion-only notes | Partly. LOOKING AHEAD, tipping point, and forecast count them; picking a card's notes still needs words. By design (14 Dec rule); worth one look. |
++| The goal itself | GAP. THE TEST says when the last mile is empty; nothing says the cards together point to a new goal. (Part 2, goal check) |
++| Emotion dynamics | Used on the three system cards (steps between emotions, two more where there is no ridge). Word cards give only a count of line crossings. |
++| Walk and forecast | Use the story; not targets, trust, or what keeps support. |
++| PDF walk | GAP. Never built: no walk in writing, no pathway A and B stills. |
++| Search | Was a gap; fixed here. |
++| A way to judge cards | Built (takey.py). |
++
++Read from the code rather than run: project mode, place-map distance, emotion-only, dynamics, walk and forecast.
++
++## To ship after his yes
++tools/checks.sh --save (wordnet is the only expected change), save tools/patches/v452.diff, commit, push to main.
+diff --git a/gsm-readable.js b/gsm-readable.js
+index 1ded70d..f735700 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -2619,7 +2619,7 @@ window.gsmWhose = function (yours, project, person) {
+         (st = [].map.call(x.querySelectorAll("li"), function (li) { return li.outerHTML; }));
+     });
+     r.pdf = {
+-      title: o(".taact"), ctx: o(".tactx b"), mode: o(".mode"), first: o(".tafmr"), why: o(".tawy"), kind: o(".coacall"),
++      title: o(".taact"), ctx: o(".tactx b"), mode: o(".mode"), first: o(".tafmr"), cond: o(".tacond"), why: o(".tawy"), kind: o(".coacall"),
+       cost: o(".tacost"), watch: o(".tawatch"), tip: o(".tatip"), chk: o(".tachk"), time: o(".tatime"),
+       la: [].map.call(c.querySelectorAll(".tala .tala-r"), function (x) { return x.outerHTML; }),
+       steps: st,
+@@ -4053,7 +4053,9 @@ window.gsmWhose = function (yours, project, person) {
+     if (!sp || sp.querySelector(".tacond")) return;
+     var B = gsmCondFor(c);
+     if (!B) return;
+-    var t = gsmCondLine(B) + ("about" === B.c.from || "people" === B.c.from ? gsmCondBridge(B) : ""),
++    var tg = gsmTATarget(B);
++    c._tgt = tg ? { em: tg.em, top: tg.top === tg.g } : null;
++    var t = gsmCondLine(B) + gsmTATargetSay(B) + ("about" === B.c.from || "people" === B.c.from ? gsmCondBridge(B) : ""),
+       d = document.createElement("div"),
+       fm = sp.querySelector(":scope > .tafmr");
+     d.className = "tacond";
+@@ -4825,6 +4827,206 @@ window.gsmWhose = function (yours, project, person) {
+   /* v383: order by what a card unlocks: within each list of one kind, the card whose push-back voice already holds
+      acceptance on the most other cards comes first, and a card whose WHAT THIS OPENS names another card in the same
+      list comes ahead of it. Strategies stay before programs. */
++  /* v452: what support gathers around, and what keeps it there (the story's own reading, v430), shared so Taking
++     Action's cards read it on their own notes. Each: key, what its words are, what it is, what it lasts only as long as. */
++  var GSMPK = [
++    ["talk", /\b(discuss\w*|conversation\w*|dialog\w*|talk\w*|listen\w*|voice\w*|open forum)\b/i, "open talk about the change", "the room to talk stays open"],
++    ["learn", /\b(learn\w*|literature|media|conference\w*|training|stud\w+|attention|aware\w*|interest\w*|curio\w*|educat\w*)\b/i, "learning what the change could mean", "there is time and the means to learn"],
++    ["try", /\b(experiment\w*|pilot\w*|trial\w*|test\w*|inquiry|try\w*|small[- ]scale)\b/i, "trying the change out before it is settled", "small trials are allowed to run and be seen"],
++    ["respond", /\b(emergen\w*|unexpected|respon\w+|adapt\w*|resilien\w*|prepar\w*)\b/i, "meeting the unexpected better", "better responses are noticed and kept"],
++    ["design", /\b(design\w*|redesign\w*|new ways? of (?:working|doing)|structur\w+)\b/i, "how the work could be designed", "the new design keeps being worked on"],
++    ["together", /\b(together|participat\w*|communit\w*|self-organi\w*|neighbo\w*|volunteer\w*|join\w*)\b/i, "people taking part in shaping the change", "everyone keeps being asked to take part"],
++    ["gain", /\b(benefit\w*|return\w*|reward\w*|gain\w*|safer|sav(?:e|es|ing)|better (?:off|life|work))\b/i, "what people stand to gain", "what it promises keeps arriving"],
++  ];
++  function gsmPosRead(L) {
++    var n = {};
++    L.forEach(function (p) {
++      GSMPK.forEach(function (d) {
++        d[1].test(String(p.txt || "")) && (n[d[0]] = (n[d[0]] || 0) + 1);
++      });
++    });
++    return GSMPK.filter(function (d) {
++      return n[d[0]];
++    })
++      .sort(function (a, b) {
++        return n[b[0]] - n[a[0]] || GSMPK.indexOf(a) - GSMPK.indexOf(b);
++      })
++      .slice(0, 3);
++  }
++  /* v452 (Gregory, 15 Dec 2026: "taking action should take full advantage of the engine"): the readings Landscape
++     Analysis already makes, said on the card they bear on, in the lines the card already has. Each is silent when the
++     reading is absent. */
++  /* the support already there on a card: acceptance on the side that helps, in the context grasped or in what would be
++     reinforced (the story's own rule, v430), and what it has gathered around */
++  function gsmTAPos(c) {
++    if (c._pos) return c._pos;
++    var ids = gsmTAIds(c),
++      L = gsmMeanSrc().filter(function (n) {
++        return n.note && ids[gsmTANorm(String(n.ref))] && n.side > 0 && 1 === n.em &&
++          (n.k <= 3 || 7 === n.k || (4 === n.k && /\b(is|are|has been|have been|already|now|growing)\b/i.test(String(n.txt || ""))));
++      }),
++      K = gsmPosRead(L).filter(function (d) {
++        /* on a card with many supporting notes, one note alone is not a gathering */
++        return L.length < 6 || L.filter(function (n) { return d[1].test(String(n.txt || "")); }).length >= 2;
++      }).slice(0, 2);
++    return (c._pos = { n: L, k: K });
++  }
++  function gsmTAPosSay(P) {
++    return (P.n.length > 1 ? "acceptance has gathered around " : "acceptance has formed around ") + gsmMeanList(P.k.map(function (d) { return d[2]; }));
++  }
++  /* a title phrase that names no thing: a stretch of time ("the last year") or one that opens on a rating word
++     ("highly succinct information") */
++  function gsmTAWeak(ph) {
++    var x = String(ph || "").replace(/[\u201c\u201d"]/g, "").replace(/^(the|a|an)\s+/i, "").trim();
++    return GSM_TIME.test(x) || /^(?!(?:family|early|daily|weekly|monthly|yearly|elderly|supply|assembly|july|italy|only|reply|fly|ally)\b)[a-z]{3,}ly\s/i.test(x);
++  }
++  /* "Start where people support ..." when its phrase names no thing: where the support has gathered, else who gives it */
++  function gsmTAStartAt(c, ph) {
++    if (!gsmTAWeak(ph)) return "";
++    if (null != c._tstart) return c._tstart; /* a card asked again keeps its title */
++    var P = gsmTAPos(c), t = "";
++    P.k.some(function (d) {
++      var x = "Start where support has " + (P.n.length > 1 ? "gathered" : "formed") + ", around " + d[2] + ", then reach those who read it the other way";
++      return !GSM_TA_USED[x] && ((t = x), 1);
++    });
++    if (!t) {
++      var v = gsmLATop(gsmLARows(c).filter(function (r) { return 1 === +r[5]; }).map(function (r) { return gsmLAVoice(r[7]); }));
++      v.k && v.n >= 2 && (t = "Start from the support the " + v.k + " already show, then reach those who read it the other way");
++      t && GSM_TA_USED[t] && (t = "");
++    }
++    t && (GSM_TA_USED[t] = 1);
++    return (c._tstart = t);
++  }
++  function gsmTAStruct() {
++    try {
++      var S = gsmFind().structure;
++      return (S && S.v) || {};
++    } catch (e) {
++      return {};
++    }
++  }
++  /* ONE EMOTION, SEVERAL TARGETS: the target a card's condition is, its place among the others, and the one drawing most */
++  function gsmTATarget(B) {
++    if (!B || !/^(about|people)$/.test(B.c.from)) return null;
++    var k = gsmWhoKey("people" === B.c.from ? B.c.grp : B.c.name), r = null, em = null != B.em ? +B.em : +B.c.em;
++    (gsmTAStruct().targets || []).some(function (t) {
++      if (+t.em !== em || (t.groups || []).length < 2) return false;
++      var G = t.groups.slice().sort(function (a, b) { return b.notes.length - a.notes.length; }),
++        g = G.filter(function (x) { return gsmWhoKey(x.show) === k; })[0];
++      if (!g) return false;
++      r = { em: em, n: G.length, g: g, top: G[0].notes.length > G[1].notes.length ? G[0] : null, rest: G.filter(function (x) { return x !== g; }) };
++      return true;
++    });
++    return r;
++  }
++  function gsmTATargetSay(B) {
++    var T = gsmTATarget(B);
++    if (!T) return "";
++    var E = GSMEMO[T.em], N = GSM_NUMW[T.n] || T.n, nm = function (g) { return g.ppl ? g.show : gsmFsThe(g.show); };
++    if (T.top === T.g)
++      return " It is one of " + N + " things the " + E + " is aimed at, and the one drawing the most, so answer it first. " +
++        gsmTCap(gsmMeanList(T.rest.slice(0, 4).map(nm))) + (T.rest.length > 1 ? " each need an answer of their own." : " needs an answer of its own.");
++    return " It is one of " + N + " things the " + E + " is aimed at, so this card alone does not answer all of it." +
++      (T.top ? " " + gsmTCap(nm(T.top)) + " draws the most, so answer that first." : "");
++  }
++  /* a line the card already has, added to; made when the card has none */
++  function gsmTAAdd(c, cls, lab, html) {
++    var sp = c.querySelector(".bd > .tastrip");
++    if (!sp || !html) return;
++    var el = sp.querySelector(":scope > ." + cls);
++    if (!el) {
++      el = document.createElement("div");
++      el.className = cls;
++      el.innerHTML = '<span class="tsl">' + lab + "</span>";
++      var at = sp.querySelector(":scope > .tatime") || sp.querySelector(":scope > .tala") || sp.querySelector(":scope > .tagoalr");
++      sp.insertBefore(el, at);
++    }
++    var s = document.createElement("span");
++    s.className = "taeng";
++    s.innerHTML = " " + html;
++    el.appendChild(s);
++  }
++  function gsmTAFirst(c, f) {
++    var el = c.querySelector(".bd > .tastrip > .tafmr");
++    if (!el) return;
++    var l = el.querySelector(".tsl"),
++      rest = el.innerHTML.replace(l ? l.outerHTML : "", "").trim(),
++      t = f(rest, el.textContent.replace(/^FIRST MOVE\s*/, "").trim());
++    t && t !== rest && (el.innerHTML = '<span class="tsl">FIRST MOVE</span> ' + t);
++  }
++  function gsmTAEng(c) {
++    if (c._eng) return;
++    c._eng = 1;
++    var S = gsmTAStruct(), P = gsmTAPos(c), row = gsmFcRow(c) || {}, ids = gsmTAIds(c),
++      ttl = ((c.querySelector(".hd .taact") || {}).textContent || "").trim(),
++      keeps = P.k.map(function (d) { return d[3]; });
++    /* where support gathers: what the first move starts from */
++    P.k.length &&
++      gsmTAFirst(c, function (h, t) {
++        if (/^Start from the support already there\b/.test(t))
++          return "Start from the support already there: " + gsmTAPosSay(P) + ". Work outward from it, through those who are indifferent, before turning to those who resist.";
++        if (/^Build on what already helps rather than starting over/.test(t)) return "Build on what already helps rather than starting over: " + gsmTAPosSay(P) + ".";
++        if (/^Ask those doing it what they need to keep going/.test(t)) return "Ask those doing it what would keep it going: whether " + keeps.join(", and whether ") + ".";
++        return "";
++      });
++    /* no gathering to name: the voices the support comes from (two voices or more in the workbook) */
++    P.k.length ||
++      gsmTAFirst(c, function (h, t) {
++        if (!/^Start from the support already there\b/.test(t)) return "";
++        var A = gsmLARows(c).filter(function (r) { return 1 === +r[5] && !(null != r[2] && r[2] >= 118); }).map(function (r) { return gsmLAVoice(r[7]); }),
++          a = gsmLATop(A), b = gsmLATop(A.filter(function (x) { return x !== a.k; }));
++        if (!a.k || a.n < 2) return "";
++        return "Start from the support already there, with the " + Gt(a.k) + (b.k && b.n >= 2 ? " and the " + Gt(b.k) : "") + ". Work outward from it, through those who are indifferent, before turning to those who resist.";
++      });
++    /* what keeps support: the conditions it depends on, to watch, and as the earliest sign */
++    if (keeps.length && (/^(opp|help|snr)$/.test(row.seed || "") || /^(Keep .* going|Build on|Reinforce|Scale|Back the support)\b/.test(ttl))) {
++      gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "The support here lasts only as long as " + gsmMeanList(keeps) + " (Vigneaux, 2026).");
++      [].slice.call(c.querySelectorAll(".tala-r")).some(function (r) {
++        var l = r.querySelector(".tsl");
++        if (!l || !/^HOW YOU/.test(l.textContent)) return false;
++        var s = document.createElement("span");
++        s.className = "taeng";
++        s.textContent = " An earlier sign is in what the support depends on: if " + (keeps.length > 1 ? "either of those conditions" : "that condition") + " weakens, the acceptance may start to slip before any note shows it.";
++        r.appendChild(s);
++        return true;
++      });
++    }
++    /* WHO STANDS WHERE: a design that rests on the people it is least trusted with */
++    var src = (/\((Q\.\d)\)\s*$/.exec(((c.querySelector(".hd .phctx") || {}).textContent || "").trim()) || [])[1] || "";
++    /^(Design|Redesign|Carry out)\b/.test(ttl) &&
++      (S.groups || []).some(function (g) {
++        var o = g.ob;
++        if (!o) return false;
++        var own = new RegExp("\\b" + String(o.W).replace(/[^\w ]/g, "").replace(/s$/, "") + "s?\\b", "i").test(ttl);
++        if (!own && !(o.d || []).some(function (r) { return r === src || ids[gsmTANorm(String(r))]; })) return false;
++        var W = Gt(o.W), it = "it" === o.it;
++        gsmTAFirst(c, function (h, t) {
++          if (/^Settle who designs it first/.test(t)) return "";
++          if (own)
++            return "Build the trust first: distrust is aimed at " + W + ", so start with what " + (it ? "it is" : "they are") + " seen to do. Then " + h.charAt(0).toLowerCase() + h.slice(1);
++          if (/^Sketch two or three designs and test them small/.test(t))
++            return "Sketch two or three designs with people who doubt the change, not with " + W + " alone, and test them small: distrust is aimed at " + W + ", so what " + (it ? "it designs by itself is" : "they design by themselves is") + " likely to be read through that distrust.";
++          return h + " Do it with people who doubt the change, not with " + W + " alone: distrust is aimed at " + W + ", so what " + (it ? "it designs by itself is" : "they design by themselves is") + " likely to be read through that distrust.";
++        });
++        return true;
++      });
++    /* THE OPPORTUNITY: support that answers resistance in kind reaches across instead */
++    "opp" === row.seed && S.inKind &&
++      gsmTAAdd(c, "tawy", "WHY THIS HELPS THE GOAL", "But here support tends to answer resistance in kind, so growing it only on its own side may harden both sides. Reach across instead: open it first to those who are indifferent, and make room in it for what those who resist are protecting.");
++    /* A LOOP BETWEEN GROUPS: on the card for the aggression on the side that helps, the link this side can change */
++    if (c.hasAttribute("data-ground") && /^Keep the (aggression|distrust|defiance) on the helping side/.test(ttl)) {
++      var here = {};
++      Object.keys(ids).concat((String(c.getAttribute("data-gall") || "") + " " + ((c.querySelector(".hd .gids") || {}).textContent || "")).match(/\b[NP]\d+\b/g) || []).forEach(function (x) { here[gsmTANorm(x)] = 1; });
++      (S.loops || []).some(function (l) {
++        if (!l.x || !l.y || GSM_LA_RES.indexOf(+l.x.em) < 0 || GSM_LA_RES.indexOf(+l.y.em) < 0) return false;
++        if (![l.x, l.y].some(function (n) { return n.side > 0 && here[gsmTANorm(String(n.ref))]; })) return false;
++        gsmTAFirst(c, function (h) {
++          return h + " Then change how this side answers: " + Gt(l.a.show) + " and " + Gt(l.b.show) + " are in a loop, each side’s emotion the other’s evidence, and it weakens only when one side stops answering in kind.";
++        });
++        return true;
++      });
++    }
++  }
+   function gsmTAOrder(cards) {
+     var P = [];
+     /* v438: every card run, including those too thin for LOOKING AHEAD */
+@@ -4859,6 +5061,10 @@ window.gsmWhose = function (yours, project, person) {
+           place = function (c, seen) {
+             if (out.indexOf(c) >= 0 || seen.indexOf(c) >= 0) return;
+             seen.push(c);
++            /* v452: of several targets of one emotion, the card on the one drawing the most goes first */
++            c._tgt && !c._tgt.top && Lk.forEach(function (o) {
++              o !== c && o._tgt && o._tgt.top && o._tgt.em === c._tgt.em && place(o, seen);
++            });
+             /* whatever opens this card (in this list, same kind) goes first */
+             Lk.forEach(function (o) {
+               o !== c && o._opens === c && place(o, seen);
+@@ -5460,7 +5666,7 @@ window.gsmWhose = function (yours, project, person) {
+       })(),
+       both = /\bis pulled both ways/.test(call),
+       FM = [
+-        [/^Start from the support/, both ? "Start where people support " + ph + ", then reach those who read it the other way" : "Build on the support for " + ph],
++        [/^Start from the support/, both ? gsmTAStartAt(c, ph) || "Start where people support " + ph + ", then reach those who read it the other way" : "Build on the support for " + ph],
+         [/^Sketch two or three designs/, "Design " + ph + ": sketch two or three, test them small"],
+         [/^Redesign it with those who oppose it/, "Redesign " + ph + (fromHinder ? " with the people who hold it" : " with those who oppose it")],
+         [/^Ask those doing it what they need/, "Keep " + ph + " going: ask those doing it what they need"],
+@@ -5880,6 +6086,9 @@ window.gsmWhose = function (yours, project, person) {
+       try {
+         gsmTASupOne(c);
+       } catch (e) {}
++      try {
++        gsmTAEng(c);
++      } catch (e) {}
+     });
+     try {
+       gsmTAClash(cards);
+@@ -7976,7 +8185,7 @@ window.gsmWhose = function (yours, project, person) {
+     try {
+       var r = phKeep(gsmStructBuild) || "",
+         SS = window.gsmStructSum || {};
+-      gsmFindPut("structure", { holds: SS.sysOn ? (SS.sys || []).map(function (t, i) { return { name: t, ids: (SS.sysIds || [])[i] || [] }; }) : [], targets: SS.targets, loops: SS.loops, modes: SS.modes, groups: SS.groups, cross: SS.cross, opp: SS.opp }, "inferred");
++      gsmFindPut("structure", { holds: SS.sysOn ? (SS.sys || []).map(function (t, i) { return { name: t, ids: (SS.sysIds || [])[i] || [] }; }) : [], targets: SS.targets, loops: SS.loops, modes: SS.modes, groups: SS.groups, cross: SS.cross, opp: SS.opp, inKind: !!SS.inKind }, "inferred");
+       return r;
+     } catch (e) {
+       return "";
+@@ -8337,30 +8546,9 @@ window.gsmWhose = function (yours, project, person) {
+           Math.abs(g.x - p.x) < Math.abs(ST[b].x - p.x) && (b = k);
+         });
+         return b;
+-      }),
+-      PK = [
+-        ["talk", /\b(discuss\w*|conversation\w*|dialog\w*|talk\w*|listen\w*|voice\w*|open forum)\b/i, "open talk about the change", "the room to talk stays open"],
+-        ["learn", /\b(learn\w*|literature|media|conference\w*|training|stud\w+|attention|aware\w*|interest\w*|curio\w*|educat\w*)\b/i, "learning what the change could mean", "there is time and the means to learn"],
+-        ["try", /\b(experiment\w*|pilot\w*|trial\w*|test\w*|inquiry|try\w*|small[- ]scale)\b/i, "trying the change out before it is settled", "small trials are allowed to run and be seen"],
+-        ["respond", /\b(emergen\w*|unexpected|respon\w+|adapt\w*|resilien\w*|prepar\w*)\b/i, "meeting the unexpected better", "better responses are noticed and kept"],
+-        ["design", /\b(design\w*|redesign\w*|new ways? of (?:working|doing)|structur\w+)\b/i, "how the work could be designed", "the new design keeps being worked on"],
+-        ["together", /\b(together|participat\w*|communit\w*|self-organi\w*|neighbo\w*|volunteer\w*|join\w*)\b/i, "people taking part in shaping the change", "everyone keeps being asked to take part"],
+-        ["gain", /\b(benefit\w*|return\w*|reward\w*|gain\w*|safer|sav(?:e|es|ing)|better (?:off|life|work))\b/i, "what people stand to gain", "what it promises keeps arriving"],
+-      ];
+-    function posRead(L) {
+-      var n = {};
+-      L.forEach(function (p) {
+-        PK.forEach(function (d) {
+-          d[1].test(String(p.txt || "")) && (n[d[0]] = (n[d[0]] || 0) + 1);
+-        });
+       });
+-      return PK.filter(function (d) {
+-        return n[d[0]];
+-      })
+-        .sort(function (a, b) {
+-          return n[b[0]] - n[a[0]] || PK.indexOf(a) - PK.indexOf(b);
+-        })
+-        .slice(0, 3);
++    function posRead(L) {
++      return gsmPosRead(L);
+     }
+     var posSaid = 0,
+       STAT = [];
+@@ -10795,6 +10983,7 @@ window.gsmWhose = function (yours, project, person) {
+       var oe = gsmStEm(ex).o[0];
+       SS.opp = ex.length >= nw.length ? "Most" : "Part";
+       SS.D.opp = ex;
++      SS.inKind = ex.some(function (n) { return 7 === n.k; }) && notes.some(function (n) { return n.side > 0 && 0 === n.em; });
+       SS.D.oppN = exTh;
+       var fedN = ex.filter(function (n) {
+           return 7 === n.k;
+@@ -28717,7 +28906,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v451"); /* bump with every version */
++        t && (t.textContent = "v452"); /* bump with every version */
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -45018,6 +45207,7 @@ var qrcode = function() {
+           ctx: pick("ctx"),
+           mode: pick("mode"),
+           first: pick("first"),
++          cond: pick("cond"), /* v452 */
+           why: pick("why"),
+           kind: pick("kind"),
+           cost: pick("cost"),
+@@ -45445,6 +45635,7 @@ var qrcode = function() {
+         k.img && picture(k.img, 250, null);
+         field("First move", k.first, { size: 10.5 });
+         field("Check first", k.chk);
++        field("The condition this changes", k.cond);
+         field("Why it helps the goal", k.why);
+         field(/STRAT/i.test(k.mode) ? "Why a strategy" : "Why a program", k.kind.replace(/^(A|An) (strategy|program),? because /i, "Because "));
+         field("What it will take", k.cost);
+@@ -45934,7 +46125,8 @@ var qrcode = function() {
+     });
+     var pat = g && document.getElementById("gsm-pat");
+     pat &&
+-      pat.querySelectorAll("p,.srm,.tsstory,.gt,.tafm,.purp").forEach(function (p) {
++      /* v452: a card's own lines too (first move, condition, why, cost, what to watch for, looking ahead) */
++      pat.querySelectorAll("p,.srm,.tsstory,.gt,.tafm,.purp,.tastrip > .tafmr,.tastrip > .tacond,.tastrip > .tawy,.tastrip > .tacost,.tastrip > .tatip,.tastrip > .tawatch,.tala-r").forEach(function (p) {
+         if (never(p) || (p.closest(".taev") && !p.closest(".tala"))) return;
+         if (p.parentNode && p.parentNode.closest && p.parentNode.closest(".srm,.tsstory,.tafm,.purp")) return;
+         var s = txt(p);
+diff --git a/tests/takey.json b/tests/takey.json
+new file mode 100644
+index 0000000..40aa748
+--- /dev/null
++++ b/tests/takey.json
+@@ -0,0 +1,36 @@
++{
++ "wb_1120.json": [
++  {"why": "distrust has five targets, leadership most", "card": "^Change what keeps", "line": "tacond", "must": "one of five things.*drawing the most"},
++  {"why": "a lesser target says which comes first", "card": "organizational transformation initiative", "line": "tacond", "must": "Leadership draws the most"},
++  {"why": "the most distrusted target comes before the others", "before": ["^Change what keeps", "organizational transformation initiative"]},
++  {"why": "a design that rests on distrusted designers says so", "card": "^Design the educational program", "line": "tafmr", "must": "distrust is aimed at leadership"},
++  {"why": "trust before the redesign", "card": "^Redesign the leadership", "line": "tafmr", "must": "^FIRST MOVE Build the trust first"},
++  {"why": "what keeps the support", "card": "^Keep the support", "line": "tawatch", "must": "lasts only as long as"},
++  {"why": "the first move asks about those conditions", "card": "^Keep the support", "line": "tafmr", "must": "whether the room to talk stays open"},
++  {"why": "support named by what it gathers around", "card": "organizational transformation initiative", "line": "tafmr", "must": "learning what the change could mean"},
++  {"why": "no title on a cut phrase", "nocard": "highly succinct"},
++  {"why": "support answering in kind reaches across", "card": "^Scale the support", "line": "tawy", "must": "Reach across instead"},
++  {"why": "the loop between groups is on the card for this side's aggression", "card": "^Keep the aggression", "line": "tafmr", "must": "are in a loop"}
++ ],
++ "fuel_break_20.json": [
++  {"why": "no title on a stretch of time", "nocard": "the last year"},
++  {"why": "what keeps the support", "card": "^Scale the support", "line": "tawatch", "must": "lasts only as long as everyone keeps being asked to take part"},
++  {"why": "what keeps the help", "card": "^Build on the help", "line": "tawatch", "must": "lasts only as long as"},
++  {"why": "support named by who gives it", "card": "fire crews, then reach", "line": "tafmr", "must": "already there, with the "},
++  {"why": "no distrusted designer is recorded, so nothing is said of one", "card": ".", "line": "tafmr", "mustnot": "distrust is aimed at"},
++  {"why": "one emotion has no several targets here, so nothing is said of them", "card": ".", "line": "tacond", "mustnot": "things the .* is aimed at"}
++ ],
++ "wb_clinic.json": [
++  {"why": "two supporting notes name no gathering, so nothing is made up", "card": ".", "line": "tawatch", "mustnot": "lasts only as long as"},
++  {"why": "the support already there is a card", "card": "^Scale the support", "line": "tafmr", "must": "Scale the support already standing"},
++  {"why": "strategies before programs", "before": ["^Redesign the referral path", "^Scale the support"]}
++ ],
++ "wb_big.json": [
++  {"why": "support answering in kind reaches across", "card": "^Scale the", "line": "tawy", "must": "Reach across instead"},
++  {"why": "what keeps the help", "card": "^Build on what already helps", "line": "tawatch", "must": "lasts only as long as"}
++ ],
++ "wb_broadview_spatial.json": [
++  {"why": "support answering in kind reaches across", "card": "^Scale the", "line": "tawy", "must": "Reach across instead"},
++  {"why": "what keeps the support", "card": "^Scale the", "line": "tawatch", "must": "lasts only as long as"}
++ ]
++}
+diff --git a/tests/takey.py b/tests/takey.py
+new file mode 100644
+index 0000000..cdb8766
+--- /dev/null
++++ b/tests/takey.py
+@@ -0,0 +1,42 @@
++"""Answer key for Taking Action (v452): do the cards say what Landscape Analysis already knows, in the right place and
++order, and stay silent where a reading is absent? Expectations are in takey.json, written from the workbooks' readings.
++
++    python3 takey.py ../gsm-preview.js          # prints each miss and "TAKING ACTION KEY n of m"
++
++A check is one of: card + line + must / mustnot (a pattern over that line on the matching cards; "." is every card),
++before (the first card comes ahead of the second on the page), nocard (no card title matches)."""
++import json, os, re, sys
++from playwright.sync_api import sync_playwright
++HERE = os.path.dirname(os.path.abspath(__file__))
++SRC = open(sys.argv[1], 'rb').read()
++KEY = json.load(open(os.path.join(HERE, 'takey.json')))
++HTML = b'<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount">L</div><script>window.GSM_ESRI_KEY="";var t=document.createElement("script");t.src="http://t.local/gsm-preview.js";document.body.appendChild(t);</script></body></html>'
++GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>{const o={t:(c.querySelector('.taact')||{}).textContent||''};
++for(const k of ['tafmr','tacond','tawy','tawatch']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
++ok = n = 0; errs = []
++with sync_playwright() as p:
++    b = p.chromium.launch()
++    for w, checks in KEY.items():
++        wb = json.load(open(os.path.join(HERE, w)))['data']
++        pg = b.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
++        pg.route('**/*', lambda r: r.fulfill(body=HTML, content_type='text/html') if r.request.url.rstrip('/') == 'http://t.local'
++                 else r.fulfill(body=SRC, content_type='application/javascript') if r.request.url.endswith('gsm-preview.js') else r.abort())
++        pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
++        pg.goto('http://t.local/'); pg.wait_for_selector('#gsm', timeout=20000); pg.wait_for_timeout(1000)
++        pg.evaluate('window.gsmTab(4)'); pg.wait_for_timeout(1500)
++        C = pg.evaluate(GET); pg.close()
++        at = lambda rx: next((i for i, c in enumerate(C) if re.search(rx, c['t'])), None)
++        for k in checks:
++            n += 1
++            if 'nocard' in k: good = bool(C) and at(k['nocard']) is None
++            elif 'before' in k:
++                i, j = at(k['before'][0]), at(k['before'][1]); good = i is not None and j is not None and i < j
++            else:
++                M = [c for c in C if re.search(k['card'], c['t'])]
++                good = bool(M) and (all(not re.search(k['mustnot'], c[k['line']]) for c in M) if 'mustnot' in k else re.search(k['must'], M[0][k['line']]) is not None)
++            ok += good
++            good or print('MISS', w, '-', k['why'])
++    b.close()
++errs and print('pageerror', errs[:3])
++print('TAKING ACTION KEY %d of %d' % (ok, n))
++sys.exit(0 if ok == n and not errs else 1)
+diff --git a/tools/checks.sh b/tools/checks.sh
+index 23b19e6..ce2dfe1 100755
+--- a/tools/checks.sh
++++ b/tools/checks.sh
+@@ -26,6 +26,7 @@ grep -qi "pageerror\|fail" /tmp/check_leadwalk.log && FAIL="$FAIL leadwalk"; ech
+ TAILN=0 run terrcards python3 terrcards.py $JS $SIX
+ grep "=====" /tmp/check_terrcards.log | cut -c1-50
+ grep -qi "pageerror\|Traceback" /tmp/check_terrcards.log && FAIL="$FAIL terrcards"
++TAILN=12 run takey python3 takey.py $JS
+ TAILN=4 run shuffle python3 shuffle.py $JS
+ TAILN=8 run condwords python3 conditions_words.py $JS $SIX
+ TAILN=8 run console python3 -I console.py $JS $SIX wb_pull.json

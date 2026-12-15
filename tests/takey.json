@@ -1,0 +1,36 @@
+{
+ "wb_1120.json": [
+  {"why": "distrust has five targets, leadership most", "card": "^Change what keeps", "line": "tacond", "must": "one of five things.*drawing the most"},
+  {"why": "a lesser target says which comes first", "card": "organizational transformation initiative", "line": "tacond", "must": "Leadership draws the most"},
+  {"why": "the most distrusted target comes before the others", "before": ["^Change what keeps", "organizational transformation initiative"]},
+  {"why": "a design that rests on distrusted designers says so", "card": "^Design the educational program", "line": "tafmr", "must": "distrust is aimed at leadership"},
+  {"why": "trust before the redesign", "card": "^Redesign the leadership", "line": "tafmr", "must": "^FIRST MOVE Build the trust first"},
+  {"why": "what keeps the support", "card": "^Keep the support", "line": "tawatch", "must": "lasts only as long as"},
+  {"why": "the first move asks about those conditions", "card": "^Keep the support", "line": "tafmr", "must": "whether the room to talk stays open"},
+  {"why": "support named by what it gathers around", "card": "organizational transformation initiative", "line": "tafmr", "must": "learning what the change could mean"},
+  {"why": "no title on a cut phrase", "nocard": "highly succinct"},
+  {"why": "support answering in kind reaches across", "card": "^Scale the support", "line": "tawy", "must": "Reach across instead"},
+  {"why": "the loop between groups is on the card for this side's aggression", "card": "^Keep the aggression", "line": "tafmr", "must": "are in a loop"}
+ ],
+ "fuel_break_20.json": [
+  {"why": "no title on a stretch of time", "nocard": "the last year"},
+  {"why": "what keeps the support", "card": "^Scale the support", "line": "tawatch", "must": "lasts only as long as everyone keeps being asked to take part"},
+  {"why": "what keeps the help", "card": "^Build on the help", "line": "tawatch", "must": "lasts only as long as"},
+  {"why": "support named by who gives it", "card": "fire crews, then reach", "line": "tafmr", "must": "already there, with the "},
+  {"why": "no distrusted designer is recorded, so nothing is said of one", "card": ".", "line": "tafmr", "mustnot": "distrust is aimed at"},
+  {"why": "one emotion has no several targets here, so nothing is said of them", "card": ".", "line": "tacond", "mustnot": "things the .* is aimed at"}
+ ],
+ "wb_clinic.json": [
+  {"why": "two supporting notes name no gathering, so nothing is made up", "card": ".", "line": "tawatch", "mustnot": "lasts only as long as"},
+  {"why": "the support already there is a card", "card": "^Scale the support", "line": "tafmr", "must": "Scale the support already standing"},
+  {"why": "strategies before programs", "before": ["^Redesign the referral path", "^Scale the support"]}
+ ],
+ "wb_big.json": [
+  {"why": "support answering in kind reaches across", "card": "^Scale the", "line": "tawy", "must": "Reach across instead"},
+  {"why": "what keeps the help", "card": "^Build on what already helps", "line": "tawatch", "must": "lasts only as long as"}
+ ],
+ "wb_broadview_spatial.json": [
+  {"why": "support answering in kind reaches across", "card": "^Scale the", "line": "tawy", "must": "Reach across instead"},
+  {"why": "what keeps the support", "card": "^Scale the", "line": "tawatch", "must": "lasts only as long as"}
+ ]
+}
