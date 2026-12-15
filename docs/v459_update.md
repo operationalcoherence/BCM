@@ -1,6 +1,6 @@
 # v459 (15 Dec 2026): share my workbook, from the solo version
 
-STATUS: HELD on branch v459-solo-share, waiting for his yes on the wording. Rules published 15 Dec, 14:53.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (16:00) on the wording. Rules published 15 Dec, 14:53.
 
 Gregory, 15 Dec: he asked whether the admin page would show a tester's solo project if they consent. It could not: solo
 workbooks never left the device. "Lets build that, just as we did with the lead a project capability."
