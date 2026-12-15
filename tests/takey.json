@@ -128,6 +128,18 @@
    "card": "^Design the educational",
    "line": "tawy",
    "mustnot": "of the story|close to the goal"
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who carries it",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "carry it"
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who backs it",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "back it|resist it"
   }
  ],
  "fuel_break_20.json": [
@@ -191,6 +203,66 @@
    "card": "^Build on the help",
    "line": "tafmr",
    "mustnot": "Take up “"
+  },
+  {
+   "why": "v456: a voice the others distrust is not the one to carry it",
+   "card": "support the bus routes",
+   "line": "tafmr",
+   "must": "Let the Land managers carry it rather than the Fire crews: the Residents’ distrust is about crews"
+  },
+  {
+   "why": "v456: the Fire crews are never named as the ones to carry a card",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "(Let|and) the Fire crews (and [^.]*)?carry it"
+  },
+  {
+   "why": "v456: the reason is said once, on the first card",
+   "card": "support the fire crews, then",
+   "line": "tafmr",
+   "mustnot": "is about crews"
+  },
+  {
+   "why": "v456: those who accept it in the voice that resists carry it to their own",
+   "card": "support the Fire crews already show, then",
+   "line": "tafmr",
+   "must": "among the Residents who accept the change in other notes carry it"
+  },
+  {
+   "why": "v456: on the broad card, each voice carries it to its own",
+   "card": "^Change what keeps",
+   "line": "tafmr",
+   "must": "Let each voice hear it from those in it"
+  },
+  {
+   "why": "v456: who stands behind a card and against it, by voice",
+   "card": "support the fire crews, then",
+   "line": "tawy",
+   "must": "respondents from the Fire crews and two from the Land managers back it; three from the Residents resist it"
+  },
+  {
+   "why": "v456: every voice behind it",
+   "card": "^Scale the support",
+   "line": "tawy",
+   "must": "all four voices back it, and none resists it"
+  },
+  {
+   "why": "v456: never a person",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "Person \\d"
+  },
+  {
+   "why": "v456: one respondent in each voice is too few to name",
+   "card": "^Set a sequence for the volunteer",
+   "line": "tawy",
+   "mustnot": "respondent"
+  },
+  {
+   "why": "v456: a split names the voices on each side",
+   "card": "support the fire crews, then",
+   "line": "tawatch",
+   "must": "helping the goal by the Land managers, and as hindering it by the Residents"
   }
  ],
  "wb_clinic.json": [
@@ -244,6 +316,18 @@
     "^Change what keeps",
     "^Keep the defiance"
    ]
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who carries it",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "carry it"
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who backs it",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "back it|resist it"
   }
  ],
  "wb_broadview_spatial.json": [
@@ -281,6 +365,18 @@
    "card": ".",
    "line": "tafmr",
    "mustnot": "Take up “|Wait for"
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who carries it",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "carry it"
+  },
+  {
+   "why": "v456: one voice only, so nothing is said of who backs it",
+   "card": ".",
+   "line": "tawy",
+   "mustnot": "back it|resist it"
   }
  ],
  "wb_1120.json#Q2=1": [
@@ -385,6 +481,28 @@
    "card": ".",
    "line": "tagoalr",
    "must": "Two readings point to revising the goal"
+  }
+ ],
+ "wb_carry.json": [
+  {
+   "why": "v456: working alone, a group the notes place acceptance with",
+   "card": "^Design a shuttle route with",
+   "line": "tafmr",
+   "must": "Let the nurses carry it"
+  },
+  {
+   "why": "v456: a card with one note of theirs says nothing",
+   "card": "^Reinforce the school nurse",
+   "line": "tafmr",
+   "mustnot": "carry it"
+  }
+ ],
+ "wb_carry_distrust.json": [
+  {
+   "why": "v456: the same group, once distrust is aimed at it, is never the one",
+   "card": ".",
+   "line": "tafmr",
+   "mustnot": "carry it"
   }
  ]
 }

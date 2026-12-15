@@ -8,10 +8,11 @@ HTML = eval(_S.split('HTML = ', 1)[1].split('\n')[0])
 APP = eval(_S.split('APP = ', 1)[1].split('\n')[0])
 AUTH = _S.split("AUTH = b'''")[1].split("'''")[0].encode()
 FS = _S.split("FS = b'''")[1].split("'''")[0].encode()
-def boot(JS, W, H=900, wait=True):
+def boot(JS, W, H=900, wait=True, sample=None):
     SRC = open(JS, 'rb').read(); ROOT = os.path.dirname(os.path.abspath(JS))
     REL = open(os.path.join(ROOT, 'gsm-relief.js'), 'rb').read()
     SAMPLE = open(os.path.join(ROOT, 'tests', 'sample_project_fuel_break.json'), 'rb').read()
+    if sample: SAMPLE = sample  # v456: a changed copy of the sample project (bytes)
     pw = sync_playwright().start()
     b = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     pg = b.new_page(viewport={'width': W, 'height': H}, is_mobile=W < 600, has_touch=W < 600); errs = []
