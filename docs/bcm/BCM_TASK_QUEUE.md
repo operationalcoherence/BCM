@@ -10,7 +10,7 @@ Source: repo operationalcoherence/BCM (attached 2026-11-17).
 - ✔v445 cut audit on Landscape Analysis (solo and the leader's project copy). ✔v446 meaning lines and full-story folds in the seven rows. ✔v450 WHY IT BEHAVES THIS WAY off the page (his yes 12-14 14:37), kept hidden as data; TWO WAYS OF RUNNING asked under Q.6. ✔v451 PDF section 2 is now "The seven questions, in full" (the rows' full stories), not WHY IT BEHAVES THIS WAY (his "pdf section 2", 12-14 16:31).
 
 ## Added 12-15 · TA: Taking Action follows the engine (claude/kickoff_2026-12-15_TA_full_engine.md in the project)
-- ✔v452 Part 1, the engine's unused readings on the cards. v453 (held for his yes on the wording) TWO WAYS OF RUNNING answered: the cards follow the answer (gsmModeWays, gsmTAMode). Next: Part 2, then F4.
+- ✔v452 Part 1, the engine's unused readings on the cards. ✔v453 (his yes 12-15 08:49) TWO WAYS OF RUNNING answered: the cards follow the answer (gsmModeWays, gsmTAMode). Next: Part 2, then F4.
 
 ## Added 12-14 16:31 · F8 finish (his ask)
 - ✔v451 file route, device-only (tests/f8file.py); stale privacy tests now expect notice 2026-12-04.2; whole F8 suite re-run clean at desktop and phone width.
