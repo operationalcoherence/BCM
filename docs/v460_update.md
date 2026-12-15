@@ -1,5 +1,7 @@
 # v460 (15 Dec 2026): Export as PDF captures everything
 
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (16:49).
+
 His ask (14:42): "ensure the export -> PDF function captures everything".
 
 ## What was being lost (v458, 11-20 workbook: 5 of 12 courses, 25 pages)
