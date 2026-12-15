@@ -29926,7 +29926,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v458"); /* bump with every version */
+        t && (t.textContent = "v459"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -44150,7 +44150,7 @@ var qrcode = function() {
       R.forEach(function (w, i) { ix[w.uid] = i + 1; });
       forExport && st.research && (R = R.filter(function (w) { return w.rc === "yes"; }));
       if (forExport && !R.length) return;
-      out.push({ p: p, who: "Everyone together", voice: "", at: Math.max.apply(null, [0].concat(R.map(function (w) { return w.at; }))), b: bareOf(R.map(function (w) { return w.w; })), k: R.length, ws: R, rc: "" });
+      p.solo || out.push({ p: p, who: "Everyone together", voice: "", at: Math.max.apply(null, [0].concat(R.map(function (w) { return w.at; }))), b: bareOf(R.map(function (w) { return w.w; })), k: R.length, ws: R, rc: "" });
       R.forEach(function (w) {
         out.push({ p: p, who: "Respondent " + ix[w.uid], voice: w.voice, at: w.at, b: bareOf([w.w]), k: 1, ws: [w], rc: w.rc });
       });
@@ -44308,8 +44308,8 @@ var qrcode = function() {
       '<div class="lh">Stories are those Landscape Analysis writes, with nothing anyone wrote in them: what each story is made of (where it sits, its emotions, what it protects) and the method’s own prose. Any sentence that shares five words in a row with a respondent’s goal, answers, or notes is left out. Every story takes about 10 to 15 seconds to read.</div>';
     st.P.slice().sort(function (a, b) { return (b.updated || b.created) - (a.updated || a.created); }).forEach(function (p) {
       var R = respOf(p.id), all = bareOf(R.map(function (w) { return w.w; }));
-      h += '<details class="abp" data-p="' + esc(p.id) + '"' + (st.open[p.id] ? " open" : "") + '><summary><b>' + esc(p.name) + '</b><span class="ev">' + R.length + (R.length === 1 ? " respondent" : " respondents") + "</span>" + barHtml(all) + "</summary>" +
-        '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + '<span class="abx">' + b3Btn(all, p.id, -1) + stBtn(all, p.id, -1, "") + "</span></div>" +
+      h += '<details class="abp" data-p="' + esc(p.id) + '"' + (st.open[p.id] ? " open" : "") + '><summary><b>' + esc(p.name) + '</b><span class="ev">' + (p.solo ? "working alone" : R.length + (R.length === 1 ? " respondent" : " respondents")) + "</span>" + barHtml(all) + "</summary>" +
+        (p.solo ? "" : '<div class="abr"><span class="abw">Everyone together</span>' + barHtml(all) + '<span class="ev">' + leanTxt(all) + "</span>" + '<span class="abx">' + b3Btn(all, p.id, -1) + stBtn(all, p.id, -1, "") + "</span></div>") +
         R.map(function (w, i) {
           var b = bareOf([w.w]);
           return '<div class="abr"><span class="abw">Respondent ' + (i + 1) + (w.voice ? ' <span class="ev">' + esc(w.voice) + "</span>" : "") + ' <span class="ev">· research: ' + esc(w.rc) + "</span></span>" + barHtml(b) + '<span class="ev">' + leanTxt(b) + "</span>" + '<span class="abx">' + b3Btn(b, p.id, i) + stBtn(b, p.id, i, w.rc) + "</span></div>";
@@ -44660,7 +44660,7 @@ var qrcode = function() {
         (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
       });
       var ws = astWs(p.id, -1);
-      ws.length && bareOf(ws.map(function (w) { return w.w; })).n && L.push({ p: p, i: -1, who: "Everyone together", ws: ws });
+      !p.solo && ws.length && bareOf(ws.map(function (w) { return w.w; })).n && L.push({ p: p, i: -1, who: "Everyone together", ws: ws });
     });
     if (!L.length) return ((st.msg = "No respondent has said yes to research yet. Untick “Only respondents who said yes to research” to save everyone for the service’s own records."), draw());
     ast.q = { L: L, done: 0, out: [] };
@@ -44808,7 +44808,9 @@ var qrcode = function() {
       .fs()
       .then(function (S) {
         var M = S.M;
-        return Promise.all([M.getDocs(M.collection(S.db, "projects")), M.getDocs(M.collectionGroup(S.db, "workbooks"))]);
+        return Promise.all([M.getDocs(M.collection(S.db, "projects")), M.getDocs(M.collectionGroup(S.db, "workbooks")),
+          /* v459: solo workbooks people chose to share. Refused until the v459 rules are published; the rest still shows */
+          M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; })]);
       })
       .then(function (res) {
         st.P = res[0].docs.map(function (d) {
@@ -44821,6 +44823,13 @@ var qrcode = function() {
             pp = d.ref && d.ref.parent && d.ref.parent.parent;
           return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: x.voice || "", w: wbOf(x), rc: x.data && x.data.privacy && x.data.privacy.rc != null ? (x.data.privacy.rc === 1 ? "yes" : "no") : "not asked" };
         });
+        /* each shared solo workbook stands as a project of one, under its own number, never its author's name */
+        st.soloErr = res[2].err ? errText(res[2].err) : "";
+        res[2].docs.forEach(function (d) {
+          var x = d.data(), c = count(x), w = wbOf(x), id = "solo-" + d.id, pv = x.data && x.data.privacy;
+          st.P.push({ id: id, solo: 1, name: "Solo workbook " + d.id.slice(0, 5), lead: "", leadName: "", created: tms(x.started), updated: tms(x.saved), exports: 0, goal: (w && w.goal) || "", map: null, goalRevs: 0 });
+          st.W.push({ pid: id, solo: 1, uid: d.id, name: x.name || "", at: tms(x.saved), answered: c.answered, notes: c.notes, voice: "", w: w, rc: pv && pv.rc === 1 ? "yes" : "no" });
+        });
         st.busy = false;
         st.at = Date.now();
         draw();
@@ -44831,12 +44840,32 @@ var qrcode = function() {
         draw();
       });
   }
+  /* v459: the solo workbooks people chose to share */
+  function soloHtml() {
+    var R = st.W.filter(function (w) { return w.solo; }).sort(function (a, b) { return b.at - a.at; }),
+      h = '<div class="ash">SHARED SOLO WORKBOOKS</div>';
+    if (st.soloErr) return h + '<div class="lh">Couldn’t read these. ' + esc(st.soloErr) + "</div>";
+    h += '<div class="lh">People working on their own who chose to share with Operational Coherence. To send someone straight to the sharing notice, give them this link: ' + esc(location.origin + location.pathname) + "#bcmshare</div>";
+    if (!R.length) return h + '<div class="lh">Nobody is sharing yet.</div>';
+    return h + '<table class="ewb"><thead><tr><th>WORKBOOK</th><th>STARTED SHARING</th><th>QUESTIONS</th><th>NOTES</th><th>RESEARCH</th><th>LAST CHANGE</th><th></th></tr></thead><tbody>' +
+      R.map(function (w) {
+        var p = st.P.filter(function (x) { return x.id === w.pid; })[0];
+        return '<tr><td data-h="WORKBOOK"><span><b>' + esc(w.name || "No name given") + "</b>" + (w.at && Date.now() - w.at < NOWMS ? '<span class="enow">NOW</span>' : "") + '<span class="ev">' + esc(p.name) + "</span></span></td>" +
+          '<td data-h="STARTED">' + esc(p.created ? new Date(p.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—") + "</td>" +
+          '<td data-h="QUESTIONS">' + w.answered + " of 7</td>" + '<td data-h="NOTES">' + w.notes + "</td>" + '<td data-h="RESEARCH">' + esc(w.rc) + "</td>" + '<td data-h="LAST CHANGE">' + esc(ago(w.at)) + "</td>" +
+          "<td>" + (w.w ? '<button type="button" class="btn" data-a="sfile" data-p="' + esc(w.pid) + '">Save as a file</button>' : '<span class="ev">Can’t be read</span>') + "</td></tr>";
+      }).join("") + '</tbody></table><div class="lh">Save as a file holds everything they wrote. To read it in BCM, use Open workbook in a private window, so your own workbook stays as it is.</div>';
+  }
+  function soloFile(pid) {
+    var w = respOf(pid)[0];
+    w && w.w && saveBlob("BCM shared workbook " + fileSafe(w.name || w.uid.slice(0, 5)) + " " + stamp() + ".json", "application/json", JSON.stringify({ app: "groundsmith", v: 1, saved: new Date(w.at || Date.now()).toISOString(), data: w.w }, null, 1));
+  }
   function stat(n, l) {
     return '<div class="ast"><b>' + n + "</b><span>" + l + "</span></div>";
   }
   function viewData() {
-    var P = st.P,
-      W = st.W,
+    var P = st.P.filter(function (p) { return !p.solo; }),
+      W = st.W.filter(function (w) { return !w.solo; }),
       now = Date.now(),
       wk = now - 7 * 86400000,
       leads = {},
@@ -44870,6 +44899,7 @@ var qrcode = function() {
       (function (a, b) {
         return a + (a === 1 ? " new project, " : " new projects, ") + b + (b === 1 ? " workbook" : " workbooks") + " saved to. ";
       })(P.filter(function (p) { return p.created > wk; }).length, W.filter(function (w) { return w.at > wk; }).length) + "“Working now” means saved in the last 5 minutes. Exports are a lead’s Save as a file.</div>";
+    h += soloHtml();
     if (!P.length) return h + '<div class="lh" style="margin-top:8px">No projects yet.</div>';
     var rows = P.map(function (p) {
       var ws = W.filter(function (w) { return w.pid === p.id; }),
@@ -44877,7 +44907,7 @@ var qrcode = function() {
       return { p: p, ws: ws, last: last };
     }).sort(function (a, b) { return b.last - a.last; });
     h +=
-      '<table class="ewb"><thead><tr><th>PROJECT</th><th>STARTED</th><th>RESPONDENTS</th><th>COMPLETE</th><th>NOTES</th><th>EXPORTS</th><th>LAST CHANGE</th></tr></thead><tbody>' +
+      '<div class="ash">PROJECTS</div><table class="ewb"><thead><tr><th>PROJECT</th><th>STARTED</th><th>RESPONDENTS</th><th>COMPLETE</th><th>NOTES</th><th>EXPORTS</th><th>LAST CHANGE</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var live = r.ws.some(function (w) { return w.at && now - w.at < NOWMS; });
         return (
@@ -44908,8 +44938,8 @@ var qrcode = function() {
       st.at && (h += viewData() + bareHtml());
       var runAc = !!(st.at && st.P.length);
       h +=
-        '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. Nobody answering is named, and no answers or notes are shown here. ' +
-        "The solo version is not counted: those workbooks stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
+        '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. Nobody answering in a project is named, and no answers or notes are shown here. ' +
+        "Solo workbooks are counted only when someone chose to share theirs; the rest stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
     }
     st.msg && (h += '<div class="lmsg" role="status">' + esc(st.msg) + "</div>");
     var D = document.getElementById("gsm-adraw");
@@ -44945,6 +44975,7 @@ var qrcode = function() {
     else if (k === "stx") astClose();
     else if (k === "strec") astSave();
     else if (k === "stall") astAll();
+    else if (k === "sfile") soloFile(b.getAttribute("data-p"));
   }
   var CSS =
     "#gsm-admin{border:1.5px solid #222;padding:14px 16px;margin:14px 0 4px;font-size:14.5px;line-height:1.45;background:#fff}" +
@@ -45668,12 +45699,315 @@ var qrcode = function() {
     }, 250);
 })();
 
+/* v459 (Gregory, 15 Dec 2026): share my workbook. Someone working on their own may choose to send their workbook to
+   Operational Coherence as they work. Off until they press Share my workbook on its own notice. Nothing is loaded from
+   Google and nothing is sent before that. Saved to solo/{uid}, signed in anonymously in the background; only they and the
+   BCM admin account can read it (firebase/firestore.rules). Pause sharing stops sending; Stop sharing deletes the shared
+   copy and keeps their own. It never sends a different workbook from the one they chose to share, or one that holds
+   other people's answers. #bcmshare opens the notice, so a tester can be sent straight to it. */
+!(function () {
+  if (window.gsmJoin || window.gsmRead || /[?&#]bcmadmin\b/.test(location.search + location.hash)) return;
+  var S = "groundsmith-web-v1",
+    MEK = "groundsmith-web-share",
+    OC = "Operational Coherence",
+    asked = /[?&#]bcmshare\b/.test(location.search + location.hash),
+    bar = null,
+    card = null,
+    me = null,
+    flight = null,
+    timer = 0,
+    st = { msg: "", busy: false, ask: false, wait: 0, problem: "" };
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function getMe() {
+    try {
+      return JSON.parse(localStorage.getItem(MEK) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function putMe() {
+    try {
+      me ? localStorage.setItem(MEK, JSON.stringify(me)) : localStorage.removeItem(MEK);
+    } catch (e) {}
+  }
+  function read() {
+    try {
+      return JSON.parse(localStorage.getItem(S) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function rc() {
+    return (window.gsmPrivacy && (window.gsmPrivacy.rec("share") || {}).rc) || 0;
+  }
+  function hash(s) {
+    for (var h = 5381, i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;
+    return s.length + ":" + h;
+  }
+  function ago(t) {
+    var m = Math.round(Math.max(0, Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
+    var h = Math.round(m / 60);
+    return h + (h === 1 ? " hour ago" : " hours ago");
+  }
+  /* why this workbook must not be sent: "" when it may be */
+  function held(w) {
+    if (window.gsmPrivacy && window.gsmPrivacy.need("share")) return "notice";
+    if (me.paused) return "paused";
+    if (!w) return "";
+    if (Array.isArray(w.others) && w.others.length) return "others";
+    if (me.wid && w.wid !== me.wid) return "different";
+    return "";
+  }
+  function line() {
+    var h = held(read());
+    if (h === "notice") return "<b>Sharing paused.</b> The sharing notice has changed. Read it to carry on.";
+    if (h === "paused") return "<b>Sharing paused.</b> Your work saves on this device only until you resume.";
+    if (h === "others") return "<b>Sharing paused.</b> This workbook holds other people’s answers, so it isn’t sent.";
+    if (h === "different") return "<b>Sharing paused.</b> This isn’t the workbook you chose to share, so it isn’t sent.";
+    if (st.problem) return "<b>" + esc(st.problem) + "</b>";
+    return me.at ? "Saved to " + OC + " " + ago(me.at) + "." : flight ? "Saving…" : "Nothing sent yet.";
+  }
+  function viewBar() {
+    var h = '<div class="jt">SHARING WITH OPERATIONAL COHERENCE</div><div class="jst"><span id="gsm-shline" role="status">' + line() + "</span></div>",
+      k = held(read());
+    if (st.ask)
+      h +=
+        '<div class="warn">Stop sharing? The shared copy is deleted for good. Your own workbook stays on this device.</div>' +
+        '<div class="jrow"><button type="button" class="btn" data-s="stopyes"' + (st.busy ? " disabled" : "") + '>Stop sharing</button><button type="button" class="btn alt" data-s="stopno"' + (st.busy ? " disabled" : "") + ">Keep sharing</button></div>";
+    else
+      h +=
+        '<div class="jrow">' +
+        (k === "others" ? "" : '<button type="button" class="btn alt" data-s="' + (k === "notice" ? "notice" : k ? "resume" : "pause") + '">' + (k === "notice" ? "Read the notice" : k === "different" ? "Share this one instead" : k ? "Resume sharing" : "Pause sharing") + "</button>") +
+        '<button type="button" class="lnk sm" data-s="stop">Stop sharing</button></div>' +
+        '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research (the emotions only, never my name or words)</label>";
+    return h;
+  }
+  function draw() {
+    if (!bar) return;
+    bar.style.display = me || st.msg ? "" : "none";
+    bar.innerHTML = (me ? viewBar() : "") + (st.msg ? '<div class="jmsg" role="status">' + esc(st.msg) + "</div>" : "");
+    card.style.display = me ? "none" : "";
+    /* the line by Save workbook says the work stays on this device: not the whole truth while sharing */
+    var hint = document.querySelector("#gsm .savehint");
+    if (hint) {
+      hint.gsmOwn == null && (hint.gsmOwn = hint.innerHTML);
+      hint.innerHTML = me ? hint.gsmOwn.replace("Your work stays on this device.", me.paused ? "Your work is kept on this device. Sharing is paused, and the copy already shared stays with Operational Coherence until you stop sharing." : "Your work is kept on this device, and a copy is shared with Operational Coherence.") : hint.gsmOwn;
+    }
+  }
+  function tick() {
+    var l = document.getElementById("gsm-shline");
+    l && me && (l.innerHTML = line());
+  }
+  function code(e) {
+    return (e && e.code) || "";
+  }
+  function ref(F, u) {
+    return F.M.doc(F.db, "solo", u.uid);
+  }
+  function send(force) {
+    /* another tab may have paused or stopped */
+    var had = !!me, was = me && me.paused;
+    me = getMe();
+    if (had !== !!me || was !== (me && me.paused)) draw();
+    if (!me || flight || st.busy) return;
+    if (!force && st.wait && Date.now() < st.wait) return;
+    var s = localStorage.getItem(S) || "",
+      w = read(),
+      k = held(w);
+    if (k !== st.held) ((st.held = k), draw());
+    if (!w || k) return tick();
+    if (!me.wid && w.wid) ((me.wid = w.wid), putMe());
+    var h = hash(s + "|rc" + rc());
+    if (h === me.sent && !st.problem) return tick();
+    flight = window.gsmF8
+      .signInQuiet()
+      .then(function (u) {
+        return window.gsmF8.fs().then(function (F) {
+          /* paused, stopped or changed while signing in */
+          var now = getMe();
+          if (!now || now.paused) throw { code: "bcm-held" };
+          var rec = { uid: u.uid, name: String(w.who || "").trim().slice(0, 60), started: me.started, data: { fmt: "bcm-workbook", sv: w.sv || 2, json: s, privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("share") : null }, saved: F.M.serverTimestamp() };
+          return Promise.race([
+            F.M.setDoc(ref(F, u), rec).then(function () { return u; }),
+            new Promise(function (r, x) {
+              setTimeout(function () { x({ code: "bcm-timeout" }); }, 20000);
+            }),
+          ]);
+        });
+      })
+      .then(function (u) {
+        flight = null;
+        st.problem = "";
+        st.wait = 0;
+        var now = getMe();
+        if (!now) return;
+        me = now;
+        /* signed in differently since (as a project lead, say): the earlier copy can't be reached from here */
+        me.uid && me.uid !== u.uid && (me.old = 1);
+        me.uid = u.uid;
+        me.sent = h;
+        me.at = Date.now();
+        putMe();
+        tick();
+      })
+      .catch(function (e) {
+        flight = null;
+        var c = code(e);
+        if (c === "bcm-held") return tick();
+        if (/resource-exhausted/.test(c)) ((st.problem = "Today’s free sharing limit is used up. Your work is safe on this device and is sent later."), (st.wait = Date.now() + 15 * 60000));
+        else if (/permission-denied/.test(c)) ((st.problem = "Sharing was refused. Your work is safe on this device."), (st.wait = Date.now() + 5 * 60000));
+        else if (/invalid-argument/.test(c)) ((st.problem = "This workbook is too large to share. Your work is safe on this device."), (st.wait = Date.now() + 5 * 60000));
+        else ((st.problem = "Not sent yet: no connection. Your work is safe on this device."), (st.wait = Date.now() + 60000));
+        tick();
+      });
+  }
+  function run() {
+    if (timer) return;
+    timer = setInterval(send, 30000);
+    setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", function () {
+      document.visibilityState === "hidden" && send(true);
+    });
+  }
+  function begin() {
+    window.gsmPrivacy.show("share", function () {
+      var w = read();
+      me = me || { started: new Date().toISOString(), wid: (w && w.wid) || "", paused: false, sent: "", at: 0 };
+      putMe();
+      st.msg = "";
+      st.problem = "";
+      draw();
+      run();
+      send(true);
+      try {
+        bar.scrollIntoView({ block: "center", behavior: "smooth" });
+      } catch (e) {}
+    });
+  }
+  function stop() {
+    st.busy = true;
+    st.msg = "Deleting the shared copy…";
+    /* nothing more goes out from here on, even if the delete has to be tried again */
+    me.paused = true;
+    putMe();
+    draw();
+    (flight || Promise.resolve())
+      .then(function () {
+        return Promise.all([window.gsmF8.signInQuiet(), window.gsmF8.fs()]);
+      })
+      .then(function (r) {
+        return Promise.race([
+          r[1].M.deleteDoc(ref(r[1], r[0])).then(function () { return r[0]; }),
+          new Promise(function (a, x) {
+            setTimeout(function () { x({ code: "bcm-timeout" }); }, 20000);
+          }),
+        ]);
+      })
+      .then(function (u) {
+        var left = me.old || (me.uid && me.uid !== u.uid);
+        me = null;
+        putMe();
+        window.gsmPrivacy.drop("share");
+        st.busy = false;
+        st.ask = false;
+        st.msg = left
+          ? "Sharing has stopped. An earlier shared copy, from before you signed in another way, can’t be deleted from here. Write to greg@operationalcoherence.com to have it deleted."
+          : "Sharing has stopped and the shared copy is deleted. Your workbook is still on this device.";
+        draw();
+      })
+      .catch(function (e) {
+        st.busy = false;
+        st.msg = "Nothing more is being sent, but the shared copy couldn’t be deleted yet" + (/unavailable|network|timeout/.test(code(e)) ? ": no connection." : ".") + " Press Stop sharing to try again.";
+        draw();
+      });
+  }
+  function onClick(e) {
+    var b = e.target.closest("[data-s]");
+    if (!b) return;
+    var k = b.getAttribute("data-s");
+    if (k === "go" || k === "notice") begin();
+    else if (k === "rc") {
+      window.gsmPrivacy.setRc(!!b.checked, "share");
+      st.msg = b.checked ? "Thank you. Your landscape may be studied for research, without your name or words." : "Your landscape won’t be studied for research.";
+      draw();
+      send(true);
+    } else if (k === "pause" || k === "resume") {
+      me.paused = k === "pause";
+      var w = read();
+      k === "resume" && (me.wid = (w && w.wid) || "");
+      putMe();
+      st.msg = "";
+      draw();
+      me.paused || send(true);
+    } else if (k === "stop") ((st.ask = true), (st.msg = ""), draw());
+    else if (k === "stopno") ((st.ask = false), (st.msg = ""), draw());
+    else if (k === "stopyes") stop();
+  }
+  var X = "#gsm-sharebar",
+    CSS =
+      "#gsm-sharebar{border:1.5px solid #222;padding:12px 14px;margin:14px 0 4px;font-size:14.5px;line-height:1.45;background:#fff}" +
+      X + " .jt,#gsm-share .jt{font-weight:700;letter-spacing:.14em;font-size:12px;margin:0 0 6px}" +
+      X + " .jrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}" +
+      X + " .jmsg{margin:6px 0 0;font-size:13.5px}" + X + " .warn{background:#fbeeea;border:1px solid #c9a49b;padding:9px 11px;margin:8px 0}" +
+      X + " .jrc{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#444;margin:4px 0 2px;cursor:pointer}" + X + " .jrc input{width:18px;height:18px;margin:0;flex:none;accent-color:#222}" +
+      "#gsm-share{border:1px solid #bbb;padding:12px 14px;margin:14px 0 0;font-size:14.5px;line-height:1.45;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}" +
+      "#gsm-share>div{flex:1 1 300px}" +
+      "#gsm.lproj #gsm-share,#gsm.lproj #gsm-sharebar{display:none!important}" +
+      "@media print{#gsm-share,#gsm-sharebar{display:none}}";
+  function start() {
+    var host = document.getElementById("gsm"),
+      after = host && host.querySelector(".dsc"),
+      ways = document.getElementById("gsm-ways"),
+      row = ways && ways.querySelector(".wrow");
+    if (!after || !row || !window.gsmF8 || !window.gsmPrivacy) return false;
+    var css = document.createElement("style");
+    css.textContent = CSS;
+    document.head.appendChild(css);
+    bar = document.createElement("div");
+    bar.id = "gsm-sharebar";
+    after.parentNode.insertBefore(bar, after.nextSibling);
+    card = document.createElement("div");
+    card.id = "gsm-share";
+    card.innerHTML =
+      '<div><div class="jt">SHARE YOUR WORKBOOK</div>Working on your own? You can choose to share your workbook with Operational Coherence, to help improve BCM. Nothing is sent unless you do.</div>' +
+      '<button type="button" class="btn alt" data-s="go">Share my workbook</button>';
+    row.parentNode.insertBefore(card, row.nextSibling);
+    bar.addEventListener("click", onClick);
+    card.addEventListener("click", onClick);
+    me = getMe();
+    draw();
+    if (me) (run(), send(true));
+    if (asked) {
+      try {
+        history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])bcmshare\b(=[^&]*)?/, "$1").replace(/[?&]$/, ""));
+      } catch (e) {}
+      /* after the solo notice, if that has to be read first */
+      me ||
+        (function wait(n) {
+          if (document.getElementById("gsm-priv") || n < 4) return void setTimeout(function () { wait(n + 1); }, 250);
+          begin();
+        })(0);
+    }
+    return true;
+  }
+  var n = 0,
+    t = setInterval(function () {
+      (start() || ++n > 120) && clearInterval(t);
+    }, 250);
+})();
+
 /* v318, v319: the privacy screen, one for each role. Nobody works until they have pressed "I understand".
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-12-04.2",
-    DATE = "2026-12-04",
+  var V = "2026-12-15.1",
+    DATE = "2026-12-15",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
     gate = null,
@@ -45686,22 +46020,32 @@ var qrcode = function() {
     }
   }
   /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
-  var VK = { solo: "2026-11-26.2" };
+  /* v459: the solo notice now says sharing is possible, so it is asked again; join and lead are unchanged */
+  var VK = { solo: "2026-12-15.1", join: "2026-12-04.2", lead: "2026-12-04.2" };
   function need(kind) {
     var r = get()[kind];
     return !(r && String(r.v) >= (VK[kind] || V));
   }
   function rec(kind) {
     var r = get()[kind];
-    return r && r.v ? Object.assign({ v: String(r.v), at: r.at || null }, kind === "join" ? { rc: r.rc === 1 ? 1 : 0, rcAt: r.rcAt || null } : {}) : null;
+    return r && r.v ? Object.assign({ v: String(r.v), at: r.at || null }, kind === "join" || kind === "share" ? { rc: r.rc === 1 ? 1 : 0, rcAt: r.rcAt || null } : {}) : null;
   }
   /* v365: research consent, asked of respondents only, opt-in, and changeable at any time in the project bar */
-  function setRc(on) {
+  function setRc(on, kind) {
+    kind = kind === "share" ? "share" : "join";
     var all = get(),
-      r = all.join || { v: V, at: new Date().toISOString() };
+      r = all[kind] || { v: V, at: new Date().toISOString() };
     r.rc = on ? 1 : 0;
     r.rcAt = new Date().toISOString();
-    all.join = r;
+    all[kind] = r;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  /* v459: stopping sharing forgets its yes, so sharing again asks again */
+  function drop(kind) {
+    var all = get();
+    delete all[kind];
     try {
       localStorage.setItem(KEY, JSON.stringify(all));
     } catch (e) {}
@@ -45710,7 +46054,7 @@ var qrcode = function() {
     var all = get(),
       prev = all[kind] || {};
     all[kind] = { v: V, at: new Date().toISOString() };
-    if (kind === "join") {
+    if (kind === "join" || kind === "share") {
       var cb = gate && gate.querySelector("#gsm-pvrc"),
         on = cb ? (cb.checked ? 1 : 0) : prev.rc === 1 ? 1 : 0;
       all[kind].rc = on;
@@ -45738,10 +46082,27 @@ var qrcode = function() {
       h: "WORKING ON YOUR OWN: YOUR PRIVACY",
       d: "Please read this before you start your workbook.",
       L: [
-        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser. Nothing is sent to Operational Coherence or anyone else, and nobody signs in. We cannot see your work."],
+        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser. Nothing is sent to Operational Coherence or anyone else, and nobody signs in. We cannot see your work unless you choose Share my workbook, which has its own notice."],
         ["Only a file you choose leaves it.", "Save workbook downloads a file. You decide whether to keep it, send it to someone, or combine it with theirs. Once you send it, it is in the hands of whoever you send it to."],
         ["Clearing your browser erases it.", "Clearing this browser’s data, or using a private window, removes the copy kept here. Save a file to keep your work."],
         ["Some outside services are used.", SERVICES]
+      ]
+    };
+  }
+  /* v459: sharing a solo workbook with Operational Coherence, a choice of its own */
+  function share() {
+    return {
+      h: "SHARE YOUR WORKBOOK WITH OPERATIONAL COHERENCE",
+      d: "This is your choice. BCM works the same if you don’t share.",
+      L: [
+        ["What is shared.", "Everything in your workbook: your goal, answers, notes, maps, what you do on Taking Action, when you made changes, and your name if you have written one. It is sent as you work, about every 30 seconds."],
+        ["Who can read it.", "The BCM administrator at Operational Coherence, who can also save a copy as a file. Nobody else who uses BCM can see it."],
+        ["What it is for.", "To see how BCM is used and to improve it. We don’t publish it or pass it on."],
+        ["Where it is saved.", "In Google Firebase, a database service, in the United States. It stays there until you stop sharing. If you clear this browser’s data first, write to greg@operationalcoherence.com to have it deleted."],
+        ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
+        ["Think about other people.", "Your notes may describe other people. Leave out names and private details you wouldn’t want us to read."],
+        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time."],
+        AI
       ]
     };
   }
@@ -45792,12 +46153,13 @@ var qrcode = function() {
     return (
       '<div class="pvh" id="gsm-privh">THE BEAR CANYON METHOD · PRIVACY</div><div class="pvd">Last changed ' + esc(new Date(DATE + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + ".</div>" +
       '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, 3)) +
+      '<div class="pvs">SHARING YOUR OWN WORKBOOK</div>' + list(share().L.slice(0, -2)) +
       '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -2)) + "<p>" + esc(j.x) + "</p>" +
       '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
       '<div class="pvs">AI</div>' + list([AI]) +
       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
       '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p>" +
-      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM and, where a respondent has said yes, the research described above, which never uses names or words.</p>' +
+      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it where you have shared your own workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +
       '<div class="pvs">QUESTIONS</div><p>Write to <a href="mailto:greg@operationalcoherence.com">greg@operationalcoherence.com</a>.</p>'
     );
@@ -45842,12 +46204,12 @@ var qrcode = function() {
     else if (!gate.contains(document.activeElement)) (e.preventDefault(), a.focus());
   }
   function screen(kind) {
-    var T = kind === "lead" ? lead() : kind === "join" ? join(window.gsmJoinInfo) : solo();
+    var T = kind === "lead" ? lead() : kind === "join" ? join(window.gsmJoinInfo) : kind === "share" ? share() : solo();
     return (
       '<div class="pvh" id="gsm-privh">' + esc(T.h) + '</div><div class="pvd">' + esc(T.d) + "</div>" + list(T.L) +
       (T.x ? '<p class="pvx">' + esc(T.x) + "</p>" : "") +
-      (kind === "join" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get().join || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research: the emotions only, never my name or words.</label>" : "") +
-      '<div class="pvr"><button type="button" class="pvok" data-pv="ok">I understand</button><button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button></div>'
+      (kind === "join" || kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research: the emotions only, never my name or words.</label>" : "") +
+      '<div class="pvr"><button type="button" class="pvok" data-pv="ok">' + (kind === "share" ? "Share my workbook" : "I understand") + "</button>" + (kind === "share" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button></div>'
     );
   }
   /* kind: "solo", "join" or "lead" asks for "I understand"; "full" is the full page, closed with Close;
@@ -45878,9 +46240,23 @@ var qrcode = function() {
         done && done();
       } else if (k === "full") {
         var bx = gate.querySelector(".pvb");
+        /* v459: from the sharing notice the full page goes back to it, so the research box is never skipped */
+        if (kind === "share") {
+          var ck = gate.querySelector("#gsm-pvrc").checked;
+          bx.innerHTML = full() + '<div class="pvr"><button type="button" class="pvok" data-pv="back">Back</button></div>';
+          bx.scrollTop = 0;
+          gate.setAttribute("data-rc", ck ? "1" : "");
+          return void bx.querySelector("[data-pv=back]").focus();
+        }
         bx.innerHTML = full() + '<div class="pvr"><button type="button" class="pvok" data-pv="ok">I understand</button></div>';
         bx.scrollTop = 0;
         bx.querySelector("[data-pv=ok]").focus();
+      } else if (k === "back") {
+        var by = gate.querySelector(".pvb");
+        by.innerHTML = screen(kind);
+        by.scrollTop = 0;
+        gate.querySelector("#gsm-pvrc").checked = !!gate.getAttribute("data-rc");
+        gate.querySelector(".pvok").focus();
       } else if (k === "close") close();
     });
     document.body.appendChild(gate);
@@ -45888,10 +46264,12 @@ var qrcode = function() {
     var w = document.getElementById("gsm");
     w && (w.inert = true);
     var ok = gate.querySelector(".pvok") || gate.querySelector(".pvb");
-    ok && ok.focus();
+    ok && ok.focus({ preventScroll: true });
+    /* v459: a long notice opens at its top, not at its button */
+    gate.querySelector(".pvb").scrollTop = 0;
   }
   document.addEventListener("keydown", trap, true);
-  window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc };
+  window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc, drop: drop };
   function start() {
     var w = document.getElementById("gsm");
     if (!w) return false;

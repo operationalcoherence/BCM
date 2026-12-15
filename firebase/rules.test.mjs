@@ -3,7 +3,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, getDocs, query, where, increment } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, getDocs, query, where, increment, serverTimestamp } from 'firebase/firestore';
 
 const KEY = 'k'.repeat(24), CLOSED = 'c'.repeat(24), OTHERKEY = 'o'.repeat(24);
 let env;
@@ -91,3 +91,24 @@ test('another Google account cannot read every workbook', () => assertFails(getD
 test('a lead cannot read every workbook', () => assertFails(getDocs(collectionGroup(lead(), 'workbooks'))));
 test('an invited person cannot read every workbook', () => assertFails(getDocs(collectionGroup(person(), 'workbooks'))));
 test('a lead counts an export on their own project', () => assertSucceeds(updateDoc(doc(lead(), 'projects/P1'), { exports: increment(1) })));
+
+// shared solo workbooks (v459)
+const solo = (uid, extra = {}) => ({ uid, name: 'Sam', started: '2026-12-15T20:00:00.000Z', data: { fmt: 'bcm-workbook', sv: 2, json: '{}', privacy: { v: 'x', rc: 0 } }, saved: serverTimestamp(), ...extra });
+const seedSolo = () => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'solo/p2'), { uid: 'p2', name: 'Pat', data: {}, saved: 1 }));
+test('a person shares their own solo workbook', () => assertSucceeds(setDoc(doc(person(), 'solo/p1'), solo('p1'))));
+test('a person saves over their own shared workbook', async () => { await setDoc(doc(person(), 'solo/p1'), solo('p1')); await assertSucceeds(setDoc(doc(person(), 'solo/p1'), solo('p1', { name: '' }))); });
+test('a person deletes their own shared workbook', async () => { await setDoc(doc(person(), 'solo/p1'), solo('p1')); await assertSucceeds(deleteDoc(doc(person(), 'solo/p1'))); });
+test('stopping before anything was sent is fine', () => assertSucceeds(deleteDoc(doc(person(), 'solo/p1'))));
+test('a person cannot save into someone else\'s shared workbook', () => assertFails(setDoc(doc(person(), 'solo/p2'), solo('p2'))));
+test('a person cannot name someone else as the author', () => assertFails(setDoc(doc(person(), 'solo/p1'), solo('p2'))));
+test('a person cannot read someone else\'s shared workbook', async () => { await seedSolo(); await assertFails(getDoc(doc(person(), 'solo/p2'))); });
+test('a person cannot delete someone else\'s shared workbook', async () => { await seedSolo(); await assertFails(deleteDoc(doc(person(), 'solo/p2'))); });
+test('a person cannot list shared workbooks', () => assertFails(getDocs(collection(person(), 'solo'))));
+test('a lead cannot list shared workbooks', () => assertFails(getDocs(collection(lead(), 'solo'))));
+test('nobody signed out shares a workbook', () => assertFails(setDoc(doc(anon(), 'solo/p1'), solo('p1'))));
+test('a shared workbook without its notice is refused', () => assertFails(setDoc(doc(person(), 'solo/p1'), solo('p1', { data: { fmt: 'bcm-workbook', sv: 2, json: '{}', privacy: null } }))));
+test('unexpected fields are refused', () => assertFails(setDoc(doc(person(), 'solo/p1'), solo('p1', { extra: 1 }))));
+test('the admin lists shared workbooks', async () => { await seedSolo(); await assertSucceeds(getDocs(collection(admin(), 'solo'))); });
+test('the admin cannot change a shared workbook', async () => { await seedSolo(); await assertFails(updateDoc(doc(admin(), 'solo/p2'), { name: 'x' })); });
+test('the admin cannot delete a shared workbook', async () => { await seedSolo(); await assertFails(deleteDoc(doc(admin(), 'solo/p2'))); });
+test('another Google account cannot list shared workbooks', () => assertFails(getDocs(collection(admin('someone@gmail.com'), 'solo'))));
