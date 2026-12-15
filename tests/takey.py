@@ -4,7 +4,7 @@ order, and stay silent where a reading is absent? Expectations are in takey.json
     python3 takey.py ../gsm-preview.js          # prints each miss and "TAKING ACTION KEY n of m"
 
 A check is one of: card + line + must / mustnot (a pattern over that line on the matching cards; "." is every card),
-before (the first card comes ahead of the second on the page), nocard (no card title matches), page (must / mustnot over THE TEST, v454).
+before (the first card comes ahead of the second on the page), nocard (no card title matches), page (must / mustnot over THE TEST, v454). Lines of LOOKING AHEAD (v457): tapush, taopens, taknow.
 A workbook named "file.json#Q2=1" has TWO WAYS OF RUNNING answered (1, 2, or y for both) on that question (v453)."""
 import json, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -13,7 +13,8 @@ SRC = open(sys.argv[1], 'rb').read()
 KEY = json.load(open(os.path.join(HERE, 'takey.json')))
 HTML = b'<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount">L</div><script>window.GSM_ESRI_KEY="";var t=document.createElement("script");t.src="http://t.local/gsm-preview.js";document.body.appendChild(t);</script></body></html>'
 GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>{const o={t:(c.querySelector('.taact')||{}).textContent||''};
-for(const k of ['tafmr','tacond','tawy','tawatch','tagoalr','tatime']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
+for(const k of ['tafmr','tacond','tawy','tawatch','tagoalr','tatime']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}
+for(const [k,l] of [['tapush','WHO PUSHES BACK'],['taopens','WHAT THIS OPENS'],['taknow','HOW YOU’LL KNOW']]){const e=[...c.querySelectorAll('.tala-r')].find(r=>{const s=r.querySelector('.tsl');return s&&s.textContent.trim()===l});o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
 ORDER = """()=>{const O=(window.gsmFind().order||{}).v;if(!O)return 'no order';const E=O.links,out=[];
 const loop=(x,s)=>s.includes(x)||E.some(e=>e.before===x&&loop(e.after,s.concat(x)));
 E.some(e=>loop(e.before,[]))&&out.push('loop');

@@ -140,6 +140,48 @@
    "card": ".",
    "line": "tawy",
    "mustnot": "back it|resist it"
+  },
+  {
+   "why": "v457: what may open past the card",
+   "card": "^Change what keeps",
+   "line": "taopens",
+   "must": "Off this card, the aggression tied to the organization may give way to indifference"
+  },
+  {
+   "why": "v457: what nothing changed would do instead",
+   "card": "^Keep the support",
+   "line": "taopens",
+   "must": "with nothing changed, it may turn to defiance instead"
+  },
+  {
+   "why": "v457: a loop worked on one side may harden the other",
+   "card": "organizational transformation initiative",
+   "line": "tapush",
+   "must": "works only on the side of supporters, so the aggression on the other side may harden"
+  },
+  {
+   "why": "v457: the card already about the loop does not say it twice",
+   "card": "^Keep the aggression",
+   "line": "tapush",
+   "mustnot": "answer each other"
+  },
+  {
+   "why": "v457: a card that opens nothing says so plainly",
+   "card": "^Redesign the leadership",
+   "line": "taopens",
+   "must": "makes none of them cheaper, so take it for what it changes on its own notes"
+  },
+  {
+   "why": "v457: a forecast never says will",
+   "card": ".",
+   "line": "tapush",
+   "mustnot": "\\bwill\\b"
+  },
+  {
+   "why": "v457: not answered, so the forecast speaks of no answer",
+   "card": ".",
+   "line": "taknow",
+   "mustnot": "[Yy]ou said"
   }
  ],
  "fuel_break_20.json": [
@@ -263,6 +305,24 @@
    "card": "support the fire crews, then",
    "line": "tawatch",
    "must": "helping the goal by the Land managers, and as hindering it by the Residents"
+  },
+  {
+   "why": "v457: resistance past the card, by voice",
+   "card": "^Start where people support the fire crews",
+   "line": "tapush",
+   "must": "aggression tied to the thinning runs past this card, most of all among the Residents.*may harden to defiance"
+  },
+  {
+   "why": "v457: no respondent is named",
+   "card": ".",
+   "line": "tapush",
+   "mustnot": "\\bPerson \\d"
+  },
+  {
+   "why": "v457: nothing past the card, so nothing is said",
+   "card": "^Change what keeps",
+   "line": "tapush",
+   "mustnot": "runs past this card"
   }
  ],
  "wb_clinic.json": [
@@ -377,6 +437,12 @@
    "card": ".",
    "line": "tawy",
    "mustnot": "back it|resist it"
+  },
+  {
+   "why": "v457: a place map has no forecast",
+   "card": ".",
+   "line": "tapush",
+   "mustnot": "may harden|Off this card"
   }
  ],
  "wb_1120.json#Q2=1": [
@@ -396,6 +462,12 @@
    "why": "two signs, so the goal is questioned",
    "page": 1,
    "must": "Two readings point to the goal.*First, the way of working you said stays"
+  },
+  {
+   "why": "v457: the forecast says it cannot follow the answer",
+   "card": "^Change what keeps",
+   "line": "taknow",
+   "must": "runs toward the goal as it is written, so it does not follow that answer"
   }
  ],
  "wb_1120.json#Q2=2": [
@@ -428,6 +500,12 @@
    "card": ".",
    "line": "tagoalr",
    "mustnot": "moves away from"
+  },
+  {
+   "why": "v457: the forecast takes back the promise",
+   "card": "^Change what keeps",
+   "line": "taknow",
+   "must": "may turn to distrust before it lets go"
   }
  ],
  "wb_1120.json#Q2=y": [
@@ -442,6 +520,12 @@
    "card": "^Reinforce the emergent",
    "line": "tawatch",
    "must": "only one of the two ways"
+  },
+  {
+   "why": "v457: the forecast leaves both ways",
+   "card": "^Change what keeps",
+   "line": "taknow",
+   "must": "said both ways stay, so the forecast leaves"
   }
  ],
  "wb_twoways.json#Q2=1": [
@@ -503,6 +587,36 @@
    "card": ".",
    "line": "tafmr",
    "mustnot": "carry it"
+  }
+ ],
+ "wb_twoways_notes.json#Q2=1": [
+  {
+   "why": "v457: the way people are used to stays, so no promise is taken back",
+   "card": ".",
+   "line": "taknow",
+   "mustnot": "turn to distrust"
+  }
+ ],
+ "wb_twoways_notes.json#Q2=2": [
+  {
+   "why": "v457: acceptance and indifference held to the way that goes",
+   "card": "^Change what keeps",
+   "line": "taknow",
+   "must": "acceptance and indifference that held to it may turn to distrust"
+  }
+ ],
+ "wb_twoways_notes.json#Q2=y": [
+  {
+   "why": "v457: acceptance of a way that stays is not called a hindrance",
+   "card": ".",
+   "line": "taknow",
+   "mustnot": "acceptance of what hinders"
+  },
+  {
+   "why": "v457: both stay, so no card waits for that acceptance to go",
+   "card": "^Change what keeps",
+   "line": "taknow",
+   "must": "working if, on this card’s notes, the distrust starts"
   }
  ]
 }
