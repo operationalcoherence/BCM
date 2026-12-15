@@ -4,7 +4,8 @@ order, and stay silent where a reading is absent? Expectations are in takey.json
     python3 takey.py ../gsm-preview.js          # prints each miss and "TAKING ACTION KEY n of m"
 
 A check is one of: card + line + must / mustnot (a pattern over that line on the matching cards; "." is every card),
-before (the first card comes ahead of the second on the page), nocard (no card title matches)."""
+before (the first card comes ahead of the second on the page), nocard (no card title matches).
+A workbook named "file.json#Q2=1" has TWO WAYS OF RUNNING answered (1, 2, or y for both) on that question (v453)."""
 import json, os, re, sys
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,12 +13,14 @@ SRC = open(sys.argv[1], 'rb').read()
 KEY = json.load(open(os.path.join(HERE, 'takey.json')))
 HTML = b'<!doctype html><html><head><meta charset="utf-8"></head><body><div id="gsm-mount">L</div><script>window.GSM_ESRI_KEY="";var t=document.createElement("script");t.src="http://t.local/gsm-preview.js";document.body.appendChild(t);</script></body></html>'
 GET = """()=>[...document.querySelectorAll('#gsm-pat .coa')].map(c=>{const o={t:(c.querySelector('.taact')||{}).textContent||''};
-for(const k of ['tafmr','tacond','tawy','tawatch']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
+for(const k of ['tafmr','tacond','tawy','tawatch','tagoalr']){const e=c.querySelector('.bd > .tastrip > .'+k);o[k]=e?e.textContent.replace(/\\s+/g,' ').trim():''}return o})"""
 ok = n = 0; errs = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, checks in KEY.items():
-        wb = json.load(open(os.path.join(HERE, w)))['data']
+        f, _, a = w.partition('#')
+        wb = json.load(open(os.path.join(HERE, f)))['data']
+        if a: wb['asks'] = dict(wb.get('asks') or {}, **{'mode|' + a.split('=')[0]: a.split('=')[1]})
         pg = b.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.route('**/*', lambda r: r.fulfill(body=HTML, content_type='text/html') if r.request.url.rstrip('/') == 'http://t.local'
                  else r.fulfill(body=SRC, content_type='application/javascript') if r.request.url.endswith('gsm-preview.js') else r.abort())

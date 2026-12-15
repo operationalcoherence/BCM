@@ -59,7 +59,7 @@ Which ways stay?
 1 and 2 both stay
 Only 1 stays
 Only 2 stays
-What your answer changes. Both stay: this row turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, The switch, that checks whether what you would design answers it. Only 1 or only 2: this row names the way that has to change and what that may cost, and Taking Action adds a row, The way that stays. You can change your answer at any time.
+What your answer changes. Both stay: this row turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, The switch, that checks whether what you would design answers it. Only 1 or only 2: this row names the way that has to change and what that may cost, and Taking Action adds a row, The way that stays. Either way, the cards on Taking Action follow your answer. You can change your answer at any time.
 The full story
 Q.7 What do you build on?meets it
 

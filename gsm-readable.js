@@ -3097,7 +3097,7 @@ window.gsmWhose = function (yours, project, person) {
         return x ? x[1] : null;
       },
       mapSec = sec(8),
-      act = gsmTAAction(c, bd),
+      act = gsmTAModeTitle(gsmTAAction(c, bd)),
       why = txt(sec(1)).replace(/^IN SERVICE OF THE GOAL\s*/, ""),
       why2 = txt(sec(3)).replace(/^Why:\s*/, ""),
       also = txt(bd.querySelector(".tagalso")),
@@ -5027,6 +5027,70 @@ window.gsmWhose = function (yours, project, person) {
       });
     }
   }
+  /* v453: TWO WAYS OF RUNNING, answered: the cards follow the answer. Silent until it is answered, and on a card the
+     answer does not bear on. */
+  var GSM_TAM_KEEP = /^(Keep (?!the (?:aggression|distrust|defiance)\b)|Build on|Reinforce|Scale|Back the support|Start (?:where|from)|Bring both sides)/,
+    GSM_TAM_DES = /^(Design|Redesign|Carry out|Set a sequence)\b/;
+  function gsmTAModeOf() {
+    var M = gsmTAStruct().modes;
+    return M && !M.ask && M.ways ? M : null;
+  }
+  /* a card that would reinforce the way that goes moves that support to the way that stays instead */
+  function gsmTAModeTitle(t) {
+    var M = t && gsmTAModeOf();
+    if (!M || !M.keep || "from" === M.ways[0].end || !GSM_TAM_KEEP.test(t) || /^Bring both/.test(t) || !M.ways[1].c(t) || M.ways[0].c(t)) return t;
+    return "Move the support for " + t.replace(/^(Keep|Build on|Reinforce|Scale|Back|Start where people support) (the (support|help) (for|around|of) )?/, "").replace(/(, then reach those .*| going)?(: .*)?$/, "") + " to the way that stays";
+  }
+  function gsmTAMode(c) {
+    var M = gsmTAModeOf();
+    if (!M || c._mode) return;
+    c._mode = 1;
+    var K = M.ways[0], L = M.ways[1], ids = gsmTAIds(c),
+      ttl = ((c.querySelector(".hd .taact") || {}).textContent || "").trim(),
+      head = ttl + " " + ((c.querySelector(".hd .phctx") || {}).textContent || ""),
+      N = gsmMeanSrc().filter(function (n) { return n.note && ids[gsmTANorm(String(n.ref))]; }),
+      sup = N.filter(function (n) { return n.side > 0 && 1 === n.em; }),
+      first = function (x) {
+        c.querySelector(".bd > .tastrip > .tafmr") ? gsmTAFirst(c, function (h) { return h + " " + x; }) : gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", x);
+      },
+      /* the support on this card is for one way's conditions: its words, or its supporting notes */
+      names = function (w) { return w.c(head) || sup.some(function (n) { return w.c(n.txt); }); },
+      way = function (w) { return w.name ? Gt(w.name) : "the way of working " + Gt(w.show); },
+      both = "in both conditions you named, " + Gt(K.show) + " and " + Gt(L.show);
+    if (!M.keep) {
+      if (GSM_TAM_DES.test(ttl))
+        return void first("You said both ways stay, so say which one this is for, " + Gt(K.show) + " or " + Gt(L.show) + ", or how it serves both" + (M.sw.length ? "." : ", and who decides that conditions have changed."));
+      if (GSM_TAM_KEEP.test(ttl) && names(K) !== names(L)) {
+        var a = names(K) ? K : L, b = a === K ? L : K;
+        gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "The support here speaks to only one of the two ways you said stay, the one " + Gt(a.show) + ". Find out whether it holds " + Gt(b.show) + " too.");
+      }
+      return;
+    }
+    if ("from" === K.end) {
+      var gh = c.querySelector(".bd > .tastrip > .tagoalr .tagoalh"),
+        gt = "You said only " + way(K) + " stays, and that is what this goal moves away from. Rewrite the goal, or change that answer, before starting this card.";
+      gh ? ((gh.innerHTML = gt), (gh.style.cssText = "color:#111;font-size:14.5px")) : gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", gt);
+      return;
+    }
+    if (/ to the way that stays$/.test(ttl)) {
+      gsmTAFirst(c, function () {
+        return "Ask the people behind this support what they would need to give it to " + way(K) + ": you said " + way(L) + " goes, so reinforcing it as it is would hold on to what has to change.";
+      });
+      return;
+    }
+    /* those who hold to the way that goes */
+    var hold = N.filter(function (n) { return n.side < 0 && (L.c(n.txt) || L.g(n.txt)) && !K.g(n.txt) && !K.c(n.txt); });
+    if (hold.length >= 2 && !/^(Keep|Build on|Reinforce|Scale|Back)\b/.test(ttl)) {
+      first("Say plainly that " + way(L) + " goes" + (L.name ? ", even " + Gt(L.show) : "") + ": " + (GSM_NUMW[hold.length] || hold.length) + " of this card’s notes hold to it.");
+      M.prm && gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "People were told " + way(L) + " would stay" + (L.name ? " in use " + Gt(L.show) : "") + ", so taking that back may turn some of their acceptance or indifference to distrust.");
+    }
+    if (GSM_TAM_DES.test(ttl)) first("Test it " + both + ": you said only one way stays, so it has to work in both.");
+    else if (hold.length >= 2 && M.prm) return; /* the line above already says what to watch; one is enough */
+    else if (GSM_TAM_KEEP.test(ttl) && names(K) && !names(L))
+      gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "The support here is for " + way(K) + ". You said that way is the only one that stays, so find out whether the support holds " + Gt(L.show) + " too.");
+    else if (GSM_TAM_KEEP.test(ttl) && names(L) && !names(K))
+      gsmTAAdd(c, "tawatch", "WHAT TO WATCH FOR", "Support here is tied to " + way(L) + ", which you said goes, so expect some of it to cool once that is clear.");
+  }
   function gsmTAOrder(cards) {
     var P = [];
     /* v438: every card run, including those too thin for LOOKING AHEAD */
@@ -6088,6 +6152,9 @@ window.gsmWhose = function (yours, project, person) {
       } catch (e) {}
       try {
         gsmTAEng(c);
+      } catch (e) {}
+      try {
+        gsmTAMode(c);
       } catch (e) {}
     });
     try {
@@ -10365,6 +10432,55 @@ window.gsmWhose = function (yours, project, person) {
     }
     return out;
   }
+  /* v453 (Gregory, 15 Dec 2026): what each of the two ways is made of, so Taking Action's cards can follow the answer.
+     c: does a text name this way's condition (its rarest word, or two of its words). g: does it name the end of the goal
+     ("from X to Y") this way is tied to; end: "from" or "to", only when each way is tied to a different end. */
+  function gsmModeWays(found, src, has) {
+    var gl = src.filter(function (n) { return "GOAL" === n.ref; })[0],
+      all = src.filter(function (n) { return "GOAL" !== n.ref; }),
+      cut = found.c[0].at + found.sent.slice(found.c[0].at, found.c[1].at).search(GSMCONTRA),
+      cl = [found.sent.slice(0, cut), found.sent.slice(cut)],
+      m = gl && /\bfrom\s+(?:an?\s+|the\s+)?(.+?)\s+(?:in)?to(?:ward)?\s+(?:an?\s+|the\s+)?([^.;]+)/i.exec(gl.txt),
+      fr = m ? m[1].replace(/\b[a-z]{2,}ly\s+/gi, "").replace(/[,;:]+$/, "").trim() : "",
+      E = null;
+    if (m) {
+      var W = [m[1], m[2]].map(function (x) {
+          return gsmModeWords(x).filter(function (w) { return w.length >= 5 && !/ly$/.test(w); });
+        }),
+        st = function (w) { return w.slice(0, 6); };
+      E = W.map(function (L, i) {
+        var o = W[1 - i].map(st),
+          own = L.filter(function (w) { return o.indexOf(st(w)) < 0; }),
+          ac = own.length >= 3 ? own.map(function (w) { return w.charAt(0); }).join("").toUpperCase() : "";
+        return function (t) {
+          if (!own.length) return false;
+          if (ac && new RegExp("\\b" + ac + "\\b").test(t)) return true;
+          return own.filter(function (w) { return has({ txt: t }, w); }).length >= Math.min(2, own.length);
+        };
+      });
+    }
+    var tied = cl.map(function (t) {
+        var f = E && E[0](t), o = E && E[1](t);
+        return f && !o ? 0 : o && !f ? 1 : -1;
+      }),
+      on = tied[0] >= 0 && tied[1] >= 0 && tied[0] !== tied[1];
+    return found.c.map(function (c, i) {
+      var L = (c.w.length ? c.w : c.kw).map(function (w) {
+        return { w: w, n: all.filter(function (n) { return has(n, w); }).length };
+      }).sort(function (a, b) { return a.n - b.n; });
+      return {
+        show: c.show,
+        c: function (t) {
+          var h = L.filter(function (x) { return has({ txt: t }, x.w); });
+          return h.length >= 2 || (!!L.length && h[0] === L[0]);
+        },
+        g: on ? E[tied[i]] : function () { return false; },
+        end: on ? (tied[i] ? "to" : "from") : "",
+        /* the way the goal leaves can be named by the goal's own words; the one it moves toward never is */
+        name: on && !tied[i] && fr.split(" ").length <= 5 ? gsmFsThe(fr) : "",
+      };
+    });
+  }
   function gsmModes(src) {
     var ans = src.filter(function (n) {
         return n.q;
@@ -10424,6 +10540,8 @@ window.gsmWhose = function (yours, project, person) {
       });
       c.reach = c.ties.filter(design);
     });
+    var WY = gsmModeWays(found, src, has),
+      prm = /\b(reassur\w*|assur\w*|promis\w*|guarante\w*|commit(?:ted|ment)|pledg\w*|(?:been|were|was) told)\b/i.test(found.sent);
     var c1 = found.c[0],
       c2 = found.c[1],
       ord = ["the first", "the second"],
@@ -10461,8 +10579,9 @@ window.gsmWhose = function (yours, project, person) {
             ? " The opposition" + gsmStNB(lose.opp) + " is tied to that way, so this is where the resistance may gather."
             : "") +
         "</p><p>" + gsmFsCap(gsmFsDesc(found.n.ref) || "One of your answers") +
-        " describes both ways as staying. If people were told the other way would remain, say plainly that it will not, or they may hold the change to what they were told.</p>";
-      return { say: say, ev: ev.join(""), ask: 0, key: key, keep: +v, conds: [keep.show, lose.show], sw: [], reach: [], refs: [found.n.ref] };
+        " describes both ways as staying. If people were told the other way would remain, say plainly that it will not, or they may hold the change to what they were told.</p>" +
+        ("from" === WY[+v - 1].end ? "<p>The way you said stays is the one the goal moves away from, so the answer and the goal pull against each other. Rewrite the goal, or change the answer, before taking action.</p>" : "");
+      return { say: say, ev: ev.join(""), ask: 0, key: key, keep: +v, conds: [keep.show, lose.show], ways: "1" === v ? WY : [WY[1], WY[0]], prm: prm, sw: [], reach: [], refs: [found.n.ref] };
     }
     if ("y" !== v) {
       var who = gsmFsDesc(found.n.ref) || "One of your answers";
@@ -10493,7 +10612,7 @@ window.gsmWhose = function (yours, project, person) {
         "<p>This changes what reaching the goal means. If both ways stay, the goal is an organization that can move between them as conditions change. If only one stays, the other is what has to change.</p>" +
         "<p><b>Which ways stay?</b></p>" +
         '<div class="emo">' + bt("y", "1 and 2 both stay") + bt("1", "Only 1 stays") + bt("2", "Only 2 stays") + "</div>" +
-        '<div class="srdef twfx"><b>What your answer changes.</b> <i>Both stay:</i> this card turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, <b>The switch</b>, that checks whether what you would design answers it. <i>Only 1 or only 2:</i> this card names the way that has to change and what that may cost, and Taking Action adds a row, <b>The way that stays</b>. You can change your answer at any time.</div>';
+        '<div class="srdef twfx"><b>What your answer changes.</b> <i>Both stay:</i> this card turns to the move between the two (who decides that conditions have changed, and what tells them), and Taking Action adds a row, <b>The switch</b>, that checks whether what you would design answers it. <i>Only 1 or only 2:</i> this card names the way that has to change and what that may cost, and Taking Action adds a row, <b>The way that stays</b>. Either way, the cards on Taking Action follow your answer. You can change your answer at any time.</div>';
       return { say: say, ev: ev.join(""), ask: 1, key: key };
     }
     var tied = [found.n].concat(c1.sup, c1.opp, c2.sup, c2.opp),
@@ -10556,6 +10675,7 @@ window.gsmWhose = function (yours, project, person) {
       ask: 0,
       key: key,
       conds: [c1.show, c2.show],
+      ways: WY,
       refs: tied.map(function (n) {
         return n.ref;
       }),
@@ -22469,7 +22589,10 @@ window.gsmWhose = function (yours, project, person) {
                   return row(
                     "The way that stays",
                     "<div>You said only one way of working stays: <b>" + Gt(MD.conds[0]) + "</b>. The other, <b>" + Gt(MD.conds[1]) +
-                      "</b>, is what has to change. What you would design should move people off it, and say so plainly to anyone who was told it would remain.</div>",
+                      "</b>, is what has to change. " +
+                      (MD.ways && "from" === MD.ways[0].end
+                        ? "But the way you said stays is the one the goal moves away from. Rewrite the goal, or change the answer, before starting any card.</div>"
+                        : "What you would design should move people off it, and say so plainly to anyone who was told it would remain.</div>"),
                   );
                 var tM = { v: MD.sw.length ? "yes" : MD.reach.length ? "partly" : "not yet" },
                   L = function (a) {
@@ -28906,7 +29029,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v452"); /* bump with every version */
+        t && (t.textContent = "v453"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -46843,7 +46966,7 @@ var qrcode = function() {
       if (!a) return "";
       var t = c.textContent, m = /You said only way (\d) stays/.exec(t),
         said = m ? "You said only way " + m[1] + " stays" : /both ways stay/.test(t) ? "You said both ways stay" : "You answered which ways stay";
-      return '<p class="sqask sqasn">' + said + '. <a href="#" onclick="' + a.getAttribute("onclick").replace(/"/g, "&quot;") + '">Change your answer</a></p>';
+      return '<p class="sqask sqasn">' + said + "." + (/pull against each other/.test(t) ? " That is the way the goal moves away from, so rewrite the goal, or change this answer, before taking action." : "") + ' <a href="#" onclick="' + a.getAttribute("onclick").replace(/"/g, "&quot;") + '">Change your answer</a></p>';
     } catch (e) { return ""; }
   }
   function build(opt) {
