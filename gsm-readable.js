@@ -4311,6 +4311,9 @@ window.gsmWhose = function (yours, project, person) {
     return f >= 0.95 ? "all" : f >= 0.7 ? "most" : f >= 0.45 ? "about half" : f >= 0.3 ? "about a third" : f >= 0.2 ? "about a quarter" : "a little";
   }
   window.gsmLASimCard = gsmLASimCard;
+  function gsmLAOpenSay(tt, fr) {
+    return '<span class="taopn">Run in order, this card first and then \u201c' + tt + "\u201d: by the time this one is done, " + fr + " of the change that card asks for may already be done. " + ("all" === fr ? "Take this one first, and that one may need no work of its own: check it on the re-map before starting it (Vigneaux, 2026)." : "Take this one first, and that one gets cheaper (Vigneaux, 2026).") + "</span>";
+  }
   function gsmLookAhead(c, cards) {
     var sp = c.querySelector(".bd > .tastrip");
     if (!sp || sp.querySelector(".tala")) return;
@@ -4511,8 +4514,8 @@ window.gsmWhose = function (yours, project, person) {
         }),
         t = "The goal sets its own clock (" + Gt(gm[0]) + ")" + (f.length ? ", and the notes set others: " + gsmMeanList(f) + "." : ".");
       strat && (2 === mr || 4 === mr)
-        ? (t += " Moves out of " + E[mr] + " take longest, so start this one before the programs.")
-        : !strat && (t += " This one can follow once the strategies are under way.");
+        ? (t += " Moves out of " + E[mr] + ' take longest, so start this one <span class="tatmo">before the programs</span>.')
+        : !strat && (t += ' <span class="tatmo">This one can follow once the strategies are under way.</span>');
       /* v371: its own line, so a way's WHAT TO WATCH FOR never lands under it */
       var w = sp.querySelector(":scope > .tawatch");
       ins("tatime", "TIME CHECK", t, w ? w.nextSibling : null);
@@ -4649,13 +4652,14 @@ window.gsmWhose = function (yours, project, person) {
        cheapest is named, with how much of that card's change may already be done */
     SC &&
       (function () {
-        c._unl = SC.op.filter(function (o) { return o.f >= 0.15; }).length;
+        c._op = SC.op.filter(function (o) { return o.f >= 0.15; }); /* v455 */
+        c._unl = c._op.length;
         var o = SC.op[0],
           tt = o && o.f >= 0.15 && ((o.c.querySelector(".hd .taact") || o.c.querySelector(".hd b") || {}).textContent || "").trim();
         if (tt) {
           c._opens = o.c;
           var fr = gsmLAFrac(o.f);
-          L.push(["WHAT THIS OPENS", "Run in order, this card first and then “" + Gt(tt) + "”: by the time this one is done, " + fr + " of the change that card asks for may already be done. " + ("all" === fr ? "Take this one first, and that one may need no work of its own: check it on the re-map before starting it (Vigneaux, 2026)." : "Take this one first, and that one gets cheaper (Vigneaux, 2026).")]);
+          L.push(["WHAT THIS OPENS", gsmLAOpenSay(Gt(tt), fr)]);
         } else if (SC.Z.L.length > 1) L.push(["WHAT THIS OPENS", "Run in order, this card first and then each of the others: it makes none of them cheaper (Vigneaux, 2026)."]);
       })();
     /* WHAT THIS OPENS (where the forecast cannot run): another card where the voice resisting here already holds acceptance */
@@ -4664,11 +4668,13 @@ window.gsmWhose = function (yours, project, person) {
       var best = null,
         bn = 0;
       c._unl = 0;
+      c._op = [];
       (cards || []).forEach(function (o) {
         if (o === c) return;
         var a = gsmLARows(o).filter(function (r) {
           return gsmLAVoice(r[7]) === pv && 1 === +r[5];
         }).length;
+        a >= 2 && c._op.push({ c: o, f: 0, n: a, v: pv }); /* v455 */
         a >= 2 && c._unl++; /* v383: how many other cards this one makes cheaper */
         a > bn && ((bn = a), (best = o));
       });
@@ -4927,7 +4933,7 @@ window.gsmWhose = function (yours, project, person) {
       return " It is one of " + N + " things the " + E + " is aimed at, and the one drawing the most, so answer it first. " +
         gsmTCap(gsmMeanList(T.rest.slice(0, 4).map(nm))) + (T.rest.length > 1 ? " each need an answer of their own." : " needs an answer of its own.");
     return " It is one of " + N + " things the " + E + " is aimed at, so this card alone does not answer all of it." +
-      (T.top ? " " + gsmTCap(nm(T.top)) + " draws the most, so answer that first." : "");
+      (T.top ? " " + gsmTCap(nm(T.top)) + " draws the most, so answer that first<span class=\"taords\" data-d=\".\">.</span>" : "");
   }
   /* a line the card already has, added to; made when the card has none */
   function gsmTAAdd(c, cls, lab, html) {
@@ -5000,10 +5006,11 @@ window.gsmWhose = function (yours, project, person) {
         var own = new RegExp("\\b" + String(o.W).replace(/[^\w ]/g, "").replace(/s$/, "") + "s?\\b", "i").test(ttl);
         if (!own && !(o.d || []).some(function (r) { return r === src || ids[gsmTANorm(String(r))]; })) return false;
         var W = Gt(o.W), it = "it" === o.it;
+        c._trust = { W: o.W, own: own };
         gsmTAFirst(c, function (h, t) {
           if (/^Settle who designs it first/.test(t)) return "";
           if (own)
-            return "Build the trust first: distrust is aimed at " + W + ", so start with what " + (it ? "it is" : "they are") + " seen to do. Then " + h.charAt(0).toLowerCase() + h.slice(1);
+            return "Build the trust first<span class=\"taords\"></span>: distrust is aimed at " + W + ", so start with what " + (it ? "it is" : "they are") + " seen to do. Then " + h.charAt(0).toLowerCase() + h.slice(1);
           if (/^Sketch two or three designs and test them small/.test(t))
             return "Sketch two or three designs with people who doubt the change, not with " + W + " alone, and test them small: distrust is aimed at " + W + ", so what " + (it ? "it designs by itself is" : "they design by themselves is") + " likely to be read through that distrust.";
           return h + " Do it with people who doubt the change, not with " + W + " alone: distrust is aimed at " + W + ", so what " + (it ? "it designs by itself is" : "they design by themselves is") + " likely to be read through that distrust.";
@@ -5233,6 +5240,274 @@ window.gsmWhose = function (yours, project, person) {
         (h.textContent = gsmTCap(n) + " readings point to revising the goal before starting this card (The goal itself, in THE TEST). Rewrite it here and every course of action and map is read again.");
     });
   }
+  /* v455 (Gregory, 15 Dec 2026, Part 2 of the Taking Action build): ORDER and CHAPTER.
+     Order: what has to come before what, read from the cards themselves and said on the card that waits. Strongest
+     first, and a link that would close a loop, or put a card ahead of THE CHEAPEST FIRST MOVE, is left out:
+       design  a sequence waits for the design it carries out (both made from the same words; stated)
+       trust   a design that rests on a distrusted group waits for the card on the relationship with it (inferred)
+       target  of several targets of one emotion, the one drawing the most goes first (inferred)
+       opens   the forecast, or the voices on a place map, says one card makes the other cheaper (inferred)
+     Strategies and programs stay in their own lists, so a link across the two is said in words only.
+     Chapter: where on the way from START to GOAL the card's notes sit, when the story has a chapter there (placed).
+     Between cards nothing else decides, the earlier chapter goes first. Run again when the story is ready: safe twice. */
+  function gsmTARefName(c) {
+    return Gt(((c.querySelector(".hd .taact") || c.querySelector(".hd b") || {}).textContent || "").trim()
+      .replace(/(: sketch two or three, test them small|, then reach those who read it the other way|: ask those doing it what they need)$/, "")
+      .replace(/[.\s]+$/, "").replace(/“/g, "‘").replace(/”/g, "’"));
+  }
+  function gsmTAEasy(c) {
+    return !gsmTAS(c) && /^(opp|help|snr)$/.test((gsmFcRow(c) || {}).seed || "");
+  }
+  function gsmTALinks(cards) {
+    var fe = document.querySelector("#gsm-pat .tafirst"),
+      nm = function (c) { return (c.querySelector(".hd b") || {}).textContent || ""; },
+      by = function (k) {
+        var t = fe && fe.getAttribute(k);
+        return (t && cards.filter(function (c) { return nm(c) === t; })[0]) || null;
+      },
+      F = by("data-ft"), X = by("data-ft2"), E = [],
+      reach = function (a, b) {
+        var seen = [], go = function (x) {
+          return x === b || (seen.indexOf(x) < 0 && (seen.push(x), E.some(function (e) { return e.b === x && go(e.a); })));
+        };
+        return go(a);
+      },
+      add = function (b, a, o) {
+        if (!a || !b || a === b || a === F || (a === X && b !== F) || reach(a, b)) return;
+        if (E.some(function (e) { return e.b === b && e.a === a; })) return;
+        o.b = b;
+        o.a = a;
+        E.push(o);
+      },
+      ttl = function (c) { return ((c.querySelector(".hd .taact") || {}).textContent || "").trim(); },
+      quo = function (c) {
+        var q = /“([^”]+)”/.exec((c.querySelector(".hd .phctx") || {}).textContent || "");
+        return q ? q[1].toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() : "";
+      },
+      cond = function (c) {
+        try { return gsmCondFor(c); } catch (e) { return null; }
+      };
+    F && X && add(F, X, { k: "first", g: "placed" });
+    cards.forEach(function (a) {
+      var q = /^Set a sequence\b/.test(ttl(a)) && quo(a);
+      q && cards.forEach(function (b) { /^(Design|Redesign)\b/.test(ttl(b)) && quo(b) === q && add(b, a, { k: "design", g: "stated" }); });
+    });
+    cards.forEach(function (a) {
+      if (!a._trust) return;
+      var w = gsmWhoKey(a._trust.W), L = cards.filter(function (b) {
+        if (b === a || b._trust || b._still) return false;
+        var B = cond(b);
+        return B && "people" === B.c.from && gsmWhoKey(B.c.grp) === w;
+      });
+      /* the card the page already says to take up first, else the first on the page */
+      L.length && add(L.indexOf(F) >= 0 ? F : L.indexOf(X) >= 0 ? X : L[0], a, { k: "trust", g: "inferred" });
+    });
+    cards.forEach(function (a) {
+      a._tgt && !a._tgt.top && cards.forEach(function (b) {
+        b._tgt && b._tgt.top && b._tgt.em === a._tgt.em && !b._still && add(b, a, { k: "target", g: "inferred" });
+      });
+    });
+    var O = [];
+    cards.forEach(function (b) {
+      /* where the goal sets a clock, a program other than the first move follows the strategies */
+      var late = b !== F && !gsmTAS(b) && b.querySelector(".tastrip > .tatime .tatmo");
+      (b._op || []).forEach(function (o) {
+        /* help that asks for no crossing never waits for a strategy that has to cross */
+        cards.indexOf(o.c) >= 0 && !(late && gsmTAS(o.c)) && !(gsmTAS(b) && gsmTAEasy(o.c)) && O.push({ b: b, a: o.c, f: o.f, n: o.n || 0, v: o.v || "" });
+      });
+    });
+    O.sort(function (x, y) { return y.f - x.f || y.n - x.n || x.b._oi - y.b._oi || x.a._oi - y.a._oi; })
+      .forEach(function (o) { add(o.b, o.a, { k: "opens", g: "inferred", f: o.f, v: o.v }); });
+    return { F: F, X: X, E: E, reach: reach };
+  }
+  var GSM_TACH = ["start", "mid", "goal"];
+  function gsmTAChapters(cards) {
+    var S = null, out = new Map();
+    try { S = gsmFind().storyAt; S = S && S.v && S.v.chapters; } catch (e) {}
+    if (!S || !S.length) return out;
+    var BY = {};
+    S.forEach(function (x) { x.wh && !BY[x.wh] && (BY[x.wh] = x); });
+    cards.forEach(function (c) {
+      var n = [0, 0, 0], t = 0;
+      Object.keys(gsmTAIds(c)).forEach(function (k) {
+        var m = /^note (\d+)$/.exec(k), r = m && (C.m || [])[+m[1] - 1];
+        r && "number" == typeof r[1] && (n[r[1] < 115 ? 0 : r[1] > 225 ? 2 : 1]++, t++);
+      });
+      /* three notes or more, and a chapter of the story where they sit */
+      if (t < 3) return;
+      var at = null, one = [0, 1, 2].filter(function (i) { return n[i] >= 0.6 * t; })[0];
+      if (null != one) at = [one];
+      else [[0, 1], [1, 2]].some(function (p) {
+        return n[p[0]] + n[p[1]] >= 0.8 * t && n[p[0]] >= 0.25 * t && n[p[1]] >= 0.25 * t && ((at = p), 1);
+      });
+      var broad = "sys" === (gsmFcRow(c) || {}).seed, all = [0, 1, 2].filter(function (i) { return BY[GSM_TACH[i]] && n[i] >= 3; });
+      if (broad && !(null != one) && all.length >= 2) return void out.set(c, { at: all, broad: 1, n: n });
+      if (!at || !at.every(function (i) { return BY[GSM_TACH[i]]; })) return;
+      out.set(c, { at: at, n: n, ch: at.map(function (i) { return BY[GSM_TACH[i]]; }) });
+    });
+    return out;
+  }
+  function gsmTAChapSay(c, H, late, again) {
+    var A = H.at, S = H.ch, t;
+    if (H.broad) {
+      /* the first move may name a note of its own to start with; then the parts are named without an order */
+      var own = /Start with the note/.test((c.querySelector(".tastrip > .tafmr") || {}).textContent || "");
+      if (3 === A.length) return "It reaches into every part of the story" + (own ? "." : ", so take it one part at a time: first the start, then partway, and last, close to the goal.");
+      return "It acts both " + [["at the start of the story", "partway to the goal"], ["at the start of the story", "close to the goal"], ["partway through the story", "close to the goal"]][A[0] + A[1] - 1].join(" and ") +
+        (own ? "." : ", so take it one part at a time, the earlier part first.");
+    }
+    var lose = "what people stand to lose", prog = !gsmTAS(c);
+    /* what is found there is said on the first card that acts there, not on every one */
+    if (again)
+      return "It acts " + (2 === A.length ? (0 === A[0] ? "from the start of the story to partway" : "from partway through the story to close to the goal") : ["at the start of the story", "partway through the story", "close to the goal"][A[0]]) +
+        (late ? ", so it comes after the cards that act earlier in the story." : ".");
+    if (2 === A.length)
+      t = 0 === A[0]
+        ? "It acts from the start of the story to partway, " + (prog ? "beside the " + S[0].em + " the change is first met with" : "where the change is first met with " + S[0].em + " and then begins to reach " + lose)
+        : "It acts from partway through the story to close to the goal, where the change begins to reach " + lose + " and is then met with " + S[1].em;
+    else
+      t = 0 === A[0]
+        ? "It acts at the start of the story, " + (prog ? "beside the " + S[0].em + " the change is met with there" : "where the change is met with " + S[0].em)
+        : 1 === A[0]
+          ? "It acts partway through the story, " + (prog ? "beside the " + S[0].em + " that forms" : "where " + S[0].em + " forms") + " as the change begins to reach " + lose
+          : "It acts close to the goal, " + (S[0].gw ? "where a new arrangement can exist in name while the old one goes on underneath it" : "where " + S[0].em + " waits for the change to arrive");
+    return t + (late ? ", so it comes after the cards that act earlier in the story." : ".");
+  }
+  function gsmTASetOrder(cards) {
+    var K = gsmTALinks(cards), F = K.F, X = K.X, E = K.E, CH = gsmTAChapters(cards), P = [],
+      /* a card that holds back a risk is not put off for acting late in the story */
+      rank = function (c) { var h = CH.get(c); return h && !h.broad && !c.hasAttribute("data-ground") ? h.at[0] : 0; },
+      pin = function (c) { return c._still ? 2 : c === F ? 0 : c === X ? 1 : 2; };
+    cards.forEach(function (c) { c.parentNode && P.indexOf(c.parentNode) < 0 && P.push(c.parentNode); });
+    P.forEach(function (par) {
+      [!0, !1].forEach(function (k) {
+        var Lk = [].slice.call(par.children).filter(function (c) { return cards.indexOf(c) >= 0 && gsmTAS(c) === k; }), out = [],
+          S = Lk.slice().sort(function (x, y) {
+            /* v438: a card that moves nothing in the forecast goes after the cards that move something */
+            return pin(x) - pin(y) || (x._still ? 1 : 0) - (y._still ? 1 : 0) || rank(x) - rank(y) || (y._unl || 0) - (x._unl || 0) || x._oi - y._oi;
+          }),
+          place = function (c) {
+            if (out.indexOf(c) >= 0) return;
+            S.forEach(function (o) { o !== c && K.reach(o, c) && place(o); });
+            out.indexOf(c) < 0 && out.push(c);
+          };
+        if (Lk.length < 2) return;
+        S.forEach(place);
+        if (out.every(function (c, i) { return c === Lk[i]; })) return;
+        /* the same slots on the page, refilled in the new order */
+        var marks = Lk.map(function (c) {
+          var m = document.createComment("o");
+          par.insertBefore(m, c);
+          return m;
+        });
+        marks.forEach(function (m, j) {
+          par.insertBefore(out[j], m);
+          par.removeChild(m);
+        });
+      });
+    });
+    gsmTAOrderSay(cards, K, CH, rank);
+    var id = function (c) { var i = c && c.getAttribute("data-fc"); return null == i || "" === i ? null : +i; };
+    gsmFindPut("order", {
+      first: id(F), then: id(X),
+      links: E.map(function (e) { return { before: id(e.b), after: id(e.a), why: e.k, g: e.g, f: e.f || 0 }; }),
+    }, "inferred");
+    gsmFindPut("chapter", cards.filter(function (c) { return CH.get(c); }).map(function (c) {
+      var h = CH.get(c);
+      return { card: id(c), at: h.at.map(function (i) { return GSM_TACH[i]; }), broad: !!h.broad, notes: h.n };
+    }), "placed");
+  }
+  /* again once the tension, or the story's chapters, are in the record */
+  function gsmTAReorder() {
+    var L = gsmPatCards().filter(function (c) { return null != c._oi; });
+    L.length && gsmTASetOrder(L);
+  }
+  function gsmTAOrderSay(cards, K, CH, rank) {
+    var F = K.F, X = K.X, E = K.E, prog = cards.filter(function (c) { return !gsmTAS(c); }),
+      line = function (c, cls, lab, html, head) {
+        var sp = c.querySelector(".bd > .tastrip");
+        if (!sp) return;
+        var el = sp.querySelector(":scope > ." + cls + ":not(.taw)"), s = document.createElement("span");
+        if (!el) {
+          el = document.createElement("div");
+          el.className = cls + " taordl";
+          el.innerHTML = '<span class="tsl">' + lab + "</span>";
+          var up = "tafmr" === cls ? null : sp.querySelector(":scope > .coacall") || sp.querySelector(":scope > .tawy");
+          sp.insertBefore(el, up ? up.nextSibling : sp.firstChild);
+        }
+        s.className = "taord";
+        s.innerHTML = " " + html;
+        var l = el.querySelector(".tsl");
+        head && l ? el.insertBefore(s, l.nextSibling) : el.appendChild(s);
+      };
+    cards.forEach(function (c) {
+      [].slice.call(c.querySelectorAll(".taordl, .tastrip .taord")).forEach(function (x) { x.parentNode && x.parentNode.removeChild(x); });
+      [].slice.call(c.querySelectorAll(".taords")).forEach(function (x) { x.textContent = x.getAttribute("data-d") || ""; });
+      c._ordw = "";
+    });
+    var told = {}, seen = [].slice.call(document.querySelectorAll("#gsm-pat .coa")).filter(function (c) { return cards.indexOf(c) >= 0; });
+    seen.forEach(function (c) {
+      var I = E.filter(function (e) { return e.a === c; }), said = [], of = function (k) { return I.filter(function (e) { return e.k === k; })[0]; },
+        q = function (e) { return "“" + gsmTARefName(e.b) + "”"; },
+        first = function (t) { c._ordw = t; line(c, "tafmr", "FIRST MOVE", t, 1); },
+        d = of("design"), t = of("trust"), g = of("target"), o, sl;
+      if (d) {
+        said.push(d.b);
+        first("Wait for the " + (gsmTAS(d.b) ? "strategy " : "program ") + q(d) + ": a sequence can be set once one of its designs holds up in a small test.");
+      }
+      if (t && said.indexOf(t.b) < 0) {
+        said.push(t.b);
+        sl = c.querySelector(".tastrip > .tafmr:not(.taw) .taords");
+        if (sl) {
+          sl.innerHTML = ", with " + q(t);
+          c._ordw = "Build the trust first, with " + q(t).replace(/\u201d$/, ".\u201d");
+        } else line(c, "tafmr", "FIRST MOVE", q(t) + " works on that distrust, so start it before the design is settled."), (c._ordw = "Start " + q(t) + " before the design is settled: it works on the distrust aimed at " + Gt(c._trust.W) + ".");
+      }
+      if (g) {
+        sl = c.querySelector(".tastrip > .tacond .taords");
+        sl && (sl.innerHTML = ", with " + q(g).replace(/\u201d$/, ".\u201d"));
+        said.push(g.b);
+      }
+      o = I.filter(function (e) { return "opens" === e.k && said.indexOf(e.b) < 0 && (!e.f || e.f >= 0.3); }).sort(function (x, y) { return y.f - x.f; })[0];
+      if (o) {
+        var fr = o.f ? gsmLAFrac(o.f) : "";
+        /* a card that holds back a risk, a design, or one resting on fewer than three notes is never told to wait on
+           a forecast; it may only cost less */
+        if (o.f >= 0.7 && !d && !t && !c.hasAttribute("data-ground") && gsmLARows(c).length >= 3 && !/^(Design|Redesign)\b/.test(((c.querySelector(".hd .taact") || {}).textContent || "").trim()))
+          first("Take up " + q(o) + " first: by the time it is done, " + fr + " of the change this card asks for may be done too, so check it on the re-map before starting (Vigneaux, 2026).");
+        else
+          line(c, "tacost", "WHAT IT WILL TAKE", "Less if " + q(o) + " goes first: " + (fr
+            ? "by the time it is done, " + fr + " of the change this card asks for may be done too (Vigneaux, 2026)."
+            : "once it moves, the " + Gt(o.v) + " are more likely to come to this one, where they already hold acceptance."));
+      }
+      /* WHAT THIS OPENS never tells the reader to take first a card that waits */
+      var w = c.querySelector(".tala .taopn"), L = (c._op || []).filter(function (x) { return cards.indexOf(x.c) >= 0; });
+      if (w && L.length) {
+        var ok = L.filter(function (x) { return E.some(function (e) { return e.b === c && e.a === x.c; }); })[0];
+        if (ok && ok.f) w.outerHTML = gsmLAOpenSay(gsmTARefName(ok.c), gsmLAFrac(ok.f));
+        else if (!ok) {
+          var z = L[0].c, back = ((z._op || []).filter(function (x) { return x.c === c; })[0] || { f: 0 }).f;
+          w.innerHTML = "Run in order, this card may also do part of the work of “" + gsmTARefName(z) + "”, but take that one first" +
+            (z === F || z === X ? " (THE CHEAPEST FIRST MOVE)." : back >= L[0].f ? ": it does more for this card than this card does for it (Vigneaux, 2026)." : gsmTAS(c) && gsmTAEasy(z) ? ": it asks for no crossing." : K.reach(z, c) ? ", for what it changes." : ": the goal’s clock puts the strategies ahead.");
+        }
+      }
+      /* TIME CHECK agrees with THE CHEAPEST FIRST MOVE */
+      var tm = c.querySelector(".tastrip > .tatime .tatmo");
+      if (tm && F && !gsmTAS(F)) {
+        if (c === F) tm.textContent = "It is the cheapest first move, so it need not wait for the strategies.";
+        else if (gsmTAS(c)) tm.textContent = prog.length > 1 ? "after the cheapest first move and before the other programs" : "right after the cheapest first move";
+      }
+      var h = CH.get(c);
+      if (h) {
+        var par = [].slice.call(c.parentNode ? c.parentNode.children : []).filter(function (x) { return cards.indexOf(x) >= 0 && gsmTAS(x) === gsmTAS(c); }),
+          i = par.indexOf(c), known = function (x) { var y = CH.get(x); return y && !y.broad; },
+          late = c !== F && c !== X && !h.broad && rank(c) > 0 && par.slice(0, i).some(function (x) { return known(x) && rank(x) < rank(c); }) && !par.slice(i + 1).some(function (x) { return known(x) && rank(x) < rank(c); });
+        var ck = h.broad ? "b" : h.at.join("");
+        line(c, "tawy", "WHY THIS HELPS THE GOAL", gsmTAChapSay(c, h, late, told[ck]));
+        told[ck] = 1;
+      }
+    });
+  }
   function gsmTAOrder(cards) {
     var P = [];
     /* v438: every card run, including those too thin for LOOKING AHEAD */
@@ -5252,55 +5527,8 @@ window.gsmWhose = function (yours, project, person) {
     cards.forEach(function (c) {
       c.parentNode && P.indexOf(c.parentNode) < 0 && P.push(c.parentNode);
     });
-    P.forEach(function (par) {
-      var L = cards.filter(function (c) {
-        return c.parentNode === par;
-      });
-      var kind = function (c) {
-        return gsmTAS(c);
-      };
-      [!0, !1].forEach(function (k) {
-        var Lk = L.filter(function (c) {
-            return kind(c) === k;
-          }),
-          out = [],
-          place = function (c, seen) {
-            if (out.indexOf(c) >= 0 || seen.indexOf(c) >= 0) return;
-            seen.push(c);
-            /* v452: of several targets of one emotion, the card on the one drawing the most goes first */
-            c._tgt && !c._tgt.top && Lk.forEach(function (o) {
-              o !== c && o._tgt && o._tgt.top && o._tgt.em === c._tgt.em && place(o, seen);
-            });
-            /* whatever opens this card (in this list, same kind) goes first */
-            Lk.forEach(function (o) {
-              o !== c && o._opens === c && place(o, seen);
-            });
-            out.indexOf(c) < 0 && out.push(c);
-          };
-        if (Lk.length < 2) return;
-        /* the card that makes the most others cheaper first (ties keep their order); v438: a card that moves nothing
-           in the forecast goes after the cards that move something */
-        Lk.map(function (c, i) {
-          return { c: c, i: i, u: c._unl || 0, s: c._still ? 1 : 0 };
-        })
-          .sort(function (x, y) {
-            return x.s - y.s || y.u - x.u || x.i - y.i;
-          })
-          .forEach(function (x) {
-            place(x.c, []);
-          });
-        /* the same slots on the page, refilled in the new order */
-        var marks = Lk.map(function (c) {
-          var m = document.createComment("o");
-          par.insertBefore(m, c);
-          return m;
-        });
-        marks.forEach(function (m, j) {
-          par.insertBefore(out[j], m);
-          par.removeChild(m);
-        });
-      });
-    });
+    cards.forEach(function (c, i) { c._oi = i; });
+    gsmTASetOrder(cards);
   }
   function gsmTATidy(cards) {
     var tx = function (el) {
@@ -6381,6 +6609,9 @@ window.gsmWhose = function (yours, project, person) {
     try {
       gsmTensApply0();
     } finally {
+      try {
+        gsmTAReorder(); /* v455 */
+      } catch (e) {}
       try {
         gsmTAGoal(); /* v454 */
       } catch (e) {}
@@ -8965,7 +9196,7 @@ window.gsmWhose = function (yours, project, person) {
         posSaid++;
       }
       /* v431: what each chapter tells, for the walk's THE STORY BEING TOLD HERE */
-      STAT.push({ x: g.x, tell: [S[0], (String(S[1] || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0]].filter(Boolean).join(" "), ridge: S[6] || "", pos: S3.length ? S3[0] + " " + S3[1] : "", px: PH.length ? PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length : null });
+      STAT.push({ x: g.x, wh: wh, em: emo, gw: !!gw, tell: [S[0], (String(S[1] || "").match(/^.*?[.!?](?=\s|$)/) || [""])[0]].filter(Boolean).join(" "), ridge: S[6] || "", pos: S3.length ? S3[0] + " " + S3[1] : "", px: PH.length ? PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length : null });
       chap.push({ x: g.x, wh: wh, e0: e0, e1: e1, acc: acc, hg: hg, n: g.n.length, c: c.slice(), ridge: cr.length > 0, second: !!second, gw: gw, pos: PH.length, pr: PR, pnear: PH.length && Math.abs(PH.reduce(function (a, p) { return a + p.x; }, 0) / PH.length - g.x) < 70 });
       var TL = { start: second ? "AT THE START, A SECOND LOW GROUND" : "AT THE START", mid: "PARTWAY TO THE GOAL", goal: "CLOSE TO THE GOAL" }[wh];
       out.push(
@@ -9440,6 +9671,10 @@ window.gsmWhose = function (yours, project, person) {
       "</details>";
     gsmFindStory(box);
     gsmFindPut("storyAt", { chapters: STAT, open: String(EP[0] || "").replace(/<[^>]+>/g, "") }, "inferred");
+    try {
+      gsmTAReorder(); /* v455: the chapters are in the record only now */
+      gsmFindTA();
+    } catch (e) {}
     var rest = [].slice.call(mt.children).filter(function (c) {
         return !c.classList.contains("owm");
       }),
@@ -22660,6 +22895,7 @@ window.gsmWhose = function (yours, project, person) {
                 ? "<div>" + VL(tR) + " " + Gt(SHIFTSTORY(RIDGE, tR)) + WHICH(RIDGE) + "</div>"
                 : "<div>" + VL({ v: "not yet" }) + (gsmPlaceOnly() ? " No one is mapped as not yet for or against, so there is no indifference to pass through: every shift is a big jump. Ask who is not yet for or against.</div>" : " No one is mapped as not yet for or against, so there is no ridge of indifference: every shift is a climb over bare rock. Ask who is not yet for or against.</div>"),
               FT = "",
+              FT2 = "",
               first = (function () {
                 var pr = CARDS.filter(function (c) {
                     return !c.S;
@@ -22668,6 +22904,7 @@ window.gsmWhose = function (yours, project, person) {
                     return c.S;
                   })[0];
                 FT = (pr || st || {}).title || "";
+                FT2 = (pr && st && st.title) || "";
                 var Q1 = function (t) {
                     return Gt(String(t).replace(/[“"]([^”"]*)[”"]/g, "‘$1’"));
                   },
@@ -22700,7 +22937,7 @@ window.gsmWhose = function (yours, project, person) {
             });
             TAT =
               '<div class="tatst">' +
-              (first ? '<div class="tafirst" data-ft="' + Gt(FT) + '"><div class="tatl">THE CHEAPEST FIRST MOVE</div><div class="tafm">' + first + "</div></div>" : "") +
+              (first ? '<div class="tafirst" data-ft="' + Gt(FT) + '" data-ft2="' + Gt(FT2) + '"><div class="tatl">THE CHEAPEST FIRST MOVE</div><div class="tafm">' + first + "</div></div>" : "") +
               '<div class="tatq">THE TEST</div><div class="tatqq">Does what you would design change the conditions and invite the transitions the goal needs? <span class="tatqw">Distrust, aggression, and defiance last as long as the conditions that give rise to them persist, so a course of action is judged by the conditions it changes, not by whether it directly wins over the people who are not interested in the goal (Poerksen, 2004; Maturana &amp; Poerksen, 2011).</span></div>' +
               (hold ? row("What holds it", hold) : "") +
               (move ? row("What already moves", move) : "") +
@@ -29174,7 +29411,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v454"); /* bump with every version */
+        t && (t.textContent = "v455"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -33796,7 +34033,7 @@ window.gsmWhose = function (yours, project, person) {
       else if (null != fe) mv = "Start at " + NP + f + ", in the " + WEN[fe] + ": bring something people can do, not an argument.";
       else mv = "Start at " + NP + f + ".";
       "sup" !== R.kind && o.length > 1 && (mv += " Then " + ids(o.slice(1), 4) + (o.length > 2 ? ", in that order." : "."));
-      one || add("tafmr", "FIRST MOVE", esc(mv), wy || gr);
+      one || add("tafmr", "FIRST MOVE", (card._ordw ? card._ordw + " " : "") + esc(mv), wy || gr);
       try {
         gsmPplMove(card);
       } catch (e) {}
