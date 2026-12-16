@@ -11,8 +11,22 @@ notice updated to match. This reverses the 26 Nov call (no solo counter, because
 - Not counted: before the solo notice is agreed; respondents and project readings; combined workbooks; other websites; automated
   browsers; any browser the admin has signed in on from v468 on. Workbooks begun earlier count when next opened.
 - Admin page: WORKBOOKS PEOPLE KEEP ON THEIR OWN DEVICES: totals, last 7 days, last 30 days.
-- Solo notice: "Nothing is sent to Operational Coherence or anyone else" came out; "BCM counts workbooks, not people." went in.
+- Solo notice: "Nothing is sent to Operational Coherence or anyone else" came out; "What BCM receives." went in.
   Version 2026-12-16.1: solo users are asked again, nobody else. For the lawyer with the rest.
+
+## Share my landscape only (his yes, 10:46, to the plan and the wording)
+He turned down the first wording ("This isn't true, or I wish it wasn't. My goal is to collect bare landscape maps").
+- The sharing notice offers Share my landscape, Share my whole workbook, and Not now, always in view. Change what I share, in the
+  sharing box, replaces the copy already shared. Anyone sharing before v468 carries on with the whole workbook, not asked again.
+- gsmLand(w), built from a list of what may go: each note with an emotion (question, place, emotion, what it rests on, voice number,
+  how strongly it is put), which questions are answered, whether there is a goal, emotion changes and counts by day. No words, no
+  outlines, place maps moved off their real location. See what is sent shows exactly that. fmt "bcm-landscape" in solo/{uid}; no
+  further rule change.
+- noteStrength (v335) moved to the top of the file, so the 3D landscape is the same picture as with the words (no pixel differs on 11-20).
+- Admin: SHARED column; 3D, Save image, Save record, and the exports work. No story, since the story needs the words. What was not
+  shared is blank in the exports, not 0; new column "shared".
+- Admin place maps open on the landscape the notes make, with no Real land: the location is taken out, so that land was not theirs.
+- Nothing is sent until a note has an emotion.
 
 ## To put it live, in this order
 1. His yes to the notice wording.
@@ -25,4 +39,4 @@ Until the rules are published, counts are refused quietly and tried again later.
 - App Check, if enforced on Firestore, would refuse these requests: the count would then have to go through the Firebase script.
 - Clearing the browser, or opening the same file on another device, counts again.
 
-Tests: tests/v468tally.py (in tools/checks.sh); firebase/rules.test.mjs.
+Tests: tests/v468tally.py and tests/v468land.py (both in tools/checks.sh); firebase/rules.test.mjs.

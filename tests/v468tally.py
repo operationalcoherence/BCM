@@ -30,7 +30,7 @@ with sync_playwright() as p:
     go = lambda pg, x='': (pg.evaluate('()=>window.gsmTally&&window.gsmTally(%s)' % x), pg.wait_for_timeout(500))
     setw = lambda pg, w: pg.evaluate("w=>localStorage.setItem('groundsmith-web-v1',w)", json.dumps(w))
     pg = page(part, agreed=False); go(pg)
-    t = pg.inner_text('#gsm-priv'); ok('the notice says what is counted', 'BCM counts workbooks, not people.' in t and 'Nothing is sent to' not in t); pg.screenshot(path=OUT + '_notice.png')
+    t = pg.inner_text('#gsm-priv'); ok('the notice says what is counted', 'What BCM receives.' in t and 'Nothing is sent to' not in t); pg.screenshot(path=OUT + '_notice.png')
     ok('nothing is counted before the notice is agreed', not posts)
     pg.click('[data-pv=ok]'); pg.wait_for_timeout(200); go(pg); ok('counted once it is', len(posts) == 1 and adds() == {'started': 1, 'finished': 0, 'exported': 0})
     go(pg); go(pg); ok('once only', len(posts) == 1)
