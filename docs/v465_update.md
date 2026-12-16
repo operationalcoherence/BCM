@@ -1,5 +1,7 @@
 # v465 (15 Dec 2026): a place map's PDF shows both landscapes
 
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (19:50).
+
 His ask (18:36): "The spatial pdf should show both the abstract map and the regular one - with terrain!"
 
 - New page in the short report for place-map workbooks, ONE PLACE, TWO LANDSCAPES: the actual map (Esri satellite, roads, and
