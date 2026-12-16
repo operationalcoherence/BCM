@@ -1,6 +1,6 @@
 # v462 (15 Dec 2026): use at your own risk
 
-STATUS: HELD on branch v462-own-risk, waiting for his yes on the wording.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (18:07) on the wording.
 
 Gregory, 18:02: "maybe include that somewhere: 'use at your own risk'".
 
