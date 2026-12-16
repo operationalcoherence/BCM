@@ -352,14 +352,14 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const terrain = new THREE.Mesh(geo, tmat); terrain.castShadow = terrain.receiveShadow = true; terrain.userData.fix = 1; scene.add(terrain);
   /* v447: in Your landscape, the place's roads and names (Esri reference layers, loaded in prep) and the areas drawn on the
      place map lie over the land the notes build, on the terrain's own surface, so a walk's repaint carries them along */
-  let REFA = null;
+  let REFA = null, REFM = null;
   if (DV) { const R0 = PLX.ref, rc = document.createElement('canvas'); rc.width = R0 ? R0.width : 1600; rc.height = R0 ? R0.height : Math.round(1600 * H / W); const rx = rc.getContext('2d');
     if (R0) try { rx.drawImage(R0, 0, 0); } catch (e) {}
     try { const im = rx.getImageData(0, 0, rc.width, rc.height).data, A = new Uint8Array(rc.width * rc.height); let any = 0; for (let q = 0; q < A.length; q++) { A[q] = im[4 * q + 3]; if (A[q] > 60) any = 1; } if (any) REFA = { A, w: rc.width, h: rc.height }; } catch (e) {}
     (PLX.areas || []).forEach(A => { if (!A.pts || A.pts.length < 3) return; const sx = rc.width / W, sy = rc.height / H; rx.beginPath(); A.pts.forEach((p, i) => rx[i ? 'lineTo' : 'moveTo'](p[0] * sx, p[1] * sy)); rx.closePath();
       const col = A.e == null ? [255, 255, 255] : EMOC[A.e]; rx.lineJoin = 'round'; rx.lineWidth = 6; rx.strokeStyle = 'rgba(255,255,255,0.9)'; rx.stroke(); rx.lineWidth = 3; rx.strokeStyle = `rgb(${col.map(v => v * 0.7 | 0).join(',')})`; rx.setLineDash([10, 6]); rx.stroke(); rx.setLineDash([]); });
     const rt = new THREE.CanvasTexture(rc); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 8;
-    const rm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); rm.renderOrder = 1; rm.receiveShadow = true; scene.add(rm);
+    const rm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); rm.renderOrder = 1; rm.receiveShadow = true; scene.add(rm); REFM = rm;
     attr.textContent = 'Roads and place names © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community · Powered by Esri'; if (R0) attr.style.display = ''; }
   const refAt = (x, y) => { if (!REFA) return 0; const i = Math.max(0, Math.min(REFA.w - 1, Math.round(x / W * (REFA.w - 1)))), j = Math.max(0, Math.min(REFA.h - 1, Math.round(y / H * (REFA.h - 1)))); return REFA.A[j * REFA.w + i] / 255; };
   /* v344: the forest encroaches (Gregory, 29 Nov 2026: "more tree encroachment"): on lightly colored land, thinning as
@@ -1093,7 +1093,8 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   let BG0 = null, LEG0 = null;
   function pose(o) {
     if (o && o.print && LEG0 == null) { LEG0 = fsl.classList.contains('shut') ? 1 : 0; fsl.classList.add('shut'); moved = true; size(); } else if (!o && LEG0 != null) { LEG0 || fsl.classList.remove('shut'); LEG0 = null; size(); }
-    PRT.forEach(m => { m.visible = !(o && o.print); }); slab.visible = !(o && o.bg);
+    PRT.forEach(m => { m.visible = !(o && o.print); }); slab.visible = !(o && o.bg); if (REFM) REFM.visible = !(o && o.noref); /* v469: the pictures that teach the land carry no road names */
+    { const z = (o && o.zoom) || 1; if (camera.zoom !== z) { camera.zoom = z; camera.updateProjectionMatrix(); } }
     if (!o) { if (BG0) { scene.background = BG0; BG0 = null; } NOHAZE = false; home(); moved = false; return; }
     moved = true; NOHAZE = !!o.bg; BG0 = BG0 || scene.background; scene.background = o.bg ? new THREE.Color(o.bg) : BG0;
     const az = (o.az || 0) * Math.PI / 180, el = (o.el || 41.3) * Math.PI / 180, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
@@ -1131,15 +1132,15 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     /* how much of the ground within r of a spot is of the kind asked for */
     const share = (x, y, r, f) => { let s = 0, n = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const u = x + i * r / 2, v = y + j * r / 2; if (u < 0 || v < 0 || u > W || v > H) { n++; continue; } s += f(u, v); n++; } return s / n; };
     const rise = Math.max(1, hMax - hMin), out = [], used = [[D.GOAL.x, D.GOAL.y, 34], [D.START.x, D.START.y, 20]];
-    const pick = (key, f, min) => { let b = null; for (let y = 14; y <= H - 12; y += G) for (let x = 14; x <= W - 14; x += G) {
-        if (used.some(u => Math.hypot(u[0] - x, u[1] - y) < u[2])) continue; const v0 = f(x, y); if (!(v0 > min)) continue; const v = v0 * (0.3 + 0.7 * sstep(8, 40, Math.min(x, y, W - x, H - y))); if (b && v <= b.v) continue; if (seen(x, y) && share(x, y, 8, seen) > 0.6) b = { v, x, y }; }
-      if (b) { out.push({ k: key, at: [b.x, b.y], v: b.v }); used.push([b.x, b.y, 24]); } };
+    const pick = (key, f, min, wide) => { let b = null; for (let y = 14; y <= H - 12; y += G) for (let x = 14; x <= W - 14; x += G) {
+        if (used.some(u => Math.hypot(u[0] - x, u[1] - y) < u[2])) continue; const v0 = f(x, y); if (!(v0 > min)) continue; const v = v0 * (0.3 + 0.7 * sstep(8, 40, Math.min(x, y, W - x, H - y))); if (b && v <= b.v) continue; if (seen(x, y) && share(x, y, wide || 8, seen) > (wide ? 0.75 : 0.6)) b = { v, x, y }; }
+      if (b) { out.push({ k: key, at: [b.x, b.y], v: b.v }); used.push([b.x, b.y, 30]); } };
     const em = r => RANK.indexOf(r), col = (r, lo, hi) => { const k = em(r); return k < 0 ? () => 0 : (x, y) => share(x, y, 9, (u, v) => { const q = ew(u, v); return q.p(k) > 0.6 && q.st > 0.35 ? 1 : 0; }) >= 0.55 ? (lo ? (hMax - smooth(x, y)) / rise : (smooth(x, y) - hMin) / rise) + 0.2 : 0; };
     pick('rock', (x, y) => share(x, y, 6, (u, v) => { const q = ew(u, v); return q.gap > 0.5 ? 1 : 0; }), 0.3);
     if (IND >= 0) pick('ridge', (x, y) => { const q = share(x, y, 6, (u, v) => ew(u, v).rb > 0.6 ? 1 : 0); return q >= 0.6 ? q + (smooth(x, y) - hMin) / rise * 0.2 : 0; }, 0.5);
     if (IND >= 0 && !out.some(q => q.k === 'ridge')) pick('ridge', col(1, 0), 0.2);
-    pick('hole', col(4, 1), 0.2); pick('raised', col(0, 0), 0.2);
-    { const h2 = col(2, 1), h3 = col(3, 1); pick('hollow', (x, y) => Math.max(h2(x, y), h3(x, y)), 0.2); }
+    pick('hole', col(4, 1), 0.2, 12); pick('raised', col(0, 0), 0.2);
+    { const h2 = col(2, 1), h3 = col(3, 1); pick('hollow', (x, y) => Math.max(h2(x, y), h3(x, y)), 0.2, 16); }
     /* a canyon: long, narrow low ground with a wall on both sides */
     pick('canyon', (x, y) => { const h = smooth(x, y); let b = 0; for (let k = 0; k < 8; k++) { const t = k * Math.PI / 8, cx = Math.cos(t), cy = Math.sin(t), wall = s => { let m = -1e9; for (let r = 8; r <= 24; r += 4) { const u = x + cx * r * s, v = y + cy * r * s; if (u < 0 || v < 0 || u > W || v > H) break; m = Math.max(m, gH(u, v)); } return m - h; };
         const w = Math.min(wall(1), wall(-1)); if (w < 5) continue;
@@ -1148,7 +1149,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     pick('scree', (x, y) => share(x, y, 8, (u, v) => { const q = ew(u, v), s = slope(u, v); return q.st < 0.22 && q.gap < 0.1 && q.rb < 0.1 && s > 0.55 ? 1 : 0; }), 0.5);
     pick('hinter', (x, y) => { const q = share(x, y, 14, (u, v) => ew(u, v).st < 0.04 && ndAt(u, v) > KN1 && slope(u, v) < 0.5 ? 1 : 0); return q >= 0.7 ? q + Math.min(1, ndAt(x, y) / 80) * 0.5 : 0; }, 0.6);
     /* the view that shows each one up close: bowls from higher up, so their floor is in sight, and never out over the edge */
-    out.forEach(q => { const lo = /hole|hollow|canyon/.test(q.k), c = (v, a, b) => Math.max(a, Math.min(b, v)); q.el = lo ? 46 : 36; q.aim = [c(q.at[0], 48, W - 48), c(q.at[1], lo ? 40 : 44, H - (lo ? 44 : 50))]; });
+    out.forEach(q => { const lo = /hole|hollow|canyon/.test(q.k), c = (v, a, b) => Math.max(a, Math.min(b, v)); q.el = 'canyon' === q.k ? 58 : lo ? 46 : 36; q.aim = [c(q.at[0], 48, W - 48), c(q.at[1], lo ? 40 : 44, H - (lo ? 44 : 50))]; });
     return out; }
   /* where spots of the land fall in the picture as it is posed now, as shares of its width and height */
   function see(P) { camera.updateMatrixWorld(); return P.map(p => { const q = new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + (p[2] || 0), Z(p[1])).project(camera); return [(q.x + 1) / 2, (1 - q.y) / 2]; }); }

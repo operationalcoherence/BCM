@@ -47185,7 +47185,7 @@ var qrcode = function() {
                 if (one1 && PS[pi].marks && rel._marks) {
                   var mk = rel._marks(), at = rel._see(mk.map(function (q) { return q.at; }));
                   one1.marks = mk.map(function (q, i) { return { k: q.k, x: at[i][0], y: at[i][1] }; });
-                  mk.forEach(function (q) { PS.push({ pose: { az: PS[pi].pose.az || 0, el: q.el, at: q.aim, span: 100, bg: "#111111", print: 1 }, lab: true, near: q.k }); });
+                  mk.forEach(function (q) { PS.push({ pose: { az: PS[pi].pose.az || 0, el: q.el, at: q.aim, span: 100, zoom: 1.25, noref: 1, bg: "#111111", print: 1 }, lab: true, near: q.k }); });
                 }
                 one1 && PS[pi].near && (one1.near = PS[pi].near);
                 p.push(one1);
@@ -47276,7 +47276,7 @@ var qrcode = function() {
             var az = bare._rel && bare._rel._best ? bare._rel._best().az : 0;
             R.az = R.az == null && !i ? az : R.az;
             var A0 = (await shoot(bare, false, i
-              ? [{ pose: { az: R.az || 0, print: 1 }, lab: "few" }, { pose: null, lab: true }, { pose: { az: (R.az || 0) + 22, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }, { pose: { az: R.az || 0, print: 1 }, lab: "few", marks: 1 }]
+              ? [{ pose: { az: R.az || 0, print: 1 }, lab: "few" }, { pose: null, lab: true }, { pose: { az: (R.az || 0) + 22, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }, { pose: { az: R.az || 0, print: 1, noref: 1 }, lab: "few", marks: 1 }]
               : [{ pose: { az: R.az || 0, el: 27, print: 1 }, lab: bare._dd && bare._dd.plain ? true : "ends" }])) || [];
             i && (R.lesson = lesson(A0));
             return { im: A0[0], clean: i ? A0[1] : A0[0], wide: A0[2], cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
