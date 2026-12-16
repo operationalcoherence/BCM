@@ -1,6 +1,6 @@
 # v464 (15 Dec 2026): nobody starts without being asked about sharing
 
-STATUS: HELD on branch v464-ask-to-share, waiting for his yes.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (18:40).
 
 Gregory, 18:11: the sharing notice comes up "the moment you hit begin on my own, or any of the other buttons", "even if you are joining
 a project someone else is leading". 18:32: going straight to a tab without being asked "shouldn't be possible".
