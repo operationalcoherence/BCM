@@ -1,6 +1,6 @@
 # v469 (16 Dec 2026): Reading the landscape
 
-STATUS: HELD on branch v469-report (built on v466-report, so it holds v466 and v467 too), for his look.
+STATUS: LIVE. Shipped to main 16 Dec 2026 after his "test it and push it" (12:05), merged with v468. Holds v466 and v467 too.
 
 His message, 16 Dec, 10:24:
 - The caption under a quoted note reads "A note, in aggression". "Qualitative data:" is gone from it.
@@ -14,3 +14,4 @@ His message, 16 Dec, 10:24:
 
 Making the place report with real pictures: tools/preview/index.html?pics=1 (or ?pics=lesson for these pages only) in his Chrome, capture the column,
 put it together as sheet.png, write pics.json from window.PICS, then tools/report/fill.py. No more pasting over finished pages.
+- docs/landscape_pictures/: the teaching pictures with no numbers on them, for the videos and the instructional manual (his ask, 12:12). 11-20 at 1500 by 1000; the Broadview close-ups are about 600 wide, fit for print at a small size.
