@@ -34,3 +34,11 @@ His review of the v465 exports (06:59), and "what the bear canyon method is and 
 - The note a "Scale the support" card begins with is one that carries acceptance.
 
 Relief: `_pose`, `_best`, `_spots`. Build both files with tools/relief/build.sh. Test: tests/v466.py, tests/v463short.py.
+
+## v467 (16 Dec, 08:43 message; held with v466)
+- The place page: the real land as it is, then the same land with the emotions, GOAL, START, and road names, seen low from its best side.
+- The next page: the same view with the notes as pins, and the landscape those notes make.
+- The map of the notes is put together from Esri's imagery, roads, and place names, with the original large markers and more of the surrounding land. If the tiles cannot be had, the page's own capture is used.
+- Conclusion & findings is a story with headings: Where it began, What holds it in place, What is already moving, The way across, Advanced Insights, Where the story goes next. Same text on Taking Action and in both PDFs. Advanced Insights replaces "How this leaves us better informed".
+- A dark picture of real land is fitted to its peaks, so none is cut off.
+- Real pictures were checked by making the Broadview report in Chrome with tools/preview/index.html.

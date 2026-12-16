@@ -46988,7 +46988,7 @@ var qrcode = function() {
       if ((await layer("World_Imagery", z < 18 ? 1 : 0)) < 0.6) return null;
       /* the photo is lightened a little, and the names made brighter than on the screen, so both read on paper */
       var lit = function (f) { try { g.filter = f; } catch (e) {} };
-      lit("brightness(2)");
+      lit("brightness(1.5)");
       await layer("Reference/World_Transportation", 0);
       await layer("Reference/World_Boundaries_and_Places", 0);
       lit("none");
@@ -47898,7 +47898,7 @@ var qrcode = function() {
         if (!z[0]) return;
         y = K(z[1], M, y);
         y = T(z[2], M, y, CW, 9.6) + 6;
-        y = img(z[0], 6, y, W - 12, 284) + 8;
+        y = img(z[0], 6, y, W - 12, 274) + 8;
       });
       R.real.cr && T(R.real.cr, M, 734, CW, 6.5, { col: MUTE });
     }
