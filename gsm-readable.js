@@ -29979,7 +29979,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v465"); /* bump with every version */
+        t && (t.textContent = "v468"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -39362,6 +39362,7 @@ function gsmClusters(notes, goal, links, opt) {
     return u ? { uid: u.uid, anon: !!u.isAnonymous, name: u.displayName || "", email: u.email || "" } : null;
   }
   window.gsmF8 = {
+    key: CFG.apiKey,
     load: load,
     fs: fs,
     user: function () {
@@ -45055,7 +45056,9 @@ var qrcode = function() {
         var M = S.M;
         return Promise.all([M.getDocs(M.collection(S.db, "projects")), M.getDocs(M.collectionGroup(S.db, "workbooks")),
           /* v459: solo workbooks people chose to share. Refused until the v459 rules are published; the rest still shows */
-          M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; })]);
+          M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; }),
+          /* v468: the daily counts. Refused until the v468 rules are published; the rest still shows */
+          M.getDocs(M.collection(S.db, "tally")).catch(function (e) { return { docs: [], err: e }; })]);
       })
       .then(function (res) {
         /* v461: everything is cleaned as it is read. Names are used only to take them out of the text, then dropped.
@@ -45075,6 +45078,9 @@ var qrcode = function() {
         });
         /* each shared solo workbook stands as a project of one, under its own number, never its author's name */
         st.soloErr = res[2].err ? errText(res[2].err) : "";
+        st.tallyErr = res[3].err ? errText(res[3].err) : "";
+        st.T = res[3].docs.map(function (d) { var x = d.data(); return { d: d.id, s: +x.started || 0, f: +x.finished || 0, x: +x.exported || 0 }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+        window.gsmTallyOff && window.gsmTallyOff();
         res[2].docs.forEach(function (d) {
           var x = d.data(), c = count(x), w = window.gsmDeId(wbOf(x), { names: [x.name] }), id = "solo-" + d.id, pv = x.data && x.data.privacy;
           st.P.push({ id: id, code: "solo-" + d.id.slice(0, 6), solo: 1, name: "Solo workbook " + d.id.slice(0, 6), own: "", lead: "", created: tms(x.started), updated: tms(x.saved), exports: 0, goal: (w && w.goal) || "", map: null, goalRevs: 0 });
@@ -45089,6 +45095,18 @@ var qrcode = function() {
         st.msg = errText(e);
         draw();
       });
+  }
+  /* v468: how many people's own workbooks were started, finished, and exported: totals only */
+  function tallyHtml() {
+    var h = '<div class="ash">WORKBOOKS PEOPLE KEEP ON THEIR OWN DEVICES</div>', T = st.T || [];
+    if (st.tallyErr) return h + '<div class="lh">Couldn’t read these. ' + esc(st.tallyErr) + "</div>";
+    if (!T.length) return h + '<div class="lh">Nothing counted yet. Your own browser is never counted once you have signed in here.</div>';
+    var sum = function (L) { return L.reduce(function (a, t) { return { s: a.s + t.s, f: a.f + t.f, x: a.x + t.x }; }, { s: 0, f: 0, x: 0 }); },
+      from = function (n) { var k = new Date(Date.now() - (n - 1) * 86400000).toISOString().slice(0, 10); return sum(T.filter(function (t) { return t.d >= k; })); },
+      say = function (o) { return o.s + " started, " + o.f + " finished, and " + o.x + " exported"; }, A = sum(T);
+    return h + '<div class="agrid">' + stat(A.s, "started") + stat(A.f, "finished (7 of 7)") + stat(A.x, "exported as a PDF") + "</div>" +
+      '<div class="lh">Last 7 days: ' + say(from(7)) + ". Last 30 days: " + say(from(30)) + ". Counted since " + esc(new Date(T[0].d + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) +
+      ". Each workbook counts once for each. These are workbooks, not people, and anyone determined could add false ones, so read them as a guide. Project workbooks aren’t in them. Solo workbooks shared with you are.</div>";
   }
   /* v459: the solo workbooks people chose to share */
   function soloHtml() {
@@ -45149,7 +45167,7 @@ var qrcode = function() {
       (function (a, b) {
         return a + (a === 1 ? " new project, " : " new projects, ") + b + (b === 1 ? " workbook" : " workbooks") + " saved to. ";
       })(P.filter(function (p) { return p.created > wk; }).length, W.filter(function (w) { return w.at > wk; }).length) + "“Working now” means saved in the last 5 minutes. Exports are a lead’s Save as a file.</div>";
-    h += soloHtml();
+    h += tallyHtml() + soloHtml();
     if (!P.length) return h + '<div class="lh" style="margin-top:8px">No projects yet.</div>';
     var rows = P.map(function (p) {
       var ws = W.filter(function (w) { return w.pid === p.id; }),
@@ -45189,7 +45207,7 @@ var qrcode = function() {
       var runAc = !!(st.at && st.P.length);
       h +=
         '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. No names, project names (except your own), places, or contact details are shown or saved here, and no answers or notes are shown. Voices are numbered. ' +
-        "Solo workbooks are counted only when someone chose to share theirs; the rest stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
+        "Solo workbooks stay on each person’s device unless they chose to share; only the daily totals of started, finished, and exported are sent. For visits to the page, use Webador’s own statistics.</div>";
     }
     st.msg && (h += '<div class="lmsg" role="status">' + esc(st.msg) + "</div>");
     var D = document.getElementById("gsm-adraw");
@@ -45951,6 +45969,57 @@ var qrcode = function() {
     }, 250);
 })();
 
+/* v468 (Gregory, 16 Dec 2026): count workbooks started, finished, and exported, so use can be seen without seeing anyone's work.
+   One document a day, tally/{yyyy-mm-dd}, holding three totals. Each workbook adds one to each total once, remembered on the
+   device only. No sign-in, no identifier, no content, and no Firebase script: one plain request that says "add one".
+   Started: something is written in it. Finished: all seven questions answered. Exported: its first PDF.
+   Not counted: anything before the solo notice is agreed, respondents and project readings (the admin page has those), workbooks
+   holding other people's answers, any other website, automated browsers, and a browser the admin has signed in on. */
+!(function () {
+  var OFF = "groundsmith-web-tallyoff", KEY = "groundsmith-web-tally", S = "groundsmith-web-v1", DB = "projects/the-bear-canyon-method/databases/(default)/documents",
+    busy = false, wait = 0, fails = 0;
+  window.gsmTallyOff = function () { try { localStorage.setItem(OFF, "1"); } catch (e) {} };
+  if (window.gsmJoin || window.gsmRead || window.GSM_PEEK || window.top !== window || navigator.webdriver === true || /[?&#]bcmadmin\b/.test(location.search + location.hash) || !/^(www\.)?operationalcoherence\.com$/.test(location.hostname)) return;
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function has(t) { return !!String(t == null ? "" : t).trim(); }
+  function check(pdf) {
+    var P = window.gsmPrivacy;
+    if (!P || P.need("solo") || get(OFF)) return;
+    var w = get(S);
+    if (!w || !w.wid || (Array.isArray(w.others) && w.others.length)) return;
+    var T = get(KEY) || {}, d = T[w.wid] || "", a = (Array.isArray(w.a) ? w.a : []).slice(0, 7).filter(has).length;
+    /* a PDF made while offline is remembered, and counted later */
+    if (pdf && d.indexOf("x") < 0 && d.indexOf("p") < 0) { T[w.wid] = d += "p"; put(T); }
+    if (busy || Date.now() < wait) return;
+    var on = has(w.goal) || a > 0 || (Array.isArray(w.m) && w.m.length > 0) || !!(w.p && Array.isArray(w.p.m) && w.p.m.length),
+      add = { started: on && d.indexOf("s") < 0 ? 1 : 0, finished: on && a === 7 && d.indexOf("f") < 0 ? 1 : 0, exported: on && d.indexOf("p") >= 0 ? 1 : 0 };
+    if (!(add.started || add.finished || add.exported)) return;
+    busy = true;
+    var name = DB + "/tally/" + new Date().toISOString().slice(0, 10), id = w.wid;
+    fetch("https://firestore.googleapis.com/v1/" + DB + ":commit?key=" + window.gsmF8.key, {
+      method: "POST", credentials: "omit", keepalive: true, headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ writes: [{ update: { name: name, fields: {} }, updateMask: { fieldPaths: [] },
+        updateTransforms: Object.keys(add).map(function (f) { return { fieldPath: f, increment: { integerValue: String(add[f]) } }; }) }] })
+    }).then(function (r) {
+      if (!r.ok) throw r.status;
+      var N = get(KEY) || {}, v = N[id] || "";
+      add.started && (v += "s");
+      add.finished && (v += "f");
+      add.exported && (v = v.replace("p", "") + "x");
+      N[id] = v;
+      put(N);
+      busy = false;
+      fails = 0;
+    }).catch(function () {
+      busy = false;
+      wait = Date.now() + Math.min(60, Math.pow(2, fails++)) * 60000;
+    });
+  }
+  /* a browser that won't keep the record must not count the same workbook over and over */
+  function put(T) { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) { wait = Infinity; } }
+  window.gsmTally = check;
+  setInterval(function () { check(); }, 10000);
+})();
 /* v459 (Gregory, 15 Dec 2026): share my workbook. Someone working on their own may choose to send their workbook to
    Operational Coherence as they work. Off until they press Share my workbook on its own notice. Nothing is loaded from
    Google and nothing is sent before that. Saved to solo/{uid}, signed in anonymously in the background; only they and the
@@ -46303,8 +46372,8 @@ var qrcode = function() {
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-12-15.4",
-    DATE = "2026-12-15",
+  var V = "2026-12-16.1",
+    DATE = "2026-12-16",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
     gate = null,
@@ -46319,7 +46388,8 @@ var qrcode = function() {
   /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
   /* v459: the solo notice now says sharing is possible, so it is asked again; join and lead are unchanged */
   /* v462: use at your own risk went into these three, so each is asked again; sharing is unchanged */
-  var VK = { solo: "2026-12-15.3", join: "2026-12-15.4", lead: "2026-12-15.3", share: "2026-12-15.2" };
+  /* v468: the solo notice says what is counted, so it is asked again; the others are unchanged */
+  var VK = { solo: "2026-12-16.1", join: "2026-12-15.4", lead: "2026-12-15.3", share: "2026-12-15.2" };
   /* what was agreed on this visit, for browsers that block storage */
   var seenNow = {};
   function need(kind) {
@@ -46383,8 +46453,10 @@ var qrcode = function() {
       h: "WORKING ON YOUR OWN: YOUR PRIVACY AND YOUR RISK",
       d: "Please read this before you start your workbook. You need to agree to it to go on.",
       L: [
-        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser. Nothing is sent to Operational Coherence or anyone else, and nobody signs in. We cannot see your work unless you choose Share my workbook, which has its own notice."],
-        ["Only a file you choose leaves it.", "Save workbook downloads a file. You decide whether to keep it, send it to someone, or combine it with theirs. Once you send it, it is in the hands of whoever you send it to."],
+        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser, and nobody signs in. We cannot see your work unless you choose Share my workbook, which has its own notice."],
+        /* v468 */
+        ["BCM counts workbooks, not people.", "BCM adds one to a daily total when a workbook is started, when all seven questions are answered, and when its first PDF is made. Nothing else is sent: not your goal, answers, notes, maps, or name, and no number that marks you or your workbook. The totals are kept in Google Firebase, a database service, in the United States. Google sees your device’s internet address, as any website does; we don’t."],
+        ["Only a file you choose takes your work off it.", "Save workbook downloads a file. You decide whether to keep it, send it to someone, or combine it with theirs. Once you send it, it is in the hands of whoever you send it to."],
         ["Clearing your browser erases it.", "Clearing this browser’s data, or using a private window, removes the copy kept here. Save a file to keep your work."],
         ["Some outside services are used.", SERVICES]
       ]
@@ -46471,7 +46543,7 @@ var qrcode = function() {
     return (
       '<div class="pvh" id="gsm-privh">THE BEAR CANYON METHOD · PRIVACY</div><div class="pvd">Last changed ' + esc(new Date(DATE + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + ".</div>" +
       '<div class="pvs">USE AT YOUR OWN RISK</div><p>' + esc(RISK) + "</p>" +
-      '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, 3)) +
+      '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, -1)) +
       '<div class="pvs">SHARING YOUR OWN WORKBOOK</div>' + list(share().L.slice(0, -2)) +
       '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -2)) + "<p>" + esc(j.x) + "</p>" +
       '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
@@ -48647,6 +48719,7 @@ var qrcode = function() {
         d = new Date(),
         nm = "Bear Canyon Method " + (SHORT ? "report " : "full record ") + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".pdf";
       doc.save(nm);
+      window.gsmTally && window.gsmTally(true);
       say("PDF saved. Check your downloads.");
     } catch (e) {
       say("Could not make the PDF (" + (e && e.message) + ").");
