@@ -1134,7 +1134,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     const rise = Math.max(1, hMax - hMin), out = [], used = [[D.GOAL.x, D.GOAL.y, 34], [D.START.x, D.START.y, 20]];
     const pick = (key, f, min, wide) => { let b = null; for (let y = 14; y <= H - 12; y += G) for (let x = 14; x <= W - 14; x += G) {
         if (used.some(u => Math.hypot(u[0] - x, u[1] - y) < u[2])) continue; const v0 = f(x, y); if (!(v0 > min)) continue; const v = v0 * (0.3 + 0.7 * sstep(8, 40, Math.min(x, y, W - x, H - y))); if (b && v <= b.v) continue; if (seen(x, y) && share(x, y, wide || 8, seen) > (wide ? 0.75 : 0.6)) b = { v, x, y }; }
-      if (b) { out.push({ k: key, at: [b.x, b.y], v: b.v }); used.push([b.x, b.y, 30]); } };
+      if (b) { out.push({ k: key, at: [b.x, b.y], v: b.v }); used.push([b.x, b.y, 24]); } };
     const em = r => RANK.indexOf(r), col = (r, lo, hi) => { const k = em(r); return k < 0 ? () => 0 : (x, y) => share(x, y, 9, (u, v) => { const q = ew(u, v); return q.p(k) > 0.6 && q.st > 0.35 ? 1 : 0; }) >= 0.55 ? (lo ? (hMax - smooth(x, y)) / rise : (smooth(x, y) - hMin) / rise) + 0.2 : 0; };
     pick('rock', (x, y) => share(x, y, 6, (u, v) => { const q = ew(u, v); return q.gap > 0.5 ? 1 : 0; }), 0.3);
     if (IND >= 0) pick('ridge', (x, y) => { const q = share(x, y, 6, (u, v) => ew(u, v).rb > 0.6 ? 1 : 0); return q >= 0.6 ? q + (smooth(x, y) - hMin) / rise * 0.2 : 0; }, 0.5);
