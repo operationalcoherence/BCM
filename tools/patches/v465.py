@@ -21,10 +21,15 @@ rep('''      SHORT && (R.bareClean = await shoot(bare, true));''', '''      var 
             var a = bare.querySelector(".attr");
             return { im: await shoot(bare), clean: await shoot(bare, true), cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
           };
-        say("Drawing the real land…");
-        R.real = await view(0);
         say("Drawing the landscape the notes make…");
         R.made = await view(1);
+        /* the actual map, with nothing laid over it: the Esri imagery, roads, and names on the land's own elevation (his words, 18:54) */
+        say("Drawing the actual map, with its terrain…");
+        bare._dd && (bare._dd.plain = true);
+        R.real = await view(0);
+        bare._dd && (bare._dd.plain = false);
+        tog()[1] && tog()[1].click();
+        await until(function () { var b = tog()[1]; return b && b.classList.contains("on") && bare.querySelector("canvas"); }, 20000);
         R.bareImg = R.made.im || R.bareImg;
         R.bareClean = R.made.clean;
         tog()[was0] && !tog()[was0].classList.contains("on") && tog()[was0].click();
@@ -42,8 +47,8 @@ rep('''    /* THE LANDSCAPE */
     if (R.real && R.real.im && R.made && R.made.im) {
       page("One place, two landscapes");
       y = 62;
-      var two = [[await trim(R.real.im), "The real land", "The ground as it is" + (R.loc ? " around " + R.loc : "") + ": its own hills and valleys, with the emotions in the notes laid over them." + (R.real.cr ? "" : " The real map could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
-        [await trim(R.made.im), "The landscape the notes make", "The same place, shaped by the emotions instead: acceptance is the high ground, indifference a ridge, and distrust, aggression, and defiance the low ground.", R.made.cr]];
+      var two = [[await trim(R.real.im), "The actual map", "The land as it is" + (R.loc ? " around " + R.loc : "") + ", on its real terrain. Only the start and the goal are marked." + (R.real.cr ? "" : " The real map could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
+        [await trim(R.made.im), "The landscape the notes make", "The same place, shaped by the emotions in the notes instead: acceptance is the high ground, indifference a ridge, and distrust, aggression, and defiance the low ground.", R.made.cr]];
       two.forEach(function (z, i) {
         y = K(z[1], M, y);
         y = T(z[2], M, y, CW, 9.6) + 8;
@@ -58,13 +63,18 @@ rep('''    /* THE LANDSCAPE */
       y = 0;
       var bt = await trim(R.bareImg), hgt = Math.min(390, (W * bt.h) / bt.w);
       K("The landscape", M, 44);
-      /* where both landscapes have their own page, this one opens on a stretch of the real land */
-      var rb = R.real && R.made && RL && RL.win(0.3, W / 250, 1.5);
+      /* where both landscapes have their own page, this one opens on a stretch of the one the notes make */
+      var rb = R.real && R.made && CO && CO.win(0.5, W / 250, 1.3);
       if (rb) doc.addImage(rb.url, "JPEG", 0, 62, W, 250, undefined, "FAST"), (y = 330);
       else y = img(bt, 14, 62, W - 28, hgt) + 18;''')
 rep('''    async function stretch(x, y, w, h, fx, z) {
       var c = CO && CO.win(fx, w / h, z);''', '''    async function stretch(x, y, w, h, fx, z, src) {
       var c = (src || CO) && (src || CO).win(fx, w / h, z);''')
+rep('''              host._rel = window.gsmRelief.mount(box, DD);
+''', '''              host._dd = DD;
+              host._rel = window.gsmRelief.mount(box, DD);
+''')
+rep('if (await stretch(0, 62, W, 215, 0.5, 1.1)) y = 300;', 'if (await stretch(0, 62, W, 215, RL ? 0.3 : 0.5, RL ? 1.5 : 1.1, RL)) y = 300;')
 rep('y = (await stretch(0, 0, W, 230, px, 1.6)) ? 252 : 50;', 'y = (await stretch(0, 0, W, 230, RL ? 0.7 : px, 1.6, RL)) ? 252 : 50; /* on a place map, the story is told on the real land */')
 rep('T(pl ? "Each note sits where it was marked, colored by its emotion." :', 'T(pl ? "Each note sits where it was marked, colored by its emotion." + (R.placeCr ? " Map: " + R.placeCr + "." : "") :')
 rep("""            done || ((done = 1), res(u ? { url: u, w: w || 4, h: h || 3 } : null));""", """            var ca = document.querySelector("#gsm-place .leaflet-control-attribution");

@@ -38828,6 +38828,7 @@ window.gsmWhose = function (yours, project, person) {
                     /^A brown line: a pattern you ticked/.test(sp.textContent) && sp.parentNode.parentNode.removeChild(sp.parentNode);
                   });
               };
+              host._dd = DD;
               host._rel = window.gsmRelief.mount(box, DD);
               /* v460: the walk in writing, for the PDF: the same stops and LOOKING AHEAD the console shows */
               if (CARDH) {
@@ -47126,10 +47127,15 @@ var qrcode = function() {
             var a = bare.querySelector(".attr");
             return { im: await shoot(bare), clean: await shoot(bare, true), cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
           };
-        say("Drawing the real land…");
-        R.real = await view(0);
         say("Drawing the landscape the notes make…");
         R.made = await view(1);
+        /* the actual map, with nothing laid over it: the Esri imagery, roads, and names on the land's own elevation (his words, 18:54) */
+        say("Drawing the actual map, with its terrain…");
+        bare._dd && (bare._dd.plain = true);
+        R.real = await view(0);
+        bare._dd && (bare._dd.plain = false);
+        tog()[1] && tog()[1].click();
+        await until(function () { var b = tog()[1]; return b && b.classList.contains("on") && bare.querySelector("canvas"); }, 20000);
         R.bareImg = R.made.im || R.bareImg;
         R.bareClean = R.made.clean;
         tog()[was0] && !tog()[was0].classList.contains("on") && tog()[was0].click();
@@ -47626,8 +47632,8 @@ var qrcode = function() {
     if (R.real && R.real.im && R.made && R.made.im) {
       page("One place, two landscapes");
       y = 62;
-      var two = [[await trim(R.real.im), "The real land", "The ground as it is" + (R.loc ? " around " + R.loc : "") + ": its own hills and valleys, with the emotions in the notes laid over them." + (R.real.cr ? "" : " The real map could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
-        [await trim(R.made.im), "The landscape the notes make", "The same place, shaped by the emotions instead: acceptance is the high ground, indifference a ridge, and distrust, aggression, and defiance the low ground.", R.made.cr]];
+      var two = [[await trim(R.real.im), "The actual map", "The land as it is" + (R.loc ? " around " + R.loc : "") + ", on its real terrain. Only the start and the goal are marked." + (R.real.cr ? "" : " The real map could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
+        [await trim(R.made.im), "The landscape the notes make", "The same place, shaped by the emotions in the notes instead: acceptance is the high ground, indifference a ridge, and distrust, aggression, and defiance the low ground.", R.made.cr]];
       two.forEach(function (z, i) {
         y = K(z[1], M, y);
         y = T(z[2], M, y, CW, 9.6) + 8;
@@ -47642,8 +47648,8 @@ var qrcode = function() {
       y = 0;
       var bt = await trim(R.bareImg), hgt = Math.min(390, (W * bt.h) / bt.w);
       K("The landscape", M, 44);
-      /* where both landscapes have their own page, this one opens on a stretch of the real land */
-      var rb = R.real && R.made && RL && RL.win(0.3, W / 250, 1.5);
+      /* where both landscapes have their own page, this one opens on a stretch of the one the notes make */
+      var rb = R.real && R.made && CO && CO.win(0.5, W / 250, 1.3);
       if (rb) doc.addImage(rb.url, "JPEG", 0, 62, W, 250, undefined, "FAST"), (y = 330);
       else y = img(bt, 14, 62, W - 28, hgt) + 18;
       bar(M, y, CW, 7);
@@ -47762,7 +47768,7 @@ var qrcode = function() {
     /* THE STORIES */
     if (R.story.length) {
       y = page("The story");
-      if (await stretch(0, 62, W, 215, 0.5, 1.1)) y = 300;
+      if (await stretch(0, 62, W, 215, RL ? 0.3 : 0.5, RL ? 1.5 : 1.1, RL)) y = 300;
       var sz = 11.5, st = function (s) { return R.story.reduce(function (a, p) { return a + T(p, 0, 0, CW, s, { dry: 1 }) + 9; }, 0); };
       while (st(sz) > 722 - y && sz > 9) sz -= 0.25;
       R.story.forEach(function (p, i) { y = T(p, M, y, CW, sz, { col: i ? BODY : INK }) + 9; });

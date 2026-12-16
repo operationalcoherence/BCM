@@ -69,7 +69,7 @@ function vivid(c, deep) { let [r, g, b] = c.map(v => v / 255); const mx = Math.m
   return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; }
 
 const CACHE = new Map();
-function landKey(D) { let s = 0; for (let q = 0; q < D.hn.length; q += 97) s += D.hn[q] * (q + 1); return (D.dataView && D.place ? 'dv|' : '') + D.VX + ',' + D.VY + ',' + D.notes.length + ',' + s.toFixed(4) + ',' + D.notes.map(n => n.k + ':' + n.e + ':' + Math.round(n.x) + ':' + Math.round(n.y)).join(';'); }
+function landKey(D) { let s = 0; for (let q = 0; q < D.hn.length; q += 97) s += D.hn[q] * (q + 1); return (D.dataView && D.place ? 'dv|' : D.plain && D.place ? 'pl|' : '') + D.VX + ',' + D.VY + ',' + D.notes.length + ',' + s.toFixed(4) + ',' + D.notes.map(n => n.k + ':' + n.e + ':' + Math.round(n.x) + ':' + Math.round(n.y)).join(';'); }
 function mount(host, D) {
   if (!document.getElementById('gsm-relcss')) { const s = document.createElement('style'); s.id = 'gsm-relcss'; s.textContent = CSS; document.head.appendChild(s); }
   const VX = D.VX, VY = D.VY, CX = D.CX, CY = D.CY, W = (VX - 1) * CX, H = (VY - 1) * CY, HS = 58, ALPHA = 0.45, PLX = D.place || null, PL = PLX && !D.dataView ? PLX : null, DV = !!(PLX && !PL);
@@ -232,8 +232,8 @@ function mount(host, D) {
       /* v243: a place gets a hillshade over its imagery (light from the northwest, 45° up) so benches and slopes read */
       if (PL) { const gx = (gH(x + e, y) - gH(x - e, y)) / (2 * e), gy = (gH(x, y + e) - gH(x, y - e)) / (2 * e), nl = Math.hypot(gx, gy, 1), sh = ((gx + gy) * 0.7071 + 1) * 0.7071 / nl / 0.7071 - 1; c = c.map(v => Math.min(255, v * (1 + Math.max(-0.45, Math.min(0.3, sh * 0.9))))); }
       if (gap > 0.01) c = mix(c, rock.map(v => v * (1 + ao)), gap * 0.85);
-      const ls = lum(c), le = lum(em) || 1; c = mix(c, PL ? em : em.map(v => Math.min(255, v * ls / le * 1.05)), (PL ? 0.42 : ALPHA) * st * (1 - gap));
-      if (rb > 0.01) c = mix(c, EMOC[IND].map(v => v * (0.9 + 0.1 * (1 + ao))), 0.8 * rb);
+      const ls = lum(c), le = lum(em) || 1; c = mix(c, PL ? em : em.map(v => Math.min(255, v * ls / le * 1.05)), (PL ? (D.plain ? 0 : 0.42) : ALPHA) * st * (1 - gap));
+      if (rb > 0.01 && !(PL && D.plain)) c = mix(c, EMOC[IND].map(v => v * (0.9 + 0.1 * (1 + ao))), 0.8 * rb);
       const o = (py * TW + pxx) * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
       if (DT) { const rw = Math.max(tR, gap); DT[py * TW + pxx] = dG * (1 - rw) + dR * rw; RW[py * TW + pxx] = rw * 255; }
     }
@@ -286,7 +286,7 @@ function mount(host, D) {
       if (!alive) return; let base = null; try { base = im && im.getContext('2d').getImageData(0, 0, TW, TH); } catch (e) { base = null; }
       if (base) paint(base);
       const ctx = tcv.getContext('2d'); [rd, nm].forEach(L => { if (L) try { ctx.drawImage(L, 0, 0); } catch (e) {} });
-      (PL.areas || []).forEach(A => { if (!A.pts || A.pts.length < 3) return; ctx.beginPath(); A.pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0] / W * TW, p[1] / H * TH)); ctx.closePath();
+      (D.plain ? [] : PL.areas || []).forEach(A => { if (!A.pts || A.pts.length < 3) return; ctx.beginPath(); A.pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0] / W * TW, p[1] / H * TH)); ctx.closePath();
         const col = A.e == null ? [255, 255, 255] : EMOC[A.e]; ctx.fillStyle = `rgba(${col.map(v => v | 0).join(',')},0.5)`; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = `rgb(${col.map(v => v * 0.7 | 0).join(',')})`; ctx.stroke(); });
       if (base) { CH.placed = 1; attr.style.display = ''; } tex.needsUpdate = true; dirty = true; });
   }

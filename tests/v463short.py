@@ -29,13 +29,13 @@ def land(u):
     X, Y = (a, b) if 'terrarium' in u else (b, a)
     n = 2 ** z; g = (np.arange(256) + .5) / 256
     px, py = np.meshgrid((X + g) / n * 26000, (Y + g) / n * 26000)
-    h = 2400 + 130 * np.sin(px * 4.1 + np.sin(py * 2.3) * 1.4) * np.cos(py * 3.3) + 60 * np.sin(px * 9.7 + py * 6.1) + 22 * np.sin(px * 23 - py * 19) + 9 * np.sin(px * 61 + py * 47)
+    h = 2400 + 70 * np.sin(px * 4.1 + np.sin(py * 2.3) * 1.4) * np.cos(py * 3.3) + 25 * np.sin(px * 9.7 + py * 6.1) + 8 * np.sin(px * 23 - py * 19) + 3 * np.sin(px * 61 + py * 47)
     if 'terrarium' in u:
         v = h + 32768; A = np.stack([v // 256, v % 256, (v % 1) * 256], -1)
         m = 'RGB'
     elif 'World_Imagery' in u:
         k = np.clip((h - 2200) / 400, 0, 1)[..., None]; r = np.random.RandomState(X * 7 + Y).rand(256, 256, 1) * 34
-        A = np.clip(np.array([62, 84, 48]) * (1 - k) + np.array([176, 160, 132]) * k + r - 17, 0, 255); m = 'RGB'
+        A = np.clip(np.array([96, 122, 78]) * (1 - k) + np.array([206, 190, 160]) * k + r - 17, 0, 255); m = 'RGB'
     else:
         A = np.zeros((256, 256, 4)); A[126:130, :, :] = [255, 255, 255, 220]; m = 'RGBA'
     f = io.BytesIO(); Image.fromarray(A.astype('uint8'), m).save(f, 'PNG'); return f.getvalue()
