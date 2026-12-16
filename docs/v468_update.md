@@ -1,6 +1,6 @@
-# v468 (16 Dec 2026, HELD): counting workbooks started, finished, and exported
+# v468 (16 Dec 2026): counting workbooks started, finished, and exported
 
-STATUS: HELD on branch v468-counts, built on v465 (main), separate from the held report (v466-report, v466 and v467).
+STATUS: SHIPPED to main 16 Dec 2026, after his yes (11:39). Rules published 11:39. The report (v466-report, v466 and v467) is still held.
 
 Gregory, 16 Dec: "can you make this change?", of an anonymous count of workbooks started, finished, and exported, with the privacy
 notice updated to match. This reverses the 26 Nov call (no solo counter, because an open counter can be filled with junk).
