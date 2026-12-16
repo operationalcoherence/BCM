@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.route('**/*', route)
         pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(d)))
         pg.goto('http://t.local/'); pg.wait_for_selector('#gsm', timeout=25000)
-        with pg.expect_download(timeout=400000) as di: pg.evaluate('window.gsmReportPdf()')
+        with pg.expect_download(timeout=400000) as di: pg.evaluate('window.gsmReportPdf(true)')
         pth = '/tmp/a/' + name + '.pdf'; di.value.save_as(pth); pg.wait_for_timeout(800)
         rd = PdfReader(pth); txt = ' '.join(x.extract_text() or '' for x in rd.pages)
         # footers fall inside paragraphs that cross a page

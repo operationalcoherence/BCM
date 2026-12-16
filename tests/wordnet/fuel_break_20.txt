@@ -189,8 +189,9 @@ Open workbook
 Combine workbooks
 Print
 Clear
+Export as PDF makes a short report to share. Export the full record has every course, pathway, answer, and note.
 Your work stays on this device. Save workbook downloads a file, and Open workbook loads one, here or on another device. Clearing your browser data erases the copy kept on this device.
-The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
+The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. Use at your own risk: BCM is provided as is, with no warranty. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
 Intellectual property statement
 vNNN
 ######## TAB 4
@@ -378,9 +379,10 @@ Open workbook
 Combine workbooks
 Print
 Clear
+Export as PDF makes a short report to share. Export the full record has every course, pathway, answer, and note.
 Your work stays on this device. Save workbook downloads a file, and Open workbook loads one, here or on another device. Clearing your browser data erases the copy kept on this device.
 REFERENCES
-The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
+The Bear Canyon Method (BCM) is provided free of charge for personal and professional use. Attribution to Operational Coherence is required. Use at your own risk: BCM is provided as is, with no warranty. The Bear Canyon Method remains the intellectual property of Operational Coherence. All rights reserved. · Send feedback · Privacy
 Intellectual property statement
 vNNN
 ######## CARD HEADINGS
