@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BCM preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap">
+<style>body{margin:0;font-family:Questrial,sans-serif;background:#fff}#bar{display:flex;gap:10px;align-items:center;padding:8px 14px;background:#111;color:#fff;font-size:14px}#bar button{font:14px Questrial,sans-serif;padding:6px 12px}#gsm-mount{max-width:900px;margin:0 auto}#pp{display:none;background:#777}#pp canvas{display:block;margin:0}</style></head><body>
+<div id="bar"><b>BCM preview (not live)</b><button id="mk">Make the report</button><button id="dl" hidden>Download it</button><span id="st">loading</span></div><div id="pp"></div>
+<div id="gsm-mount">Loading the Bear Canyon Method&#8230;</div>
+<script>
+/* A test page for builds that are not live, in a real browser with the real Esri maps. ?wb=broadview (default) or 1120; &show=1.5 draws the
+   finished report's pages on the page, one at a time (Next page). */
+(async function(){var q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)},st=$('st'),f={broadview:'wb_broadview_spatial.json','1120':'wb_1120.json'}[q.get('wb')||'broadview'];
+var d=await(await fetch('../../tests/'+f)).json();localStorage.setItem('groundsmith-web-v1',JSON.stringify(d.data));localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));
+window.GSM_ESRI_KEY='';var t=document.createElement('script');t.src='../../gsm-preview.js';document.body.appendChild(t);var B=null,H;
+setInterval(function(){if(H||!window.jspdf)return;H=1;var o=window.jspdf.jsPDF;window.jspdf.jsPDF=function(a){var x=new o(a),s=x.save;x.save=function(n){B={b:x.output('blob'),n:n};q.get('show')||s.call(x,n)};return x}},30);
+$('mk').onclick=async function(){B=null;st.textContent='making';var t0=Date.now();await window.gsmReportPdf();if(!B){st.textContent='failed: '+(($('gsm-pdfmsg')||{}).textContent||'');return}st.textContent='ready in '+Math.round((Date.now()-t0)/1000)+' s';$('dl').hidden=false;
+if(q.get('show')){var P=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs');P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';var D=await P.getDocument({data:await B.b.arrayBuffer()}).promise,pp=$('pp');$('gsm-mount').style.display='none';pp.style.display='block';pp.innerHTML='';for(var k=1;k<=D.numPages;k++){var pg=await D.getPage(k),v=pg.getViewport({scale:+q.get('show')}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.setAttribute('role','img');c.setAttribute('aria-label','Report page '+k);pp.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}st.textContent='pages drawn: '+D.numPages}};
+$('dl').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(B.b);a.download=B.n;a.click()};st.textContent='ready'})();
+</script></body></html>
