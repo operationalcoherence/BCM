@@ -1117,7 +1117,42 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       for (let q = -1; q <= 1; q += 0.05) { let x = W / 2 + sy * q * W / 2, y = H / 2 - sx * q * H / 2; for (; x >= 0 && y >= 0 && x <= W && y <= H; x += sx * 3, y += sy * 3); f += gH(Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))) - hMin; m++; }
       const sc = v / w - 0.75 * f / m / rise - 0.4 * Math.abs(sx) - 0.0004 * Math.min(a, 360 - a); if (!b || sc > b.sc) b = { sc, az: a, seen: v / w }; }
     return b; }
-  return { emo, cluster, loops, hoses, _pose: pose, _best: best, _spots() { return { n: D.notes.map(n => [n.x, n.y, n.e]), start: [D.START.x, D.START.y], goal: [D.GOAL.x, D.GOAL.y] }; }, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
+  /* v469 (Gregory, 16 Dec 2026: "comprehensively explains, in detail, what the reader is looking at"): where each kind of ground can be seen
+     on this landscape, in the view it is posed in now, so the report can point at it. A kind that is not here is left out.
+     Read from the same numbers the land is drawn with (heights, emotion field, distance to the nearest note); nothing is made up. */
+  function marks() {
+    if (PL) return [];
+    const G = 4, cx0 = camera.position.x + W / 2, cy0 = camera.position.z + H / 2, ch0 = camera.position.y;
+    const ew = (x, y) => { const i = Math.max(0, Math.min(EF.w - 1, Math.round(x / W * (EF.w - 1)))), j = Math.max(0, Math.min(EF.h - 1, Math.round(y / H * (EF.h - 1)))), o = (j * EF.w + i) * (K + 3); return { p: k => EF.a[o + k], st: EF.a[o + K], gap: EF.a[o + K + 1], rb: EF.a[o + K + 2] }; };
+    const slope = (x, y) => Math.hypot(gH(x + 2, y) - gH(x - 2, y), gH(x, y + 2) - gH(x, y - 2)) / 4;
+    const smooth = (x, y) => { let s = 0, n = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { s += gH(x + i * 5, y + j * 5); n++; } return s / n; };
+    /* a straight line from the spot to the camera, over everything between them; ground that faces away is not seen either */
+    const seen = (x, y) => { const h = gH(x, y) + 1.2, dx = cx0 - x, dy = cy0 - y, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d, up = (ch0 - h) / d; if ((gH(x + ux * 3, y + uy * 3) - gH(x, y)) / 3 > up * 0.8) return 0; for (let q = 3; q < d; q += 3) { const u = x + ux * q, v = y + uy * q; if (u < 0 || v < 0 || u > W || v > H) return 1; if (gH(u, v) > h + q * up) return 0; } return 1; };
+    /* how much of the ground within r of a spot is of the kind asked for */
+    const share = (x, y, r, f) => { let s = 0, n = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const u = x + i * r / 2, v = y + j * r / 2; if (u < 0 || v < 0 || u > W || v > H) { n++; continue; } s += f(u, v); n++; } return s / n; };
+    const rise = Math.max(1, hMax - hMin), out = [], used = [[D.GOAL.x, D.GOAL.y, 34], [D.START.x, D.START.y, 20]];
+    const pick = (key, f, min) => { let b = null; for (let y = 14; y <= H - 12; y += G) for (let x = 14; x <= W - 14; x += G) {
+        if (used.some(u => Math.hypot(u[0] - x, u[1] - y) < u[2])) continue; const v0 = f(x, y); if (!(v0 > min)) continue; const v = v0 * (0.3 + 0.7 * sstep(8, 40, Math.min(x, y, W - x, H - y))); if (b && v <= b.v) continue; if (seen(x, y) && share(x, y, 8, seen) > 0.6) b = { v, x, y }; }
+      if (b) { out.push({ k: key, at: [b.x, b.y], v: b.v }); used.push([b.x, b.y, 24]); } };
+    const em = r => RANK.indexOf(r), col = (r, lo, hi) => { const k = em(r); return k < 0 ? () => 0 : (x, y) => share(x, y, 9, (u, v) => { const q = ew(u, v); return q.p(k) > 0.6 && q.st > 0.35 ? 1 : 0; }) >= 0.55 ? (lo ? (hMax - smooth(x, y)) / rise : (smooth(x, y) - hMin) / rise) + 0.2 : 0; };
+    pick('rock', (x, y) => share(x, y, 6, (u, v) => { const q = ew(u, v); return q.gap > 0.5 ? 1 : 0; }), 0.3);
+    if (IND >= 0) pick('ridge', (x, y) => { const q = share(x, y, 6, (u, v) => ew(u, v).rb > 0.6 ? 1 : 0); return q >= 0.6 ? q + (smooth(x, y) - hMin) / rise * 0.2 : 0; }, 0.5);
+    if (IND >= 0 && !out.some(q => q.k === 'ridge')) pick('ridge', col(1, 0), 0.2);
+    pick('hole', col(4, 1), 0.2); pick('raised', col(0, 0), 0.2);
+    { const h2 = col(2, 1), h3 = col(3, 1); pick('hollow', (x, y) => Math.max(h2(x, y), h3(x, y)), 0.2); }
+    /* a canyon: long, narrow low ground with a wall on both sides */
+    pick('canyon', (x, y) => { const h = smooth(x, y); let b = 0; for (let k = 0; k < 8; k++) { const t = k * Math.PI / 8, cx = Math.cos(t), cy = Math.sin(t), wall = s => { let m = -1e9; for (let r = 8; r <= 24; r += 4) { const u = x + cx * r * s, v = y + cy * r * s; if (u < 0 || v < 0 || u > W || v > H) break; m = Math.max(m, gH(u, v)); } return m - h; };
+        const w = Math.min(wall(1), wall(-1)); if (w < 5) continue;
+        /* along its floor it stays low: no climb to get out at either end, and no drop into a hole */
+        let up = 0, dn = 0; for (const s of [-28, -21, -14, -7, 7, 14, 21, 28]) { const u = x - cy * s, v = y + cx * s, d = u < 0 || v < 0 || u > W || v > H ? 12 : gH(u, v) - h; up = Math.max(up, d); dn = Math.max(dn, -d); } b = Math.max(b, w - up * 1.2 - Math.max(0, dn - 16) * 0.8); } return b; }, 7);
+    pick('scree', (x, y) => share(x, y, 8, (u, v) => { const q = ew(u, v), s = slope(u, v); return q.st < 0.22 && q.gap < 0.1 && q.rb < 0.1 && s > 0.55 ? 1 : 0; }), 0.5);
+    pick('hinter', (x, y) => { const q = share(x, y, 14, (u, v) => ew(u, v).st < 0.04 && ndAt(u, v) > KN1 && slope(u, v) < 0.5 ? 1 : 0); return q >= 0.7 ? q + Math.min(1, ndAt(x, y) / 80) * 0.5 : 0; }, 0.6);
+    /* the view that shows each one up close: bowls from higher up, so their floor is in sight, and never out over the edge */
+    out.forEach(q => { const lo = /hole|hollow|canyon/.test(q.k), c = (v, a, b) => Math.max(a, Math.min(b, v)); q.el = lo ? 46 : 36; q.aim = [c(q.at[0], 48, W - 48), c(q.at[1], lo ? 40 : 44, H - (lo ? 44 : 50))]; });
+    return out; }
+  /* where spots of the land fall in the picture as it is posed now, as shares of its width and height */
+  function see(P) { camera.updateMatrixWorld(); return P.map(p => { const q = new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + (p[2] || 0), Z(p[1])).project(camera); return [(q.x + 1) / 2, (1 - q.y) / 2]; }); }
+  return { emo, cluster, loops, hoses, _pose: pose, _best: best, _marks: marks, _see: see, _spots() { return { n: D.notes.map(n => [n.x, n.y, n.e]), start: [D.START.x, D.START.y], goal: [D.GOAL.x, D.GOAL.y] }; }, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
     _isFs() { return wrap.classList.contains('fs'); }, _fsClose() { if (wrap.classList.contains('fs')) bFs.onclick(); }, _fsOpen() { if (!wrap.classList.contains('fs')) bFs.click(); },
     repaint, snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
 }

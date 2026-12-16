@@ -29998,7 +29998,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v467"); /* bump with every version */
+        t && (t.textContent = "v469"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -37481,6 +37481,17 @@ window.gsmWhose = function (yours, project, person) {
           intro.appendChild(lmB);
         }
         host.insertBefore(intro, host.firstChild);
+        /* v469: the report's Reading the landscape, here too (his rule: anything in the export also exists in BCM) */
+        var RDG = window.GSM_SAYS && window.GSM_SAYS.read;
+        if (RDG) {
+          var rdf = document.createElement("details"), plo = gsmPlaceOnly(), h4 = function (t) { return '<p style="margin:14px 0 4px"><b>' + t + "</b></p>"; }, pp = function (t) { return "<p>" + esc(t) + "</p>"; };
+          rdf.className = "brm gsmread";
+          rdf.innerHTML = "<summary>HOW TO READ THE LANDSCAPE</summary><div style=\"font-size:15px;line-height:1.55\">" + pp(RDG.lead + (plo ? " " + RDG.leadPlace : "")) +
+            (plo ? RDG.waysPlace : RDG.ways).map(function (z) { return "<p><b>" + esc(z[0]) + ".</b> " + esc(z[1]) + "</p>"; }).join("") + h4("THE KINDS OF GROUND") +
+            RDG.feats.map(function (f) { return "<p><b>" + esc(f.name) + ".</b> " + esc(f.see + " " + f.mean + (!plo && f.line ? " " + f.line : "")) + "</p>"; }).join("") + h4("ENERGY") + RDG.energy.map(pp).join("") +
+            "<ol>" + RDG.cost.map(function (z) { return "<li><b>" + esc(z.h) + ".</b> " + esc(z.t) + "</li>"; }).join("") + "</ol>" + pp(RDG.costNote) + h4("HOW TO READ ANY LANDSCAPE") + "<ol>" + RDG.steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" + pp(RDG.aside) + "</div>";
+          host.insertBefore(rdf, intro.nextSibling);
+        }
         var out = document.createElement("div");
         out.innerHTML =
           '<div class="brb">' +
@@ -47164,11 +47175,19 @@ var qrcode = function() {
             await sleep(900);
             if (poses && rel._pose) {
               p = [];
-              for (var pi = 0; pi < poses.length; pi++) {
-                rel._pose(poses[pi].pose);
+              var PS = poses.slice();
+              for (var pi = 0; pi < PS.length; pi++) {
+                rel._pose(PS[pi].pose);
                 await sleep(350);
-                var one1 = await snapLand(h, poses[pi].lab);
-                if (one1 && (await blank(one1))) { await sleep(900); one1 = await snapLand(h, poses[pi].lab); }
+                var one1 = await snapLand(h, PS[pi].lab);
+                if (one1 && (await blank(one1))) { await sleep(900); one1 = await snapLand(h, PS[pi].lab); }
+                /* v469: each kind of ground that can be seen here, where it falls in the picture, and then a picture of it up close */
+                if (one1 && PS[pi].marks && rel._marks) {
+                  var mk = rel._marks(), at = rel._see(mk.map(function (q) { return q.at; }));
+                  one1.marks = mk.map(function (q, i) { return { k: q.k, x: at[i][0], y: at[i][1] }; });
+                  mk.forEach(function (q) { PS.push({ pose: { az: PS[pi].pose.az || 0, el: q.el, at: q.aim, span: 100, bg: "#111111", print: 1 }, lab: true, near: q.k }); });
+                }
+                one1 && PS[pi].near && (one1.near = PS[pi].near);
                 p.push(one1);
               }
             } else p = await snapLand(h, bareOnly);
@@ -47184,6 +47203,14 @@ var qrcode = function() {
         if (p && h._rel === rel) return p;
       }
       return null;
+    };
+    /* v469: the picture the reader learns the landscape from, with its close views */
+    var lesson = function (A) {
+      var m = (A || []).filter(function (z) { return z && z.marks; })[0];
+      if (!m) return null;
+      var o = { im: m, near: {} };
+      A.forEach(function (z) { z && z.near && (o.near[z.near] = z); });
+      return o;
     };
     /* a picture that is one color all over is a map that was lost, not a landscape */
     var blank = async function (im) {
@@ -47249,8 +47276,9 @@ var qrcode = function() {
             var az = bare._rel && bare._rel._best ? bare._rel._best().az : 0;
             R.az = R.az == null && !i ? az : R.az;
             var A0 = (await shoot(bare, false, i
-              ? [{ pose: { az: R.az || 0, print: 1 }, lab: "few" }, { pose: null, lab: true }, { pose: { az: (R.az || 0) + 22, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }]
+              ? [{ pose: { az: R.az || 0, print: 1 }, lab: "few" }, { pose: null, lab: true }, { pose: { az: (R.az || 0) + 22, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }, { pose: { az: R.az || 0, print: 1 }, lab: "few", marks: 1 }]
               : [{ pose: { az: R.az || 0, el: 27, print: 1 }, lab: bare._dd && bare._dd.plain ? true : "ends" }])) || [];
+            i && (R.lesson = lesson(A0));
             return { im: A0[0], clean: i ? A0[1] : A0[0], wide: A0[2], cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
           };
         /* the actual map first: it says which side the place is best seen from, and every picture of the place uses that side */
@@ -47271,7 +47299,8 @@ var qrcode = function() {
         await sleep(300);
       }
       if (SHORT && !R.bareClean) {
-        var BL0 = (await shoot(bare, false, [{ pose: null, lab: true }, { pose: { az: 24, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }])) || [];
+        var BL0 = (await shoot(bare, false, [{ pose: null, lab: true }, { pose: { az: 24, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }, { pose: { az: 0, print: 1 }, lab: "few", marks: 1 }])) || [];
+        R.lesson = lesson(BL0);
         R.bareClean = BL0[0];
         R.wide0 = BL0[1];
       }
@@ -47586,16 +47615,20 @@ var qrcode = function() {
         if (Math.min(d[p], d[p + 1], d[p + 2]) < 225) x < x0 && (x0 = x), x > x1 && (x1 = x), y < y0 && (y0 = y), y > y1 && (y1 = y);
       }
     if (x1 - x0 < 40 || y1 - y0 < 40) return im;
-    return cut(i, x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12);
+    var o = cut(i, x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12);
+    o.ox = Math.max(0, x0 - 6); o.oy = Math.max(0, y0 - 6); /* v469: what was taken off, so a spot in the picture can still be found */
+    return o;
   }
-  function cut(i, x, y, w, h) {
+  function cut(i, x, y, w, h, mw) {
     x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y));
     w = Math.min(i.naturalWidth - x, Math.round(w)); h = Math.min(i.naturalHeight - y, Math.round(h));
     var c = document.createElement("canvas"), g = c.getContext("2d");
-    c.width = w; c.height = h;
-    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
-    g.drawImage(i, x, y, w, h, 0, 0, w, h);
-    return { url: c.toDataURL("image/jpeg", 0.9), w: w, h: h };
+    var sc = mw && w > mw ? mw / w : 1, W1 = Math.round(w * sc), H1 = Math.round(h * sc);
+    c.width = W1; c.height = H1;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W1, H1);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(i, x, y, w, h, 0, 0, W1, H1);
+    return { url: c.toDataURL("image/jpeg", 0.9), w: W1, h: H1 };
   }
   /* the landscape cut out of its white page and gray base: land on near-black, and a map of where the land is */
   async function cutout(im) {
@@ -47848,16 +47881,106 @@ var qrcode = function() {
     });
     y = yk + 5;
     y = T("Pages that show data say which kind in the top right corner. Nothing is in the visual data that was not first in the notes.", M, y, CW, 9.4, { col: MUTE }) + 16;
-    y = K("What the colors and the ground mean", M, y) + 2;
-    var EMN = [["Acceptance", "The highest ground. The conditions it is about permit change toward the goal."], ["Indifference", "A ridge between high and low. The conditions neither permit change nor prohibit it, and most moves between emotions cross here."],
-      ["Distrust", "Low ground. The conditions prohibit change toward the goal."], ["Aggression", "Lower ground. The conditions prohibit change toward the goal, and people push back against it."], ["Defiance", "The lowest ground, and the longest road back to acceptance."]];
-    EMN.forEach(function (z) {
-      var b = R.bar.filter(function (q) { return q.n.toLowerCase() === z[0].toLowerCase(); })[0], DC = { Acceptance: [42, 157, 143], Indifference: [230, 190, 79], Distrust: [164, 143, 208], Aggression: [200, 53, 46], Defiance: [27, 42, 143] };
-      box(b ? b.c : DC[z[0]], M, y + 1, 10, 10);
-      T(z[0], M + 18, y, 80, 9.6, { col: INK });
-      y = T(z[1], M + 104, y, CW - 104, 9.4) + 4;
-    });
-    y = T("An emotion is a sign of the conditions it is about, so it is read by what it is aimed at. Aggression toward an obstacle can help the goal, and acceptance of that obstacle can hold it back (Poerksen, 2004; Maturana & Poerksen, 2011; Vigneaux, 2026).", M, y + 3, CW, 9, { col: MUTE });
+    /* READING THE LANDSCAPE (v469, his ask, 16 Dec, 10:24: "comprehensively explains, in detail, what the reader is looking at ... The
+       images do us no good if people cant understand them"): the whole landscape with each kind of ground numbered on it, then each kind up
+       close, then energy and how to read. The words are GSM_SAYS.read, the same as on Landscape Analysis */
+    var RD = SAYS.read, READP = 0;
+    if (RD) {
+      var LS = R.lesson, LM = {}, gone = function (f) { return LS && !LM[f.k]; };
+      ((LS && LS.im.marks) || []).forEach(function (m) { LM[m.k] = m; });
+      y = page("Before the landscapes");
+      READP = doc.getNumberOfPages();
+      mark("Reading the landscape");
+      y = title("Reading the landscape", 62, 24);
+      y = T(RD.lead + " " + (PLACE ? RD.leadPlace + " " : "") + (R.lesson ? "The numbers point out each kind of ground here, and the next two pages show them up close." : ""), M, y - 2, CW, 10.3) + 8;
+      var feat = RD.feats, disc = function (n, x, y0, r) {
+        doc.setFillColor(17, 17, 17); doc.setDrawColor(255, 255, 255); doc.setLineWidth(1.3);
+        doc.circle(x, y0, r, "FD");
+        F(1, r * 1.35, [255, 255, 255]);
+        doc.text(String(n), x, y0 + r * 0.48, { align: "center" });
+      };
+      if (LS) {
+        var li = await trim(LS.im), lw = W - 28, lh = (lw * li.h) / li.w;
+        lh > 350 && ((lw *= 350 / lh), (lh = 350));
+        var lx0 = (W - lw) / 2, ly0 = y, spots = [];
+        img(li, lx0, ly0, lw, lh);
+        feat.forEach(function (f, i) {
+          var m = LM[f.k];
+          if (!m) return;
+          var x = lx0 + ((m.x * LS.im.w - (li.ox || 0)) / li.w) * lw, y1 = ly0 + ((m.y * LS.im.h - (li.oy || 0)) / li.h) * lh, up = 15;
+          /* two numbers never sit on each other */
+          while (spots.some(function (q) { return Math.abs(q[0] - x) < 17 && Math.abs(q[1] - (y1 - up)) < 17; }) && up < 60) up += 8;
+          spots.push([x, y1 - up]);
+          doc.setDrawColor(255, 255, 255); doc.setLineWidth(2.6); doc.line(x, y1, x, y1 - up);
+          doc.setDrawColor(17, 17, 17); doc.setLineWidth(1.1); doc.line(x, y1, x, y1 - up);
+          doc.setFillColor(17, 17, 17); doc.circle(x, y1, 1.7, "F");
+          disc(i + 1, x, y1 - up, 7.5);
+        });
+        y = ly0 + lh + 10;
+        /* what each number is */
+        var kx = CW / 4;
+        feat.forEach(function (f, i) {
+          var x = M + (i % 4) * kx, yy = y + Math.floor(i / 4) * 19;
+          disc(i + 1, x + 6, yy + 6, 6);
+          T(f.name + (gone(f) ? " (none here)" : ""), x + 17, yy + 1, kx - 18, 10, { col: gone(f) ? MUTE : INK });
+        });
+        y += 46;
+      }
+      var wy = y;
+      (PLACE ? RD.waysPlace : RD.ways).forEach(function (z, i) {
+        i && i % 2 === 0 && (y = wy + 9);
+        var x = M + (i % 2) * (c2 + 24);
+        wy = Math.max(i % 2 ? wy : y, T(z[1], x, T(z[0], x, y, c2, 12, { col: INK }) + 1, c2, 9.3, { lh: 1.4 }));
+      });
+      /* each kind of ground, up close */
+      for (var fi = 0; fi < feat.length; fi++) {
+        if (fi % 4 === 0) {
+          y = page("Reading the landscape");
+          y = title(fi ? "Rock, scree, canyons, and hinterlands" : "High ground, low ground, and what lies between", 62, 20) + 4;
+        }
+        var ff = feat[fi], im9 = LS && LS.near[ff.k] && (await pic(LS.near[ff.k].url)), ph = 144, pw = 226, tx = M, twd = CW;
+        if (im9) {
+          var cw9 = Math.min(im9.naturalWidth, (im9.naturalHeight * pw) / ph), c9 = cut(im9, (im9.naturalWidth - cw9) / 2, (im9.naturalHeight - (cw9 * ph) / pw) / 2, cw9, (cw9 * ph) / pw, 900);
+          doc.addImage(c9.url, "JPEG", M, y, pw, ph, undefined, "FAST");
+          tx = M + pw + 20;
+          twd = CW - pw - 20;
+        }
+        disc(fi + 1, tx + 8, y + 9, 8);
+        var fy = T(ff.name, tx + 23, y, twd - 24, 15, { col: INK, lh: 1.2 }) + 3;
+        fy = T(ff.see, tx, fy, twd, 9.4, { col: MUTE, lh: 1.38 }) + 4;
+        fy = T(ff.mean + (!PLACE && ff.line ? " " + ff.line : "") + ("hinter" === ff.k && window.gsmFindLM && window.gsmFindLM() ? " Here the goal itself sits in them, so the last stretch to it is unknown." : "") + (gone(ff) ? " This landscape has none that can be seen." : ""), tx, fy, twd, 9.8, { lh: 1.4 });
+        y = Math.max(im9 ? y + ph : 0, fy) + 13;
+      }
+      /* energy, the pathways, and how to read any of the pictures */
+      y = page("Reading the landscape");
+      y = title("Energy, and how to read across the land", 62, 20) + 2;
+      RD.energy.forEach(function (t, i) { y = T(t, M, y, CW, i ? 10.2 : 12, { col: i ? BODY : INK, lh: 1.42 }) + 8; });
+      y += 6;
+      y = K("From the least energy to the most", M, y) + 4;
+      var EC = { Acceptance: [42, 157, 143], Indifference: [230, 190, 79], Distrust: [164, 143, 208], Aggression: [200, 53, 46], Defiance: [27, 42, 143] },
+        ecol = function (n) { var b = R.bar.filter(function (q) { return q.n === n; })[0]; return b ? b.c : EC[n]; };
+      RD.cost.forEach(function (z, i) {
+        var rh = 30;
+        z.from.forEach(function (n, j) { box(ecol(n), M, y + (j * 20) / z.from.length, 34, 20 / z.from.length); });
+        /* the arrow thickens with the energy, in the order the text gives; it is an order, not a measure */
+        doc.setFillColor(17, 17, 17);
+        var th9 = 1 + i * 1.5;
+        doc.rect(M + 39, y + 10 - th9 / 2, 24, th9, "F");
+        doc.triangle(M + 62, y + 10 - 3 - th9 * 0.8, M + 62, y + 10 + 3 + th9 * 0.8, M + 71, y + 10, "F");
+        box(ecol(z.to), M + 76, y, 34, 20);
+        T(z.t, M + 124, T(z.h, M + 124, y - 2, CW - 124, 10.6, { col: INK, lh: 1.25 }), CW - 124, 9.2, { lh: 1.3 });
+        y += rh + 2;
+      });
+      y = T(RD.costNote, M, y + 1, CW, 8.6, { col: MUTE }) + 13;
+      y = T(RD.paths, M, K("The pathways on the later pages", M, y), CW, 10) + 13;
+      y = K("How to read any landscape in this report", M, y) + 1;
+      RD.steps.forEach(function (t, i) {
+        F(1, 10, ACC);
+        doc.text(String(i + 1), M, y + 8.5);
+        y = T(t, M + 16, y, CW - 16, 10) + 3;
+      });
+      y = T(RD.aside, M, K("What carries no meaning", M, y + 9), CW, 9.6);
+    }
 
     /* AT A GLANCE */
     var g0 = R.glance[0];
@@ -47880,7 +48003,7 @@ var qrcode = function() {
           bx += 12 + doc.getTextWidth(s) + 18;
         });
         y += 20;
-        y = T("The share of the notes that carry each emotion. Page " + (doc.getNumberOfPages() - 1) + " says what each one means.", M, y, CW, 9, { col: MUTE }) + 16;
+        y = T("The share of the notes that carry each emotion." + (READP ? " Page " + (READP + 1) + " says what each one means." : ""), M, y, CW, 9, { col: MUTE }) + 16;
       }
     }
 
@@ -48098,7 +48221,7 @@ var qrcode = function() {
             y += 5;
             box(ec, M, y, 4, qh - 14);
             var e2 = T("“" + qn.t.replace(/\s+$/, "") + "”", M + 18, y + 1, CW - 22, 13, { col: INK, lh: 1.34 });
-            T("Qualitative data: a note, in " + R.emo[qn.e].toLowerCase(), M + 18, e2 + 2, CW, 8.5, { col: MUTE });
+            T("A note, in " + R.emo[qn.e].toLowerCase(), M + 18, e2 + 2, CW, 8.5, { col: MUTE });
             y += qh - 2;
           }
         });
@@ -48629,6 +48752,26 @@ var qrcode = function() {
     kicker("Strategies and programs", { col: ACC, after: 9 });
     para(SY.strategy || "");
     para((SY.program || "") + " " + (SY.cite || ""));
+    /* v469: the same words as the short report's pages */
+    if (SY.read) {
+      var RF = SY.read, PO = !!(window.gsmPlaceOnly && window.gsmPlaceOnly());
+      h1("#", "Reading the landscape", "What each part of the landscape is, and what it means.");
+      para(RF.lead + (PO ? " " + RF.leadPlace : ""));
+      (PO ? RF.waysPlace : RF.ways).forEach(function (z) { field(z[0], z[1], { size: 10 }); });
+      room(60);
+      kicker("The kinds of ground", { col: ACC, after: 9 });
+      RF.feats.forEach(function (f) { field(f.name, f.see + " " + f.mean + (!PO && f.line ? " " + f.line : ""), { size: 10 }); });
+      room(60);
+      kicker("Energy", { col: ACC, after: 9 });
+      RF.energy.forEach(function (t) { para(t); });
+      RF.cost.forEach(function (z) { field(z.h, z.t, { size: 10 }); });
+      para(RF.costNote, { size: 8.5, col: MUTE });
+      room(60);
+      kicker("How to read any landscape", { col: ACC, after: 9 });
+      RF.steps.forEach(function (t, i) { para(i + 1 + ". " + t, { after: 3 }); });
+      y += 4;
+      para(RF.aside);
+    }
     /* THE LANDSCAPE */
     if (R.land.length || R.placeImg || R.landImg) {
       h1("#", "The landscape", "Where the force sits, which way it leans, and what it allows, read from the emotions in the notes before anything anyone said.");
@@ -49101,6 +49244,7 @@ var qrcode = function() {
       }
       var font = await loadFont(),
         R = await collect(say);
+      window.gsmPdfGot && (await window.gsmPdfGot(R)); /* v469: tools/preview and tools/report look at, or put in, the pictures here */
       say("Laying out the pages…");
       await sleep(30);
       var doc = SHORT ? await buildShort(R, font) : build(R, font),
@@ -50576,6 +50720,40 @@ var qrcode = function() {
     goals: ["In complex social systems, the goal set at the start of a project is probably not the one arrived at in the end. Where this report draws a line from the present to the goal, it is a deliberate simplification. The complexity is taken up again in the strategies near the end.",
       "Working toward a goal among people calls for caution, and for respect for their disposition and their self-determination. The right goal is likely to emerge through engagement with them over time, rather than be designed outside the community and brought into it.",
       "A goal can become the focus while the community it is for moves to the periphery (Maturana & Verden-Zöller, 2008), and that can lead to manipulating people toward it. This method aims instead at conditions that invite others to observe change and respond in the way they see fit (Vigneaux, 2026)."],
+    /* v469: what the reader is looking at. One source for the report, the full record, and HOW TO READ THE LANDSCAPE on Landscape Analysis */
+    read: {
+      lead: "The landscapes are models built from the notes. Each note pushes the land up or pulls it down around the spot where it was placed, according to the emotion it carries, and colors it. Where many notes gather, the land takes a stronger shape. So the land can be read, the way a hiker reads country before crossing it.",
+      leadPlace: "They are not the real terrain. On the pictures made from the satellite map, the hills are simply the hills of that place and say nothing about the notes.",
+      ways: [["Left to right is time", "The left edge is the present and the right edge is the future. START, the green flag, is where things stand now. GOAL, the checkered flag inside the rings, is what the work is for."],
+        ["Back to front is help and hinder", "Ground toward the back helps the goal. Ground toward the front hinders it. The line between the two runs from START to GOAL."],
+        ["Up and down is emotion", "Where the land is high, conditions permit change toward the goal. Where it is low, they prohibit it. High is not good and low is not bad: aggression toward an obstacle can help a goal, and acceptance of that obstacle can hold it back (Poerksen, 2004; Maturana & Poerksen, 2011)."],
+        ["Color is emotion, and nearness", "Strong color means notes sit close by. Faded color means the nearest note is farther off. No color means no note is near."]],
+      waysPlace: [["Where things sit is the real place", "Each note sits where it was marked on the map, so near and far are real distances. GOAL, the checkered flag inside the rings, is where the goal was marked. START, the green flag, is the note farthest from it."],
+        ["Roads and names are for finding the way", "They are laid over the land so that a spot can be matched with the map. They do not shape it."],
+        ["Up and down is emotion", "Where the land is high, conditions permit change toward the goal. Where it is low, they prohibit it. High is not good and low is not bad: aggression toward an obstacle can help a goal, and acceptance of that obstacle can hold it back (Poerksen, 2004; Maturana & Poerksen, 2011)."],
+        ["Color is emotion, and nearness", "Strong color means notes sit close by. Faded color means the nearest note is farther off. No color means no note is near."]],
+      feats: [
+        { k: "raised", name: "Raised ground", see: "Hills and high, open slopes in teal.", mean: "Acceptance. The conditions behind it permit change, so an idea can take root here, and this is where action can start soonest. Raised ground does not stay raised on its own: without care, people can move away from acceptance (Vigneaux, 2026).", line: "At the front of the landscape, raised ground is acceptance of what hinders the goal." },
+        { k: "ridge", name: "Ridges", see: "Yellow crests that run between low ground and high.", mean: "Indifference, neither for the goal nor against it. Most moves from one emotion to another pass along it, which makes a ridge the likeliest way across. It is also precarious. The land falls away on both sides, and people can leave it in either direction (Vigneaux, 2026)." },
+        { k: "hollow", name: "Hollows", see: "Bowls in lavender or red, with the land rising around them.", mean: "Distrust, in lavender, and aggression, in red, which pulls the land lower. The conditions here prohibit change toward the goal. Sliding into a hollow takes little, and climbing out takes a good deal, so work that passes through one can get stuck there." },
+        { k: "hole", name: "Holes", see: "Bowls in dark blue.", mean: "Defiance. One note of it pulls the land down further than a note of any other emotion. It is active refusal, and the longest road back to acceptance. A hole fills in when the conditions that dug it change. Pushing against the people in it may dig it deeper." },
+        { k: "rock", name: "Rock faces", see: "Bare gray rock with no emotion color.", mean: "The place where two distant emotions meet, such as acceptance and aggression, with no ridge of indifference between them. Going straight across is a climb, and it takes a great deal of energy in either direction. Look for a ridge that goes around, or for conditions that could let one form." },
+        { k: "scree", name: "Rock screes", see: "Steep, stepped slopes of brown soil and broken rock, with no emotion color.", mean: "The way between one kind of ground and another. No note sits here. The slope is made by the notes above and below it, so it shows how abruptly the emotion changes between them. The steeper the scree, the more energy it takes to go up, and the easier it is to slide back." },
+        { k: "canyon", name: "Canyons", see: "Long, narrow low ground with a wall on each side.", mean: "A passage between higher stretches of land. The walls hold whatever moves through a canyon on the course it is already on: it is easy to keep going and hard to turn aside. Before following one, see where it leads." },
+        { k: "hinter", name: "Hinterlands", see: "Pines, tall grass, and soil, gently rolling, with no emotion color.", mean: "Land with no notes near it, so nothing is known about it yet. That does not mean nothing is there, or that it is easy to cross. A pathway drawn over the hinterlands is a guess, and they show where to ask and listen next." }],
+      energy: ["Energy is what it takes to move from one emotion to another: the time, attention, and care that people put in. It is not drawn on the landscape. It is read from the slope.",
+        "Going up toward acceptance takes far more than falling away from it. The farther apart two emotions are, the more a move between them takes, in either direction, which is why most moves go through indifference (Vigneaux, 2026). So the shortest line to the goal is often not the one that takes the least. A longer way along a ridge can cost less than a short way up a rock face."],
+      cost: [
+        { from: ["Acceptance"], to: "Acceptance", h: "Staying on raised ground", t: "Little at any one time, but it never stops. Acceptance has to be looked after." },
+        { from: ["Indifference"], to: "Acceptance", h: "Up the ridge", t: "A short climb. People here are not against the goal, and may go either way." },
+        { from: ["Distrust", "Aggression"], to: "Indifference", h: "Out of a hollow, onto a ridge", t: "A real climb, and the nearer step for those who resist: to stop resisting, not to agree." },
+        { from: ["Distrust", "Aggression"], to: "Acceptance", h: "Straight from a hollow to raised ground", t: "Up scree or over rock, with nowhere to rest partway." },
+        { from: ["Defiance"], to: "Acceptance", h: "Out of a hole, all the way up", t: "The most energy of all, and rare. Not the place to begin." }],
+      costNote: "After Vigneaux (2026). This is an order, not a measurement: the arrows thicken to show which takes more, not how much.",
+      paths: "The pages on taking action draw pathways across the land: A in black, B in white, and C in pink. Follow each from START and watch where it climbs, because that is where its energy goes. Where it dips into a hollow or a hole, there is something to work through before moving on.",
+      steps: ["Find START and GOAL, and look at what lies between them.", "Find the raised ground. It is what already moves toward the goal, or what already accepts the way things are.", "Find the hollows and holes. They are most of what holds the situation in place.", "Look for a ridge that joins the low ground to the high. Without one, expect rock and scree, and more energy.", "Note the hinterlands. They are what is not known yet."],
+      aside: "The ledges and cracks in the rock, the shadows, and the number of trees only make the land look like land. The black sides are the edge of the model.",
+    },
     visual: "The answers and notes are qualitative data: what people said, saw, and described, in words. Marking the emotion in each note, placing it in relation to the goal, and drawing the land those emotions make turns the same data into visual data. Nothing is added to it. What changes is what can be read: distance, order, height, and what sits beside what.",
     program: "A program is a set sequence of actions. It suits conditions that are orderly, where the outcome can be strongly anticipated because the same thing has been done before. Set the schedule and the roles, and let it run.",
     strategy: "A strategy is a loose course of action that is revised as it unfolds. It suits conditions that are not orderly, where several outcomes are probable and there is no way to know which is right before acting. Start small, watch how people respond, and change course.",
