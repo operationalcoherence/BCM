@@ -1,6 +1,6 @@
 # v461 (15 Dec 2026): what identifies someone is taken out before the admin gets it
 
-STATUS: HELD on branch v461-deidentify, waiting for his yes on the wording.
+STATUS: SHIPPED to main 15 Dec 2026, after his yes (17:30) on the wording.
 
 Gregory, 15 Dec 16:12: "make sure all PII and DII is removed from the admin/research feature when i get it and thats clear in
 the liability".
