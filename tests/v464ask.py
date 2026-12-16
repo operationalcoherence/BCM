@@ -4,7 +4,7 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v459share.p
 JSF, W, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.argv = ['x', JSF, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wb_clinic.json'), W, OUT]
 exec(compile(src[:src.index("    pg = fresh(S)\n")].replace("with sync_playwright() as p:\n    b = p.chromium.launch()", "p = sync_playwright().start(); b = p.chromium.launch()\nif 1:"), 'setup', 'exec'))
-H = 'SHARE YOUR WORKBOOK'
+H = 'SHARE WITH OPERATIONAL'
 def opened(btn, landed):
     for yes in (False, True):
         LOG.clear(); pg = fresh(S); pg.goto('http://t.local/'); pg.wait_for_selector('#gsm-share', state='attached', timeout=25000); pg.wait_for_timeout(700)

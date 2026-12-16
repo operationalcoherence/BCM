@@ -1,6 +1,7 @@
 rules_version = '2';
 // BCM F8 security rules (drafted 26 Nov 2026; published 26 Nov 2026, 12:12). v314 adds the admin read: publish again.
 // v459 (15 Dec 2026) adds solo/{uid}: publish again, before the page goes out.
+// v468 (16 Dec 2026) adds tally/{day}: publish again, before the page goes out.
 //
 // Layout:
 //   projects/{pid}                     lead only: name, goal, voices, due date, map, lead = the lead's uid
@@ -76,6 +77,21 @@ service cloud.firestore {
                                && request.resource.data.data.json is string
                                && request.resource.data.data.privacy.v is string;
       allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // v468: daily totals of solo workbooks started, finished, and exported. No sign-in and nothing about anyone: a write can only
+    // add 0 or 1 to each of three numbers, on today's document (a day either side, for wrong clocks). Only the admin reads.
+    match /tally/{day} {
+      function two(n) { return n < 10 ? '0' + string(n) : string(n); }
+      function id(t) { return string(t.year()) + '-' + two(t.month()) + '-' + two(t.day()); }
+      function near() { return day == id(request.time) || day == id(request.time - duration.value(1, 'd')) || day == id(request.time + duration.value(1, 'd')); }
+      function up(n, o) { return n is int && (n == o || n == o + 1); }
+      function shape() { return request.resource.data.keys().hasOnly(['started', 'finished', 'exported']) && request.resource.data.keys().hasAll(['started', 'finished', 'exported']); }
+      allow read: if isAdmin();
+      allow create: if near() && shape() && up(request.resource.data.started, 0) && up(request.resource.data.finished, 0) && up(request.resource.data.exported, 0);
+      allow update: if near() && shape() && up(request.resource.data.started, resource.data.started)
+                       && up(request.resource.data.finished, resource.data.finished) && up(request.resource.data.exported, resource.data.exported);
+      allow delete: if false;
     }
 
     // the admin page reads every workbook at once (a collection group read); read only

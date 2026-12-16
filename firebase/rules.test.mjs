@@ -112,3 +112,22 @@ test('the admin lists shared workbooks', async () => { await seedSolo(); await a
 test('the admin cannot change a shared workbook', async () => { await seedSolo(); await assertFails(updateDoc(doc(admin(), 'solo/p2'), { name: 'x' })); });
 test('the admin cannot delete a shared workbook', async () => { await seedSolo(); await assertFails(deleteDoc(doc(admin(), 'solo/p2'))); });
 test('another Google account cannot list shared workbooks', () => assertFails(getDocs(collection(admin('someone@gmail.com'), 'solo'))));
+
+// daily totals (v468). The raw request is the one gsm-preview.js sends
+const DAY = new Date().toISOString().slice(0, 10), add = (s, f = 0, x = 0) => ({ started: increment(s), finished: increment(f), exported: increment(x) });
+const seedTally = () => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), `tally/${DAY}`), { started: 5, finished: 2, exported: 1 }));
+const raw = (day, inc) => { const D = 'projects/demo-bcm/databases/(default)/documents'; return fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/${D}:commit`, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+  body: JSON.stringify({ writes: [{ update: { name: `${D}/tally/${day}`, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: Object.keys(inc).map((f) => ({ fieldPath: f, increment: { integerValue: String(inc[f]) } })) }] }) }); };
+test('the page counts, signed out, on a new day and an old one', async () => {
+  for (const i of [{ started: 1, finished: 0, exported: 0 }, { started: 0, finished: 1, exported: 1 }]) { const r = await raw(DAY, i); if (!r.ok) throw new Error(r.status + ' ' + await r.text()); }
+  const v = (await getDoc(doc(admin(), `tally/${DAY}`))).data(); if (v.started !== 1 || v.finished !== 1 || v.exported !== 1) throw new Error(JSON.stringify(v));
+});
+test('the page cannot count by two', async () => { const r = await raw(DAY, { started: 2, finished: 0, exported: 0 }); if (r.status !== 403) throw new Error(r.status); });
+test('one added to an old total', async () => { await seedTally(); await assertSucceeds(setDoc(doc(anon(), `tally/${DAY}`), add(1, 1, 1), { merge: true })); });
+test('two added to an old total is refused', async () => { await seedTally(); await assertFails(setDoc(doc(anon(), `tally/${DAY}`), add(2), { merge: true })); });
+test('taking away is refused', async () => { await seedTally(); await assertFails(setDoc(doc(anon(), `tally/${DAY}`), add(-1), { merge: true })); });
+test('setting a total outright is refused', async () => { await seedTally(); await assertFails(setDoc(doc(anon(), `tally/${DAY}`), { started: 900, finished: 2, exported: 1 })); });
+test('another day is refused', () => assertFails(setDoc(doc(anon(), 'tally/2020-01-01'), add(1), { merge: true })));
+test('anything but the three totals is refused', () => assertFails(setDoc(doc(anon(), `tally/${DAY}`), { ...add(1), goal: 'x' }, { merge: true })));
+test('nobody but the admin reads the totals', async () => { await seedTally(); await assertFails(getDoc(doc(anon(), `tally/${DAY}`))); await assertFails(getDocs(collection(lead(), 'tally'))); await assertSucceeds(getDocs(collection(admin(), 'tally'))); });
+test('nobody deletes the totals', async () => { await seedTally(); await assertFails(deleteDoc(doc(anon(), `tally/${DAY}`))); await assertFails(deleteDoc(doc(admin(), `tally/${DAY}`))); });

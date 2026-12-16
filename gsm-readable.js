@@ -1,3 +1,92 @@
+/* v468: how strongly a note holds its emotion (v335), here so the 3D landscape and gsmLand below read it the same way */
+!(function () {
+    var STR_UP = [
+        /\b(deeply|completely|totally|entirely|absolutely|utterly|strongly|fiercely|firmly|fully|wholeheartedly|extremely|incredibly|truly|really|very|so much|by far)\b/g,
+        /\b(furious|outraged|enraged|livid|bitter|hate[sd]?|despise[sd]?|loathe[sd]?|disgusted|appalled|thrilled|delighted|love[sd]?|adamant|determined|insist\w*)\b/g,
+        /\b(refuse[sd]?|refusing|never|always|won'?t ever|will never|no way|not a chance|over my dead body|at all costs|period|end of story|under any circumstances)\b/g,
+        /\b(everyone|everybody|all of us|all of them|the whole (?:town|canyon|community|neighbou?rhood|county|staff|team|board)|nobody|no one|every single)\b/g,
+        /\b(for years|for decades|since \d{4}|every time|again and again|over and over)\b/g,
+      ],
+      STR_DN = [
+        /\b(somewhat|slightly|mildly|a little|a bit|kind of|sort of|fairly|rather|partly|partially|mostly|tentative\w*|cautious\w*|hesitant\w*|unsure|not sure|hardly)\b/g,
+        /\b(maybe|perhaps|i guess|i suppose|i think|it seems|seems like|starting to|beginning to|warming (?:up|to)|coming around)\b/g,
+        /\b(a few|a handful of|a couple of|one or two|some|several) (people|neighbou?rs|residents|families|folks|landowners|parents|staff|members|of us|of them|homeowners|owners|patients|employees)\b/g,
+        /\b(for now|lately|occasionally|sometimes|used to|these days|at the moment)\b/g,
+      ];
+    function noteStrength(t) {
+      /* v468: a landscape shared without its words: each mark is 0.05 up or down */
+      var k = /^▮▮▮(▴+|▾+)?$/.exec(String(t || ""));
+      if (k) return k[1] ? 1 + (k[1][0] === "▴" ? 0.05 : -0.05) * Math.min(4, k[1].length) : 1;
+      var s = String(t || "").replace(/[‘’]/g, "'"),
+        lo = s
+          .replace(/([^.!?\s]\s+)May\b/g, "$1month")
+          .toLowerCase()
+          .replace(/\b(not|never) (very|really|completely|entirely|totally|so)\b/g, " hardly ")
+          .replace(/(\bnot|n't) always\b/g, " at times ")
+          .replace(/\b(this|that|the|what|any|every|a|which|one|some|same) (kind|sort) of\b/g, "$1 type of"),
+        sc = 0;
+      STR_UP.forEach(function (re) {
+        sc += (lo.match(re) || []).length;
+      });
+      STR_DN.forEach(function (re) {
+        sc -= (lo.match(re) || []).length;
+      });
+      sc += Math.min(2, (s.match(/!/g) || []).length * 0.5);
+      sc += Math.min(2, (s.match(/\b[A-Z]{3,}\b/g) || []).filter(function (w) {
+        return !/^(PTA|USFS|BLM|HOA|CDOT|FEMA|NPS|USGS|EMS|CEO|ADA|GPS|ATV)$/.test(w);
+      }).length * 0.5);
+      /* 0.8 to 1.2 keeps every emotion in its own band: distrust's strongest (1 x 1.2) never sinks below aggression's
+         softest (1.5 x 0.8), and aggression's strongest (1.5 x 1.2) never below defiance's softest (3.4 x 0.8) */
+      return Math.max(0.8, Math.min(1.2, 1 + 0.1 * sc));
+    }
+    window.gsmNoteStrength = noteStrength;
+})();
+/* v468 (Gregory, 16 Dec 2026: "My goal is to collect bare landscape maps from each project"): a workbook's landscape with no
+   words in it, for people who share only that. Built from a list of what may go, never by leaving things out.
+   gsmLand(w): what is sent. q: which questions are answered. m, p: notes with an emotion only: question, place, emotion, what it
+   rests on, voice as a number, and how strongly it is put, as marks. Place maps are moved off their real location and outlines
+   are dropped. eh: each note's emotions by day. ls: the daily counts.
+   gsmLand.open(o): the same as a workbook BCM can read, with ▮▮▮ where there were words. */
+!(function () {
+  var M = "▮▮▮", ARR = function (x) { return Array.isArray(x) ? x : []; }, has = function (t) { return !!String(t == null ? "" : t).trim(); },
+    day = function (t) { return /^\d{4}-\d\d-\d\d/.test(String(t || "")) ? String(t).slice(0, 10) : null; },
+    em = function (e) { return "number" == typeof e && e >= 0 && e < 5 ? e : null; }, num = function (x) { return isFinite(+x) ? +x : 0; };
+  function land(w) {
+    /* gsmDeId moves the place map and numbers the voices; only numbers are taken from what it returns */
+    var d = window.gsmDeId(w), ids = {}, n = 0, V = {}, vn = 0,
+      notes = function (L, src, place) {
+        return ARR(L).map(function (x, i) {
+          if (em(x[5]) === null) return null;
+          var o = ARR(src)[i], t = o && has(o[3]) ? Math.round((window.gsmNoteStrength(o[3]) - 1) / 0.05) : 0, v = /^Voice \d+$/.test(x[7] || "") ? x[7] : x[7] === "Mine" ? "Mine" : null,
+            k = "n" + ++n;
+          has(x[8]) && (ids[x[8]] = k);
+          v && v !== "Mine" && (V[v] = V[v] || "Voice " + ++vn) && (v = V[v]);
+          var c = [num(x[0]), num(x[1]), num(x[2]), t, null, x[5], "number" == typeof x[6] && x[6] >= 0 && x[6] < 4 ? x[6] : null, v, k];
+          place && x.length > 10 && "number" == typeof x[9] && c.push(x[9], num(x[10]));
+          return c;
+        }).filter(Boolean);
+      },
+      keep = function (L) { return ARR(L).filter(Array.isArray); };
+    var P = w.p || {}, dp = d.p || {}, o = { land: 1, sv: 2, g: has(w.goal) ? 1 : 0, q: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return has(ARR(w.a)[i]) ? 1 : 0; }), view: w.view === "place" ? "place" : "line",
+      m: notes(d.m, keep(w.m), false), p: notes(dp.m, keep(P.m), true), z: dp.c ? num(dp.c[2]) || 14 : 0, r: "number" == typeof dp.reach ? dp.reach : null, eh: {}, ls: [] };
+    Object.keys(w.eh || {}).forEach(function (id) {
+      ids[id] && (o.eh[ids[id]] = ARR(w.eh[id]).filter(Array.isArray).map(function (h) { return [day(h[0]), em(h[1])]; }));
+    });
+    ARR(w.ls).forEach(function (l) {
+      var f = function (x) { return [0, 1, 2, 3, 4].map(function (i) { return num(ARR(x)[i]); }); };
+      l && day(l.d) && o.ls.push({ d: day(l.d), n: num(l.n), c: f(l.c), h: f(l.h), map: l.map === "place" ? "place" : l.map === "line" ? "line" : "" });
+    });
+    return o;
+  }
+  land.open = function (o) {
+    var wd = function (L) { return ARR(L).filter(Array.isArray).map(function (x) { var c = x.slice(), k = Math.max(-4, Math.min(4, Math.round(num(c[3])))); c[3] = M + (k > 0 ? "▴" : "▾").repeat(Math.abs(k)); return c; }); },
+      w = { land: 1, sv: 2, goal: o.g ? M : "", a: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return ARR(o.q)[i] ? M : ""; }), m: wd(o.m), p: { m: wd(o.p) }, voices: [], links: [], log: [], others: [], who: "", fig: {}, view: o.view === "place" ? "place" : "line", eh: o.eh || {}, ls: ARR(o.ls) };
+    w.m.concat(w.p.m).forEach(function (x) { has(x[7]) && w.voices.indexOf(x[7]) < 0 && w.voices.push(x[7]); });
+    w.p.m.length && ((w.p.loc = { name: "", lat: 0, lng: 0 }), (w.p.c = [0, 0, num(o.z) || 14]), (w.p.name = ""), o.r != null && (w.p.reach = o.r));
+    return w;
+  };
+  window.gsmLand = land;
+})();
 /* Bear Canyon Method v150 - boot: fonts, styles and page, then the workbook. */
 /* v337: whose workbook the page is reading. null = the person's own; "" = a project read together; a name = one
    person in a project. Lets the story say "This project holds" in a reading copy instead of "Your workbook holds". */
@@ -30701,43 +30790,7 @@ window.gsmWhose = function (yours, project, person) {
     /* v335: how strongly a note holds its emotion, read from its own words. 1 = as today. Stronger words, more
        people, or a dug-in emotion raise it (up to 1.2); softer words, fewer people, or an emotion on the move lower
        it (down to 0.8). Changes only how high or low that note's own ground goes, never the order of the ground. */
-    var STR_UP = [
-        /\b(deeply|completely|totally|entirely|absolutely|utterly|strongly|fiercely|firmly|fully|wholeheartedly|extremely|incredibly|truly|really|very|so much|by far)\b/g,
-        /\b(furious|outraged|enraged|livid|bitter|hate[sd]?|despise[sd]?|loathe[sd]?|disgusted|appalled|thrilled|delighted|love[sd]?|adamant|determined|insist\w*)\b/g,
-        /\b(refuse[sd]?|refusing|never|always|won'?t ever|will never|no way|not a chance|over my dead body|at all costs|period|end of story|under any circumstances)\b/g,
-        /\b(everyone|everybody|all of us|all of them|the whole (?:town|canyon|community|neighbou?rhood|county|staff|team|board)|nobody|no one|every single)\b/g,
-        /\b(for years|for decades|since \d{4}|every time|again and again|over and over)\b/g,
-      ],
-      STR_DN = [
-        /\b(somewhat|slightly|mildly|a little|a bit|kind of|sort of|fairly|rather|partly|partially|mostly|tentative\w*|cautious\w*|hesitant\w*|unsure|not sure|hardly)\b/g,
-        /\b(maybe|perhaps|i guess|i suppose|i think|it seems|seems like|starting to|beginning to|warming (?:up|to)|coming around)\b/g,
-        /\b(a few|a handful of|a couple of|one or two|some|several) (people|neighbou?rs|residents|families|folks|landowners|parents|staff|members|of us|of them|homeowners|owners|patients|employees)\b/g,
-        /\b(for now|lately|occasionally|sometimes|used to|these days|at the moment)\b/g,
-      ];
-    function noteStrength(t) {
-      var s = String(t || "").replace(/[‘’]/g, "'"),
-        lo = s
-          .replace(/([^.!?\s]\s+)May\b/g, "$1month")
-          .toLowerCase()
-          .replace(/\b(not|never) (very|really|completely|entirely|totally|so)\b/g, " hardly ")
-          .replace(/(\bnot|n't) always\b/g, " at times ")
-          .replace(/\b(this|that|the|what|any|every|a|which|one|some|same) (kind|sort) of\b/g, "$1 type of"),
-        sc = 0;
-      STR_UP.forEach(function (re) {
-        sc += (lo.match(re) || []).length;
-      });
-      STR_DN.forEach(function (re) {
-        sc -= (lo.match(re) || []).length;
-      });
-      sc += Math.min(2, (s.match(/!/g) || []).length * 0.5);
-      sc += Math.min(2, (s.match(/\b[A-Z]{3,}\b/g) || []).filter(function (w) {
-        return !/^(PTA|USFS|BLM|HOA|CDOT|FEMA|NPS|USGS|EMS|CEO|ADA|GPS|ATV)$/.test(w);
-      }).length * 0.5);
-      /* 0.8 to 1.2 keeps every emotion in its own band: distrust's strongest (1 x 1.2) never sinks below aggression's
-         softest (1.5 x 0.8), and aggression's strongest (1.5 x 1.2) never below defiance's softest (3.4 x 0.8) */
-      return Math.max(0.8, Math.min(1.2, 1 + 0.1 * sc));
-    }
-    window.gsmNoteStrength = noteStrength;
+    var noteStrength = window.gsmNoteStrength;
     var QT = [
       "Within the community, why has the goal not already taken root?",
       "Is there opposition to the goal?",
@@ -39397,6 +39450,7 @@ function gsmClusters(notes, goal, links, opt) {
     return u ? { uid: u.uid, anon: !!u.isAnonymous, name: u.displayName || "", email: u.email || "" } : null;
   }
   window.gsmF8 = {
+    key: CFG.apiKey,
     load: load,
     fs: fs,
     user: function () {
@@ -44253,6 +44307,7 @@ var qrcode = function() {
       w = JSON.parse((x.data && x.data.json) || "null");
     } catch (e) {}
     w && w.app && w.data && (w = w.data);
+    w && w.land && !w.a && (w = window.gsmLand.open(w));
     if (!w || typeof w !== "object") return r;
     for (var i = 0; i < 7; i++) String((w.a || [])[i] || "").trim() && r.answered++;
     (Array.isArray(w.m) ? w.m : []).concat(w.p && Array.isArray(w.p.m) ? w.p.m : []).forEach(function (n) {
@@ -44272,6 +44327,7 @@ var qrcode = function() {
       w = JSON.parse((x.data && x.data.json) || "null");
     } catch (e) {}
     w && w.app && w.data && (w = w.data);
+    w && w.land && !w.a && (w = window.gsmLand.open(w));
     return w && typeof w === "object" ? w : null;
   }
   var EMN = ["Aggression", "Acceptance", "Distrust", "Indifference", "Defiance"],
@@ -44471,6 +44527,8 @@ var qrcode = function() {
     SRC.forEach(function (s, i) { o["source_" + s] = b.src[i]; });
     o.source_unmarked = b.src[4];
     o.links = b.links;
+    var bareOnly = (x.ws || []).length && x.ws.every(function (w) { return w.land; });
+    o.shared = x.p.solo ? (bareOnly ? "landscape only" : "whole workbook") : "";
     var one = x.who !== "Everyone together",
       D = deepOf((x.ws || []).map(function (w) { return w.w; }), one);
     EORD.forEach(function (k) {
@@ -44498,6 +44556,8 @@ var qrcode = function() {
     o.minutes_designing = one ? D.designing : "";
     o.active_days = one ? D.days : "";
     o.stopped_at = one ? D.stop : "";
+    /* v468: not shared, which is not the same as none */
+    bareOnly && "links decisions_keep decisions_change decisions_drop two_ways_both_stay two_ways_only_1 two_ways_only_2 two_ways_hidden strategy_program_switches actions_logged goal_revisions first_activity minutes_to_grasp_context minutes_designing active_days".split(" ").forEach(function (k) { o[k] = ""; });
     return o;
   }
   /* one row per change of a note's emotion; notes are numbered, never quoted */
@@ -44670,6 +44730,13 @@ var qrcode = function() {
       var bare = d && d.querySelector("#gsm-pat .gtbare"),
         cv = bare && bare.querySelector(".grel canvas");
       if (!cv && tries < 80) return;
+      /* v468: a place map comes here without its real location, so "Real land" would be somewhere else: show the landscape its
+         notes make, and take the choice away */
+      var seg = cv && [].filter.call(bare.querySelectorAll("button[aria-pressed]"), function (b) { return /^(Real land|Your landscape)$/.test(b.textContent); });
+      if (seg && seg.length === 2) {
+        if (seg[1].getAttribute("aria-pressed") !== "true" && tries < 80) return void (S.sw || ((S.sw = 1), seg[1].click()));
+        seg[1].getAttribute("aria-pressed") === "true" && (seg[0].parentNode.style.display = "none");
+      }
       clearInterval(S.timer);
       var s0 = K.querySelector(".a3s");
       if (!cv) {
@@ -44734,6 +44801,7 @@ var qrcode = function() {
   var WHERE = { start: "at the start", mid: "partway to the goal", goal: "close to the goal", place: "on the place map" };
   function stBtn(b, pid, i, rc) {
     if (!b.n) return "";
+    if (i >= 0 && (respOf(pid)[i] || {}).land) return '<span class="ev abn">Shared without words, so there is no story.</span>';
     if (i >= 0 && st.research && rc !== "yes") return '<span class="ev abn">' + (rc === "no" ? "Said no to research." : "Not asked about research yet.") + " Untick the box above to read the story.</span>";
     return '<button type="button" class="btn abs" data-a="bst" data-p="' + esc(pid) + '" data-i="' + i + '">Read the story</button>';
   }
@@ -44929,7 +44997,7 @@ var qrcode = function() {
     st.P.forEach(function (p) {
       var R = respOf(p.id);
       R.forEach(function (w, i) {
-        (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
+        !w.land && (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
       });
       var ws = astWs(p.id, -1);
       !p.solo && ws.length && bareOf(ws.map(function (w) { return w.w; })).n && L.push({ p: p, i: -1, who: "Everyone together", ws: ws });
@@ -44988,7 +45056,7 @@ var qrcode = function() {
     var L = [];
     st.P.forEach(function (p) {
       respOf(p.id).forEach(function (w, i) {
-        (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
+        !w.land && (!st.research || w.rc === "yes") && bareOf([w.w]).n && L.push({ p: p, i: i, who: "Respondent " + (i + 1), ws: [w] });
       });
     });
     return L;
@@ -45090,7 +45158,9 @@ var qrcode = function() {
         var M = S.M;
         return Promise.all([M.getDocs(M.collection(S.db, "projects")), M.getDocs(M.collectionGroup(S.db, "workbooks")),
           /* v459: solo workbooks people chose to share. Refused until the v459 rules are published; the rest still shows */
-          M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; })]);
+          M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; }),
+          /* v468: the daily counts. Refused until the v468 rules are published; the rest still shows */
+          M.getDocs(M.collection(S.db, "tally")).catch(function (e) { return { docs: [], err: e }; })]);
       })
       .then(function (res) {
         /* v461: everything is cleaned as it is read. Names are used only to take them out of the text, then dropped.
@@ -45110,10 +45180,13 @@ var qrcode = function() {
         });
         /* each shared solo workbook stands as a project of one, under its own number, never its author's name */
         st.soloErr = res[2].err ? errText(res[2].err) : "";
+        st.tallyErr = res[3].err ? errText(res[3].err) : "";
+        st.T = res[3].docs.map(function (d) { var x = d.data(); return { d: d.id, s: +x.started || 0, f: +x.finished || 0, x: +x.exported || 0 }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+        window.gsmTallyOff && window.gsmTallyOff();
         res[2].docs.forEach(function (d) {
           var x = d.data(), c = count(x), w = window.gsmDeId(wbOf(x), { names: [x.name] }), id = "solo-" + d.id, pv = x.data && x.data.privacy;
           st.P.push({ id: id, code: "solo-" + d.id.slice(0, 6), solo: 1, name: "Solo workbook " + d.id.slice(0, 6), own: "", lead: "", created: tms(x.started), updated: tms(x.saved), exports: 0, goal: (w && w.goal) || "", map: null, goalRevs: 0 });
-          st.W.push({ pid: id, solo: 1, uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: "", w: w, rc: pv && pv.rc === 1 ? "yes" : "no" });
+          st.W.push({ pid: id, solo: 1, land: !!(x.data && x.data.fmt === "bcm-landscape"), uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: "", w: w, rc: pv && pv.rc === 1 ? "yes" : "no" });
         });
         st.busy = false;
         st.at = Date.now();
@@ -45125,6 +45198,18 @@ var qrcode = function() {
         draw();
       });
   }
+  /* v468: how many people's own workbooks were started, finished, and exported: totals only */
+  function tallyHtml() {
+    var h = '<div class="ash">WORKBOOKS PEOPLE KEEP ON THEIR OWN DEVICES</div>', T = st.T || [];
+    if (st.tallyErr) return h + '<div class="lh">Couldn’t read these. ' + esc(st.tallyErr) + "</div>";
+    if (!T.length) return h + '<div class="lh">Nothing counted yet. Your own browser is never counted once you have signed in here.</div>';
+    var sum = function (L) { return L.reduce(function (a, t) { return { s: a.s + t.s, f: a.f + t.f, x: a.x + t.x }; }, { s: 0, f: 0, x: 0 }); },
+      from = function (n) { var k = new Date(Date.now() - (n - 1) * 86400000).toISOString().slice(0, 10); return sum(T.filter(function (t) { return t.d >= k; })); },
+      say = function (o) { return o.s + " started, " + o.f + " finished, and " + o.x + " exported"; }, A = sum(T);
+    return h + '<div class="agrid">' + stat(A.s, "started") + stat(A.f, "finished (7 of 7)") + stat(A.x, "exported as a PDF") + "</div>" +
+      '<div class="lh">Last 7 days: ' + say(from(7)) + ". Last 30 days: " + say(from(30)) + ". Counted since " + esc(new Date(T[0].d + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) +
+      ". Each workbook counts once for each. These are workbooks, not people, and anyone determined could add false ones, so read them as a guide. Project workbooks aren’t in them. Solo workbooks shared with you are.</div>";
+  }
   /* v459: the solo workbooks people chose to share */
   function soloHtml() {
     var R = st.W.filter(function (w) { return w.solo; }).sort(function (a, b) { return b.at - a.at; }),
@@ -45132,13 +45217,13 @@ var qrcode = function() {
     if (st.soloErr) return h + '<div class="lh">Couldn’t read these. ' + esc(st.soloErr) + "</div>";
     h += '<div class="lh">People working on their own who chose to share with Operational Coherence. To send someone straight to the sharing notice, give them this link: ' + esc(location.origin + location.pathname) + "#bcmshare</div>";
     if (!R.length) return h + '<div class="lh">Nobody is sharing yet.</div>';
-    return h + '<table class="ewb"><thead><tr><th>WORKBOOK</th><th>STARTED SHARING</th><th>QUESTIONS</th><th>NOTES</th><th>RESEARCH</th><th>LAST CHANGE</th><th></th></tr></thead><tbody>' +
+    return h + '<table class="ewb"><thead><tr><th>WORKBOOK</th><th>STARTED SHARING</th><th>QUESTIONS</th><th>NOTES</th><th>SHARED</th><th>RESEARCH</th><th>LAST CHANGE</th><th></th></tr></thead><tbody>' +
       R.map(function (w) {
         var p = st.P.filter(function (x) { return x.id === w.pid; })[0];
         return '<tr><td data-h="WORKBOOK"><span><b>' + esc(p.name) + "</b>" + (w.at && Date.now() - w.at < NOWMS ? '<span class="enow">NOW</span>' : "") + "</span></td>" +
           '<td data-h="STARTED">' + esc(p.created ? new Date(p.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—") + "</td>" +
-          '<td data-h="QUESTIONS">' + w.answered + " of 7</td>" + '<td data-h="NOTES">' + w.notes + "</td>" + '<td data-h="RESEARCH">' + esc(w.rc) + "</td>" + '<td data-h="LAST CHANGE">' + esc(ago(w.at)) + "</td>" +
-          "<td>" + (w.w ? '<button type="button" class="btn" data-a="sfile" data-p="' + esc(w.pid) + '">Save as a file</button>' : '<span class="ev">Can’t be read</span>') + "</td></tr>";
+          '<td data-h="QUESTIONS">' + w.answered + " of 7</td>" + '<td data-h="NOTES">' + w.notes + "</td>" + '<td data-h="SHARED">' + (w.land ? "Landscape" : "Workbook") + "</td>" + '<td data-h="RESEARCH">' + esc(w.rc) + "</td>" + '<td data-h="LAST CHANGE">' + esc(ago(w.at)) + "</td>" +
+          "<td>" + (w.land ? '<span class="ev">Under BARE LANDSCAPES</span>' : w.w ? '<button type="button" class="btn" data-a="sfile" data-p="' + esc(w.pid) + '">Save as a file</button>' : '<span class="ev">Can’t be read</span>') + "</td></tr>";
       }).join("") + '</tbody></table><div class="lh">Save as a file holds what they wrote, with names, places, and contact details taken out (▮▮▮). The removal can miss something: if you see a detail that identifies someone, don’t use it, and delete the file. To read it in BCM, use Open workbook in a private window, so your own workbook stays as it is.</div>';
   }
   function soloFile(pid) {
@@ -45184,7 +45269,7 @@ var qrcode = function() {
       (function (a, b) {
         return a + (a === 1 ? " new project, " : " new projects, ") + b + (b === 1 ? " workbook" : " workbooks") + " saved to. ";
       })(P.filter(function (p) { return p.created > wk; }).length, W.filter(function (w) { return w.at > wk; }).length) + "“Working now” means saved in the last 5 minutes. Exports are a lead’s Save as a file.</div>";
-    h += soloHtml();
+    h += tallyHtml() + soloHtml();
     if (!P.length) return h + '<div class="lh" style="margin-top:8px">No projects yet.</div>';
     var rows = P.map(function (p) {
       var ws = W.filter(function (w) { return w.pid === p.id; }),
@@ -45224,7 +45309,7 @@ var qrcode = function() {
       var runAc = !!(st.at && st.P.length);
       h +=
         '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. No names, project names (except your own), places, or contact details are shown or saved here, and no answers or notes are shown. Voices are numbered. ' +
-        "Solo workbooks are counted only when someone chose to share theirs; the rest stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
+        "Solo workbooks stay on each person’s device unless they chose to share; only the daily totals of started, finished, and exported are sent. For visits to the page, use Webador’s own statistics.</div>";
     }
     st.msg && (h += '<div class="lmsg" role="status">' + esc(st.msg) + "</div>");
     var D = document.getElementById("gsm-adraw");
@@ -45986,6 +46071,57 @@ var qrcode = function() {
     }, 250);
 })();
 
+/* v468 (Gregory, 16 Dec 2026): count workbooks started, finished, and exported, so use can be seen without seeing anyone's work.
+   One document a day, tally/{yyyy-mm-dd}, holding three totals. Each workbook adds one to each total once, remembered on the
+   device only. No sign-in, no identifier, no content, and no Firebase script: one plain request that says "add one".
+   Started: something is written in it. Finished: all seven questions answered. Exported: its first PDF.
+   Not counted: anything before the solo notice is agreed, respondents and project readings (the admin page has those), workbooks
+   holding other people's answers, any other website, automated browsers, and a browser the admin has signed in on. */
+!(function () {
+  var OFF = "groundsmith-web-tallyoff", KEY = "groundsmith-web-tally", S = "groundsmith-web-v1", DB = "projects/the-bear-canyon-method/databases/(default)/documents",
+    busy = false, wait = 0, fails = 0;
+  window.gsmTallyOff = function () { try { localStorage.setItem(OFF, "1"); } catch (e) {} };
+  if (window.gsmJoin || window.gsmRead || window.GSM_PEEK || window.top !== window || navigator.webdriver === true || /[?&#]bcmadmin\b/.test(location.search + location.hash) || !/^(www\.)?operationalcoherence\.com$/.test(location.hostname)) return;
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function has(t) { return !!String(t == null ? "" : t).trim(); }
+  function check(pdf) {
+    var P = window.gsmPrivacy;
+    if (!P || P.need("solo") || get(OFF)) return;
+    var w = get(S);
+    if (!w || !w.wid || (Array.isArray(w.others) && w.others.length)) return;
+    var T = get(KEY) || {}, d = T[w.wid] || "", a = (Array.isArray(w.a) ? w.a : []).slice(0, 7).filter(has).length;
+    /* a PDF made while offline is remembered, and counted later */
+    if (pdf && d.indexOf("x") < 0 && d.indexOf("p") < 0) { T[w.wid] = d += "p"; put(T); }
+    if (busy || Date.now() < wait) return;
+    var on = has(w.goal) || a > 0 || (Array.isArray(w.m) && w.m.length > 0) || !!(w.p && Array.isArray(w.p.m) && w.p.m.length),
+      add = { started: on && d.indexOf("s") < 0 ? 1 : 0, finished: on && a === 7 && d.indexOf("f") < 0 ? 1 : 0, exported: on && d.indexOf("p") >= 0 ? 1 : 0 };
+    if (!(add.started || add.finished || add.exported)) return;
+    busy = true;
+    var name = DB + "/tally/" + new Date().toISOString().slice(0, 10), id = w.wid;
+    fetch("https://firestore.googleapis.com/v1/" + DB + ":commit?key=" + window.gsmF8.key, {
+      method: "POST", credentials: "omit", keepalive: true, headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ writes: [{ update: { name: name, fields: {} }, updateMask: { fieldPaths: [] },
+        updateTransforms: Object.keys(add).map(function (f) { return { fieldPath: f, increment: { integerValue: String(add[f]) } }; }) }] })
+    }).then(function (r) {
+      if (!r.ok) throw r.status;
+      var N = get(KEY) || {}, v = N[id] || "";
+      add.started && (v += "s");
+      add.finished && (v += "f");
+      add.exported && (v = v.replace("p", "") + "x");
+      N[id] = v;
+      put(N);
+      busy = false;
+      fails = 0;
+    }).catch(function () {
+      busy = false;
+      wait = Date.now() + Math.min(60, Math.pow(2, fails++)) * 60000;
+    });
+  }
+  /* a browser that won't keep the record must not count the same workbook over and over */
+  function put(T) { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) { wait = Infinity; } }
+  window.gsmTally = check;
+  setInterval(function () { check(); }, 10000);
+})();
 /* v459 (Gregory, 15 Dec 2026): share my workbook. Someone working on their own may choose to send their workbook to
    Operational Coherence as they work. Off until they press Share my workbook on its own notice. Nothing is loaded from
    Google and nothing is sent before that. Saved to solo/{uid}, signed in anonymously in the background; only they and the
@@ -46028,6 +46164,14 @@ var qrcode = function() {
       return null;
     }
   }
+  /* v468: only the landscape, or the whole workbook (everyone who shared before v468) */
+  function isL(x) {
+    return !!x && x.kind === "land";
+  }
+  function lands(w) {
+    var o = w ? window.gsmLand(w) : null;
+    return o ? o.m.length + o.p.length : 0;
+  }
   function rc() {
     return (window.gsmPrivacy && (window.gsmPrivacy.rec("share") || {}).rc) || 0;
   }
@@ -46058,10 +46202,10 @@ var qrcode = function() {
     if (h === "others") return "<b>Sharing paused.</b> This workbook holds other people’s answers, so it isn’t sent.";
     if (h === "different") return "<b>Sharing paused.</b> This isn’t the workbook you chose to share, so it isn’t sent.";
     if (st.problem) return "<b>" + esc(st.problem) + "</b>";
-    return me.at ? "Saved to " + OC + " " + ago(me.at) + "." : flight ? "Saving…" : "Nothing sent yet.";
+    return me.at ? "Saved to " + OC + " " + ago(me.at) + "." : flight ? "Saving…" : isL(me) && !lands(read()) ? "Nothing to send yet: no note has an emotion." : "Nothing sent yet.";
   }
   function viewBar() {
-    var h = '<div class="jt">SHARING WITH OPERATIONAL COHERENCE</div><div class="jst"><span id="gsm-shline" role="status">' + line() + "</span></div>",
+    var h = '<div class="jt">SHARING ' + (isL(me) ? "YOUR LANDSCAPE" : "YOUR WORKBOOK") + ' WITH OPERATIONAL COHERENCE</div><div class="jst"><span id="gsm-shline" role="status">' + line() + "</span></div>",
       k = held(read());
     me.uid && (h += '<div class="jh">Your workbook number: <b id="gsm-shnum">' + esc(me.uid.slice(0, 6)) + "</b>. We receive this number, not your name.</div>");
     h += '<details class="shsee"' + (st.see ? " open" : "") + '><summary>See what is sent</summary><div class="shout">' + (st.see ? seen() : "") + "</div></details>";
@@ -46073,6 +46217,7 @@ var qrcode = function() {
       h +=
         '<div class="jrow">' +
         (k === "others" ? "" : '<button type="button" class="btn alt" data-s="' + (k === "notice" ? "notice" : k ? "resume" : "pause") + '">' + (k === "notice" ? "Read the notice" : k === "different" ? "Share this one instead" : k ? "Resume sharing" : "Pause sharing") + "</button>") +
+        (k === "notice" ? "" : '<button type="button" class="lnk sm" data-s="notice">Change what I share</button>') +
         '<button type="button" class="lnk sm" data-s="stop">Stop sharing</button></div>' +
         '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research and publish anonymous results (the emotions only, never my name or words)</label>";
     return h;
@@ -46081,6 +46226,7 @@ var qrcode = function() {
   function seen() {
     var w = read(), o = w && window.gsmDeId(w), p = function (l, t) { return String(t || "").trim() ? "<p><b>" + l + "</b> " + esc(t) + "</p>" : ""; };
     if (!o) return "<p>Nothing yet. Your workbook is empty.</p>";
+    if (isL(me)) return '<p class="jh">Your landscape, exactly as it is sent. There are no words of yours in it: numbers, the method’s own labels, and the days the emotions changed. In each note (m on the problem map, p on the place map) the numbers are the question, where it sits, how strongly it is put, the emotion, and what it rests on.</p><p>' + esc(JSON.stringify(window.gsmLand(w)).replace(/\],\[/g, "],\n[")) + "</p>";
     var N = o.m.concat(o.p.m), b = p("Goal.", o.goal) + o.a.map(function (t, i) { return p("Q." + (i + 1), t); }).join("") + N.map(function (n, i) { return p("Note " + (i + 1) + ".", n[3]); }).join("") +
       (o.acts || []).map(function (a) { return p("What you did.", a.x); }).join("");
     return '<p class="jh">▮▮▮ marks something BCM took out. If a name or a private detail is still here, change it in your workbook or stop sharing. Emotions, sources, where notes sit, what you do on Taking Action, and when you made changes are sent too.</p>' + (b || "<p>No words yet.</p>");
@@ -46094,7 +46240,7 @@ var qrcode = function() {
     var hint = document.querySelector("#gsm .savehint");
     if (hint) {
       hint.gsmOwn == null && (hint.gsmOwn = hint.innerHTML);
-      hint.innerHTML = me ? hint.gsmOwn.replace("Your work stays on this device.", me.paused ? "Your work is kept on this device. Sharing is paused, and the copy already shared stays with Operational Coherence until you stop sharing." : "Your work is kept on this device, and a copy is shared with Operational Coherence.") : hint.gsmOwn;
+      hint.innerHTML = me ? hint.gsmOwn.replace("Your work stays on this device.", me.paused ? "Your work is kept on this device. Sharing is paused, and the copy already shared stays with Operational Coherence until you stop sharing." : isL(me) ? "Your words are kept on this device. Only your landscape is shared with Operational Coherence." : "Your work is kept on this device, and a copy is shared with Operational Coherence.") : hint.gsmOwn;
     }
   }
   function tick() {
@@ -46120,7 +46266,9 @@ var qrcode = function() {
     if (k !== st.held) ((st.held = k), draw());
     if (!w || k) return tick();
     if (!me.wid && w.wid) ((me.wid = w.wid), putMe());
-    var h = hash(s + "|d1|rc" + rc());
+    /* v468: a landscape with no emotion in it yet is nothing to send */
+    if (isL(me) && !me.at && !lands(w)) return tick();
+    var me0 = me, h = hash(s + "|d1|rc" + rc() + (isL(me) ? "|land" : ""));
     if (h === me.sent && !st.problem) return tick();
     flight = window.gsmF8
       .signInQuiet()
@@ -46128,9 +46276,9 @@ var qrcode = function() {
         return window.gsmF8.fs().then(function (F) {
           /* paused, stopped or changed while signing in */
           var now = getMe();
-          if (!now || now.paused) throw { code: "bcm-held" };
+          if (!now || now.paused || isL(now) !== isL(me0)) throw { code: "bcm-held" };
           /* v461: what identifies anyone is taken out here, before anything leaves the device; no name is sent */
-          var rec = { uid: u.uid, name: "", started: me.started, data: { fmt: "bcm-workbook", sv: w.sv || 2, json: JSON.stringify(window.gsmDeId(w)), privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("share") : null }, saved: F.M.serverTimestamp() };
+          var rec = { uid: u.uid, name: "", started: me.started, data: { fmt: isL(now) ? "bcm-landscape" : "bcm-workbook", sv: w.sv || 2, json: JSON.stringify(isL(now) ? window.gsmLand(w) : window.gsmDeId(w)), privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("share") : null }, saved: F.M.serverTimestamp() };
           return Promise.race([
             F.M.setDoc(ref(F, u), rec).then(function () { return u; }),
             new Promise(function (r, x) {
@@ -46196,9 +46344,11 @@ var qrcode = function() {
     try {
       sessionStorage.setItem(AKEY, "1");
     } catch (e) {}
-    window.gsmPrivacy.show("share", function () {
+    window.gsmPrivacy.show("share", function (how) {
       var w = read();
       me = me || { started: new Date().toISOString(), wid: (w && w.wid) || "", paused: false, sent: "", at: 0 };
+      /* v468: changing it replaces the copy already shared */
+      me.kind !== how && ((me.kind = how), (me.sent = ""));
       putMe();
       st.msg = "";
       st.problem = "";
@@ -46301,8 +46451,8 @@ var qrcode = function() {
     card = document.createElement("div");
     card.id = "gsm-share";
     card.innerHTML =
-      '<div><div class="jt">SHARE YOUR WORKBOOK</div>Working on your own? You can choose to share your workbook with Operational Coherence, to help improve BCM. Nothing is sent unless you do.</div>' +
-      '<button type="button" class="btn alt" data-s="go">Share my workbook</button>';
+      '<div><div class="jt">SHARE YOUR LANDSCAPE OR WORKBOOK</div>Working on your own? You can choose to share your landscape, without your words, or your whole workbook with Operational Coherence, to help improve BCM. Your work stays on this device unless you do.</div>' +
+      '<button type="button" class="btn alt" data-s="go">Choose what to share</button>';
     row.parentNode.insertBefore(card, row.nextSibling);
     bar.addEventListener("click", onClick);
     card.addEventListener("click", onClick);
@@ -46338,8 +46488,8 @@ var qrcode = function() {
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-12-15.4",
-    DATE = "2026-12-15",
+  var V = "2026-12-16.1",
+    DATE = "2026-12-16",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
     gate = null,
@@ -46354,7 +46504,8 @@ var qrcode = function() {
   /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
   /* v459: the solo notice now says sharing is possible, so it is asked again; join and lead are unchanged */
   /* v462: use at your own risk went into these three, so each is asked again; sharing is unchanged */
-  var VK = { solo: "2026-12-15.3", join: "2026-12-15.4", lead: "2026-12-15.3", share: "2026-12-15.2" };
+  /* v468: the solo notice says what is counted, so it is asked again; the others are unchanged */
+  var VK = { solo: "2026-12-16.1", join: "2026-12-15.4", lead: "2026-12-15.3", share: "2026-12-15.2" };
   /* what was agreed on this visit, for browsers that block storage */
   var seenNow = {};
   function need(kind) {
@@ -46418,8 +46569,10 @@ var qrcode = function() {
       h: "WORKING ON YOUR OWN: YOUR PRIVACY AND YOUR RISK",
       d: "Please read this before you start your workbook. You need to agree to it to go on.",
       L: [
-        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser. Nothing is sent to Operational Coherence or anyone else, and nobody signs in. We cannot see your work unless you choose Share my workbook, which has its own notice."],
-        ["Only a file you choose leaves it.", "Save workbook downloads a file. You decide whether to keep it, send it to someone, or combine it with theirs. Once you send it, it is in the hands of whoever you send it to."],
+        ["Your workbook stays on this device.", "Your goal, answers, notes, and maps are saved only in this browser, and nobody signs in. We cannot see your work unless you choose to share it, which has its own notice."],
+        /* v468 */
+["What BCM receives.", "BCM adds one to a daily total when a workbook is started, when all seven questions are answered, and when its first PDF is made. Those totals say nothing about you. If you choose to share, we also receive your bare landscape (the emotions and where they sit, without your words) or your whole workbook with identifying details taken out. If you don’t share, we receive only the totals. They are kept in Google Firebase, a database service, in the United States. Google sees your device’s internet address, as any website does; we don’t."],
+        ["Only a file you choose takes your work off it.", "Save workbook downloads a file. You decide whether to keep it, send it to someone, or combine it with theirs. Once you send it, it is in the hands of whoever you send it to."],
         ["Clearing your browser erases it.", "Clearing this browser’s data, or using a private window, removes the copy kept here. Save a file to keep your work."],
         ["Some outside services are used.", SERVICES]
       ]
@@ -46428,16 +46581,18 @@ var qrcode = function() {
   /* v459: sharing a solo workbook with Operational Coherence, a choice of its own */
   function share() {
     return {
-      h: "SHARE YOUR WORKBOOK WITH OPERATIONAL COHERENCE",
-      d: "This is your choice. BCM works the same if you don’t share.",
+      h: "SHARE WITH OPERATIONAL COHERENCE",
+      d: "This is your choice. Share only your landscape, your whole workbook, or nothing. BCM works the same either way.",
       L: [
-        ["What is shared.", "Your own workbook only, never a project you lead or join: your goal, answers, and notes, with the emotion and source of each note, where notes sit on the map, what you do on Taking Action, and when you made changes. It is sent as you work, about every 30 seconds."],
-        ["What is taken out first.", "Before anything leaves this device, BCM takes out names (yours and anyone else’s), places, addresses, the location of your map, organizations, email addresses, phone numbers, web links, dates written as numbers, and long numbers. Voices are sent as Voice 1, Voice 2, and so on. We receive a numbered workbook, not your name. Your own workbook isn’t changed."],
-        ["What this can miss.", "The removal follows fixed rules, so it can miss something, such as an unusual name written in lowercase, or a description that fits only one person. Leave out anything that could identify you or someone else. See what is sent, in the sharing box, shows you exactly what leaves this device. If something that identifies a person still reaches us, we delete it when we find it or you tell us, and we don’t use or publish it."],
+        ["Share my landscape.", "Sends the bare landscape your notes make, with no words: each emotion, where it sits and for which question, how strongly it is put, what you based it on, its voice as a number, and how the emotions change from day to day. It also says which of the questions are answered, and whether there is a goal. Never your goal, answers, notes, or name, or where your map really is."],
+        ["Share my whole workbook.", "Sends that and your words: your goal, answers, and notes, what you do on Taking Action, and when you made changes. We learn the most from this."],
+        ["Either way.", "Your own workbook only, never a project you lead or join. It is sent as you work, about every 30 seconds. We receive a numbered workbook, not your name. Your own workbook isn’t changed."],
+        ["What is taken out of a whole workbook first.", "Before anything leaves this device, BCM takes out names (yours and anyone else’s), places, addresses, the location of your map, organizations, email addresses, phone numbers, web links, dates written as numbers, and long numbers. Voices are sent as Voice 1, Voice 2, and so on."],
+        ["What that can miss.", "The removal follows fixed rules, so it can miss something, such as an unusual name written in lowercase, or a description that fits only one person. Leave out anything that could identify you or someone else. See what is sent, in the sharing box, shows you exactly what leaves this device. If something that identifies a person still reaches us, we delete it when we find it or you tell us, and we don’t use or publish it."],
         ["Who can read it.", "The BCM administrator at Operational Coherence, who can also save a copy as a file. Nobody else who uses BCM can see it."],
-        ["What it is for.", "To see how BCM is used, to improve it, and as a foundation for Operational Coherence’s next method. What we learn from it is used without anything that identifies you. We don’t publish your workbook itself, sell it, or pass it on."],
+        ["What it is for.", "To see how BCM is used, to improve it, and as a foundation for Operational Coherence’s next method. What we learn from it is used without anything that identifies you. We don’t publish your workbook itself, sell what you share, or pass it on."],
         ["Where it is saved.", "In Google Firebase, a database service, in the United States, under a random number. Google sees your device’s internet address, as any website does; we don’t. It stays there until you stop sharing. If you clear this browser’s data first, write to greg@operationalcoherence.com with your workbook number, shown in the sharing box, to have it deleted."],
-        ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
+        ["You stay in control.", "You need no account. You can change what you share or pause it at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
         ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026), and publish anonymous results, such as in a paper. It covers the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time; results already published can’t be taken back."],
         AI
       ]
@@ -46506,14 +46661,14 @@ var qrcode = function() {
     return (
       '<div class="pvh" id="gsm-privh">THE BEAR CANYON METHOD · PRIVACY</div><div class="pvd">Last changed ' + esc(new Date(DATE + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) + ".</div>" +
       '<div class="pvs">USE AT YOUR OWN RISK</div><p>' + esc(RISK) + "</p>" +
-      '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, 3)) +
-      '<div class="pvs">SHARING YOUR OWN WORKBOOK</div>' + list(share().L.slice(0, -2)) +
+      '<div class="pvs">WORKING ON YOUR OWN</div>' + list(o.L.slice(0, -1)) +
+      '<div class="pvs">SHARING WHEN YOU WORK ON YOUR OWN</div>' + list(share().L.slice(0, -2)) +
       '<div class="pvs">ANSWERING AN INVITE</div>' + list(j.L.slice(0, -2)) + "<p>" + esc(j.x) + "</p>" +
       '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
       '<div class="pvs">AI</div>' + list([AI]) +
       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
       '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p><p>The research and administration page shows and saves no names, project names, places, or contact details; voices become numbers, dates are kept to the day, and identifying words are taken out of the text before the method reads it. This is done by fixed rules, which can miss something. If something that identifies a person is found, it is deleted from what we hold for research, and it isn’t used or published.</p>" +
-      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it and developing our next method where you have shared your own workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
+      '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it and developing our next method where you have shared your own landscape or workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +
       '<div class="pvs">QUESTIONS</div><p>Write to <a href="mailto:greg@operationalcoherence.com">greg@operationalcoherence.com</a>.</p>'
     );
@@ -46527,6 +46682,8 @@ var qrcode = function() {
     "#gsm-priv .pvc{display:flex;gap:10px;align-items:flex-start;border:1px solid #222;padding:10px 12px;margin:12px 0 0;font-size:14.5px;cursor:pointer}#gsm-priv .pvc input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#222}" +
     "#gsm-priv .pvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 0}" +
     "#gsm-priv .pvok{border:1px solid #111;background:#111;color:#fff;font:16px 'Questrial',sans-serif;padding:12px 22px;min-height:44px;cursor:pointer;letter-spacing:.03em}" +
+    "#gsm-priv .pvst{position:sticky;bottom:-16px;background:#fff;border-top:1px solid #222;margin:12px -20px -16px;padding:0 20px 14px}#gsm-priv .pvst .pvr{margin:10px 0 0;gap:8px 14px}#gsm-priv .pvst .pvc{font-size:13.5px;line-height:1.4;padding:8px 10px;margin:10px 0 0}#gsm-priv .pvst .pvok{font-size:15px;padding:10px 16px}" +
+    "#gsm-priv .pvalt{background:#fff;color:#111}" +
     "#gsm-priv .pvlnk{background:none;border:0;padding:0;font:13.5px 'Questrial',sans-serif;color:#222;text-decoration:underline;cursor:pointer}" +
     "html.gsm-privon,html.gsm-privon body{overflow:hidden!important}@media print{#gsm-priv{display:none}}";
   function ensureCss() {
@@ -46563,8 +46720,9 @@ var qrcode = function() {
       '<div class="pvh" id="gsm-privh">' + esc(T.h) + '</div><div class="pvd">' + esc(T.d) + "</div>" + list(T.L) +
       (T.x ? '<p class="pvx">' + esc(T.x) + "</p>" : "") +
       (kind === "share" || kind === "research" ? "" : '<p class="pvx"><b>Use at your own risk.</b> ' + esc(RISK) + "</p>") +
+      (kind === "share" ? '<div class="pvst">' : "") +
       (kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research" + (kind === "share" ? " and publish anonymous results" : "") + ": the emotions only, never my name or words.</label>" : "") +
-      '<div class="pvr"><button type="button" class="pvok" data-pv="ok">' + (kind === "share" ? "Share my workbook" : kind === "research" ? "Yes, share my landscape" : "I understand and agree") + "</button>" + (kind === "share" || kind === "research" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + (kind === "research" ? "" : '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button>') + '</div>'
+      '<div class="pvr">' + (kind === "share" ? '<button type="button" class="pvok" data-pv="land">Share my landscape</button>' : "") + '<button type="button" class="pvok' + (kind === "share" ? " pvalt" : "") + '" data-pv="ok">' + (kind === "share" ? "Share my whole workbook" : kind === "research" ? "Yes, share my landscape" : "I understand and agree") + "</button>" + (kind === "share" || kind === "research" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + (kind === "research" ? "" : '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button>') + '</div>' + (kind === "share" ? "</div>" : "")
     );
   }
   /* kind: "solo", "join" or "lead" asks for "I understand"; "full" is the full page, closed with Close;
@@ -46589,11 +46747,11 @@ var qrcode = function() {
       var b = e.target.closest && e.target.closest("[data-pv]");
       if (!b) return;
       var k = b.getAttribute("data-pv");
-      if (k === "ok") {
+      if (k === "ok" || k === "land") {
         kind === "research" ? setRc(true) : mark(kind);
         close();
         kind === "solo" && soloLine();
-        done && done();
+        done && done(k === "land" ? "land" : "full");
       } else if (k === "full") {
         var bx = gate.querySelector(".pvb");
         /* v459: from the sharing notice the full page goes back to it, so the research box is never skipped */
@@ -49275,6 +49433,7 @@ var qrcode = function() {
         d = new Date(),
         nm = "Bear Canyon Method " + (SHORT ? "report " : "full record ") + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".pdf";
       doc.save(nm);
+      window.gsmTally && window.gsmTally(true);
       say("PDF saved. Check your downloads.");
     } catch (e) {
       say("Could not make the PDF (" + (e && e.message) + ").");
