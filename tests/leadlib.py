@@ -30,7 +30,7 @@ def boot(JS, W, H=900, wait=True, sample=None):
     pg.route('**/*', route)
     pg.add_init_script("if(!sessionStorage.getItem('i')){sessionStorage.setItem('i','1');localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));}")
     pg.goto('http://t.local/?f8test=1'); pg.wait_for_selector('#gsm-wlead', timeout=25000)
-    pg.click('#gsm-wlead'); pg.wait_for_timeout(500); pg.click('[data-l=signin]'); pg.wait_for_timeout(1500)
+    pg.evaluate("()=>document.querySelector('#gsm-wlead').click()"); pg.wait_for_timeout(500); pg.click('[data-l=signin]'); pg.wait_for_timeout(1500)
     pg.click('[data-l=open]'); pg.wait_for_timeout(1500)
     if wait:
         t0 = time.time()

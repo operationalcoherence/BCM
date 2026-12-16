@@ -29979,7 +29979,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v463"); /* bump with every version */
+        t && (t.textContent = "v464"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -45787,6 +45787,8 @@ var qrcode = function() {
     if (st.other) st.voice = voice;
     if (!name) return ((st.msg = "Write your name."), draw(), n && n.focus());
     if (!voice) return ((st.msg = st.other ? "Write in your voice." : "Choose your voice, or Other to write it in."), draw());
+    if (!st.asked && window.gsmPrivacy)
+      return window.gsmPrivacy.show("research", function () { st.asked = true; begin(); }, function () { window.gsmPrivacy.setRc(false); st.asked = true; begin(); });
     var w = wb() || { goal: "", a: ["", "", "", "", "", "", ""], m: [], p: { m: [] } };
     w.goal = inv.goal || "";
     w.who = name;
@@ -45955,7 +45957,7 @@ var qrcode = function() {
    copy and keeps their own. It never sends a different workbook from the one they chose to share, or one that holds
    other people's answers. #bcmshare opens the notice, so a tester can be sent straight to it. */
 !(function () {
-  if (window.gsmJoin || window.gsmRead || /[?&#]bcmadmin\b/.test(location.search + location.hash)) return;
+  if (window.gsmJoin || window.gsmRead || window.GSM_PEEK || /[?&#]bcmadmin\b/.test(location.search + location.hash)) return;
   var S = "groundsmith-web-v1",
     MEK = "groundsmith-web-share",
     OC = "Operational Coherence",
@@ -46136,7 +46138,28 @@ var qrcode = function() {
       document.visibilityState === "hidden" && send(true);
     });
   }
-  function begin() {
+  /* v464 (Gregory, 15 Dec 2026, 18:32: going straight to a tab without being asked "shouldn't be possible"): whatever way
+     someone leaves Start Here (a tab, search, Back, or opening on the tab they were last on), they are asked, once a visit. The
+     opening buttons ask at every press. "9999" is the acknowledgement the tests and the reading frames carry. */
+  var AKEY = "groundsmith-web-shareasked", asked1 = false;
+  function wasAsked() {
+    try {
+      return asked1 || sessionStorage.getItem(AKEY) === "1";
+    } catch (e) {
+      return asked1;
+    }
+  }
+  function watch() {
+    if (me || st.busy || wasAsked() || document.getElementById("gsm-priv") || !window.gsmTabGet || window.gsmTabGet() === 5) return;
+    var P = window.gsmPrivacy;
+    if (P.need("solo") || (P.rec("solo") || {}).v === "9999") return;
+    begin(function () {});
+  }
+  function begin(then) {
+    asked1 = true;
+    try {
+      sessionStorage.setItem(AKEY, "1");
+    } catch (e) {}
     window.gsmPrivacy.show("share", function () {
       var w = read();
       me = me || { started: new Date().toISOString(), wid: (w && w.wid) || "", paused: false, sent: "", at: 0 };
@@ -46146,11 +46169,15 @@ var qrcode = function() {
       draw();
       run();
       send(true);
+      if (then) return then();
       try {
         bar.scrollIntoView({ block: "center", behavior: "smooth" });
       } catch (e) {}
-    });
+    }, then);
   }
+  /* v464: asked from the opening buttons */
+  setInterval(watch, 150);
+  window.gsmShareAsk = { wanted: function () { return !!bar && !me && !st.busy; }, ask: begin };
   function stop() {
     st.busy = true;
     st.msg = "Deleting the shared copy…";
@@ -46275,7 +46302,7 @@ var qrcode = function() {
    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
    only when its version changes. Recorded in groundsmith-web-privacy. */
 !(function () {
-  var V = "2026-12-15.3",
+  var V = "2026-12-15.4",
     DATE = "2026-12-15",
     KEY = "groundsmith-web-privacy",
     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
@@ -46291,7 +46318,7 @@ var qrcode = function() {
   /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
   /* v459: the solo notice now says sharing is possible, so it is asked again; join and lead are unchanged */
   /* v462: use at your own risk went into these three, so each is asked again; sharing is unchanged */
-  var VK = { solo: "2026-12-15.3", join: "2026-12-15.3", lead: "2026-12-15.3", share: "2026-12-15.2" };
+  var VK = { solo: "2026-12-15.3", join: "2026-12-15.4", lead: "2026-12-15.3", share: "2026-12-15.2" };
   /* what was agreed on this visit, for browsers that block storage */
   var seenNow = {};
   function need(kind) {
@@ -46368,7 +46395,7 @@ var qrcode = function() {
       h: "SHARE YOUR WORKBOOK WITH OPERATIONAL COHERENCE",
       d: "This is your choice. BCM works the same if you don’t share.",
       L: [
-        ["What is shared.", "Your goal, answers, and notes, with the emotion and source of each note, where notes sit on the map, what you do on Taking Action, and when you made changes. It is sent as you work, about every 30 seconds."],
+        ["What is shared.", "Your own workbook only, never a project you lead or join: your goal, answers, and notes, with the emotion and source of each note, where notes sit on the map, what you do on Taking Action, and when you made changes. It is sent as you work, about every 30 seconds."],
         ["What is taken out first.", "Before anything leaves this device, BCM takes out names (yours and anyone else’s), places, addresses, the location of your map, organizations, email addresses, phone numbers, web links, dates written as numbers, and long numbers. Voices are sent as Voice 1, Voice 2, and so on. We receive a numbered workbook, not your name. Your own workbook isn’t changed."],
         ["What this can miss.", "The removal follows fixed rules, so it can miss something, such as an unusual name written in lowercase, or a description that fits only one person. Leave out anything that could identify you or someone else. See what is sent, in the sharing box, shows you exactly what leaves this device. If something that identifies a person still reaches us, we delete it when we find it or you tell us, and we don’t use or publish it."],
         ["Who can read it.", "The BCM administrator at Operational Coherence, who can also save a copy as a file. Nobody else who uses BCM can see it."],
@@ -46377,6 +46404,19 @@ var qrcode = function() {
         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
         ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026), and publish anonymous results, such as in a paper. It covers the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time; results already published can’t be taken back."],
         AI
+      ]
+    };
+  }
+  /* v464: asked when a respondent presses Begin. Their workbook already goes to the lead; this is about research only */
+  function research() {
+    return {
+      h: "SHARE YOUR LANDSCAPE WITH OPERATIONAL COHERENCE",
+      d: "This is your choice. The project works the same either way.",
+      L: [
+        ["What you would share.", "The landscape your notes make: which emotions there are, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words."],
+        ["What you would not.", "Your name, or anything you write."],
+        ["What it is for.", "Research that follows on from Vigneaux (2026). Anonymous results may be published, such as in a paper."],
+        ["You can change your mind.", "At any time, in the project bar at the top. Results already published can’t be taken back."]
       ]
     };
   }
@@ -46393,7 +46433,7 @@ var qrcode = function() {
         ["Who else can see it.", "The BCM administrator at Operational Coherence, who can read it to look after the service. The other people invited to " + P + " cannot see your workbook."],
         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Delete my workbook removes it from " + P + " and from this device, for good. A copy " + ld + " has already saved as a file is theirs, and BCM can’t delete it."],
         ["Your own workbook stays apart.", "If you have a workbook of your own on this device, it is never sent. It comes back when you open the page without the invite link."],
-        ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026): which emotions there are, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. Saying no changes nothing else, and you can change your answer at any time in the project bar."],
+        ["Research use (your choice).", "Only if you say yes when you press Begin: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026), and publish anonymous results, such as in a paper: which emotions there are, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. Saying no changes nothing else, and you can change your answer at any time in the project bar."],
         AI
       ],
       x: "Don’t write anything you wouldn’t want " + ld + " to read."
@@ -46482,18 +46522,18 @@ var qrcode = function() {
     else if (!gate.contains(document.activeElement)) (e.preventDefault(), a.focus());
   }
   function screen(kind) {
-    var T = kind === "lead" ? lead() : kind === "join" ? join(window.gsmJoinInfo) : kind === "share" ? share() : solo();
+    var T = kind === "lead" ? lead() : kind === "join" ? join(window.gsmJoinInfo) : kind === "share" ? share() : kind === "research" ? research() : solo();
     return (
       '<div class="pvh" id="gsm-privh">' + esc(T.h) + '</div><div class="pvd">' + esc(T.d) + "</div>" + list(T.L) +
       (T.x ? '<p class="pvx">' + esc(T.x) + "</p>" : "") +
-      (kind === "share" ? "" : '<p class="pvx"><b>Use at your own risk.</b> ' + esc(RISK) + "</p>") +
-      (kind === "join" || kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research" + (kind === "share" ? " and publish anonymous results" : "") + ": the emotions only, never my name or words.</label>" : "") +
-      '<div class="pvr"><button type="button" class="pvok" data-pv="ok">' + (kind === "share" ? "Share my workbook" : "I understand and agree") + "</button>" + (kind === "share" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button></div>'
+      (kind === "share" || kind === "research" ? "" : '<p class="pvx"><b>Use at your own risk.</b> ' + esc(RISK) + "</p>") +
+      (kind === "share" ? '<label class="pvc"><input type="checkbox" id="gsm-pvrc"' + ((get()[kind] || {}).rc === 1 ? " checked" : "") + "> Yes, Operational Coherence may study my landscape for research" + (kind === "share" ? " and publish anonymous results" : "") + ": the emotions only, never my name or words.</label>" : "") +
+      '<div class="pvr"><button type="button" class="pvok" data-pv="ok">' + (kind === "share" ? "Share my workbook" : kind === "research" ? "Yes, share my landscape" : "I understand and agree") + "</button>" + (kind === "share" || kind === "research" ? '<button type="button" class="pvlnk" data-pv="close">Not now</button>' : "") + (kind === "research" ? "" : '<button type="button" class="pvlnk" data-pv="full">Read the full privacy page</button>') + '</div>'
     );
   }
   /* kind: "solo", "join" or "lead" asks for "I understand"; "full" is the full page, closed with Close;
      "wait" holds the page while the invite is read */
-  function show(kind, done) {
+  function show(kind, done, no) {
     ensureCss();
     close();
     lastFocus = document.activeElement;
@@ -46514,7 +46554,7 @@ var qrcode = function() {
       if (!b) return;
       var k = b.getAttribute("data-pv");
       if (k === "ok") {
-        mark(kind);
+        kind === "research" ? setRc(true) : mark(kind);
         close();
         kind === "solo" && soloLine();
         done && done();
@@ -46537,7 +46577,10 @@ var qrcode = function() {
         by.scrollTop = 0;
         gate.querySelector("#gsm-pvrc").checked = !!gate.getAttribute("data-rc");
         gate.querySelector(".pvok").focus();
-      } else if (k === "close") close();
+      } else if (k === "close") {
+        close();
+        no && no();
+      }
     });
     document.body.appendChild(gate);
     document.documentElement.classList.add("gsm-privon");
@@ -46558,14 +46601,21 @@ var qrcode = function() {
     if (!d) ((d = document.createElement("div")), (d.id = "gsm-pvline"), (d.style.cssText = "font-size:12.5px;line-height:1.4;color:#666;margin:0 0 10px"), b.parentNode.insertBefore(d, b));
     d.innerHTML = "You agreed to the privacy and risk notice" + (r && r.at ? " on " + esc(new Date(r.at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) : "") + '. <button type="button" class="lnk sm" id="gsm-pvread">Read it</button>';
   }
+  /* v464 (Gregory, 15 Dec 2026, 18:11: "the moment you hit begin on my own, or any of the other buttons, that notice should"
+     come up): each press asks about sharing, after the role's own notice if that is still owed, until they share. Either answer
+     goes on to what they pressed. A press made by the page itself (back to a project from a reading copy) does not ask. */
   document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest && e.target.closest("#gsm-wsolo,#gsm-wcomb,#gsm-begin,#gsm-pvread");
-    if (!t || (gate && gate.isConnected)) return;
+    var t = e.target && e.target.closest && e.target.closest("#gsm-wsolo,#gsm-wcomb,#gsm-wlead,#gsm-begin,#gsm-pvread");
+    if (!t || t.disabled || (gate && gate.isConnected)) return;
     if (t.id === "gsm-pvread") return void show("solo");
-    if (window.gsmJoin || window.gsmRead || ADMIN || !need("solo")) return;
+    if (window.gsmJoin || window.gsmRead || ADMIN) return;
+    var role = t.id === "gsm-wlead" ? "lead" : "solo", owed = need(role), ask = e.isTrusted && window.gsmShareAsk && window.gsmShareAsk.wanted();
+    if (!ask && !(owed && role === "solo")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    show("solo", function () { t.click(); });
+    var go = function () { t.click(); },
+      next = function () { ask ? window.gsmShareAsk.ask(go) : go(); };
+    owed ? show(role, next) : next();
   }, true);
   window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc, drop: drop };
   function start() {

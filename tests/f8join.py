@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ok('name kept after choosing Other', pg.input_value('#gsm-jn') == 'Pat Tester')
     pg.fill('#gsm-jo', 'Trail runners')
     pg.screenshot(path=OUT + '_ask.png', full_page=False)
-    pg.click('[data-j=go]'); pg.wait_for_selector('#gsm-jline', timeout=25000); pg.wait_for_timeout(1200)
+    pg.click('[data-j=go]'); pg.click('[data-pv=close]'); pg.wait_for_selector('#gsm-jline', timeout=25000); pg.wait_for_timeout(1200)
     print('--- bar\n' + T())
     rec = DB().get('projects/PID1/workbooks/anon1')
     ok('first save written', bool(rec) and rec['name'] == 'Pat Tester' and rec['voice'] == 'Trail runners' and rec['key'] == KEY)
@@ -127,7 +127,7 @@ with sync_playwright() as p:
     # a place-map project
     pg.goto('http://t.local/#bcmjoin=PID2.' + KEY); pg.wait_for_selector('#gsm-join [data-j=go]', timeout=25000)
     ok('switching projects keeps own workbook parked', same(LS('groundsmith-web-v1-solo')))
-    pg.fill('#gsm-jn', 'Pat Tester'); pg.click('[data-j=v][data-v=Residents]'); pg.click('[data-j=go]'); pg.wait_for_selector('#gsm-jline', timeout=25000); pg.wait_for_timeout(1200)
+    pg.fill('#gsm-jn', 'Pat Tester'); pg.click('[data-j=v][data-v=Residents]'); pg.click('[data-j=go]'); pg.click('[data-pv=close]'); pg.wait_for_selector('#gsm-jline', timeout=25000); pg.wait_for_timeout(1200)
     w2 = json.loads(LS('groundsmith-web-v1'))
     ok('place map carried', w2['p'].get('c') == PL['c'] and w2['p'].get('name') == 'Bear Canyon')
     ok('voice chip saved', DB()['projects/PID2/workbooks/anon1']['voice'] == 'Residents')

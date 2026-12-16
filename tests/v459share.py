@@ -78,6 +78,7 @@ with sync_playwright() as p:
     pg.click('#gsm-pvread'); ok('Read it opens the notice', 'WORKING ON YOUR OWN' in txt('#gsm-priv')); pg.click('[data-pv=ok]')
     pg.evaluate("()=>localStorage.removeItem('groundsmith-web-privacy')"); pg.reload(); ready(); pg.evaluate("()=>{document.getElementById('gsm-priv').remove()}"); pg.evaluate("()=>{document.getElementById('gsm').inert=false}"); pg.click('[data-pv=ok]') if pg.query_selector('[data-pv=ok]') else None; tab(5); pg.click('#gsm-wsolo'); pg.wait_for_timeout(200)
     ok('Begin on my own asks if nothing was agreed', pg.is_visible('#gsm-priv')); pg.click('[data-pv=ok]'); pg.wait_for_timeout(300)
+    ok('then it asks about sharing', 'SHARE YOUR WORKBOOK' in txt('#gsm-priv')); pg.click('[data-pv=close]'); pg.wait_for_timeout(300)
     ok('and then begins', pg.is_visible('#gsm textarea.goal')); tab(5); pg.wait_for_timeout(200)
     ok('card on Start Here, no bar', pg.is_visible('#gsm-share') and not pg.is_visible('#gsm-sharebar'))
     pg.locator('#gsm-share').scroll_into_view_if_needed(); pg.screenshot(path=OUT + '_card.png')
