@@ -30,7 +30,7 @@ with sync_playwright() as p:
         if f == 'wb_1120.json': ok('who designs, and what', 'Settle who does the designing first' in all_ and 'Settle who designs it first' not in all_)
         pg.click('#gsm-jsub [data-goal]'); pg.wait_for_timeout(500)
         ok('Revisit the goal lands on the goal', pg.evaluate("()=>{const g=document.querySelector('#gsm textarea.goal'),r=g.getBoundingClientRect();return window.gsmTabGet()===0&&document.activeElement===g&&r.top>0&&r.bottom<innerHeight}"))
-        pg.evaluate('window.gsmTab(2)'); pg.wait_for_timeout(600); ok('conclusion not on Landscape Analysis', not vis('.gsmcon')); ok('no page errors', not errs); errs and print(errs)
+        pg.evaluate('window.gsmTab(2)'); pg.wait_for_timeout(600); ok('conclusion not on Landscape Analysis', not vis('.gsmcon')); ok('v469: How to read the landscape is on the page once, where there is a bare landscape', pg.evaluate("()=>{const b=document.querySelector('.gtbare .bri');return b?document.querySelectorAll('.gsmread').length===1:true}")); ok('no page errors', not errs); errs and print(errs)
         pg.close()
     b.close()
 print('ALL PASS' if not bad else 'SOME FAILED'); sys.exit(bool(bad))

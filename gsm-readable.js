@@ -37482,8 +37482,11 @@ window.gsmWhose = function (yours, project, person) {
         }
         host.insertBefore(intro, host.firstChild);
         /* v469: the report's Reading the landscape, here too (his rule: anything in the export also exists in BCM) */
-        var RDG = window.GSM_SAYS && window.GSM_SAYS.read;
-        if (RDG) {
+        (function addRead(n) {
+          /* the first landscape can be drawn while the page is still loading, before the words are there */
+          var RDG = window.GSM_SAYS && window.GSM_SAYS.read;
+          if (!RDG) return void (n < 100 && setTimeout(function () { addRead(n + 1); }, 60));
+          if (!intro.parentNode || host.querySelector(".gsmread")) return;
           var rdf = document.createElement("details"), plo = gsmPlaceOnly(), h4 = function (t) { return '<p style="margin:14px 0 4px"><b>' + t + "</b></p>"; }, pp = function (t) { return "<p>" + esc(t) + "</p>"; };
           rdf.className = "brm gsmread";
           rdf.innerHTML = "<summary>HOW TO READ THE LANDSCAPE</summary><div style=\"font-size:15px;line-height:1.55\">" + pp(RDG.lead + (plo ? " " + RDG.leadPlace : "")) +
@@ -37491,7 +37494,7 @@ window.gsmWhose = function (yours, project, person) {
             RDG.feats.map(function (f) { return "<p><b>" + esc(f.name) + ".</b> " + esc(f.see + " " + f.mean + (!plo && f.line ? " " + f.line : "")) + "</p>"; }).join("") + h4("ENERGY") + RDG.energy.map(pp).join("") +
             "<ol>" + RDG.cost.map(function (z) { return "<li><b>" + esc(z.h) + ".</b> " + esc(z.t) + "</li>"; }).join("") + "</ol>" + pp(RDG.costNote) + h4("HOW TO READ ANY LANDSCAPE") + "<ol>" + RDG.steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" + pp(RDG.aside) + "</div>";
           host.insertBefore(rdf, intro.nextSibling);
-        }
+        })(0);
         var out = document.createElement("div");
         out.innerHTML =
           '<div class="brb">' +
@@ -47185,9 +47188,9 @@ var qrcode = function() {
                 if (one1 && PS[pi].marks && rel._marks) {
                   var mk = rel._marks(), at = rel._see(mk.map(function (q) { return q.at; }));
                   one1.marks = mk.map(function (q, i) { return { k: q.k, x: at[i][0], y: at[i][1] }; });
-                  mk.forEach(function (q) { PS.push({ pose: { az: PS[pi].pose.az || 0, el: q.el, at: q.aim, span: 100, zoom: 1.25, noref: 1, bg: "#111111", print: 1 }, lab: true, near: q.k }); });
+                  mk.forEach(function (q) { PS.push({ pose: { az: PS[pi].pose.az || 0, el: q.el, at: q.aim, span: 100, zoom: 1.25, noref: 1, bg: "#111111", print: 1 }, lab: true, near: q.k, spot: q.at }); });
                 }
-                one1 && PS[pi].near && (one1.near = PS[pi].near);
+                one1 && PS[pi].near && ((one1.near = PS[pi].near), (one1.pt = rel._see([PS[pi].spot])[0]));
                 p.push(one1);
               }
             } else p = await snapLand(h, bareOnly);
@@ -47893,7 +47896,7 @@ var qrcode = function() {
       mark("Reading the landscape");
       y = title("Reading the landscape", 62, 24);
       y = T(RD.lead + " " + (PLACE ? RD.leadPlace + " " : "") + (R.lesson ? "The numbers point out each kind of ground here, and the next two pages show them up close." : ""), M, y - 2, CW, 10.3) + 8;
-      var feat = RD.feats, disc = function (n, x, y0, r) {
+      var pin = null, feat = RD.feats, disc = function (n, x, y0, r) {
         doc.setFillColor(17, 17, 17); doc.setDrawColor(255, 255, 255); doc.setLineWidth(1.3);
         doc.circle(x, y0, r, "FD");
         F(1, r * 1.35, [255, 255, 255]);
@@ -47904,18 +47907,33 @@ var qrcode = function() {
         lh > 350 && ((lw *= 350 / lh), (lh = 350));
         var lx0 = (W - lw) / 2, ly0 = y, spots = [];
         img(li, lx0, ly0, lw, lh);
-        feat.forEach(function (f, i) {
-          var m = LM[f.k];
-          if (!m) return;
-          var x = lx0 + ((m.x * LS.im.w - (li.ox || 0)) / li.w) * lw, y1 = ly0 + ((m.y * LS.im.h - (li.oy || 0)) / li.h) * lh, up = 15;
-          /* two numbers never sit on each other */
-          while (spots.some(function (q) { return Math.abs(q[0] - x) < 17 && Math.abs(q[1] - (y1 - up)) < 17; }) && up < 60) up += 8;
-          spots.push([x, y1 - up]);
-          doc.setDrawColor(255, 255, 255); doc.setLineWidth(2.6); doc.line(x, y1, x, y1 - up);
-          doc.setDrawColor(17, 17, 17); doc.setLineWidth(1.1); doc.line(x, y1, x, y1 - up);
-          doc.setFillColor(17, 17, 17); doc.circle(x, y1, 1.7, "F");
-          disc(i + 1, x, y1 - up, 7.5);
+        /* each number stands clear of the other numbers, of the spots they point at, and of their lines */
+        var at9 = feat.map(function (f) { var m = LM[f.k]; return m ? [lx0 + ((m.x * LS.im.w - (li.ox || 0)) / li.w) * lw, ly0 + ((m.y * LS.im.h - (li.oy || 0)) / li.h) * lh] : null; }), lines9 = [],
+          off9 = function (p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); };
+        at9.forEach(function (p, i) {
+          if (!p) return;
+          var best = null;
+          [0, 30, -30, 60, -60, 90, -90, 125, -125, 160, -160].forEach(function (g) {
+            for (var d = 16; d <= 64; d += 8) {
+              var q = [p[0] + Math.sin((g * Math.PI) / 180) * d, p[1] - Math.cos((g * Math.PI) / 180) * d], bad = 0;
+              at9.forEach(function (o, j) { if (o && j !== i) { Math.hypot(o[0] - q[0], o[1] - q[1]) < 12 && bad++; off9(o, p, q) < 5 && bad++; } });
+              spots.forEach(function (o) { Math.hypot(o[0] - q[0], o[1] - q[1]) < 18 && (bad += 2); off9(o, p, q) < 10 && bad++; });
+              lines9.forEach(function (l) { off9(q, l[0], l[1]) < 10 && bad++; });
+              var sc = bad * 1000 + d + Math.abs(g) * 0.15;
+              (!best || sc < best.sc) && (best = { sc: sc, q: q });
+            }
+          });
+          spots.push(best.q);
+          lines9.push([p, best.q]);
         });
+        pin = function (p, q, n, r) {
+          doc.setDrawColor(255, 255, 255); doc.setLineWidth(2.8); doc.line(p[0], p[1], q[0], q[1]);
+          doc.setDrawColor(17, 17, 17); doc.setLineWidth(1.2); doc.line(p[0], p[1], q[0], q[1]);
+          doc.setFillColor(17, 17, 17); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.8); doc.circle(p[0], p[1], 2.4, "FD");
+          disc(n, q[0], q[1], r);
+        };
+        var n9 = 0;
+        at9.forEach(function (p, i) { if (p) pin(p, lines9[n9][1], i + 1, 7.5), n9++; });
         y = ly0 + lh + 10;
         /* what each number is */
         var kx = CW / 4;
@@ -47930,7 +47948,7 @@ var qrcode = function() {
       (PLACE ? RD.waysPlace : RD.ways).forEach(function (z, i) {
         i && i % 2 === 0 && (y = wy + 9);
         var x = M + (i % 2) * (c2 + 24);
-        wy = Math.max(i % 2 ? wy : y, T(z[1], x, T(z[0], x, y, c2, 12, { col: INK }) + 1, c2, 9.3, { lh: 1.4 }));
+        wy = Math.max(i % 2 ? wy : y, T(PLACE && 1 === i ? RD.roads : z[1], x, T(z[0], x, y, c2, 12, { col: INK }) + 1, c2, 9.3, { lh: 1.4 }));
       });
       /* each kind of ground, up close */
       for (var fi = 0; fi < feat.length; fi++) {
@@ -47942,6 +47960,12 @@ var qrcode = function() {
         if (im9) {
           var cw9 = Math.min(im9.naturalWidth, (im9.naturalHeight * pw) / ph), c9 = cut(im9, (im9.naturalWidth - cw9) / 2, (im9.naturalHeight - (cw9 * ph) / pw) / 2, cw9, (cw9 * ph) / pw, 900);
           doc.addImage(c9.url, "JPEG", M, y, pw, ph, undefined, "FAST");
+          /* the same number, on the spot itself */
+          var pt9 = LS.near[ff.k].pt;
+          if (pt9 && pin) {
+            var q9 = [M + ((pt9[0] * im9.naturalWidth - (im9.naturalWidth - cw9) / 2) / cw9) * pw, y + ((pt9[1] * im9.naturalHeight - (im9.naturalHeight - (cw9 * ph) / pw) / 2) / ((cw9 * ph) / pw)) * ph];
+            q9[0] > M + 8 && q9[0] < M + pw - 8 && q9[1] > y + 30 && q9[1] < y + ph - 4 && pin(q9, [q9[0], q9[1] - 20], fi + 1, 7.5);
+          }
           tx = M + pw + 20;
           twd = CW - pw - 20;
         }
@@ -50732,6 +50756,7 @@ var qrcode = function() {
         ["Roads and names are for finding the way", "They are laid over the land so that a spot can be matched with the map. They do not shape it."],
         ["Up and down is emotion", "Where the land is high, conditions permit change toward the goal. Where it is low, they prohibit it. High is not good and low is not bad: aggression toward an obstacle can help a goal, and acceptance of that obstacle can hold it back (Poerksen, 2004; Maturana & Poerksen, 2011)."],
         ["Color is emotion, and nearness", "Strong color means notes sit close by. Faded color means the nearest note is farther off. No color means no note is near."]],
+      roads: "Later pictures lay them over the land, so that a spot can be matched with the map. They do not shape it. They are left off here so the ground can be seen.",
       feats: [
         { k: "raised", name: "Raised ground", see: "Hills and high, open slopes in teal.", mean: "Acceptance. The conditions behind it permit change, so an idea can take root here, and this is where action can start soonest. Raised ground does not stay raised on its own: without care, people can move away from acceptance (Vigneaux, 2026).", line: "At the front of the landscape, raised ground is acceptance of what hinders the goal." },
         { k: "ridge", name: "Ridges", see: "Yellow crests that run between low ground and high.", mean: "Indifference, neither for the goal nor against it. Most moves from one emotion to another pass along it, which makes a ridge the likeliest way across. It is also precarious. The land falls away on both sides, and people can leave it in either direction (Vigneaux, 2026)." },
