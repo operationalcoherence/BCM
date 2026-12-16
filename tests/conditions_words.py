@@ -12,7 +12,7 @@ import json, re, subprocess, sys
 JS, WBS = sys.argv[1], sys.argv[2:]
 BOX = ("Each emotion is a sign of the conditions it is about. Where the emotion is acceptance, those conditions permit "
        "change toward the goal; where it is indifference, they neither permit nor prohibit it; where it is distrust, "
-       "aggression, or defiance, they prohibit it. Aimed at what hinders the goal, this reverses. Those three emotions "
+       "aggression, or defiance, they prohibit it. The same emotion reads the other way when it is about something that stands in the goal’s way: aggression toward an obstacle can help the goal, and acceptance of that obstacle can hold it back. Those three emotions "
        "cannot be removed by pushing against the people who hold them: they last as long as the conditions that give "
        "rise to them. To reach the goal, and for those emotions to transition in order to attain it, the conditions that "
        "produce the current landscape have to change. An approach that changes the conditions and not the people, is "

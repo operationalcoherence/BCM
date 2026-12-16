@@ -285,7 +285,7 @@ function mount(host, D) {
     Promise.all([layer(E + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', 1), layer(E + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'), layer(E + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}')]).then(([im, rd, nm]) => {
       if (!alive) return; let base = null; try { base = im && im.getContext('2d').getImageData(0, 0, TW, TH); } catch (e) { base = null; }
       if (base) paint(base);
-      const ctx = tcv.getContext('2d'); [rd, nm].forEach(L => { if (L) try { ctx.drawImage(L, 0, 0); } catch (e) {} });
+      const ctx = tcv.getContext('2d'); (D.plain ? [] : [rd, nm]).forEach(L => { if (L) try { ctx.drawImage(L, 0, 0); } catch (e) {} }); /* v466: the plain land has no words on it */
       (D.plain ? [] : PL.areas || []).forEach(A => { if (!A.pts || A.pts.length < 3) return; ctx.beginPath(); A.pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0] / W * TW, p[1] / H * TH)); ctx.closePath();
         const col = A.e == null ? [255, 255, 255] : EMOC[A.e]; ctx.fillStyle = `rgba(${col.map(v => v | 0).join(',')},0.5)`; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = `rgb(${col.map(v => v * 0.7 | 0).join(',')})`; ctx.stroke(); });
       if (base) { CH.placed = 1; attr.style.display = ''; } tex.needsUpdate = true; dirty = true; });
@@ -311,7 +311,8 @@ function mount(host, D) {
       fragmentShader: 'varying vec3 d; void main(){ float y = normalize(d).y; vec3 c = y > 0.0 ? mix(vec3(0.95, 0.93, 0.88), vec3(0.55, 0.68, 0.88), pow(y, 0.6)) : mix(vec3(0.62, 0.52, 0.42), vec3(0.32, 0.27, 0.22), -y); gl_FragColor = vec4(c * 1.4, 1.0); }' });
     sk.add(new THREE.Mesh(sg, sm)); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(sk, 0.02).texture; scene.environmentIntensity = 0.3; pm.dispose(); }
   const HAZE = { n: { value: 1e5 }, f: { value: 2e5 } };
-  const draw = () => { if (!PL) { const d = camera.position.distanceTo(controls.target); HAZE.n.value = d * 0.9; HAZE.f.value = d * 1.5; } renderer.render(scene, camera); };
+  let NOHAZE = false; /* v466 */
+  const draw = () => { if (!PL && NOHAZE) { HAZE.n.value = 1e5; HAZE.f.value = 2e5; } else if (!PL) { const d = camera.position.distanceTo(controls.target); HAZE.n.value = d * 0.9; HAZE.f.value = d * 1.5; } renderer.render(scene, camera); };
   const X = x => x - W / 2, Z = y => y - H / 2;
   const geo = new THREE.PlaneGeometry(W, H, MX - 1, MY - 1); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position; for (let q = 0; q < MX * MY; q++) pos.setY(q, hGrid[q]); geo.computeVertexNormals();
@@ -476,8 +477,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     hd.position.set(X(n.x), h + 11, Z(n.y)); hd.castShadow = true; scene.add(hd);
     const lo = nw ? lab('', 'nl nw', n.x, n.y, 11, 0, 6, -8, { head: (D.np || 'N') + n.k + ' · ' + (n.e == null ? 'no emotion marked' : D.emo[n.e][0].toUpperCase()) + (n.q ? ' · Q.' + n.q : ''), body: 'No words on this note.' }) : lab((D.np || 'N') + n.k, 'nl', n.x, n.y, 11, 1, 6, -8, { head: (D.np || 'N') + n.k + ' · ' + (n.e == null ? 'no emotion marked' : D.emo[n.e][0].toUpperCase()) + (n.q ? ' · Q.' + n.q : ''), body: n.t || '' }); if (nw) lo.hid = true; let sp = null; if (D.spokes && n.q) { const Q = QP.find(z => z && z.q === n.q); if (Q) { const P = []; for (let k = 0; k <= 24; k++) { const t = k / 24, x = Q.x + (n.x - Q.x) * t, y = Q.y + (n.y - Q.y) * t; P.push(new THREE.Vector3(X(x), gH(x, y) + 1.4, Z(y))); } sp = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P), spokeMat); scene.add(sp); } }
     lo.head = hd.position; lo.isN = 1; NOBJ.push({ q: n.q, st, hd, lo, sp }); });
+  const PRT = []; /* v466: what the report's pictures leave off: the question flags and the numbered markers */
   QP.forEach(Q => { if (!Q || BARE) return; const h = gH(Q.x, Q.y), st = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 18, 6), blk); st.position.set(X(Q.x), h + 9, Z(Q.y)); st.castShadow = true; scene.add(st);
-    const fl = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 0.6), blk); fl.position.set(X(Q.x) + 3.2, h + 16.4, Z(Q.y)); fl.castShadow = true; scene.add(fl); lab('Q.' + Q.q, 'ql', Q.x, Q.y, 16.4, 2, -4, -10, { head: 'Q.' + Q.q + (Q.title ? ' · ' + Q.title : ''), body: Q.ans || 'No answer written yet.', sm: Q.n ? 'Placed at the middle of its ' + Q.n + ' note' + (Q.n > 1 ? 's' : '') + '.' : 'No notes yet; placed on the line between present and goal.' }); });
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 0.6), blk); fl.position.set(X(Q.x) + 3.2, h + 16.4, Z(Q.y)); fl.castShadow = true; scene.add(fl); PRT.push(st, fl); lab('Q.' + Q.q, 'ql', Q.x, Q.y, 16.4, 2, -4, -10, { head: 'Q.' + Q.q + (Q.title ? ' · ' + Q.title : ''), body: Q.ans || 'No answer written yet.', sm: Q.n ? 'Placed at the middle of its ' + Q.n + ' note' + (Q.n > 1 ? 's' : '') + '.' : 'No notes yet; placed on the line between present and goal.' }); });
   { const s = D.START, h = gH(s.x, s.y), p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 22, 6), blk); p.position.set(X(s.x), h + 11, Z(s.y)); p.castShadow = true; scene.add(p);
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 11), new THREE.MeshStandardMaterial({ color: 0x2e9b45, roughness: 0.55 })); f.position.set(X(s.x), h + 18.5, Z(s.y) + 5.5); f.castShadow = true; scene.add(f);
     lab('START', 'pl', s.x, s.y, 24, 3, -30, -24, PLX ? { head: 'START', body: 'The note farthest from the goal. The ways run from here to the goal.' } : { head: 'START', body: 'Where things stand now. The landscape runs from here toward the goal.' }); }
@@ -496,7 +498,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   const RD = (D.read || []).map((r, i) => { const o = lab(String(i + 1), 'rdm', RP[i][0], RP[i][1], 21, 5, -11, -11, { head: (i + 1) + ' · ' + (r.title || ''), body: r.text || '', rd: i }); const h = gH(RP[i][0], RP[i][1]);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 20, 6), blk); st.position.set(X(RP[i][0]), h + 10, Z(RP[i][1])); st.castShadow = true; scene.add(st);
     const bl = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12), blk); bl.position.set(X(RP[i][0]), h + 21, Z(RP[i][1])); bl.castShadow = true; scene.add(bl);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.35, 6, 24), new THREE.MeshStandardMaterial({ color: 0xffffff })); rim.position.copy(bl.position); scene.add(rim); o.rim = rim; o.head = bl.position; return o; });
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.35, 6, 24), new THREE.MeshStandardMaterial({ color: 0xffffff })); rim.position.copy(bl.position); scene.add(rim); PRT.push(st, bl, rim); o.rim = rim; o.head = bl.position; return o; });
 
   const tip = document.createElement('div'); tip.className = 'tip'; wrap.appendChild(tip); let pinned = null;
   function showTip(o, ev) { if (TOUR && TOUR.paused == null) return; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = o.info.head; tip.appendChild(b); const bd = String(o.info.body || ''); tip.appendChild(document.createTextNode(bd.length > (o.info.long ? 900 : 420) ? bd.slice(0, 400).replace(/\s+\S*$/, '') + '\u2026' : bd));
@@ -635,7 +637,7 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
   /* v447: Real land | Your landscape, on every 3D place map; the wrapper (mountT) remounts with the other view */
   if (D.__tog) { const tg = document.createElement('div'); tg.className = 'bt rtog'; tg.style.position = 'static'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Which land to show');
     [['Real land', false], ['Your landscape', true]].forEach(([t, v]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; const on = v === DV; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.title = v ? 'The land your notes build: their emotions shape it, as on a line map. Your pins stay where you put them.' : 'The real ground at this place, with your notes pinned on it.';
+      b.title = v ? 'The land your notes build: their emotions shape it, as on a problem map. Your pins stay where you put them.' : 'The real ground at this place, with your notes pinned on it.';
       b.onclick = ev => { ev.stopPropagation(); if (!on) D.__tog(v); }; tg.appendChild(b); }); bar.insertBefore(tg, bar.firstChild); }
   if (D.card || TL.length < 2) tbar.style.display = 'none'; if (D.card) bFs.style.display = 'none'; wrap.appendChild(bar);
   /* v347: Download (Gregory, 1 Dec 2026: every image and video downloadable, with a legend and a watermark). A picture of
@@ -1085,7 +1087,35 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
       if (!G || !G.hGrid || G.hGrid.length !== hGrid.length) return res(false); regrind(G, D2, D2.__quick); res(true); };
       setTimeout(run, 30); }); }
   function focusQ(q) { NOBJ.forEach(o => { const on = !q || o.q === q; o.st.visible = o.hd.visible = on; if (o.sp) o.sp.visible = on; o.lo.off = !on; o.lo.el.style.opacity = on ? '' : '0'; o.lo.el.style.pointerEvents = on ? '' : 'none'; }); dirty = true; }
-  return { emo, cluster, loops, hoses, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
+  /* v466: the PDF report takes its pictures from places it chooses: az (degrees around the block; 0 is the page's own view), el (degrees
+     above the horizon), and either the whole block or a stretch of it (at, in map units, and span, how much of the width shows).
+     bg puts the block on a dark page, with no haze. pose(null) gives the page's own view back. */
+  let BG0 = null, LEG0 = null;
+  function pose(o) {
+    if (o && o.print && LEG0 == null) { LEG0 = fsl.classList.contains('shut') ? 1 : 0; fsl.classList.add('shut'); moved = true; size(); } else if (!o && LEG0 != null) { LEG0 || fsl.classList.remove('shut'); LEG0 = null; size(); }
+    PRT.forEach(m => { m.visible = !(o && o.print); }); slab.visible = !(o && o.bg);
+    if (!o) { if (BG0) { scene.background = BG0; BG0 = null; } NOHAZE = false; home(); moved = false; return; }
+    moved = true; NOHAZE = !!o.bg; BG0 = BG0 || scene.background; scene.background = o.bg ? new THREE.Color(o.bg) : BG0;
+    const az = (o.az || 0) * Math.PI / 180, el = (o.el || 41.3) * Math.PI / 180, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    const th = Math.tan(camera.fov * Math.PI / 360), see = (t, d) => { camera.position.copy(t).addScaledVector(dir, d); controls.target.copy(t); camera.lookAt(t); camera.updateMatrixWorld(); };
+    if (o.at) { const x = o.at[0], y = o.at[1]; see(new THREE.Vector3(X(x), gH(x, y), Z(y)), Math.max(controls.minDistance, (o.span || 190) / 2 / (th * camera.aspect))); }
+    else { const t = new THREE.Vector3(0, (BASE + hMax) / 2, 0); let d = 440;
+      /* on a dark page the block's sides melt into it, so the land itself fills the picture */
+      const fit = o.bg ? [] : corners; if (o.bg) for (let k = 0; k <= 12; k++) [[k / 12 * W, 0], [k / 12 * W, H / 2], [k / 12 * W, H], [0, k / 12 * H], [W, k / 12 * H]].forEach(p => fit.push(new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + (p[1] ? 0 : 10), Z(p[1]))));
+      for (let k = 0; k < 8; k++) { see(t, d); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; fit.forEach(c => { const q = c.clone().project(camera); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        t.add(up.multiplyScalar((y0 + y1) / 2 * th * d)).add(rt.multiplyScalar((x0 + x1) / 2 * th * d * camera.aspect)); d *= Math.max(x1 - x0, (y1 - y0) / (o.band || 1)) / 2 / 0.96; }
+      see(t, d); }
+    controls.update(); dirty = true; }
+  /* the side a place is best seen from: the view with the most notes, and the goal, in sight, and the least land standing in front */
+  function best() { const P = D.notes.map(n => [n.x, n.y, 1]).concat([[D.GOAL.x, D.GOAL.y, Math.max(4, D.notes.length / 5)]]); let b = null;
+    const el = 46 * Math.PI / 180, te = Math.tan(el), rise = Math.max(1, hMax - hMin);
+    for (let a = 0; a < 360; a += 15) { if (Math.abs(Math.sin(a * Math.PI / 180)) > 0.51) continue; /* a long side faces the reader, so the picture stays wide */ const az = a * Math.PI / 180, sx = Math.sin(az), sy = Math.cos(az); let v = 0, w = 0, f = 0, m = 0;
+      P.forEach(p => { w += p[2]; const h = gH(p[0], p[1]) + 5; for (let s = 4; s < 420; s += 4) { const x = p[0] + sx * s, y = p[1] + sy * s; if (x < 0 || y < 0 || x > W || y > H) break; if (gH(x, y) > h + s * te) return; } v += p[2]; });
+      for (let q = -1; q <= 1; q += 0.05) { let x = W / 2 + sy * q * W / 2, y = H / 2 - sx * q * H / 2; for (; x >= 0 && y >= 0 && x <= W && y <= H; x += sx * 3, y += sy * 3); f += gH(Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))) - hMin; m++; }
+      const sc = v / w - 0.75 * f / m / rise - 0.4 * Math.abs(sx) - 0.0004 * Math.min(a, 360 - a); if (!b || sc > b.sc) b = { sc, az: a, seen: v / w }; }
+    return b; }
+  return { emo, cluster, loops, hoses, _pose: pose, _best: best, _spots() { return { n: D.notes.map(n => [n.x, n.y, n.e]), start: [D.START.x, D.START.y], goal: [D.GOAL.x, D.GOAL.y] }; }, hoseCount() { return hoseN; }, focusQ, tour: startTour, touring() { return !!TOUR; }, paused() { return !!TOUR && TOUR.paused != null; }, hl(i) { if (!pinned) { RD.forEach((o, k) => o.el.classList.toggle('on', k === i)); if (CLLAB.length) refShow(i); } }, setWay(k) { if (k !== selWay) { selWay = k; if (WALK) walkEnd(); showWays(); walkBtn(); } }, walk(k) { walkStart(k); }, walking() { return WALK ? { k: WALK.k, i: WALK.i, n: WALK.st.length - 1, names: WALK.names.map(z => typeof z === 'string' ? z : z.k) } : null; }, walkStep(i) { walkShow(i); }, walkEnd() { walkEnd(); }, hoverWay(k) { hoverWay(k); },
     _isFs() { return wrap.classList.contains('fs'); }, _fsClose() { if (wrap.classList.contains('fs')) bFs.onclick(); }, _fsOpen() { if (!wrap.classList.contains('fs')) bFs.click(); },
     repaint, snap() { draw(); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, height() { return wrap.offsetHeight; }, dispose };
 }
