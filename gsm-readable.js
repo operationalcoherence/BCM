@@ -29979,7 +29979,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v464"); /* bump with every version */
+        t && (t.textContent = "v465"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -47113,7 +47113,29 @@ var qrcode = function() {
     if (bare) {
       bare.scrollIntoView({ block: "center" });
       R.bareImg = (await shoot(bare)) || (await flat(bare));
-      SHORT && (R.bareClean = await shoot(bare, true));
+      var tog = function () { return [].slice.call(bare.querySelectorAll(".rtog button")); };
+      /* v465: both views of a place, each waited for until its elevation and imagery are on it, then the switch is put back */
+      if (SHORT && 2 === tog().length) {
+        var was0 = tog()[1].classList.contains("on") ? 1 : 0,
+          view = async function (i) {
+            tog()[i] && !tog()[i].classList.contains("on") && tog()[i].click();
+            await until(function () { var b = tog()[i]; return b && b.classList.contains("on") && bare._rel && bare.querySelector("canvas"); }, 20000);
+            /* the credit shows once the imagery (or the roads and names) is drawn; offline it never does, and the land is taken as it is */
+            await until(function () { var a = bare.querySelector(".attr"), b = bare.querySelector(".busy"); return a && "none" !== a.style.display && (!b || "none" === getComputedStyle(b).display); }, 15000);
+            await sleep(700);
+            var a = bare.querySelector(".attr");
+            return { im: await shoot(bare), clean: await shoot(bare, true), cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
+          };
+        say("Drawing the real land…");
+        R.real = await view(0);
+        say("Drawing the landscape the notes make…");
+        R.made = await view(1);
+        R.bareImg = R.made.im || R.bareImg;
+        R.bareClean = R.made.clean;
+        tog()[was0] && !tog()[was0].classList.contains("on") && tog()[was0].click();
+        await sleep(300);
+      }
+      SHORT && !R.bareClean && (R.bareClean = await shoot(bare, true));
     }
     /* v460: the landscape with the notes on it, and what its numbers say */
     var land = [].filter.call(P.querySelectorAll(".gterr-host.gtan"), function (h) { return !h.classList.contains("gtbare"); })[0];
@@ -47165,6 +47187,8 @@ var qrcode = function() {
         }, 25000);
         try {
           window.gsmPlaceCapture(function (u, w, h) {
+            var ca = document.querySelector("#gsm-place .leaflet-control-attribution");
+            R.placeCr = ca ? clean(ca.textContent.replace(/^.*?Leaflet\s*\|?\s*/, "")).replace(/\.$/, "") : "";
             done || ((done = 1), res(u ? { url: u, w: w || 4, h: h || 3 } : null));
           });
         } catch (e) {
@@ -47526,8 +47550,8 @@ var qrcode = function() {
     R.sevq.forEach(function (q) { q.t = say(q.t); });
     cards.forEach(function (k) { ["first", "why", "cost", "watch", "ideal", "idealWhole"].forEach(function (f) { k[f] = say(k[f]); }); k.ways[0] && (k.ways[0].io = say(k.ways[0].io)); });
     /* a stretch of the landscape, edge to edge */
-    async function stretch(x, y, w, h, fx, z) {
-      var c = CO && CO.win(fx, w / h, z);
+    async function stretch(x, y, w, h, fx, z, src) {
+      var c = (src || CO) && (src || CO).win(fx, w / h, z);
       if (!c) return false;
       doc.addImage(c.url, "JPEG", x, y, w, h, undefined, "FAST");
       return true;
@@ -47597,13 +47621,31 @@ var qrcode = function() {
       });
     }
 
+    /* ONE PLACE, TWO LANDSCAPES (place maps, v465) */
+    var RL = R.real && R.real.clean && (await cutout(await trim(R.real.clean)));
+    if (R.real && R.real.im && R.made && R.made.im) {
+      page("One place, two landscapes");
+      y = 62;
+      var two = [[await trim(R.real.im), "The real land", "The ground as it is" + (R.loc ? " around " + R.loc : "") + ": its own hills and valleys, with the emotions in the notes laid over them." + (R.real.cr ? "" : " The real map could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
+        [await trim(R.made.im), "The landscape the notes make", "The same place, shaped by the emotions instead: acceptance is the high ground, indifference a ridge, and distrust, aggression, and defiance the low ground.", R.made.cr]];
+      two.forEach(function (z, i) {
+        y = K(z[1], M, y);
+        y = T(z[2], M, y, CW, 9.6) + 8;
+        y = img(z[0], 14, y, W - 28, 262) + 5;
+        z[3] && (y = T(z[3], M, y, CW, 6.5, { col: MUTE }));
+        y += 16;
+      });
+    }
     /* THE LANDSCAPE */
     if (R.bareImg) {
       page();
       y = 0;
       var bt = await trim(R.bareImg), hgt = Math.min(390, (W * bt.h) / bt.w);
       K("The landscape", M, 44);
-      y = img(bt, 14, 62, W - 28, hgt) + 18;
+      /* where both landscapes have their own page, this one opens on a stretch of the real land */
+      var rb = R.real && R.made && RL && RL.win(0.3, W / 250, 1.5);
+      if (rb) doc.addImage(rb.url, "JPEG", 0, 62, W, 250, undefined, "FAST"), (y = 330);
+      else y = img(bt, 14, 62, W - 28, hgt) + 18;
       bar(M, y, CW, 7);
       y += 22;
       var lead = R.land.filter(function (l) { return l.ld; })[0], rest = R.land.filter(function (l) { return l.b; }).slice(0, 4);
@@ -47693,7 +47735,7 @@ var qrcode = function() {
         lx += 12 + doc.getTextWidth(b.n) + 18;
       });
       R.bar.length && (y += 22);
-      T(pl ? "Each note sits where it was marked, colored by its emotion." : "Above the line helps the goal; below it hinders. Left is the present, and right is toward the goal.", M, y, CW, 8.6, { col: MUTE });
+      T(pl ? "Each note sits where it was marked, colored by its emotion." + (R.placeCr ? " Map: " + R.placeCr + "." : "") : "Above the line helps the goal; below it hinders. Left is the present, and right is toward the goal.", M, y, CW, 8.6, { col: MUTE });
     }
     mapped(null, false);
     mapped(R.placeImg, true);
@@ -47732,7 +47774,7 @@ var qrcode = function() {
         var s = R.stories[i], px = /START/i.test(s.k) ? 0.3 : /CLOSE/i.test(s.k) ? 0.7 : 0.5;
         CH.length === R.stories.length && null != CH[i].x && (px = Math.max(0.3, Math.min(0.7, 0.1 + (CH[i].x / 340) * 0.8)));
         page();
-        y = (await stretch(0, 0, W, 230, px, 1.6)) ? 252 : 50;
+        y = (await stretch(0, 0, W, 230, RL ? 0.7 : px, 1.6, RL)) ? 252 : 50; /* on a place map, the story is told on the real land */
         y = title(clean(s.k).replace(/^STORY (\d+)\s*[·:-]?\s*/i, "Story $1: ").replace(/: (.)(.*)$/, function (m, a, b) { return ": " + a.toLowerCase() + b.toLowerCase(); }), y, 22) + 2;
         /* one note, whole, in the words it was written */
         var ec0 = {};
