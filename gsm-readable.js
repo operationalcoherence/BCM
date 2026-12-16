@@ -7466,7 +7466,7 @@ window.gsmWhose = function (yours, project, person) {
         return (A || []).map(function (r, i) {
           if (!r) return null;
           return {
-            id: p(pl, i), place: pl, q: r[0], e: null === r[5] || "" === r[5] ? null : r[5], t: S(r[3]),
+            id: p(pl, i), place: pl, area: pl && r[4] && r[4].length > 2 ? r[4] : null, q: r[0], e: null === r[5] || "" === r[5] ? null : r[5], t: S(r[3]),
             x: +r[1], y: +r[2], src: null != r[6] && l[r[6]] ? l[r[6]] : "", vo: u(r), by: (C.others || []).length ? S(r[9]) : "",
             at: pl && isFinite(+r[1]) && isFinite(+r[2]) ? (r[4] && r[4].length > 2 ? "area around " : "") + (+r[1]).toFixed(5) + ", " + (+r[2]).toFixed(5) : "",
             links: r[8] ? K.filter(function (k) { return k.f === r[8]; }).map(function (k) { return f[k.r] + " " + w(k.t, V) + (S(k.w) ? " (“" + S(k.w) + "”)" : ""); }) : [],
@@ -29998,7 +29998,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v466"); /* bump with every version */
+        t && (t.textContent = "v467"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
@@ -46953,6 +46953,68 @@ var qrcode = function() {
     }
     return null;
   }
+  async function placeFlat(R) {
+    try {
+      var N = R.notes.filter(function (n) { return n.place && isFinite(n.x) && isFinite(n.y); }), AR = 612 / 430,
+        wx = function (g) { return ((g + 180) / 360) * 256; },
+        wy = function (t) { var q = Math.sin((t * Math.PI) / 180); return (0.5 - Math.log((1 + q) / (1 - q)) / (4 * Math.PI)) * 256; },
+        X = [], Y = [];
+      N.forEach(function (n) { (n.area || [[n.x, n.y]]).forEach(function (a) { X.push(wx(+a[1])); Y.push(wy(+a[0])); }); });
+      var x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y), bw = Math.max(x1 - x0, 1e-5), bh = Math.max(y1 - y0, 1e-5),
+        ww = Math.max(bw * 1.42, bh * 1.42 * AR), z = 18;
+      /* the zoom whose road names print large enough to read */
+      while (z > 2 && ww * Math.pow(2, z) > 1260) z--;
+      var k = Math.pow(2, z), Wd = Math.round(Math.max(ww * k, 620)), Hd = Math.round(Wd / AR), ox = ((x0 + x1) / 2) * k - Wd / 2, oy = ((y0 + y1) / 2) * k - Hd / 2, S = 2,
+        c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = Wd * S; c.height = Hd * S;
+      g.scale(S, S);
+      g.fillStyle = "#e8e8e8"; g.fillRect(0, 0, Wd, Hd);
+      var layer = async function (path, up) {
+        var f = Math.pow(2, up), a = Math.floor((ox * f) / 256), b = Math.floor(((ox + Wd) * f) / 256), d = Math.floor((oy * f) / 256), e = Math.floor(((oy + Hd) * f) / 256), J = [], got = 0;
+        for (var tx = a; tx <= b; tx++) for (var ty = d; ty <= e; ty++) J.push([tx, ty]);
+        await Promise.all(J.map(function (t) {
+          return new Promise(function (res) {
+            var i = new Image(), end = setTimeout(function () { res(); }, 15000);
+            i.crossOrigin = "anonymous";
+            i.onload = function () { clearTimeout(end); got++; t.im = i; res(); };
+            i.onerror = function () { clearTimeout(end); res(); };
+            i.src = "https://server.arcgisonline.com/ArcGIS/rest/services/" + path + "/MapServer/tile/" + (z + up) + "/" + t[1] + "/" + t[0];
+          });
+        }));
+        J.forEach(function (t) { t.im && g.drawImage(t.im, (t[0] * 256) / f - ox, (t[1] * 256) / f - oy, 256 / f + 0.5, 256 / f + 0.5); });
+        return got / J.length;
+      };
+      if ((await layer("World_Imagery", z < 18 ? 1 : 0)) < 0.6) return null;
+      await layer("Reference/World_Transportation", 0);
+      await layer("Reference/World_Boundaries_and_Places", 0);
+      var col = function (n) { var en = null != n.e && R.emo[n.e] ? R.emo[n.e].toLowerCase() : "", b = R.bar.filter(function (q) { return q.n.toLowerCase() === en; })[0]; return b ? "rgb(" + b.c.join(",") + ")" : null; },
+        px = function (n) { return [wx(n.y) * k - ox, wy(n.x) * k - oy]; }, rr = N.length > 120 ? 11 : N.length > 50 ? 15 : 18;
+      N.forEach(function (n) {
+        if (!n.area) return;
+        g.beginPath();
+        n.area.forEach(function (a, i) { var X1 = wx(+a[1]) * k - ox, Y1 = wy(+a[0]) * k - oy; i ? g.lineTo(X1, Y1) : g.moveTo(X1, Y1); });
+        g.closePath();
+        g.globalAlpha = 0.43; g.fillStyle = col(n) || "#fff"; g.fill(); g.globalAlpha = 1;
+        g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.85)"; g.stroke();
+        g.lineWidth = 2.4; g.strokeStyle = col(n) || "#222"; g.stroke();
+      });
+      N.forEach(function (n) { var q = px(n), cc = col(n); if (!cc || n.area) return; g.globalAlpha = 0.4; g.fillStyle = cc; g.beginPath(); g.arc(q[0], q[1], rr * 2, 0, 7); g.fill(); g.globalAlpha = 1; });
+      var SY = [];
+      for (var i = 0; i < (R.key || []).length; i++) SY.push(R.key[i].im ? await pic(R.key[i].im.url) : null);
+      N.forEach(function (n) {
+        var q = px(n), cc = col(n);
+        if (cc) (g.fillStyle = cc), g.beginPath(), g.arc(q[0], q[1], rr + 3.4, 0, 7), g.fill();
+        g.fillStyle = "#fff"; g.strokeStyle = "#222"; g.lineWidth = 1.4;
+        g.beginPath(); g.arc(q[0], q[1], rr, 0, 7); g.fill(); g.stroke();
+        var im = SY[n.q - 1], a = rr * 1.24;
+        im && g.drawImage(im, q[0] - a / 2, q[1] - a / 2, a, a);
+      });
+      return { url: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height };
+    } catch (e) {
+      window.console && console.warn("gsm place map", e);
+      return null;
+    }
+  }
   /* ---- what goes into the report, read from the pages the person has already seen ---- */
   async function collect(say) {
     LOST = 0;
@@ -47183,7 +47245,7 @@ var qrcode = function() {
             R.az = R.az == null && !i ? az : R.az;
             var A0 = (await shoot(bare, false, i
               ? [{ pose: { az: R.az || 0, print: 1 }, lab: "few" }, { pose: null, lab: true }, { pose: { az: (R.az || 0) + 22, el: 32, bg: "#111111", print: 1, band: 0.63 }, lab: "ends" }]
-              : [{ pose: { az: az, el: 46, print: 1 }, lab: true }])) || [];
+              : [{ pose: { az: R.az || 0, el: 27, print: 1 }, lab: bare._dd && bare._dd.plain ? true : "ends" }])) || [];
             return { im: A0[0], clean: i ? A0[1] : A0[0], wide: A0[2], cr: a && "none" !== a.style.display ? clean(a.textContent) : "" };
           };
         /* the actual map first: it says which side the place is best seen from, and every picture of the place uses that side */
@@ -47195,6 +47257,9 @@ var qrcode = function() {
         say("Drawing the landscape the notes make…");
         R.made = await view(1);
         R.wide0 = R.made.wide;
+        /* v467: the emotions on the real land, as the page shows them, with the road names */
+        say("Drawing the emotions on the actual map…");
+        R.felt = await view(0);
         R.bareImg = R.made.im || R.bareImg;
         R.bareClean = R.made.clean;
         tog()[was0] && !tog()[was0].classList.contains("on") && tog()[was0].click();
@@ -47254,7 +47319,7 @@ var qrcode = function() {
           pose.bg = "#111111"; pose.print = 1;
           return { pose: pose, lab: "ends" };
         });
-      var SH = (await shoot(land, false, [{ pose: { az: az0, el: PLC ? 46 : 41.3, print: 1 }, lab: "few" }, { pose: { az: az0 - 22, el: 30, bg: "#111111", print: 1, band: 0.55 }, lab: "ends" }].concat(segs))) || [];
+      var SH = (await shoot(land, false, [{ pose: { az: az0, el: PLC ? 30 : 41.3, print: 1 }, lab: "few" }, { pose: { az: az0 - 22, el: 30, bg: "#111111", print: 1, band: 0.55 }, lab: "ends" }].concat(segs))) || [];
       R.noted = SH[0];
       R.wide1 = SH[1];
       R.segs = SH.slice(2);
@@ -47295,7 +47360,14 @@ var qrcode = function() {
         R.lineImg = await svgPic(lq, 1360);
       }
     }
-    if (window.gsmPlaceCapture && D.hasLoc) {
+    /* v467 (his ask, 16 Dec): the notes as they look on the place map, with the land around them and the road names. Put together here from the
+       map's own tiles, at one size on every screen; the page's own capture is used if the tiles cannot be had */
+    if (SHORT && D.hasLoc && R.notes.some(function (n) { return n.place; })) {
+      say("Drawing the place map…");
+      R.placeImg = await placeFlat(R);
+      R.placeImg && (R.placeCr = "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community. Roads and place names © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community");
+    }
+    if (window.gsmPlaceCapture && D.hasLoc && !R.placeImg) {
       say("Drawing the place map…");
       R.placeImg = await new Promise(function (res) {
         var done = 0;
@@ -47415,7 +47487,7 @@ var qrcode = function() {
           go = function (f) { var b = bar().filter(f)[0]; b && !b.classList.contains("on") && b.click(); return !!b; };
         go(function (b) { return /^All /.test(b.textContent.trim()); }) && (await sleep(250));
         K.cmp = untap(full(c.querySelector(".tawcmp")));
-        K.img = h ? (SHORT && R.az != null ? ((await shoot(h, false, [{ pose: { az: R.az, el: 46 }, lab: false }])) || [])[0] : await shoot(h)) : null;
+        K.img = h ? (SHORT && R.az != null ? ((await shoot(h, false, [{ pose: { az: R.az, el: 34 }, lab: false }])) || [])[0] : await shoot(h)) : null;
         K.img || (K.img = await flat(host));
         K.img || (SHORT && (K.img = R.notedReal || R.noted || R.bareImg) && (K.noway = 1)); /* v466: the landscape itself, never the old drawing */
         K.img || MISSED++;
@@ -47807,22 +47879,23 @@ var qrcode = function() {
       }
     }
 
-    /* THE PLACE (place maps; v465, turned and paired in v466): the land as it is, then with the notes and their emotions on it */
+    /* THE PLACE (place maps): the land as it is, then with the emotions on it, the two ways the page shows it; the notes follow, as in a
+       problem map's report */
     if (PLACE) {
       page("The place");
-      mark("The place, and the notes on it");
+      mark("The place");
+      kind("Visual data");
       var fr = { 0: "south", 1: "east", 2: "north", 3: "west" }[Math.round((((R.az || 0) % 360) + 360) % 360 / 90) % 4];
-      y = title("The land, and the notes on it", 62, 22);
-      var two = [[await trim(R.real.im), "The land as it is", "The area" + (R.loc ? " around " + R.loc : "") + " on its real terrain, seen from the " + fr + ". The rings mark the goal, and the green flag marks the start." + (R.real.cr ? "" : " The satellite image could not be loaded for this copy, so the ground is drawn plain."), R.real.cr],
-        [await trim(R.notedReal), "The same land, with the notes and their emotions", "Each pin is a note, where it was placed and in the color of its emotion. The color spreads over the ground near it. The terrain is unchanged.", ""]];
+      y = title("The land, and the emotions on it", 62, 22);
+      var two = [[await trim(R.real.im), "The land as it is", "The area" + (R.loc ? " around " + R.loc : "") + ", on its real terrain, seen from the " + fr + ". The rings mark the goal, and the green flag marks the start." + (R.real.cr ? "" : " The satellite image could not be loaded for this copy, so the ground is drawn plain.")],
+        [R.felt && (await trim(R.felt.im)), "The same land, with the emotions in the notes", "Each color is an emotion, spreading over the ground near the notes that carry it. The terrain is unchanged."]];
       two.forEach(function (z) {
         if (!z[0]) return;
         y = K(z[1], M, y);
         y = T(z[2], M, y, CW, 9.6) + 6;
-        y = img(z[0], 20, y, W - 40, 250) + 4;
-        z[3] && (y = T(z[3], M, y, CW, 6.5, { col: MUTE }));
-        y += 10;
+        y = img(z[0], 14, y, W - 28, 246) + 12;
       });
+      R.real.cr && T(R.real.cr, M, 734, CW, 6.5, { col: MUTE });
     }
     await maps();
     /* THE LANDSCAPE */
@@ -47906,7 +47979,7 @@ var qrcode = function() {
       kind("Qualitative data, placed");
       y = title(1 === nl ? "One note, where it was placed" : nl + " notes, where they were placed", 62, 22);
       pl && R.loc && (y = T(R.loc, M, y - 4, CW, 10.5, { col: MUTE }) + 4);
-      y = (pl ? img(im, M, y + 6, CW, 450) : lineMap(y + 6)) + 18;
+      y = (pl ? img(im, 0, y + 6, W, 430) : lineMap(y + 6)) + 18;
       if (R.key && R.key.length) {
         y = K("What each symbol marks", M, y) + 2;
         var kw = CW / 4;
@@ -47935,14 +48008,24 @@ var qrcode = function() {
       var ni = R.noted && (await trim(R.noted));
       if (!ni) return;
       page("The landscape, with its notes");
-      mark("The landscape the notes make");
+      mark(PLACE ? "The notes, on the land and as a landscape" : "The landscape the notes make");
       kind("Visual data");
-      y = title("The landscape the notes make", 62, 22);
+      var nr = PLACE && R.notedReal && (await trim(R.notedReal));
+      y = title(nr ? "The notes, on the land and as a landscape" : "The landscape the notes make", 62, 22);
+      if (nr) {
+        y = K("On the real land", M, y);
+        y = T("Each pin is a note, standing where it was placed, in the color of its emotion.", M, y, CW, 9.6) + 4;
+        y = img(nr, 14, y, W - 28, 244) + 10;
+        y = K("As the landscape they make", M, y);
+        y = T("The same notes and the same place, but its hills are gone: here the height comes from the emotions. Acceptance is high, indifference a ridge, and distrust, aggression, and defiance low. Plain ground has no notes near it.", M, y, CW, 9.6) + 4;
+        y = img(ni, 14, y, W - 28, 262) + 6;
+        return;
+      }
       y = img(ni, 10, y + 2, W - 20, 400) + 16;
       bar(M, y, CW, 7);
       y += 22;
       y = T("These are the same notes, now as land. Each pin is a note in the color of its emotion, and the emotions raise and lower the ground around them: acceptance is high, indifference a ridge, and distrust, aggression, and defiance low.", M, y, CW, 12, { col: INK, lh: 1.4 }) + 12;
-      T(PLACE ? "The place is the same one, but its hills are gone: here the height comes from the notes, not from the terrain. Plain ground with trees and grass has no notes near it, so nothing is known there yet." : "Left is the present and right is toward the goal, which the rings mark. The back helps the goal and the front hinders it. Where two distant emotions meet with no ridge between them, the ground breaks into bare rock: getting across there is a climb. Plain ground with trees and grass has no notes near it, so nothing is known there yet.", M, y, CW, 10.3);
+      T(PLACE ? "The height comes from the notes, not from the terrain. Plain ground with trees and grass has no notes near it, so nothing is known there yet." : "Left is the present and right is toward the goal, which the rings mark. The back helps the goal and the front hinders it. Where two distant emotions meet with no ridge between them, the ground breaks into bare rock: getting across there is a climb. Plain ground with trees and grass has no notes near it, so nothing is known there yet.", M, y, CW, 10.3);
     }
     /* THE SEVEN QUESTIONS */
     if (R.sevq.length) {
@@ -48091,24 +48174,30 @@ var qrcode = function() {
       y = page();
       mark("Conclusion & findings");
       y = title("Conclusion & findings", 44, 30) + 2;
-      var need = function (h) { if (y + h > 728) y = page("Conclusion & findings"); },
+      var need = function (h) { if (y + h > 728) y = page("Conclusion & findings") - 4; },
+        hgt = function (t, w, z, lh) { return T(t, 0, 0, w, z, { dry: 1, lh: lh }); },
+        body = function (t, x) { x = x || 0; need(hgt(t, CW - x, 10.8, 1.48)); y = T(t, M + x, y, CW - x, 10.8, { lh: 1.48 }) + 9; },
+        hd = function (t, after, x) { x = x || 0; need(34 + after); y = T(t, M + x, y + 8, CW - x, 17, { col: INK, lh: 1.25 }) + 5; },
         item = function (z, n) {
-          var h = T(z.k, 0, 0, CW - (n ? 24 : 0), 12.2, { dry: 1, lh: 1.3 }) + T(z.t, 0, 0, CW - (n ? 24 : 0), 10.2, { dry: 1 }) + 14, x = M + (n ? 24 : 0);
+          var x = n ? 24 : 0, h = hgt(z.k, CW - x, 12.2, 1.3) + hgt(z.t, CW - x, 10.6, 1.45) + 14;
           need(h);
           if (n) F(1, 11, ACC), doc.text(String(n), M, y + 10);
-          y = T(z.k, x, y, CW - (n ? 24 : 0), 12.2, { col: INK, lh: 1.3 }) + 1;
-          y = T(z.t, x, y, CW - (n ? 24 : 0), 10.2) + 12;
-        },
-        sec = function (t, h) { need(h || 90); box([17, 17, 17], M, y, CW, 2); y = K(t, M, y + 12) + 5; };
-      y = T(CON.head, M, y, CW, 15.5, { col: INK, lh: 1.38 }) + 20;
-      sec(CONH.learned);
-      CON.learned.forEach(function (z) { item(z); });
-      y = page("Conclusion & findings");
-      y = K(CONH.shown, M, y - 2) + 4;
+          y = T(z.k, M + x, y, CW - x, 12.2, { col: INK, lh: 1.3 }) + 1;
+          y = T(z.t, M + x, y, CW - x, 10.6, { lh: 1.45 }) + 11;
+        };
+      y = T(CON.head, M, y, CW, 16, { col: INK, lh: 1.38 }) + 14;
+      CON.story.forEach(function (z) { hd(z.h, hgt(z.p[0], CW, 10.8, 1.48)); z.p.forEach(function (t) { body(t); }); y += 4; });
+      /* the Advanced Insights open a page of their own: the pictures belong to them */
+      y = page("Conclusion & findings") - 4;
+      box(ACC, M, y, CW, 2);
+      y = T(CON.adv.h, M, y + 14, CW, 22, { col: INK, lh: 1.2 }) + 6;
+      body(CON.adv.lead);
+      y += 4;
       /* the same note, three ways: as words, as a mark, as land */
       var th = 112, tw = (CW - 28) / 3, qz = R.notes.filter(function (n) { return n.t && n.e != null && n.t.length >= 30 && n.t.length <= 120 && /[.!?]$/.test(n.t); }).sort(function (a, b) { return (a.e === 1) - (b.e === 1) || Math.abs(a.t.length - 95) - Math.abs(b.t.length - 95); })[0],
         tn = PLACE ? R.placeImg && (await trim(R.placeImg)) : null, tl = R.noted && (await trim(R.noted)), X1 = M + tw + 14, X2 = M + 2 * (tw + 14);
       if (qz && tl && (tn || !PLACE)) {
+        need(th + 40);
         box([243, 243, 241], M, y, tw, th);
         T("“" + qz.t + "”", M + 10, y + 12, tw - 20, 10.5, { col: INK, lh: 1.34, max: 7 });
         if (tn) {
@@ -48135,13 +48224,12 @@ var qrcode = function() {
         T(PLACE ? "The notes, where they were placed" : "That note, circled, among the others", X1, y, tw, 8.2, { col: MUTE });
         y = T("Visual data: the land they make together", X2, y, tw, 8.2, { col: MUTE }) + 12;
       }
-      y = T(SAYS.visual, M, y, CW, 10.2) + 14;
-      CON.shown.forEach(function (z) { item(z); });
-      y = page("Conclusion & findings") - 2;
-      sec(CONH.better, 130);
-      CON.better.forEach(function (t) { need(T(t, 0, 0, CW, 10.2, { dry: 1 }) + 8); y = T(t, M, y, CW, 10.2) + 8; });
-      y += 8;
-      sec(CONH.rec, 150);
+      body(SAYS.visual);
+      y += 4;
+      CON.adv.items.forEach(function (z) { item(z); });
+      body(CON.adv.end);
+      hd(CONH.rec, 120);
+      body(CONH.go);
       CON.rec.forEach(function (z, i) { z.t = say(z.t); item(z, i + 1); });
     }
     /* CLOSE */
@@ -48764,13 +48852,16 @@ var qrcode = function() {
       if (R.concl) {
         var CN9 = R.concl, HN9 = window.GSM_CONH || {};
         h1("#", "Conclusion & findings", CN9.head);
-        [["learned", 1], ["shown", 1], ["better", 0], ["rec", 1]].forEach(function (q) {
-          room(70);
-          kicker(HN9[q[0]], { col: ACC, size: 8, after: 11 });
-          "shown" === q[0] && para((window.GSM_SAYS || {}).visual || "", { size: 10 });
-          CN9[q[0]].forEach(function (z) { q[1] ? field(z.k.replace(/\.$/, ""), z.t, { size: 10 }) : para(z, { size: 10 }); });
-          y += 8;
-        });
+        var hd9 = function (t) { room(90); y += 6; kicker(t, { col: ACC, size: 8, after: 11 }); }, fl9 = function (z) { field(z.k.replace(/\.$/, ""), z.t, { size: 10 }); };
+        CN9.story.forEach(function (z) { hd9(z.h); z.p.forEach(function (t) { para(t, { size: 10 }); }); });
+        hd9(CN9.adv.h);
+        para(CN9.adv.lead, { size: 10 });
+        para((window.GSM_SAYS || {}).visual || "", { size: 10 });
+        CN9.adv.items.forEach(fl9);
+        para(CN9.adv.end, { size: 10 });
+        hd9(HN9.rec);
+        para(HN9.go, { size: 10 });
+        CN9.rec.forEach(fl9);
       }
       h1("#", "What is still open", "What the workbook does not settle yet, and what to ask next.");
       R.open.forEach(function (o) {
@@ -50394,7 +50485,7 @@ var qrcode = function() {
       hin = function (n) { return n.y > 118; },
       sumT = [].concat(ST.summary || [], (ST.stories || []).map(function (x) { return [].concat(x.text || []).join(" "); })).map(plain).join(" "),
       N = all.length, low = lowOf(all), acc = em(all, 1), ind = em(all, 3), def = em(all, 4),
-      o = { head: "", learned: [], shown: [], better: [], rec: [] };
+      o = { head: "", learned: [], shown: [], story: [], adv: null, rec: [] };
     /* ---- the conclusion in two or three sentences */
     if (T.prot) o.head = "The resistance is not to the change itself. It protects " + T.prot + ". The goal comes within reach when " + T.succ.replace("stops costing them what", "stops costing people what") + ".";
     else if (T.parts) o.head = "The resistance is not to the change itself. Each part of it protects something of its own: " + T.parts + ". The goal comes within reach when what each part protects is provided another way.";
@@ -50444,11 +50535,16 @@ var qrcode = function() {
     bl > 1 && o.shown.push({ k: "Notes with no words still count.", t: bl + " of the " + N + " notes carry an emotion and no words. In an interview or a survey they would be blank. Here each still shapes the land where it sits." });
     o.shown.length < 2 && o.shown.push({ k: "What is not known is visible too.", t: "Ground with no color has no notes near it. A written record hides what nobody asked; the landscape leaves it open, where it can be seen and filled in." });
     o.shown = o.shown.slice(0, 4);
-    /* ---- how we are better informed */
-    o.better = ["Before this, there was a goal and a sense that something stood in its way. Now there is a reading of what holds the situation in place, what already moves toward the goal, where the situation can shift and at what cost, and what is out of reach for now.",
-      "That changes what to do next. It moves effort away from persuading people one at a time and toward the few conditions their emotions rest on. It shows which move costs least and which to leave for last. And because the landscape can be drawn again after acting, it gives a way to see whether the situation is changing, not only whether the plan was carried out."];
-    var lk = /A lack of (\w+) is among the reasons/.exec(sumT);
-    lk && o.better.splice(1, 0, "It also corrects a first impression. The answers named a lack of " + lk[1] + " among the reasons the goal has not taken root, but the notes point more strongly elsewhere, so more " + lk[1] + " on its own is unlikely to be enough.");
+    /* ---- the story (v467, his ask: "write a story about the conclusion and findings. use headings"): the same findings, told in order,
+       each under its own heading. What the visual data added, and what that leaves the reader knowing, is its Advanced Insights */
+    var lk = /A lack of (\w+) is among the reasons/.exec(sumT), LN = o.learned, at0 = function (re) { return LN.filter(function (z) { return re.test(z.k); })[0]; }, sec = function (h, P) { P = P.filter(Boolean); P.length && o.story.push({ h: h, p: P }); },
+      hold = at0(/^What holds/), from = at0(/^The change is not|^Nothing yet/), way = at0(/^There is/), des = at0(/^What has been/), bare = function (z) { return z.k + " " + z.t; };
+    sec("Where it began", ["This started with a goal and a sense that something stood in its way. The answers and the " + N + " notes behind them turned that sense into something that can be described." + (lk ? " The first explanation was a lack of " + lk[1] + ", and the answers do name it. But the notes point more strongly elsewhere, so more " + lk[1] + " on its own is unlikely to be enough." : "")]);
+    hold && sec("What holds it in place", [bare(hold)]);
+    from && sec(helpAcc.length ? "What is already moving" : "What is missing", [(helpAcc.length && hold ? "The same place also holds the beginnings of the change. " : "") + (helpAcc.length ? from.t : bare(from))]);
+    sec(way && ind.length ? "The way across" : way ? "The gap between them" : "What has been designed", [way && bare(way), des && bare(des)]);
+    o.adv = { h: "Advanced Insights", lead: "Everything so far could be reached by reading the notes closely. What follows could not: it appeared only when the same notes were seen as a landscape.", items: o.shown,
+      end: "Together, these insights change what to do next. " + (low.length ? "They move effort away from persuading people one at a time and toward the few conditions their emotions rest on. " : "") + "They show which move costs least, which to leave for last, and what is out of reach for now. And because the landscape can be drawn again after acting, they give a way to see whether the situation itself is changing, not only whether a plan was carried out." };
     /* ---- recommendations */
     var fs = neutral(plain(TS.first)), cut = fs.search(/\. Then take up/), f1 = cut > 0 ? fs.slice(0, cut + 1) : fs, f2 = cut > 0 ? "T" + fs.slice(cut + 8) : "";
     f1 && o.rec.push({ k: "Begin where it costs least.", t: f1 });
@@ -50459,6 +50555,9 @@ var qrcode = function() {
     o.rec.push({ k: "Act small, then map again.", t: "Add notes after the first move and compare the two landscapes. If they point to a different goal, rewrite the goal." });
     ["learned", "shown", "rec"].forEach(function (k) { o[k].forEach(function (z) { z.t = neutral(z.t).trim(); }); });
     o.head = neutral(o.head);
+    o.story.forEach(function (z) { z.p = z.p.map(function (t) { return neutral(t).trim(); }); });
+    delete o.learned;
+    delete o.shown;
     return o;
   }
   window.gsmConclusion = function () { try { return read(); } catch (e) { window.console && console.warn("gsm conclusion", e); return null; } };
@@ -50477,11 +50576,11 @@ var qrcode = function() {
     strategy: "A strategy is a loose course of action that is revised as it unfolds. It suits conditions that are not orderly, where several outcomes are probable and there is no way to know which is right before acting. Start small, watch how people respond, and change course.",
     cite: "(Morin & Kern, 1999; Morin, 2008)",
   };
-  var H = { learned: "WHAT WE LEARNED", shown: "WHAT THE LANDSCAPE SHOWED THAT THE WORDS ALONE DID NOT", better: "HOW THIS LEAVES US BETTER INFORMED", rec: "RECOMMENDATIONS" };
+  var H = { rec: "Where the story goes next", go: "The story is not finished, and it can be steered. These are the steps the landscape recommends, in order." };
   window.GSM_CONH = H;
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   var css = "#gsm .gsmcon{border:1.5px solid #222;padding:16px 18px 10px;margin:26px 0 18px}#gsm .gsmcon h4{margin:0 0 10px;font:700 12px 'Questrial',sans-serif;letter-spacing:.16em}#gsm .gsmcon .ch{font-size:19px;line-height:1.4;color:#111;margin:0 0 6px}" +
-    "#gsm .gsmcon .cs{font-size:11px;letter-spacing:.14em;font-weight:700;color:#7a1d12;margin:20px 0 6px;padding-top:12px;border-top:1px solid #ddd}#gsm .gsmcon p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:#333}#gsm .gsmcon p b{color:#111}#gsm .gsmcon ol{margin:0;padding:0 0 0 20px}#gsm .gsmcon li{margin:0 0 9px;font-size:14.5px;line-height:1.55;color:#333}#gsm .gsmcon li b{color:#111}";
+    "#gsm .gsmcon h5{margin:20px 0 6px;font:400 18px/1.3 'Questrial',sans-serif;color:#111;letter-spacing:0;text-transform:none}#gsm .gsmcon .cadv{margin:22px 0 4px;padding:2px 0 2px 16px;border-left:3px solid #7a1d12}#gsm .gsmcon .cadv h5{margin-top:4px}#gsm .gsmcon p{margin:0 0 10px;font-size:14.5px;line-height:1.55;color:#333}#gsm .gsmcon p b{color:#111}#gsm .gsmcon ol{margin:0;padding:0 0 0 20px}#gsm .gsmcon li{margin:0 0 9px;font-size:14.5px;line-height:1.55;color:#333}#gsm .gsmcon li b{color:#111}";
   function place() {
     var P = document.getElementById("gsm-pat");
     if (!P) return false;
@@ -50506,8 +50605,8 @@ var qrcode = function() {
             var e = document.createElement("div"), para = function (z) { return "<p><b>" + esc(z.k) + "</b> " + esc(z.t) + "</p>"; };
             e.className = "gsmcon";
             e._k = k;
-            e.innerHTML = '<h4>CONCLUSION &amp; FINDINGS</h4><p class="ch">' + esc(o.head) + '</p><div class="cs">' + H.learned + "</div>" + o.learned.map(para).join("") + '<div class="cs">' + H.shown + "</div><p>" + esc(window.GSM_SAYS.visual) + "</p>" + o.shown.map(para).join("") +
-              '<div class="cs">' + H.better + "</div>" + o.better.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + '<div class="cs">' + H.rec + "</div><ol>" + o.rec.map(function (z) { return "<li><b>" + esc(z.k) + "</b> " + esc(z.t) + "</li>"; }).join("") + "</ol>";
+            e.innerHTML = '<h4>CONCLUSION &amp; FINDINGS</h4><p class="ch">' + esc(o.head) + "</p>" + o.story.map(function (z) { return "<h5>" + esc(z.h) + "</h5>" + z.p.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join(""); }).join("") +
+              '<div class="cadv"><h5>' + esc(o.adv.h) + "</h5><p>" + esc(o.adv.lead) + "</p><p>" + esc(window.GSM_SAYS.visual) + "</p>" + o.adv.items.map(para).join("") + "<p>" + esc(o.adv.end) + "</p></div><h5>" + esc(H.rec) + "</h5><p>" + esc(H.go) + "</p><ol>" + o.rec.map(function (z) { return "<li><b>" + esc(z.k) + "</b> " + esc(z.t) + "</li>"; }).join("") + "</ol>";
             P.insertBefore(e, last.nextSibling);
             old = e;
           }
