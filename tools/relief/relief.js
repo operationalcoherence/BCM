@@ -1101,7 +1101,9 @@ normal = bumpN(-vViewPosition, normal, rkH * rkM * 0.9);`)
     if (o.at) { const x = o.at[0], y = o.at[1]; see(new THREE.Vector3(X(x), gH(x, y), Z(y)), Math.max(controls.minDistance, (o.span || 190) / 2 / (th * camera.aspect))); }
     else { const t = new THREE.Vector3(0, (BASE + hMax) / 2, 0); let d = 440;
       /* on a dark page the block's sides melt into it, so the land itself fills the picture */
-      const fit = o.bg ? [] : corners; if (o.bg) for (let k = 0; k <= 12; k++) [[k / 12 * W, 0], [k / 12 * W, H / 2], [k / 12 * W, H], [0, k / 12 * H], [W, k / 12 * H]].forEach(p => fit.push(new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + (p[1] ? 0 : 10), Z(p[1]))));
+      const fit = o.bg ? [] : corners.slice(); if (o.bg) for (let k = 0; k <= 12; k++) [[k / 12 * W, 0], [k / 12 * W, H / 2], [k / 12 * W, H], [0, k / 12 * H], [W, k / 12 * H]].forEach(p => fit.push(new THREE.Vector3(X(p[0]), gH(p[0], p[1]) + (p[1] ? 0 : 10), Z(p[1]))));
+      /* real hills stand inside the block too, so a peak is never cut off */
+      for (let i = 1; i < 16; i++) for (let j = 1; j < 12; j++) { const x = i / 16 * W, y = j / 12 * H; fit.push(new THREE.Vector3(X(x), gH(x, y), Z(y))); }
       for (let k = 0; k < 8; k++) { see(t, d); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; fit.forEach(c => { const q = c.clone().project(camera); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
         const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
         t.add(up.multiplyScalar((y0 + y1) / 2 * th * d)).add(rt.multiplyScalar((x0 + x1) / 2 * th * d * camera.aspect)); d *= Math.max(x1 - x0, (y1 - y0) / (o.band || 1)) / 2 / 0.96; }

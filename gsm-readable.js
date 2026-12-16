@@ -46955,13 +46955,13 @@ var qrcode = function() {
   }
   async function placeFlat(R) {
     try {
-      var N = R.notes.filter(function (n) { return n.place && isFinite(n.x) && isFinite(n.y); }), AR = 612 / 430,
+      var N = R.notes.filter(function (n) { return n.place && isFinite(n.x) && isFinite(n.y); }), AR = 612 / 470,
         wx = function (g) { return ((g + 180) / 360) * 256; },
         wy = function (t) { var q = Math.sin((t * Math.PI) / 180); return (0.5 - Math.log((1 + q) / (1 - q)) / (4 * Math.PI)) * 256; },
         X = [], Y = [];
       N.forEach(function (n) { (n.area || [[n.x, n.y]]).forEach(function (a) { X.push(wx(+a[1])); Y.push(wy(+a[0])); }); });
       var x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y), bw = Math.max(x1 - x0, 1e-5), bh = Math.max(y1 - y0, 1e-5),
-        ww = Math.max(bw * 1.42, bh * 1.42 * AR), z = 18;
+        ww = Math.max(bw * 1.34, bh * 1.3 * AR), z = 18;
       /* the zoom whose road names print large enough to read */
       while (z > 2 && ww * Math.pow(2, z) > 1260) z--;
       var k = Math.pow(2, z), Wd = Math.round(Math.max(ww * k, 620)), Hd = Math.round(Wd / AR), ox = ((x0 + x1) / 2) * k - Wd / 2, oy = ((y0 + y1) / 2) * k - Hd / 2, S = 2,
@@ -46984,9 +46984,14 @@ var qrcode = function() {
         J.forEach(function (t) { t.im && g.drawImage(t.im, (t[0] * 256) / f - ox, (t[1] * 256) / f - oy, 256 / f + 0.5, 256 / f + 0.5); });
         return got / J.length;
       };
+      g.filter = "brightness(1.18)";
       if ((await layer("World_Imagery", z < 18 ? 1 : 0)) < 0.6) return null;
+      /* the photo is lightened a little, and the names made brighter than on the screen, so both read on paper */
+      var lit = function (f) { try { g.filter = f; } catch (e) {} };
+      lit("brightness(2)");
       await layer("Reference/World_Transportation", 0);
       await layer("Reference/World_Boundaries_and_Places", 0);
+      lit("none");
       var col = function (n) { var en = null != n.e && R.emo[n.e] ? R.emo[n.e].toLowerCase() : "", b = R.bar.filter(function (q) { return q.n.toLowerCase() === en; })[0]; return b ? "rgb(" + b.c.join(",") + ")" : null; },
         px = function (n) { return [wx(n.y) * k - ox, wy(n.x) * k - oy]; }, rr = N.length > 120 ? 11 : N.length > 50 ? 15 : 18;
       N.forEach(function (n) {
@@ -47319,7 +47324,7 @@ var qrcode = function() {
           pose.bg = "#111111"; pose.print = 1;
           return { pose: pose, lab: "ends" };
         });
-      var SH = (await shoot(land, false, [{ pose: { az: az0, el: PLC ? 30 : 41.3, print: 1 }, lab: "few" }, { pose: { az: az0 - 22, el: 30, bg: "#111111", print: 1, band: 0.55 }, lab: "ends" }].concat(segs))) || [];
+      var SH = (await shoot(land, false, [{ pose: { az: az0, el: PLC ? 30 : 41.3, print: 1 }, lab: "few" }, { pose: { az: az0 - (PLC ? 12 : 22), el: PLC ? 26 : 30, bg: "#111111", print: 1, band: PLC ? 0.6 : 0.55 }, lab: "ends" }].concat(segs))) || [];
       R.noted = SH[0];
       R.wide1 = SH[1];
       R.segs = SH.slice(2);
@@ -47893,7 +47898,7 @@ var qrcode = function() {
         if (!z[0]) return;
         y = K(z[1], M, y);
         y = T(z[2], M, y, CW, 9.6) + 6;
-        y = img(z[0], 14, y, W - 28, 246) + 12;
+        y = img(z[0], 6, y, W - 12, 284) + 8;
       });
       R.real.cr && T(R.real.cr, M, 734, CW, 6.5, { col: MUTE });
     }
@@ -47979,7 +47984,7 @@ var qrcode = function() {
       kind("Qualitative data, placed");
       y = title(1 === nl ? "One note, where it was placed" : nl + " notes, where they were placed", 62, 22);
       pl && R.loc && (y = T(R.loc, M, y - 4, CW, 10.5, { col: MUTE }) + 4);
-      y = (pl ? img(im, 0, y + 6, W, 430) : lineMap(y + 6)) + 18;
+      y = (pl ? img(im, 0, y + 6, W, 470) : lineMap(y + 6)) + 18;
       if (R.key && R.key.length) {
         y = K("What each symbol marks", M, y) + 2;
         var kw = CW / 4;
@@ -48015,10 +48020,10 @@ var qrcode = function() {
       if (nr) {
         y = K("On the real land", M, y);
         y = T("Each pin is a note, standing where it was placed, in the color of its emotion.", M, y, CW, 9.6) + 4;
-        y = img(nr, 14, y, W - 28, 244) + 10;
+        y = img(nr, 6, y, W - 12, 284) + 8;
         y = K("As the landscape they make", M, y);
         y = T("The same notes and the same place, but its hills are gone: here the height comes from the emotions. Acceptance is high, indifference a ridge, and distrust, aggression, and defiance low. Plain ground has no notes near it.", M, y, CW, 9.6) + 4;
-        y = img(ni, 14, y, W - 28, 262) + 6;
+        y = img(ni, 14, y, W - 28, 256) + 6;
         return;
       }
       y = img(ni, 10, y + 2, W - 20, 400) + 16;
@@ -48059,7 +48064,7 @@ var qrcode = function() {
     if (R.story.length) {
       page();
       mark("The story");
-      y = (await band(R.wide1, 0, 226, 0.5)) ? 246 : 50;
+      y = (await band(R.wide1, 0, PLACE ? 256 : 226, 0.5)) ? (PLACE ? 276 : 246) : 50;
       y = title("The story", y, 27) - 2;
       var sz = 11.5, st = function (s) { return R.story.reduce(function (a, p) { return a + T(p, 0, 0, CW, s, { dry: 1 }) + 9; }, 0); };
       while (st(sz) > 722 - y && sz > 9) sz -= 0.25;
