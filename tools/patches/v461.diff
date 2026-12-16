@@ -1,0 +1,495 @@
+diff --git a/gsm-readable.js b/gsm-readable.js
+index ce74f68..3be442e 100644
+--- a/gsm-readable.js
++++ b/gsm-readable.js
+@@ -29979,7 +29979,7 @@ window.gsmWhose = function (yours, project, person) {
+       }
+       (!(function () {
+         var t = document.getElementById("gsm-ver");
+-        t && (t.textContent = "v460"); /* bump with every version */
++        t && (t.textContent = "v461"); /* bump with every version */
+       })(),
+         document.getElementById("gsm-save").addEventListener("click", r),
+         document.getElementById("gsm-save2").addEventListener("click", function () {
+@@ -44021,6 +44021,159 @@ var qrcode = function() {
+     }, 250);
+ })();
+ 
++/* v461 (Gregory, 15 Dec 2026: "make sure all PII and DII is removed from the admin/research feature when i get it").
++   gsmDeId(workbook, opt) returns a copy with what identifies someone taken out. It runs on the sharer's device before
++   anything is sent, and again on the admin page on everything it reads, so nothing downstream ever holds it.
++   Fields are copied from a list, never by leaving some out. In text it removes by default: any capitalized word inside a
++   sentence goes unless it is on the short list below, with names, places, organizations, contacts, links, addresses, dates,
++   and long numbers. Each becomes ▮▮▮, which the engine does not read as a word. Fixed rules, so it can miss something
++   (a name in lowercase that is not a common one, a description only one person fits): the notices say so.
++   opt: {names: [..], voices: {}} where voices is a map kept across a project's workbooks. */
++!(function () {
++  var M = "▮▮▮",
++    set = function (s) { var o = Object.create(null); s.split(" ").forEach(function (w) { o[w] = 1; }); return o; },
++    /* common given names that are not also everyday words; matched in any case */
++    GIVEN = set("aaron abigail adam adrian aidan alan albert alejandro alex alexander alexandra alexis alfred alice alicia allison amanda amber amy ana andrea andrew angela anita ann anna anne annie anthony antonio ariana arthur ashley barbara becky ben benjamin bernard beth betty beverly bob bobby bonnie brad bradley brandon brenda brendan brent brian bruce bryan caitlin caleb cameron carl carla carlos carmen carol caroline carolyn casey catherine cathy cheryl chloe chris christian christina christine christopher cindy claire claudia cody colin connie connor corey courtney craig crystal curtis cynthia dan daniel danielle darren dave david deborah debra denise dennis derek diana diane diego dominic donald donna doris dorothy doug douglas dylan edgar eduardo edward edwin eileen elaine eleanor elena elijah elizabeth ellen emily emma eric erica erik erin ethan eugene eva evan evelyn felipe fernando fiona florence frances francis francisco fred frederick gabriel gail gary geoffrey george gerald gina gloria gordon greg gregory gwen hannah harold harry heather hector heidi helen henry herbert howard hugh ian irene isaac isabella ivan jack jacob jacqueline jaime james jamie jane janet janice jared jason javier jean jeff jeffrey jenna jennifer jenny jeremy jerry jesse jessica jill jim jimmy joan joanna joanne joe joel john johnny jon jonathan jordan jorge jose joseph josh joshua joyce juan judith judy julia julian julie justin karen karl kate katherine kathleen kathryn kathy katie keith kelly ken kenneth kevin kim kimberly kristen kristin kyle lance larry laura lauren laurie lawrence leah lee leo leon leonard leslie linda lindsay lisa liz logan lori louis louise lucas lucy luis luke lynn madeline manuel marcia marcus margaret maria marie marilyn mario marissa marjorie marlene marsha martha martin marvin mary mateo matt matthew maureen maurice max megan melanie melissa michael michelle miguel mike mildred mitchell molly monica nancy naomi natalie nathan neil nicholas nick nicole noah nora norma norman oliver olivia omar oscar pablo pam pamela patricia patrick paul paula pedro peggy peter philip phillip phyllis rachel rafael ralph ramon randy raymond rebecca regina renee ricardo richard rick ricky rita roberta robert roberto robin rodney roger roland ronald ronnie rosa rosemary roy russell ruth ryan sally samantha samuel sandra sandy sara sarah scott sean sergio seth shannon sharon shawn sheila shelley sherry shirley simon sofia sonia sophia sophie stacy stanley stephanie stephen steve steven stuart sue susan suzanne sylvia tamara tammy tanya tara teresa terri terry theodore theresa thomas tiffany tim timothy tina todd tom tommy tony tracy travis trevor tyler valerie vanessa vernon veronica vicki victor victoria vincent virginia vivian walter warren wayne wendy wesley whitney william yolanda yvonne zachary zoe"),
++    /* capitalized words that identify nobody */
++    KEEP = set("I I'm I've I'd I'll Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Spring Summer Fall Autumn Winter Acceptance Indifference Distrust Aggression Defiance English Spanish Internet Covid Q Q1 Q2 Q3 Q4 Q5 Q6 Q7 GOAL BCM HOA FEMA NGO GIS US USA UK EU AI IT HR PR CEO CAS NFPA OK PM AM TV FAQ DIY PPE EMS EMT KPI ROI"),
++    /* words that open a sentence and may stand before a name */
++    OPEN = set("a an the this that these those there here when where while if as at in on of for from with without by to and but or so yet because since after before until once our my your his her their its we you he she they it who what why how which some many most all both each every any no not one two three several few other another also then now only even just still maybe perhaps however although though about over under between among during through via per like unlike including"),
++    AL = "\\p{L}\\p{M}";
++  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
++  function scrub(t, X) {
++    if (typeof t !== "string" || !t) return t;
++    var up = (t.match(/\p{Lu}/gu) || []).length, lo = (t.match(/\p{Ll}/gu) || []).length;
++    /* written in capitals: read as ordinary text, or every word would look like a name */
++    if (up > 12 && up > 1.5 * lo) t = t.toLowerCase();
++    t = t
++      .replace(/\b[\w.+-]+\s?@\s?[\w-]+(\.[\w-]+)+/g, M)
++      .replace(/\b(?:https?:\/\/|www\.)\S+/gi, M)
++      .replace(/\b[a-z0-9-]+\.(?:com|org|net|gov|edu|us|io|co|info)\b(?:\/\S*)?/gi, M)
++      .replace(/(^|[^\w])@[\w.]{2,}/g, "$1" + M)
++      .replace(/-?\b\d{1,3}\.\d{3,}\b/g, M)
++      .replace(/\(?(?:\+?\d[\s().-]{0,2}){7,}/g, function (m) { return /^\d{1,3}(,\d{3})+$/.test(m.trim()) ? m : M + (/\s$/.test(m) ? " " : ""); })
++      .replace(/\b\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}\b/g, M)
++      .replace(/(^|[^\d,.$])\d{5,}(?![\d,])/g, "$1" + M)
++      .replace(new RegExp("\\b\\d+[a-z]?\\s+(?:[" + AL + "]+\\s+){1,3}(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr|court|ct|boulevard|blvd|circle|cir|highway|hwy|terrace|parkway|pkwy)\\b\\.?", "giu"), M);
++    X.names.forEach(function (r) { t = t.replace(r, M); });
++    t = t.replace(new RegExp("(?:Mr|Mrs|Ms|Mx|Dr|Prof|Rev|Sgt|Capt|Lt)\\.?\\s+\\p{Lu}[" + AL + "'’-]*", "gu"), M);
++    var out = "", at = 0, re = new RegExp("(?<![" + AL + "\\d])[" + AL + "][" + AL + "\\d'’-]*", "gu"), m;
++    while ((m = re.exec(t))) {
++      var w = m[0], base = w.replace(/['’]s$/, "").replace(/['’-]+$/, ""), l = base.toLowerCase(), cap = /^\p{Lu}/u.test(w), go = false;
++      if (GIVEN[l] && (cap || !X.low[l])) go = true;
++      else if (cap && !KEEP[base.replace(/’/g, "'")] && !/^Q\d?$/.test(base)) {
++        var before = t.slice(0, m.index), first = /(^|[.!?:;•\n\r]|[-–—]\s)[\s"“”'‘(\[*]*$/.test(before);
++        /* an opening word inside a sentence ("If it's not broken") is not a name */
++        if (!first) go = !OPEN[l];
++        else if (/^\p{Lu}{2,}s?$/u.test(base)) go = true;
++        else if (X.seen[l]) go = true;
++        else if (/['’]s$/.test(w) && !OPEN[l] && !/^(let|here|today|everyone|everybody|nobody|someone|people|community|tomorrow)$/.test(l)) go = true;
++        else if (!OPEN[l]) {
++          var nx = new RegExp("^['’s]*\\s+(\\p{Lu}[" + AL + "'’-]*)", "u").exec(t.slice(m.index + w.length));
++          nx && !KEEP[nx[1].replace(/’/g, "'")] && (go = true);
++        }
++        go && base.length > 2 && !OPEN[l] && (X.seen[l] = 1);
++      }
++      if (go) ((out += t.slice(at, m.index) + M), (at = m.index + w.length));
++    }
++    t = out + t.slice(at);
++    return t
++      .replace(/(?:#\s?)?\b\d+[A-Za-z]?\s+(?=▮)/g, "")
++      .replace(/▮▮▮(?:(?:\s*[,&.-]?\s*|\s+(?:of|the|and|de|la|del|van|von)\s+(?:the\s+)?)▮▮▮)+/g, M);
++  }
++  function nameRe(L) {
++    var S = Object.create(null);
++    L.forEach(function (n) {
++      n = String(n || "").replace(/\s+/g, " ").trim();
++      if (!n || /^(mine|me|you|everyone|anonymous)$/i.test(n) || /^(R|Person|Respondent|Voice) ?\d+$/i.test(n)) return;
++      n.length > 2 && (S[n] = 1);
++      n.split(/[\s,.]+/).forEach(function (p) { p.length > 2 && !OPEN[p.toLowerCase()] && (S[p] = 1); });
++    });
++    return Object.keys(S).sort(function (a, b) { return b.length - a.length; }).map(function (n) {
++      return new RegExp("(?<![" + AL + "\\d])" + esc(n) + "(?:['’]s)?(?![" + AL + "\\d])", "giu");
++    });
++  }
++  function voice(v, V) {
++    v = typeof v === "string" ? v.trim() : v;
++    if (!v || typeof v !== "string") return v;
++    if (/^mine$/i.test(v)) return "Mine";
++    var k = "v:" + v.toLowerCase();
++    if (!V[k]) V[k] = "Voice " + (Object.keys(V).length + 1);
++    return V[k];
++  }
++  var ARR = function (x) { return Array.isArray(x) ? x : []; },
++    OBJ = function (x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; },
++    ISO = /^\d{4}-\d\d-\d\d(T[\d:.]+Z?)?$/;
++  /* strings and the keys of maps, at any depth; ids, dates and Q.n are left as they are */
++  function deep(v, X) {
++    if (typeof v === "string") return ISO.test(v) || /^Q\.\d$/.test(v) ? v : scrub(v, X);
++    if (Array.isArray(v)) return v.map(function (y) { return deep(y, X); });
++    if (v && typeof v === "object") {
++      var o = {};
++      Object.keys(v).forEach(function (k) { k === "w" || k === "by" || (o[deep(k, X)] = deep(v[k], X)); });
++      return o;
++    }
++    return v;
++  }
++  function deId(w, opt) {
++    if (!w || typeof w !== "object") return w;
++    opt = opt || {};
++    var P = OBJ(w.p), V = opt.voices || {}, N = [w.who].concat(opt.names || []), X, loc = String((P.loc && P.loc.name) || "") + "," + String(P.name || "");
++    ARR(w.others).forEach(function (o) { o && N.push(o.name); });
++    [w.m, P.m].forEach(function (L) { ARR(L).forEach(function (n) { Array.isArray(n) && typeof n[9] === "string" && N.push(n[9]); }); });
++    ARR(w.log).concat(ARR(w.acts)).forEach(function (l) { l && N.push(l.w); });
++    ARR(w.links).forEach(function (l) { l && N.push(l.by); });
++    /* the place the map was opened on, part by part */
++    loc.split(",").forEach(function (s) { s = s.replace(/\d+/g, " ").replace(/\s+/g, " ").trim(); s.length > 3 && N.push(s); });
++    X = { names: nameRe(N.filter(function (n, i) { return n && N.indexOf(n) === i; })), seen: Object.create(null), low: Object.create(null) };
++    ARR(w.voices).forEach(function (v) { voice(v, V); });
++    /* where notes lie on the place map: kept to each other, moved off the Earth's real place */
++    var c0 = null;
++    ARR(P.m).forEach(function (n) {
++      if (c0 || !Array.isArray(n)) return;
++      c0 = n.length > 10 && isFinite(+n[9]) && n[9] !== null && n[9] !== "" ? [+n[9], +n[10]] : [+n[1] || 0, +n[2] || 0];
++    });
++    c0 = c0 || [0, 0];
++    var mv = function (v, i) { return Math.round((v - c0[i]) * 1e5) / 1e5; },
++      note = function (n, place) {
++        if (!Array.isArray(n)) return null;
++        var c = n.slice(0, 9), on = n.length > 10 && typeof n[9] === "number";
++        c[3] = scrub(typeof c[3] === "string" ? c[3] : "", X);
++        c.length > 7 && (c[7] = voice(c[7], V));
++        if (place) {
++          on || ((c[1] = mv(+c[1] || 0, 0)), (c[2] = mv(+c[2] || 0, 1)));
++          c[4] = Array.isArray(c[4]) ? c[4].map(function (q) { return Array.isArray(q) ? [mv(+q[0] || 0, 0), mv(+q[1] || 0, 1)] : null; }).filter(Boolean) : null;
++          on && ((c[9] = mv(+n[9], 0)), (c[10] = mv(+n[10], 1)));
++        } else c[4] = null;
++        return c;
++      };
++    /* twice: a name met inside one sentence is then known where it opens another */
++    var run = function () {
++      var o = {
++        goal: scrub(String(w.goal || ""), X),
++        a: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return scrub(String(ARR(w.a)[i] || ""), X); }),
++        m: ARR(w.m).map(function (n) { return note(n, false); }).filter(Boolean),
++        p: { m: ARR(P.m).map(function (n) { return note(n, true); }).filter(Boolean) },
++        voices: ARR(w.voices).map(function (v) { return voice(v, V); }),
++        links: ARR(w.links).map(function (l) { return { f: l && l.f, t: l && l.t, r: l && l.r, w: scrub(String((l && l.w) || ""), X), src: l && l.src, at: l && l.at }; }),
++        log: ARR(w.log).map(function (l) { return { t: l && l.t, k: l && l.k, i: l && /^(goal|Q\.\d|n[a-z0-9]+)$/.test(l.i || "") ? l.i : "", d: (/\(Q\d\)/.exec((l && l.d) || "") || [""])[0] }; }),
++        others: [],
++        who: "",
++        fig: {},
++        sv: w.sv || 2,
++        view: w.view === "place" ? "place" : "line",
++      };
++      if (ARR(P.m).length && (P.loc || P.c)) ((o.p.loc = { name: "", lat: 0, lng: 0 }), (o.p.c = [0, 0, (P.c && +P.c[2]) || 14]), (o.p.name = ""), P.reach && (o.p.reach = P.reach));
++      ["decisions", "asks", "acts", "eh", "ls", "mt", "gone", "remap"].forEach(function (k) { w[k] != null && (o[k] = deep(w[k], X)); });
++      return o;
++    };
++    run();
++    return run();
++  }
++  window.gsmDeId = deId;
++  window.gsmDeId.text = function (t, names) { return scrub(String(t || ""), { names: nameRe(names || []), seen: Object.create(null), low: Object.create(null) }); };
++})();
++
+ /* v314: F8 step 5b - the admin page (#bcmadmin). Only operationalcoherence@gmail.com can read across projects
+    (the rules check the signed-in Google email). Counts only, read on opening and on Refresh. */
+ !(function () {
+@@ -44202,7 +44355,7 @@ var qrcode = function() {
+         mn = function (a, b) { return a && b ? Math.round((b - a) / 60000) : ""; },
+         aq = (w.a || []).map(function (x) { return !!String(x || "").trim(); }),
+         stop = aq.indexOf(false);
+-      o.t0 = t0 ? new Date(t0).toISOString() : "";
++      o.t0 = t0 ? new Date(t0).toISOString().slice(0, 10) : "";
+       o.toGrasp = g.every(Boolean) ? mn(t0, Math.max.apply(null, g)) : "";
+       o.designing = d5.length ? mn(Math.min.apply(null, d5), t1) : "";
+       o.days = Object.keys(days).length || "";
+@@ -44261,9 +44414,9 @@ var qrcode = function() {
+   }
+   function recOf(x) {
+     var b = x.b, o = {
+-      recorded: new Date().toISOString(), project: x.p.name, project_id: x.p.id, project_started: x.p.created ? new Date(x.p.created).toISOString().slice(0, 10) : "",
++      recorded: new Date().toISOString(), project: x.p.name, project_id: x.p.code, project_started: x.p.created ? new Date(x.p.created).toISOString().slice(0, 10) : "",
+       scope: x.k > 1 || x.who === "Everyone together" ? "project" : "respondent", respondent: x.who, respondents: x.k, voice: x.voice, research_consent: x.rc || (x.who === "Everyone together" ? (st.research ? "yes (only those who said yes)" : "mixed") : ""), map: b.map,
+-      last_saved: x.at ? new Date(x.at).toISOString() : "", questions_answered: b.answered, notes: b.notes, notes_with_emotion: b.n, notes_without_emotion: b.notes - b.n,
++      last_saved: x.at ? new Date(x.at).toISOString().slice(0, 10) : "", questions_answered: b.answered, notes: b.notes, notes_with_emotion: b.n, notes_without_emotion: b.notes - b.n,
+     };
+     EORD.forEach(function (k) {
+       var e = EMN[k].toLowerCase();
+@@ -44325,9 +44478,9 @@ var qrcode = function() {
+           var a = H[i - 1][1], b = H[i][1];
+           if (a == null || b == null || a === b) continue;
+           var ta = Date.parse(H[i - 1][0] || ""), tb = Date.parse(H[i][0] || "");
+-          out.push({ project: x.p.name, project_id: x.p.id, respondent: x.who, voice: x.voice, research_consent: x.rc, note: "note " + nn,
++          out.push({ project: x.p.name, project_id: x.p.code, respondent: x.who, voice: x.voice, research_consent: x.rc, note: "note " + nn,
+             from: EMN[a], to: EMN[b], from_height: RK[a], to_height: RK[b], through_indifference: a === 3 || b === 3 ? "yes" : "no",
+-            steps_of_height: Math.abs(RK[a] - RK[b]), changed_at: H[i][0] || "", days_since_previous: ta && tb ? Math.round((tb - ta) / 864e5 * 10) / 10 : "" });
++            steps_of_height: Math.abs(RK[a] - RK[b]), changed_at: String(H[i][0] || "").slice(0, 10), days_since_previous: ta && tb ? Math.round((tb - ta) / 864e5 * 10) / 10 : "" });
+         }
+       });
+     });
+@@ -44340,7 +44493,7 @@ var qrcode = function() {
+       if (x.who === "Everyone together") return;
+       var L = Array.isArray((x.ws[0].w || {}).ls) ? x.ws[0].w.ls : [];
+       L.forEach(function (sn) {
+-        var o = { project: x.p.name, project_id: x.p.id, respondent: x.who, voice: x.voice, research_consent: x.rc, date: sn.d, map: sn.map || "", notes: sn.n };
++        var o = { project: x.p.name, project_id: x.p.code, respondent: x.who, voice: x.voice, research_consent: x.rc, date: sn.d, map: sn.map || "", notes: sn.n };
+         EORD.forEach(function (k) {
+           var e = EMN[k].toLowerCase();
+           o[e] = (sn.c || [])[k] || 0;
+@@ -44715,9 +44868,9 @@ var qrcode = function() {
+   }
+   function astRec(c, r) {
+     return {
+-      recorded: new Date().toISOString(), project: c.p.name, project_id: c.p.id, respondent: c.who, respondents: c.ws.length,
++      recorded: new Date().toISOString(), project: c.p.name, project_id: c.p.code, respondent: c.who, respondents: c.ws.length,
+       research_consent: c.i < 0 ? (st.research ? "yes (only those who said yes)" : "mixed") : c.ws[0].rc || "",
+-      last_saved: new Date(Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at || 0; })))).toISOString(),
++      last_saved: new Date(Math.max.apply(null, [0].concat(c.ws.map(function (w) { return w.at || 0; })))).toISOString().slice(0, 10),
+       story: r ? { told: c.told || astTold(c, r), intro: r.intro, summary: r.summary, stories: r.stories, made_of: r.meta, sentences_left_out: r.left_out } : null,
+     };
+   }
+@@ -44883,6 +45036,14 @@ var qrcode = function() {
+     var u = me();
+     return !!(u && !u.anon && String(u.email || "").toLowerCase() === ADMIN);
+   }
++  function pidOf(d) {
++    var pp = d.ref && d.ref.parent && d.ref.parent.parent;
++    return pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1];
++  }
++  /* a respondent's own voice, under the same number as in the notes of their project */
++  function voiceOf(v, V) {
++    return v ? window.gsmDeId({ voices: [v] }, { voices: V }).voices[0] : "";
++  }
+   function load() {
+     st.busy = true;
+     st.msg = "";
+@@ -44896,22 +45057,27 @@ var qrcode = function() {
+           M.getDocs(M.collection(S.db, "solo")).catch(function (e) { return { docs: [], err: e }; })]);
+       })
+       .then(function (res) {
++        /* v461: everything is cleaned as it is read. Names are used only to take them out of the text, then dropped.
++           Your own projects keep their name in the PROJECTS table, for you; exports always carry the number. */
++        var own = (me() || {}).uid, K = {};
++        res[0].docs.forEach(function (d) { var x = d.data(); K[d.id] = { names: [x.name, x.leadName], voices: {}, lead: x.leadName }; });
++        res[1].docs.forEach(function (d) { var x = d.data(), k = pidOf(d); (K[k] = K[k] || { names: [], voices: {} }).names.push(x.name); });
+         st.P = res[0].docs.map(function (d) {
+-          var x = d.data();
+-          return { id: d.id, name: x.name || "Untitled", lead: x.lead || "", leadName: x.leadName || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0, goal: x.goal || "", map: x.map || null, goalRevs: Array.isArray(x.goalRevs) ? x.goalRevs.length : 0 };
++          var x = d.data(), goal = window.gsmDeId({ goal: x.goal || "" }, K[d.id]).goal;
++          return { id: d.id, code: d.id.slice(0, 6), name: "Project " + d.id.slice(0, 6), own: x.lead && x.lead === own ? x.name || "Untitled" : "", lead: x.lead || "", created: tms(x.created), updated: tms(x.updated), exports: +x.exports || 0, goal: goal, map: null, goalRevs: Array.isArray(x.goalRevs) ? x.goalRevs.length : 0 };
+         });
+         st.W = res[1].docs.map(function (d) {
+           var x = d.data(),
+             c = count(x),
+-            pp = d.ref && d.ref.parent && d.ref.parent.parent;
+-          return { pid: pp ? pp.id : String((d.ref && d.ref.path) || "").split("/")[1], uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: x.voice || "", w: wbOf(x), rc: x.data && x.data.privacy && x.data.privacy.rc != null ? (x.data.privacy.rc === 1 ? "yes" : "no") : "not asked" };
++            k = pidOf(d);
++          return { pid: k, uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: voiceOf(x.voice, K[k].voices), w: window.gsmDeId(wbOf(x), K[k]), rc: x.data && x.data.privacy && x.data.privacy.rc != null ? (x.data.privacy.rc === 1 ? "yes" : "no") : "not asked" };
+         });
+         /* each shared solo workbook stands as a project of one, under its own number, never its author's name */
+         st.soloErr = res[2].err ? errText(res[2].err) : "";
+         res[2].docs.forEach(function (d) {
+-          var x = d.data(), c = count(x), w = wbOf(x), id = "solo-" + d.id, pv = x.data && x.data.privacy;
+-          st.P.push({ id: id, solo: 1, name: "Solo workbook " + d.id.slice(0, 5), lead: "", leadName: "", created: tms(x.started), updated: tms(x.saved), exports: 0, goal: (w && w.goal) || "", map: null, goalRevs: 0 });
+-          st.W.push({ pid: id, solo: 1, uid: d.id, name: x.name || "", at: tms(x.saved), answered: c.answered, notes: c.notes, voice: "", w: w, rc: pv && pv.rc === 1 ? "yes" : "no" });
++          var x = d.data(), c = count(x), w = window.gsmDeId(wbOf(x), { names: [x.name] }), id = "solo-" + d.id, pv = x.data && x.data.privacy;
++          st.P.push({ id: id, code: "solo-" + d.id.slice(0, 6), solo: 1, name: "Solo workbook " + d.id.slice(0, 6), own: "", lead: "", created: tms(x.started), updated: tms(x.saved), exports: 0, goal: (w && w.goal) || "", map: null, goalRevs: 0 });
++          st.W.push({ pid: id, solo: 1, uid: d.id, at: tms(x.saved), answered: c.answered, notes: c.notes, voice: "", w: w, rc: pv && pv.rc === 1 ? "yes" : "no" });
+         });
+         st.busy = false;
+         st.at = Date.now();
+@@ -44933,15 +45099,15 @@ var qrcode = function() {
+     return h + '<table class="ewb"><thead><tr><th>WORKBOOK</th><th>STARTED SHARING</th><th>QUESTIONS</th><th>NOTES</th><th>RESEARCH</th><th>LAST CHANGE</th><th></th></tr></thead><tbody>' +
+       R.map(function (w) {
+         var p = st.P.filter(function (x) { return x.id === w.pid; })[0];
+-        return '<tr><td data-h="WORKBOOK"><span><b>' + esc(w.name || "No name given") + "</b>" + (w.at && Date.now() - w.at < NOWMS ? '<span class="enow">NOW</span>' : "") + '<span class="ev">' + esc(p.name) + "</span></span></td>" +
++        return '<tr><td data-h="WORKBOOK"><span><b>' + esc(p.name) + "</b>" + (w.at && Date.now() - w.at < NOWMS ? '<span class="enow">NOW</span>' : "") + "</span></td>" +
+           '<td data-h="STARTED">' + esc(p.created ? new Date(p.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—") + "</td>" +
+           '<td data-h="QUESTIONS">' + w.answered + " of 7</td>" + '<td data-h="NOTES">' + w.notes + "</td>" + '<td data-h="RESEARCH">' + esc(w.rc) + "</td>" + '<td data-h="LAST CHANGE">' + esc(ago(w.at)) + "</td>" +
+           "<td>" + (w.w ? '<button type="button" class="btn" data-a="sfile" data-p="' + esc(w.pid) + '">Save as a file</button>' : '<span class="ev">Can’t be read</span>') + "</td></tr>";
+-      }).join("") + '</tbody></table><div class="lh">Save as a file holds everything they wrote. To read it in BCM, use Open workbook in a private window, so your own workbook stays as it is.</div>';
++      }).join("") + '</tbody></table><div class="lh">Save as a file holds what they wrote, with names, places, and contact details taken out (▮▮▮). The removal can miss something: if you see a detail that identifies someone, don’t use it, and delete the file. To read it in BCM, use Open workbook in a private window, so your own workbook stays as it is.</div>';
+   }
+   function soloFile(pid) {
+     var w = respOf(pid)[0];
+-    w && w.w && saveBlob("BCM shared workbook " + fileSafe(w.name || w.uid.slice(0, 5)) + " " + stamp() + ".json", "application/json", JSON.stringify({ app: "groundsmith", v: 1, saved: new Date(w.at || Date.now()).toISOString(), data: w.w }, null, 1));
++    w && w.w && saveBlob("BCM shared workbook " + w.uid.slice(0, 6) + " " + stamp() + ".json", "application/json", JSON.stringify({ app: "groundsmith", v: 1, saved: new Date(w.at || Date.now()).toISOString(), data: w.w }, null, 1));
+   }
+   function stat(n, l) {
+     return '<div class="ast"><b>' + n + "</b><span>" + l + "</span></div>";
+@@ -44994,7 +45160,7 @@ var qrcode = function() {
+       rows.map(function (r) {
+         var live = r.ws.some(function (w) { return w.at && now - w.at < NOWMS; });
+         return (
+-          '<tr><td data-h="PROJECT"><span><b>' + esc(r.p.name) + "</b>" + (live ? '<span class="enow">NOW</span>' : "") + '<span class="ev">Lead: ' + esc(r.p.leadName || "no name") + "</span></span></td>" +
++          '<tr><td data-h="PROJECT"><span><b>' + esc(r.p.own || r.p.name) + "</b>" + (live ? '<span class="enow">NOW</span>' : "") + '<span class="ev">' + (r.p.own ? "Yours. Saved as " + esc(r.p.name) : "") + "</span></span></td>" +
+           '<td data-h="STARTED">' + esc(r.p.created ? new Date(r.p.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—") + "</td>" +
+           '<td data-h="RESPONDENTS">' + r.ws.length + "</td>" +
+           '<td data-h="COMPLETE">' + r.ws.filter(function (w) { return w.answered === 7; }).length + "</td>" +
+@@ -45021,7 +45187,7 @@ var qrcode = function() {
+       st.at && (h += viewData() + bareHtml());
+       var runAc = !!(st.at && st.P.length);
+       h +=
+-        '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. Nobody answering in a project is named, and no answers or notes are shown here. ' +
++        '<div class="lh" style="margin-top:12px">Counts and bare landscapes only. No names, project names (except your own), places, or contact details are shown or saved here, and no answers or notes are shown. Voices are numbered. ' +
+         "Solo workbooks are counted only when someone chose to share theirs; the rest stay on each person’s device. For visits to the page, use Webador’s own statistics.</div>";
+     }
+     st.msg && (h += '<div class="lmsg" role="status">' + esc(st.msg) + "</div>");
+@@ -45859,6 +46025,8 @@ var qrcode = function() {
+   function viewBar() {
+     var h = '<div class="jt">SHARING WITH OPERATIONAL COHERENCE</div><div class="jst"><span id="gsm-shline" role="status">' + line() + "</span></div>",
+       k = held(read());
++    me.uid && (h += '<div class="jh">Your workbook number: <b id="gsm-shnum">' + esc(me.uid.slice(0, 6)) + "</b>. We receive this number, not your name.</div>");
++    h += '<details class="shsee"' + (st.see ? " open" : "") + '><summary>See what is sent</summary><div class="shout">' + (st.see ? seen() : "") + "</div></details>";
+     if (st.ask)
+       h +=
+         '<div class="warn">Stop sharing? The shared copy is deleted for good. Your own workbook stays on this device.</div>' +
+@@ -45871,6 +46039,14 @@ var qrcode = function() {
+         '<label class="jrc"><input type="checkbox" data-s="rc"' + (rc() ? " checked" : "") + "> Operational Coherence may study my landscape for research and publish anonymous results (the emotions only, never my name or words)</label>";
+     return h;
+   }
++  /* v461: exactly what leaves the device, for the sharer to check */
++  function seen() {
++    var w = read(), o = w && window.gsmDeId(w), p = function (l, t) { return String(t || "").trim() ? "<p><b>" + l + "</b> " + esc(t) + "</p>" : ""; };
++    if (!o) return "<p>Nothing yet. Your workbook is empty.</p>";
++    var N = o.m.concat(o.p.m), b = p("Goal.", o.goal) + o.a.map(function (t, i) { return p("Q." + (i + 1), t); }).join("") + N.map(function (n, i) { return p("Note " + (i + 1) + ".", n[3]); }).join("") +
++      (o.acts || []).map(function (a) { return p("What you did.", a.x); }).join("");
++    return '<p class="jh">▮▮▮ marks something BCM took out. If a name or a private detail is still here, change it in your workbook or stop sharing. Emotions, sources, where notes sit, what you do on Taking Action, and when you made changes are sent too.</p>' + (b || "<p>No words yet.</p>");
++  }
+   function draw() {
+     if (!bar) return;
+     bar.style.display = me || st.msg ? "" : "none";
+@@ -45906,7 +46082,7 @@ var qrcode = function() {
+     if (k !== st.held) ((st.held = k), draw());
+     if (!w || k) return tick();
+     if (!me.wid && w.wid) ((me.wid = w.wid), putMe());
+-    var h = hash(s + "|rc" + rc());
++    var h = hash(s + "|d1|rc" + rc());
+     if (h === me.sent && !st.problem) return tick();
+     flight = window.gsmF8
+       .signInQuiet()
+@@ -45915,7 +46091,8 @@ var qrcode = function() {
+           /* paused, stopped or changed while signing in */
+           var now = getMe();
+           if (!now || now.paused) throw { code: "bcm-held" };
+-          var rec = { uid: u.uid, name: String(w.who || "").trim().slice(0, 60), started: me.started, data: { fmt: "bcm-workbook", sv: w.sv || 2, json: s, privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("share") : null }, saved: F.M.serverTimestamp() };
++          /* v461: what identifies anyone is taken out here, before anything leaves the device; no name is sent */
++          var rec = { uid: u.uid, name: "", started: me.started, data: { fmt: "bcm-workbook", sv: w.sv || 2, json: JSON.stringify(window.gsmDeId(w)), privacy: window.gsmPrivacy ? window.gsmPrivacy.rec("share") : null }, saved: F.M.serverTimestamp() };
+           return Promise.race([
+             F.M.setDoc(ref(F, u), rec).then(function () { return u; }),
+             new Promise(function (r, x) {
+@@ -45937,7 +46114,8 @@ var qrcode = function() {
+         me.sent = h;
+         me.at = Date.now();
+         putMe();
+-        tick();
++        /* the workbook number is known from the first save on */
++        document.getElementById("gsm-shnum") ? tick() : draw();
+       })
+       .catch(function (e) {
+         flight = null;
+@@ -46039,6 +46217,8 @@ var qrcode = function() {
+       X + " .jrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}" +
+       X + " .jmsg{margin:6px 0 0;font-size:13.5px}" + X + " .warn{background:#fbeeea;border:1px solid #c9a49b;padding:9px 11px;margin:8px 0}" +
+       X + " .jrc{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#444;margin:4px 0 2px;cursor:pointer}" + X + " .jrc input{width:18px;height:18px;margin:0;flex:none;accent-color:#222}" +
++      X + " .jh{font-size:12.5px;color:#666;margin:3px 0 0}" + X + " .shsee{margin:8px 0 0}" + X + " .shsee>summary{cursor:pointer;font-size:13.5px;text-decoration:underline}" +
++      X + " .shout{max-height:320px;overflow:auto;border:1px solid #ddd;padding:8px 12px;margin:6px 0 0;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}" + X + " .shout p{margin:0 0 8px}" +
+       "#gsm-share{border:1px solid #bbb;padding:12px 14px;margin:14px 0 0;font-size:14.5px;line-height:1.45;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}" +
+       "#gsm-share>div{flex:1 1 300px}" +
+       "#gsm.lproj #gsm-share,#gsm.lproj #gsm-sharebar{display:none!important}" +
+@@ -46063,6 +46243,12 @@ var qrcode = function() {
+     row.parentNode.insertBefore(card, row.nextSibling);
+     bar.addEventListener("click", onClick);
+     card.addEventListener("click", onClick);
++    bar.addEventListener("toggle", function (e) {
++      var d = e.target;
++      if (!d.classList || !d.classList.contains("shsee")) return;
++      st.see = d.open;
++      d.open && (d.querySelector(".shout").innerHTML = seen());
++    }, true);
+     me = getMe();
+     draw();
+     if (me) (run(), send(true));
+@@ -46089,7 +46275,7 @@ var qrcode = function() {
+    Roles: solo (working on your own), join (answering an invite), lead (leading a project). Each is asked again
+    only when its version changes. Recorded in groundsmith-web-privacy. */
+ !(function () {
+-  var V = "2026-12-15.1",
++  var V = "2026-12-15.2",
+     DATE = "2026-12-15",
+     KEY = "groundsmith-web-privacy",
+     ADMIN = /[?&#]bcmadmin\b/.test(location.search + location.hash),
+@@ -46105,8 +46291,10 @@ var qrcode = function() {
+   /* v343: the version each notice was last changed (the AI disclosure went into the two project notices only) */
+   /* v459: the solo notice now says sharing is possible, so it is asked again; join and lead are unchanged */
+   var VK = { solo: "2026-12-15.1", join: "2026-12-04.2", lead: "2026-12-04.2" };
++  /* what was agreed on this visit, for browsers that block storage */
++  var seenNow = {};
+   function need(kind) {
+-    var r = get()[kind];
++    var r = get()[kind] || seenNow[kind];
+     return !(r && String(r.v) >= (VK[kind] || V));
+   }
+   function rec(kind) {
+@@ -46129,6 +46317,7 @@ var qrcode = function() {
+   function drop(kind) {
+     var all = get();
+     delete all[kind];
++    delete seenNow[kind];
+     try {
+       localStorage.setItem(KEY, JSON.stringify(all));
+     } catch (e) {}
+@@ -46136,7 +46325,7 @@ var qrcode = function() {
+   function mark(kind) {
+     var all = get(),
+       prev = all[kind] || {};
+-    all[kind] = { v: V, at: new Date().toISOString() };
++    all[kind] = seenNow[kind] = { v: V, at: new Date().toISOString() };
+     if (kind === "join" || kind === "share") {
+       var cb = gate && gate.querySelector("#gsm-pvrc"),
+         on = cb ? (cb.checked ? 1 : 0) : prev.rc === 1 ? 1 : 0;
+@@ -46178,12 +46367,13 @@ var qrcode = function() {
+       h: "SHARE YOUR WORKBOOK WITH OPERATIONAL COHERENCE",
+       d: "This is your choice. BCM works the same if you don’t share.",
+       L: [
+-        ["What is shared.", "Everything in your workbook: your goal, answers, notes, maps, what you do on Taking Action, when you made changes, and your name if you have written one. It is sent as you work, about every 30 seconds."],
++        ["What is shared.", "Your goal, answers, and notes, with the emotion and source of each note, where notes sit on the map, what you do on Taking Action, and when you made changes. It is sent as you work, about every 30 seconds."],
++        ["What is taken out first.", "Before anything leaves this device, BCM takes out names (yours and anyone else’s), places, addresses, the location of your map, organizations, email addresses, phone numbers, web links, dates written as numbers, and long numbers. Voices are sent as Voice 1, Voice 2, and so on. We receive a numbered workbook, not your name. Your own workbook isn’t changed."],
++        ["What this can miss.", "The removal follows fixed rules, so it can miss something, such as an unusual name written in lowercase, or a description that fits only one person. Leave out anything that could identify you or someone else. See what is sent, in the sharing box, shows you exactly what leaves this device. If something that identifies a person still reaches us, we delete it when we find it or you tell us, and we don’t use or publish it."],
+         ["Who can read it.", "The BCM administrator at Operational Coherence, who can also save a copy as a file. Nobody else who uses BCM can see it."],
+-        ["What it is for.", "To see how BCM is used, to improve it, and as a foundation for Operational Coherence’s next method. What we learn from it is used anonymously, with your name and anything else that could identify you removed. We don’t publish your workbook itself, sell it, or pass it on."],
+-        ["Where it is saved.", "In Google Firebase, a database service, in the United States. It stays there until you stop sharing. If you clear this browser’s data first, write to greg@operationalcoherence.com to have it deleted."],
++        ["What it is for.", "To see how BCM is used, to improve it, and as a foundation for Operational Coherence’s next method. What we learn from it is used without anything that identifies you. We don’t publish your workbook itself, sell it, or pass it on."],
++        ["Where it is saved.", "In Google Firebase, a database service, in the United States, under a random number. Google sees your device’s internet address, as any website does; we don’t. It stays there until you stop sharing. If you clear this browser’s data first, write to greg@operationalcoherence.com with your workbook number, shown in the sharing box, to have it deleted."],
+         ["You stay in control.", "You need no account. Pause sharing stops sending at any time. Stop sharing deletes the shared copy for good, and your own workbook stays on this device. A copy already saved as a file can’t be deleted by BCM; write to us about it."],
+-        ["Think about other people.", "Your notes may describe other people. Leave out names and private details you wouldn’t want us to read."],
+         ["Research use (your choice).", "Only if you tick the box below: Operational Coherence may study the landscape your notes make, for research that follows on from Vigneaux (2026), and publish anonymous results, such as in a paper. It covers the emotions, which side of the line they sit on, what you based them on, how they change over time, and the story Landscape Analysis writes about them, in the method’s own words. Never your name or anything you write. You can change your answer at any time; results already published can’t be taken back."],
+         AI
+       ]
+@@ -46241,7 +46431,7 @@ var qrcode = function() {
+       '<div class="pvs">LEADING A PROJECT</div>' + list(l.L.slice(0, -1)) +
+       '<div class="pvs">AI</div>' + list([AI]) +
+       '<div class="pvs">OUTSIDE SERVICES</div><p>' + esc(SERVICES) + "</p>" +
+-      '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p>" +
++      '<div class="pvs">RESEARCH</div><p>' + esc(j.L[5][1]) + "</p><p>The research and administration page shows and saves no names, project names, places, or contact details; voices become numbers, dates are kept to the day, and identifying words are taken out of the text before the method reads it. This is done by fixed rules, which can miss something. If something that identifies a person is found, it is deleted from what we hold for research, and it isn’t used or published.</p>" +
+       '<div class="pvs">WHAT WE DON’T DO</div><p>We don’t sell or share what you write, show advertising, or use what you write for anything but running BCM, improving it and developing our next method where you have shared your own workbook with us, and, where you have said yes, the research described above, which never uses names or words.</p>' +
+       '<div class="pvs">WHEN THIS CHANGES</div><p>You are asked to read it again before you can carry on.</p>' +
+       '<div class="pvs">QUESTIONS</div><p>Write to <a href="mailto:greg@operationalcoherence.com">greg@operationalcoherence.com</a>.</p>'
+@@ -46320,6 +46510,7 @@ var qrcode = function() {
+       if (k === "ok") {
+         mark(kind);
+         close();
++        kind === "solo" && soloLine();
+         done && done();
+       } else if (k === "full") {
+         var bx = gate.querySelector(".pvb");
+@@ -46352,6 +46543,24 @@ var qrcode = function() {
+     gate.querySelector(".pvb").scrollTop = 0;
+   }
+   document.addEventListener("keydown", trap, true);
++  /* v461 (Gregory, 15 Dec 2026: nothing to agree to "when i select Begin on my own"): the notice comes up on opening, and once
++     agreed it is not asked again in that browser. So the buttons ask too if it has not been agreed, and the ON MY OWN card
++     says when it was, with the notice one press away. */
++  function soloLine() {
++    var b = document.getElementById("gsm-wsolo"), r = get().solo || seenNow.solo, d = document.getElementById("gsm-pvline");
++    if (!b || need("solo")) return void (d && d.remove());
++    if (!d) ((d = document.createElement("div")), (d.id = "gsm-pvline"), (d.style.cssText = "font-size:12.5px;line-height:1.4;color:#666;margin:0 0 10px"), b.parentNode.insertBefore(d, b));
++    d.innerHTML = "You agreed to the privacy notice" + (r && r.at ? " on " + esc(new Date(r.at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })) : "") + '. <button type="button" class="lnk sm" id="gsm-pvread">Read it</button>';
++  }
++  document.addEventListener("click", function (e) {
++    var t = e.target && e.target.closest && e.target.closest("#gsm-wsolo,#gsm-wcomb,#gsm-begin,#gsm-pvread");
++    if (!t || (gate && gate.isConnected)) return;
++    if (t.id === "gsm-pvread") return void show("solo");
++    if (window.gsmJoin || window.gsmRead || ADMIN || !need("solo")) return;
++    e.preventDefault();
++    e.stopImmediatePropagation();
++    show("solo", function () { t.click(); });
++  }, true);
+   window.gsmPrivacy = { V: V, need: need, rec: rec, show: show, setRc: setRc, drop: drop };
+   function start() {
+     var w = document.getElementById("gsm");
+@@ -46379,6 +46588,7 @@ var qrcode = function() {
+     }
+     var kind = window.gsmRead ? "lead" : "solo";
+     need(kind) && show(kind);
++    kind === "solo" && soloLine();
+     return true;
+   }
+   var n = 0,
