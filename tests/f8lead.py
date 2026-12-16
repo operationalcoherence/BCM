@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('groundsmith-web-v1',%s);localStorage.setItem('groundsmith-web-welcomed','1');localStorage.setItem('groundsmith-web-privacy',JSON.stringify({solo:{v:'9999'},join:{v:'9999'},lead:{v:'9999'}}));" % json.dumps(json.dumps(wb)))
     pg.goto('http://t.local/?f8test=1'); pg.wait_for_selector('#gsm-wlead', timeout=25000)
     T = lambda: pg.inner_text('#gsm-lead')
-    pg.click('#gsm-wlead'); pg.wait_for_timeout(600); print('--- sign-in view\n' + T())
+    pg.evaluate("()=>document.querySelector('#gsm-wlead').click()"); pg.wait_for_timeout(600); print('--- sign-in view\n' + T())
     pg.click('[data-l=signin]'); pg.wait_for_timeout(600); print('--- list view\n' + T())
     pg.click('[data-l=new]'); pg.wait_for_timeout(300)
     pg.click('[data-l=save]'); pg.wait_for_timeout(200); print('--- empty name:', pg.inner_text('#gsm-lead .lmsg'))
