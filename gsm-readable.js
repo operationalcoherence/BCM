@@ -6402,7 +6402,10 @@ window.gsmWhose = function (yours, project, person) {
         .slice(0, 2);
     if (th.length) return ", around " + gsmMeanList(th.map(gsmFsThe));
     var g = rows.length ? gsmTAClause(rows[0].txt) : "";
-    if (g && g.split(/\s+/).length <= 7 && !gsmTAFrag(g) && gsmFsName(g)) return ", starting with " + gsmFsName(g);
+    /* v470: a clause is not a name: a verb inside it ("pharmacy owner offers space") sends the title to what the notes are about */
+    var gw = g ? g.split(/\s+/) : [],
+      gcl = gw.slice(1, -1).some(function (x) { x = x.replace(/[^a-z']/gi, ""); return GSM_VS.test(x) || GSM_VB.test(x) || (/[a-rt-z]s$/i.test(x) && !/(ous|ics|ss|us|is)$/i.test(x)); });
+    if (g && !gcl && g.split(/\s+/).length <= 7 && !gsmTAFrag(g) && gsmFsName(g)) return ", starting with " + gsmFsName(g);
     var QW = ["", "inside what keeps the goal from taking root", "among the opposition", "among the supporters", "in the conditions the goal needs", "in what you would design", "in what you would redesign", "in what you would reinforce"],
       cq = {};
     rows.forEach(function (r) {
