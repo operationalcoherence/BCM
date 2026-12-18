@@ -6257,7 +6257,7 @@ window.gsmWhose = function (yours, project, person) {
   }
   /* v340: does a phrase read as a thing, or as a cut piece of a sentence? */
   var GSM_FRAG_A = /^(already|still|just|also|not|never|always|don'?t|doesn'?t|didn'?t|can'?t|won'?t|isn'?t|aren'?t|up|down|here|there|very|really|so|too|even|only|glad|angry|furious|happy|sad|afraid|worried)$/i,
-    GSM_FRAG_Z = /^(where|when|what|who|whom|which|why|how|whether|if|that|up|down|here|there|in|out|on|off|of|to|for|with|at|by|from|near|into|onto|over|under|through|across|around|toward|towards|against|between|like|than|as|about|after|before|behind|below|above|beside|within|without|already|too|again|now|keeps|is|are|was|were|be|been|has|have|had|does|do|did|gets|goes|runs|makes|takes|works|needs|feels|looks|seems|might|could|would|should|will|can|must|the|a|an|and|or|but)$/i;
+    GSM_FRAG_Z = /^(where|when|what|who|whom|which|why|how|whether|if|that|up|down|here|there|in|out|on|off|of|to|for|with|at|by|from|near|into|onto|over|under|through|across|around|along|past|upon|throughout|beyond|amid|via|toward|towards|against|between|like|than|as|about|after|before|behind|below|above|beside|within|without|already|too|again|now|keeps|is|are|was|were|be|been|has|have|had|does|do|did|gets|goes|runs|makes|takes|works|needs|feels|looks|seems|might|could|would|should|will|can|must|the|a|an|and|or|but)$/i;
   function gsmTAFrag(p) {
     var w = String(p || "").replace(/[\u201c\u201d"]/g, "").trim().split(/\s+/).filter(Boolean);
     if (w.length < 2) return false;
@@ -6265,10 +6265,22 @@ window.gsmWhose = function (yours, project, person) {
       z = w[w.length - 1].replace(/[^a-z']/gi, "");
     /* a clause, not a thing: a verb such as "might" or "keeps" inside it */
     if (w.length >= 3 && w.slice(1, -1).some(function (x) { return /^(might|could|would|will|can|should|must|is|are|was|were|keeps|has|have|had|does|did)$/i.test(x); })) return true;
+    /* v470: a subject and its verb cut from a sentence ("one owner posted") is not a thing */
+    if (/[a-z]ed$/i.test(z) && !/^(need|seed|speed|feed|breed|bed|shed|red|weed|creed|deed|greed|bleed|hundred|sacred|wicked|naked|rugged|ragged|beloved|unexpected|unwanted|untreated|unmanaged|overgrown)$/i.test(z) && !(w.length === 2 && /^(the|an?)$/i.test(a))) return true;
     return GSM_FRAG_A.test(a) || GSM_FRAG_Z.test(z) || (w.length <= 3 && /ing$/i.test(z) && !/^(thing|ring|spring|string|building|meeting|morning|evening|funding|planning|training|housing|parking|clearing|crossing|landing|setting|siting|thinning|clothing|ceiling|wedding)$/i.test(z));
   }
   function gsmTAFragList(t) {
-    return String(t || "").split(/,\s*(?:and\s+|or\s+)?|\s+and\s+/).some(gsmTAFrag);
+    var p = String(t || "").split(/,\s*(?:and\s+|or\s+)?|\s+and\s+/);
+    if (p.some(gsmTAFrag)) return true;
+    /* v470: a list whose pieces are all cut from one note's sentence is that sentence in pieces, not a list of things */
+    p = p.map(function (x) { return x.replace(/[\u201c\u201d"]/g, "").trim().toLowerCase(); }).filter(Boolean);
+    if (p.length < 2 || p.some(function (x) { return x.split(/\s+/).length < 2; })) return false;
+    try {
+      return [].concat(C.m || [], (C.p && C.p.m) || []).some(function (n) {
+        var s = String((n && n[3]) || "").toLowerCase();
+        return s && p.every(function (x) { return s.indexOf(x) >= 0; });
+      });
+    } catch (e) { return false; }
   }
   /* v343: words cut out of a sentence: they run on into the next word ("volunteer fire department"), start with a verb
      ("resists funding", "splits referrals"), or follow "it" or "they" */
@@ -6525,7 +6537,7 @@ window.gsmWhose = function (yours, project, person) {
       };
       if (st && st[1].split(" ").length >= 2 && !gsmTAFrag(st[1]) && sh(st[1])) return "Change what keeps " + gsmPlainQ(st[1]) + " in place";
       var g1 = gl.filter(function (g) {
-        return sh(g.g);
+        return sh(g.g) && !gsmTAFragList(g.g); /* v470: never a title made of cut pieces */
       })[0];
       if (g1) return "Change what keeps " + gsmPlainQ(g1.g) + " in place";
       if ((st && !sh(st[1])) || gl.length) {
@@ -30087,7 +30099,7 @@ window.gsmWhose = function (yours, project, person) {
       }
       (!(function () {
         var t = document.getElementById("gsm-ver");
-        t && (t.textContent = "v469"); /* bump with every version */
+        t && (t.textContent = "v470"); /* bump with every version */
       })(),
         document.getElementById("gsm-save").addEventListener("click", r),
         document.getElementById("gsm-save2").addEventListener("click", function () {
