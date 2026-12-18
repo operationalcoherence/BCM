@@ -854,7 +854,7 @@ window.gsmWhose = function (yours, project, person) {
     });
   }
   var a =
-    "Emotions and colors: Vigneaux, G. J. (2026). Transitioning From Biological Networks To Participation In Social Networks. <i>Journal of Emergency Management, 24</i>(7), 23-32. doi:10.5055/jem.0952. After K. Starratt, <i>Town map of emotional reactions to resilience-building idea</i> (commissioned painting, 2024). Maturana, H. R., & Verden-Zöller, G. (2008). <i>The origin of humanness in the biology of love</i>. (B. Pille, Ed.) Exeter, Devon, UK: Imprint Academic.";
+    "Emotions and colors: Vigneaux, G. J. (2026). Transitioning From Biological Networks To Participation In Social Networks. <i>Journal of Emergency Management, 24</i>(7), 23-32. doi:10.5055/jem.0952. After K. Starratt, <i>Town map of emotional reactions to resilience-building idea</i> (commissioned painting, 2024). Maturana, H. R., & Verden-Zöller, G. (2008). <i>The origin of humanness in the biology of love</i>. (P. Bunnell, Ed.) Exeter, Devon, UK: Imprint Academic.";
   function s(t) {
     var e = [0, 0, 0, 0, 0];
     return (
