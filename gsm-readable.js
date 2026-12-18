@@ -3150,7 +3150,7 @@ window.gsmWhose = function (yours, project, person) {
         px = el.querySelector(":scope > .phctx");
       /* v470: "What holds the situation in place: one owner, trespassing signs, and whole ridge" keeps its name, not the cut pieces */
       var bt = bb ? bb.textContent : "", ci = bt.indexOf(": ");
-      ci > 0 && gsmTAFragList(bt.slice(ci + 2)) && (bb.textContent = bt.slice(0, ci));
+      ci > 0 && gsmTAFragList(bt.slice(ci + 2)) && (bb.innerHTML = Gt(bt.slice(0, ci)) + '<span style="display:none">' + Gt(bt.slice(ci)) + "</span>"); /* hidden, not removed: other parts find the card by its full old name */
       bb &&
         (gsmTAFrag(bb.textContent) || 1 === gsmTACut(bb.textContent, "")) &&
         (px ? (bb.parentNode.removeChild(bb), (px.innerHTML = px.innerHTML.replace(/^\s*:\s*/, ""))) : (el.style.display = "none"));
