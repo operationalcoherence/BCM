@@ -3,7 +3,7 @@
   var me = document.currentScript || document.querySelector('script[src*="gsm-preview.js"]'), at = me ? me.src.replace(/gsm-preview\.js.*$/, "") : "", n = 0;
   function load() {
     var s = document.createElement("script");
-    s.src = at + "gsm-engine.js?v=7dcc3f40a0" + (n ? "&again=" + n : "");
+    s.src = at + "gsm-engine.js?v=3492a5dc70" + (n ? "&again=" + n : "");
     s.onerror = function () {
       s.remove();
       if (n++ < 1) return setTimeout(load, 1500);
